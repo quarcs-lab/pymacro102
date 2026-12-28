@@ -119,11 +119,16 @@ class Consumption(Book):
         d.layout["yaxis"] = axis("Consumption in the future", range=[0, top])
         d.layout["margin"] |= {"r": 24}
         s = Steps(d, ("c",))
-        s.start("Start: the choice", words("The household chooses the point of its budget line that touches the highest indifference curve: ", hundredth(x0), " today and ", hundredth(y0), " in the future."))
+        binds, was_bound = ((calc("-", f("wish"), calc("+", f("c_today"), 5e-4)) for f in (d.now, d.start)) if "b_max" in d.now_numbers else (-1, -1))
+        s.start("Start: the choice", if_positive(was_bound, words("The household would like to consume ", hundredth(d.start("wish") if "b_max" in d.now_numbers else 0), " today, but it cannot borrow so much. So it chooses the last point that it can reach: ", hundredth(x0), " today and ", hundredth(y0), " in the future."), words("The household chooses the point of its budget line that touches the highest indifference curve: ", hundredth(x0), " today and ", hundredth(y0), " in the future.")))
         did = line.did(income, top)
         for i in letters:
             s.round([i])
             up, down, why = self.REASONS[i]
+            if i in ("y_today", "f_today"):
+                why = if_positive(binds, moves(d, i, "The household cannot borrow as much as it wants, so it consumes all of the additional money today.", "The household cannot borrow as much as it wants, so its consumption today falls by the whole amount."), why)
+            elif i == "y_future":
+                why = if_positive(binds, "The household would like to change its consumption today, but it cannot borrow more, so only consumption in the future changes.", why)
             reason = words(moves(d, i, words(up, ": ", change(d, i), ". "), words(down, ": ", change(d, i), ". ")))
             s.step("shift", "Shift of the budget line", words(reason, "The whole budget line shifts ", if_positive(did["jump"], "to the right", "to the left"), ", and its slope stays the same."), both(did["shifts"], neither(did["turns"])), again=AGAIN, **HELD)
             s.step("turn", "Turn of the budget line", words(reason, "The budget line turns around the point where the household neither saves nor borrows, and ", did["tilts"], "."), did["turns"], again=AGAIN, **HELD)
@@ -153,7 +158,7 @@ def consumption(y_today: float = 1, y_future: float = 5, f_today: float = 0, R: 
     """The model of consumption of Chapter 16: a household spreads its total wealth over today and the future.
 
     pm.consumption().plot()                             the budget line and the choice of the household
-    pm.consumption().change(y_today=2).plot()           more income today, and most of it is saved
+    pm.consumption().change(y_today=2).plot()           more income today, and one half of it is saved
     pm.consumption().change(R=0.5).plot()               a higher interest rate
     pm.consumption().change(b_max=0).plot()             a household that cannot borrow
     pm.consumption().plot("consumption function")       consumption for every income
@@ -269,6 +274,12 @@ class Investment(Book):
         })  # fmt: skip
         q = d.now("q")
         told = if_positive(calc("-", calc("size", calc("-", q, 1)), 5e-3), if_positive(calc("-", q, 1), "q is above one: the stock market pays more for the firm than its capital costs, so the firm should invest.", "q is below one: the firm is worth less than its capital costs, so it should not replace all of the capital that wears out."), "q is one: the firm has its desired capital.")
+        other = [calc("size", d.now(i)) for i in ("τ", "g_pk") if i in d.now_numbers]
+        if other:
+            only = if_positive(calc("-", calc("max", other), 1e-9), "This q leaves out the tax and the change of the price of capital, as in the book. With them, the desired capital is not where q is one.", "")
+            told = if_positive(calc("-", calc("max", other), 1e-9), only, told)
+            if self._before is None and any(self[i] for i in ("τ", "g_pk") if i in d.now_numbers):
+                made._picture.story["first"] = only
         story = made._picture.story
         story["notes"] = [*story["notes"], {"moved": [i for i in self.keywords if i in d.now_numbers], "text": told}]
         return made

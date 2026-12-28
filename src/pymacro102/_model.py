@@ -504,7 +504,7 @@ class Model:
         short = {word: letter for letter, word in self.arguments.items() if letter in self._numbers}
         short |= {word: letter for word, letter in self.also.items() if letter in self._numbers}
         short |= {letter.replace(" ", "_"): letter for letter in (*self._values, *self._numbers) if " " in letter}
-        return {short.get(eq.greek(i), eq.greek(i)): v for i, v in numbers.items()}
+        return {short.get(i, short.get(eq.greek(i), eq.greek(i))): v for i, v in numbers.items()}
 
     def _keyword(self, letter: str) -> str:
         """What a student types before the equal sign: foreign for foreign i, and years for years of a."""

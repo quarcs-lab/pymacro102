@@ -104,7 +104,7 @@ class Production(Book):
         inverse = "L × (α A / level)^(1 / (1 − α))" if x == "K" else "K × ((1 − α) A / level)^(1 / α)"
         lines = [
             Line(f"demand for {noun}", source, BLUE, {i: CAUSES[i] for i in ("A", other, "α")},
-                 (f"The higher {what} makes {noun} more expensive.", f"The lower {what} makes {noun} cheaper, so firms want to use more of it."),
+                 (f"The higher {what} makes {noun} more expensive, so firms want to use less of it.", f"The lower {what} makes {noun} cheaper, so firms want to use more of it."),
                  lambda here: words(f"At the old {what} of ", old, f", the demand for {noun} is ", tenth(here), " now, and the supply is ", d.now(x), ". ", if_positive(calc("-", here, d.now(x)), f"Firms compete for {noun}, so the {what} rises.", f"Some {noun} finds no use, so the {what} falls.")),
                  straight=False, inverse=inverse, word=f"demand curve for {noun}"),
             Line(f"supply of {noun}", x, INK, {x: CAUSES[x]},
@@ -120,7 +120,7 @@ class Production(Book):
         more = if_positive(calc("-", d.now(x), d.start(x)), higher, lower)
         notes = [
             {"moved": [x], "text": more},
-            {"moved": [other], "text": if_positive(calc("-", d.now(other), d.start(other)), f"With more {'labor' if x == 'K' else 'capital'}, each unit of {noun} produces more.", f"With less {'labor' if x == 'K' else 'capital'}, each unit of {noun} produces less.")},
+            {"moved": [other], "text": if_positive(calc("-", d.now(other), d.start(other)), f"More {'labor' if x == 'K' else 'capital'} alone raises the marginal product of {noun}.", f"Less {'labor' if x == 'K' else 'capital'} alone lowers the marginal product of {noun}.")},
             {"moved": ["A"], "text": "Productivity is in both marginal products, so it moves the wage and the rental price in the same direction."},
         ]  # fmt: skip
         return d.finish(
@@ -130,11 +130,11 @@ class Production(Book):
 
     def _draw_capital(self) -> Graph:
         """Demand and supply for capital: the left panel of Figure 4.2."""
-        return self._market("K", "r*", "rental price", "", "Capital is less scarce, so its marginal product is lower.", "Capital is scarcer, so its marginal product is higher.")
+        return self._market("K", "r*", "rental price", "", "More capital alone lowers its marginal product.", "Less capital alone raises its marginal product.")
 
     def _draw_labor(self) -> Graph:
         """Demand and supply for labor: the right panel of Figure 4.2."""
-        return self._market("L", "w*", "wage", "", "Labor is less scarce, so its marginal product is lower.", "Labor is scarcer, so its marginal product is higher.")
+        return self._market("L", "w*", "wage", "", "More labor alone lowers its marginal product.", "Less labor alone raises its marginal product.")
 
     def _draw_shares(self) -> Graph:
         """How GDP is paid out: to labor, and to capital."""
@@ -155,7 +155,7 @@ class Production(Book):
         d.layout["yaxis"] = axis("", autorange="reversed", showgrid=False, zeroline=False)
         share, before = (calc("*", calc("-", 1, f("α")), 100) for f in (d.now, d.start))
         told = words("Labor earns ", tenth(share), " percent of GDP, and capital earns ", tenth(calc("-", 100, share)), " percent. ")
-        same = if_positive(calc("-", 1e-6, calc("size", calc("-", share, before))), "The shares do not change, because they depend only on the exponent of capital.", words("The share of labor was ", tenth(before), " percent before, because the exponent of capital changed."))
+        same = if_positive(calc("-", 1e-6, calc("size", calc("-", share, before))), "The shares do not change, because they depend only on the exponent of capital.", words("The share of labor was ", tenth(before), " percent before. It changed because the exponent of capital changed."))
         story = d.story([d.outcome("Y*")], letters, "Which slider changes the two shares?", [{"moved": letters, "text": words(told, same)}], if_positive(1, ""))
         return d.finish(
             words("Who earns the GDP of ", d.place(), "?"), story, d.sliders(letters),

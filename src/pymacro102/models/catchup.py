@@ -78,7 +78,7 @@ class Convergence(Book):
         speed, life = tenth(percent(d.now("β"))), tenth(d.now("half_life"))
         same = "The steady state is the same, because every number here is compared with it. "
         path_steps(d, "y", n, PER_WORKER, [
-            ("y", "The economy starts closer to its steady state, or above it", "The economy starts farther below its steady state", "The speed near the steady state is the same. An economy far below it grows faster than the approximation says, because its capital is scarce."),
+            ("y", "The economy starts with more output, compared with its steady state", "The economy starts with less output, compared with its steady state", "The speed near the steady state is the same. An economy far below it grows faster than the approximation says, because its capital is scarce."),
             ("α", "Capital has a larger share, so diminishing returns are weaker", "Capital has a smaller share, so diminishing returns are stronger", same + "With weaker diminishing returns, convergence is slower."),
             *((i, *FASTER[i], same + "The more capital must be replaced each year, the faster the economy converges.") for i in "ngd"),
         ], 1, 1)  # fmt: skip
@@ -193,7 +193,7 @@ def spread_of_incomes() -> Graph:
     d.layout["margin"] |= {"r": 24}
     start = pick(CLOCK, [str(i) for i in years[: last_start - first_year + 1]])
     rose = calc("-", round(float(spread[-1]), 3), was)
-    told = words("From ", start, f" to {end}, the variance ", if_positive(rose, "rises", "falls"), " from ", was, f" to {spread[-1]:.3f}: incomes become ", if_positive(rose, "less", "more"), " equal. ", if_positive(calc("-", was, alone), "Catching up alone gives a variance of ", "In this time, richer countries grew faster, and this alone gives a variance of "), alone, ". New shocks in each country add ", new, ".", if_positive(CLOCK, "", " Press Play for later starting years."))  # fmt: skip
+    told = words("From ", start, f" to {end}, the variance ", if_positive(rose, "rises", "falls"), " from ", was, f" to {spread[-1]:.3f}: incomes become ", if_positive(rose, "less", "more"), " equal. ", if_positive(calc("-", was, alone), "Catching up alone gives a variance of ", "In this time, richer countries grew a little faster on average, and this alone gives a variance of "), alone, ". New shocks in each country add ", new, ".", if_positive(CLOCK, "", " Press Play for later starting years."))  # fmt: skip
     d.source = f"Convergence of growth rates is necessary for a smaller spread of incomes, and it is not sufficient. {count} countries. Data: {PENN10}"
     return d.finish(f"Are incomes becoming more equal? {count} countries", d.story([], [], "", [], told), [], [], "variance in the last year = (1 + λT)² × variance in the first year + T² × variance of the shocks",
                     clock={"last": last_start - first_year, "zero": first_year, "unit": "from", "pace": 300}, height=460)  # fmt: skip
@@ -337,7 +337,8 @@ class AugmentedSolow(Book):
         d.layout["xaxis"] = axis("Investment rate in physical capital, s_K", range=[0, high])
         d.layout["yaxis"] = axis("Steady state of output, ŷ*", range=[0, top])
         d.layout["margin"] |= {"r": 24}
-        first = words("One percent more investment raises the steady state of output by ", e, " percent with human capital, and by only ", e0, " percent without it. More physical capital raises output, and a part of this output becomes human capital.", when(["s_K"], words(" The two curves start at the same point. Without human capital, the steady state is now ", less, ", and not ", d.now("y*"), "."), ""))
+        none = calc("-", 1e-9, d.now("β"))
+        first = if_positive(none, words("With beta = 0, human capital does not count in production, so the two models are the same: one percent more investment raises the steady state of output by ", e, " percent."), words("One percent more investment raises the steady state of output by ", e, " percent with human capital, and by only ", e0, " percent without it. More physical capital raises output, and a part of this output becomes human capital.", when(["s_K"], words(" The two curves start at the same point. Without human capital, the steady state is now ", less, ", and not ", d.now("y*"), "."), "")))
         letters = ["s_K", "s_H", "n", "g", "d", "α", "β"]
         return d.finish(words("Investment and income in ", d.place()), d.story([d.outcome("y*")], letters, "Lower beta to zero. What happens to the two curves?", [], first), d.sliders(letters, ("s_K",)), [*d.equation("y*")])
 

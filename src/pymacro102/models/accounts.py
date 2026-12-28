@@ -219,7 +219,7 @@ class DevelopmentAccounting(Book):
         d.layout["margin"] |= {"r": 20, "b": 62}
         d.layout["barmode"] = "overlay"
         poorer = calc("-", 0.995, d.now("y"))
-        told = words(d.now("capital"), " × ", d.now("h"), " × ", d.now("TFP"), " = ", d.now("y"), ". ", if_positive(poorer, words("Productivity explains ", tenth(calc("*", d.now("share_TFP"), 100)), " percent of the gap to the United States.", if_positive(calc("-", d.now("capital"), 1.0001), " The part of capital is above one, so a lack of capital does not explain the gap.", "")), "Output per worker is not lower than in the United States, so there is no gap to explain."))
+        told = words(d.now("capital"), " × ", d.now("h"), " × ", d.now("TFP"), " = ", d.now("y"), ". ", if_positive(poorer, if_positive(calc("-", d.now("TFP"), 1.0001), "The part of productivity is above one, so productivity does not explain the gap. The gap comes from the other parts.", words("Productivity explains ", tenth(calc("*", d.now("share_TFP"), 100)), " percent of the gap to the United States.", if_positive(calc("-", d.now("capital"), 1.0001), " The part of capital is above one, so a lack of capital does not explain the gap.", ""))), "Output per worker is not lower than in the United States, so there is no gap to explain."))
         why = {
             "y": ("Output per worker is higher", "Output per worker is lower", "Capital and human capital are the same, so the whole difference goes to productivity."),
             "KY": ("The economy has more capital for each unit of output", "The economy has less capital for each unit of output", "Output is the same, so productivity, the residual, takes the difference."),

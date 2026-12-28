@@ -102,7 +102,7 @@ class GovernmentDebt(Ratio):
     why = {
         "i": ("The government pays a higher interest rate", "The government pays a lower interest rate", "Interest is added to the old debt every year, so the effect becomes larger with time."),
         "g": ("GDP grows faster", "GDP grows more slowly", "The ratio is debt divided by GDP, so growth changes the ratio every year, also without new debt."),
-        "d": ("The primary deficit is larger: the government spends more, or it taxes less", "The primary deficit is smaller: the government spends less, or it taxes more", "The new deficit is added every year, and it brings interest with it."),
+        "d": ("The primary deficit is larger: the government spends more, or it taxes less", "The primary deficit is smaller: the government spends less, or it taxes more", "The primary balance of each year changes the debt, and interest comes on top, so the difference becomes larger with time."),
         "b": ("The government starts with more debt", "The government starts with less debt", "The deficit and the two rates are the same, so only the old debt makes the difference."),
     }  # fmt: skip
 
@@ -162,7 +162,7 @@ class ForeignDebt(Ratio):
     called = "return on foreign assets"
     still = "Move nx to 0.03, a trade surplus. What does the country own in the steady state?"
     why = {
-        "nx": ("The trade balance is higher", "The trade balance is lower", "Each year, the country lends more to the rest of the world, or borrows less.", ),
+        "nx": ("The trade balance is higher", "The trade balance is lower", "The trade balance of each year is added to the net foreign assets: a surplus makes them larger, and a deficit makes them smaller."),
         "g": ("GDP grows faster", "GDP grows more slowly", "Growth makes every debt and every asset smaller compared with GDP."),
         "r": ("The return on foreign assets is higher", "The return on foreign assets is lower", "The return is added to the old debt or to the old assets every year."),
         "f": ("The country starts with more foreign assets", "The country starts with fewer foreign assets, or with a debt", "The trade balance and the two rates are the same, so only the old assets make the difference."),

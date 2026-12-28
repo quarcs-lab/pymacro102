@@ -6,7 +6,7 @@ from pymacro102._draw import Drawing
 from pymacro102._live import Graph, calc, if_positive, level, words
 from pymacro102._look import BLUE, GAP, INK
 from pymacro102._say import hundredth, percent, tenth
-from pymacro102._steps import instead
+from pymacro102._steps import instead, points
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import Line, before_and_after, cross, path_steps
 
@@ -52,7 +52,7 @@ class Growth(Book):
         double = d.now("t_double")
         grows = calc("-", d.now("g"), 1e-9)
         path_steps(d, "y", n, "income per person", [
-            ("g", "Income grows faster", "Income grows more slowly", "This is a growth effect: the distance between the two paths becomes larger every year. On a ratio scale, the path is a straight line, and a change of g changes its slope."),
+            ("g", "Income grows faster", "Income grows more slowly", "This is a growth effect: on a ratio scale, each path is a straight line, a change of g changes its slope, and the distance between the two lines becomes larger every year."),
             ("y", "Income is higher in year 0", "Income is lower in year 0", "This is a level effect: on a ratio scale, the two paths are parallel, because both grow at the same rate."),
         ])  # fmt: skip
         first = if_positive(grows, words("Income grows by ", percent(d.now("g")), " percent a year, so it doubles every ", tenth(double), " years. After ", n, " years, it is ", tenth(d.now("y", year=n)), "."), words("After ", n, " years, income is ", tenth(d.now("y", year=n)), "."))
@@ -63,12 +63,18 @@ class Growth(Book):
         made._picture.equations = [*d.equation("Δy"), *d.equation("t_double")]
         return made
 
+    def _solve(self) -> None:
+        if self._numbers.get("g") == 0 and any(row.name == "t_double" for row in self._lines):
+            raise ValueError("With a growth rate of zero, income never doubles. Choose another g, such as 0.001.")
+        super()._solve()
+
     def _draw_doubling(self) -> Graph:
         """The doubling time for every growth rate, and the Rule of 70."""
         d = Drawing(self)
+        falls = words("Income falls, so it never doubles: it halves in about ", tenth(calc("size", d.now("t_double"))), " years.")
         d.line(d.sweep("g", 0.005, 0.1, "g"), d.sweep("g", 0.005, 0.1, "t_70"), GAP, "Rule of 70<br>g = %{x:.3~g}<br>%{y:.3~g} years", width=1.6, dash="dot")
-        made = d.curve("g", "t_double", ends=(0.005, 0.1), height=[0, 145], title=words("The doubling time in ", d.place()), still="Move g from 0.02 to 0.04. What happens to the doubling time?",
-                       reasons={"g": ("Income grows faster", "Income grows more slowly", "With twice the growth rate, income needs half of the time to double."), "below": " A number below zero looks back: income was twice as high that many years ago."})  # fmt: skip
+        made = d.curve("g", "t_double", ends=(0.005, 0.1), height=[0, 145], title=words("The doubling time in ", d.place()), still="Move g from 0.02 to 0.04. What happens to the doubling time?", notes=[{"moved": ["g"], "text": if_positive(calc("*", d.now("t_double"), -1), falls, "")}],
+                       reasons={"g": ("Income grows faster", "Income grows more slowly", "With twice the growth rate, income needs half of the time to double."), "below": words(" ", falls)})  # fmt: skip
         made._picture.legend = [*made._picture.legend, {"mark": "dots", "text": "Rule of 70", "color": GAP, "show": True}]
         return made
 
@@ -156,8 +162,9 @@ class QuantityTheory(Book):
         d = Drawing(self)
         n = self.years
         slope = "On the ratio scale, the slope of the path is inflation. It is different from now on, so the two price levels move further apart every year."
-        shift = "Inflation is the same as before, so the two paths are parallel: money is neutral in the long run."
-        path_steps(d, "P*", n, "the price level", [(i, *MONEY[i], slope if i[0] == "g" else shift) for i in self.keywords], begin=words("Inflation is ", d.now("π*"), " percent a year."))
+        shift = "Inflation is the same as before, so the two paths are parallel: only the level of prices is different."
+        neutral = " Real GDP does not change, so money is neutral in the long run."
+        path_steps(d, "P*", n, "the price level", [(i, *MONEY[i], slope if i[0] == "g" else shift + neutral * (i == "M")) for i in self.keywords], begin=words("Inflation is ", d.now("π*"), " percent a year."))
         first = words("Inflation is ", d.now("g_M"), " + ", d.now("g_V"), " − ", d.now("g_Y"), " = ", d.now("π*"), " percent a year. After ", n, " years, the price level is ", hundredth(d.now("P*", year=n)), ".")
         made = d.path("P*", n, ratio="on", first=first, title=words("The price level of ", d.place()), label="Price level, P* (ratio scale)", tell=[instead(f"the price level after {n} years", hundredth(d.start("P*", year=n)), hundredth(d.now("P*", year=n)))],
                       still="Move g_M, and then M0. Which one changes inflation, and which one only the level of prices?")  # fmt: skip
@@ -332,12 +339,12 @@ class Fisher(Book):
             here = d.now("π_e")
             d.dot(here, d.now("R_e"), "expected", "bottom left", GAP, words("expected inflation: ", here, "<br>expected real rate: ", d.now("R_e")), symbol="square")
         made = d.curve("π", "R", ends=ends, title=words("The real interest rate in ", d.place()), still="Raise inflation while the nominal rate stays. Who gains, the borrower or the lender?", reasons={
-            "π": ("Inflation is higher, and the nominal rate of the loan is fixed", "Inflation is lower, and the nominal rate of the loan is fixed", "The loan is paid back in money that buys less, so lenders lose and borrowers gain.", "The loan is paid back in money that buys more, so lenders gain and borrowers lose."),
+            "π": ("Inflation is higher, and the nominal rate of the loan is fixed", "Inflation is lower, and the nominal rate of the loan is fixed", "The loan is paid back in money that buys less. This is worse for lenders and better for borrowers than before the change.", "The loan is paid back in money that buys more. This is better for lenders and worse for borrowers than before the change."),
             "i": ("The nominal rate is higher", "The nominal rate is lower", ""),
         })  # fmt: skip
         if "π_e" in d.now_numbers:
             gain = d.now("gain")
-            told = if_positive(calc("-", calc("size", gain), 1e-6), words("People expected a real rate of ", d.now("R_e"), " percent. Inflation was ", calc("size", gain), if_positive(gain, " points higher than expected, so borrowers gain and lenders lose ", " points lower than expected, so lenders gain and borrowers lose "), calc("size", gain), " points."), "Inflation is as expected, so nobody gains or loses.")
+            told = if_positive(calc("-", calc("size", gain), 1e-6), words("People expected a real rate of ", d.now("R_e"), " percent. Inflation was ", points(gain), if_positive(gain, " higher than expected, so borrowers gain and lenders lose ", " lower than expected, so lenders gain and borrowers lose "), points(gain), "."), "Inflation is as expected, so nobody gains or loses.")
             made._picture.story["notes"] = [*made._picture.story["notes"], {"moved": ["i", "π", "π_e"], "text": told}]
             if self._before is None:
                 made._picture.story["first"] = told

@@ -151,7 +151,8 @@ class DSGE(Book):
         d.layout["yaxis"] = axis("Percent from the steady state", range=[calc("*", side, -1), side], zerolinewidth=1.6)
         d.layout["margin"] |= {"r": 24}
         half = calc("/", 0.6931471805599453, calc("*", d.now("ln(max(0.000001, ρ))"), -1))
-        first = words("In quarter 0, productivity is ", tenth(calc("*", calc("size", d.now("A − 1")), 100)), if_positive(d.now("A − 1"), " percent above", " percent below"), " its steady state, output is ", _off(d, y), ", and employment is ", _off(d, work), ". One half of the shock is gone after ", tenth(half), " quarters.")  # fmt: skip
+        first = words("In quarter 0, productivity is ", tenth(calc("*", calc("size", d.now("A − 1")), 100)), if_positive(d.now("A − 1"), " percent above", " percent below"), " its steady state, output is ", _off(d, y), ", and employment is ", _off(d, work), ". One half of the shock is gone after ", tenth(half), if_positive(calc("-", 0.05, calc("size", calc("-", half, 1))), " quarter.", " quarters."))
+        first = if_positive(calc("-", calc("size", d.now("A − 1")), 1e-9), first, "There is no shock, so productivity, output, and employment are in their steady state.")  # fmt: skip
         later = "The shock fades, so every variable comes back to its steady state."
         path_steps(d, "A", n, "productivity", [("A", "Productivity jumps up in quarter 0", "Productivity falls in quarter 0", later), ("ρ", "The shock is more persistent", "The shock is less persistent", "A larger persistence means that more of the shock is left in every quarter.")])
         return d.finish(words("The impulse response of ", d.place()), d.story([], ["A", "ρ"], "Move rho from 0.958 to 0.8. How long does the shock last now?", [], first), d.sliders(["A", "ρ"]), [*d.equation("ΔA"), *d.equation(work), *d.equation(y)])  # fmt: skip
@@ -168,13 +169,14 @@ def _sticky_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> Non
     w0, w1, l0, l1 = d.start("w"), d.now("w"), d.start("L"), d.now("L")
     idle = calc("-", d.now("U"), 1e-3)
     s = Steps(d, ("L",))
+    short = calc("-", d.now("L_d − L_s"), 1e-3)
     hide = ("was", "point", "jobless", "guides", "floor")
 
-    def state(u: object, work: object, wage: object) -> dict:
-        return words("The real wage is ", hundredth(wage), ", and firms employ ", hundredth(work), ". ", if_positive(calc("-", u, 1e-3), words("Households want to work more than that, so unemployment is ", hundredth(u), "."), "There is no unemployment."))
+    def state(u: object, work: object, wage: object, more: object) -> dict:
+        return words("The real wage is ", hundredth(wage), ", and firms employ ", hundredth(work), ". ", if_positive(calc("-", u, 1e-3), words("Households want to work more than that, so unemployment is ", hundredth(u), "."), if_positive(more, "The real wage is so low that households want to work less than firms need. So labor supply sets employment, and firms cannot find all the workers that they want.", "There is no unemployment.")))
 
-    s.start("Start", words(state(d.start("U"), l0, w0), ORDER))
-    ends = words(goes("Employment", hundredth(l0), hundredth(l1)), ". ", state(d.now("U"), l1, w1))
+    s.start("Start", words(state(d.start("U"), l0, w0, calc("-", d.start("L_d − L_s"), 1e-3)), ORDER))
+    ends = words(goes("Employment", hundredth(l0), hundredth(l1)), ". ", state(d.now("U"), l1, w1, short))
     for k, (line, pair) in enumerate(zip(lines, pairs, strict=True)):
         for letter in line.causes:
             if letter not in d.now_numbers:
@@ -192,7 +194,7 @@ def _sticky_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> Non
         told = moves(d, letter, words(up, ": ", change(d, letter), ". "), words(down, ": ", change(d, letter), ". "))
         with s.drawn():
             s.arrow([d.start("L_d"), d.now("L_d")], [w0, w1], "along", width=5)
-        s.step("along", "Movement along labor demand", words(told, "The real wage is on the axis, so neither line shifts. ", if_positive(calc("-", w1, w0), "Workers are more expensive, so firms want fewer of them.", "Workers are cheaper, so firms want more of them.")), differ(w1, w0), hide=hide, again=AGAIN)
+        s.step("along", if_positive(short, "The real wage changes", "Movement along labor demand"), words(told, "The real wage is on the axis, so neither line shifts. ", if_positive(calc("-", w1, w0), "Workers are more expensive, so firms want fewer of them.", "Workers are cheaper, so firms want more of them.")), differ(w1, w0), hide=hide, again=AGAIN)
         s.step("end", if_positive(idle, "Unemployment", "New employment"), ends, differ(w1, w0))
     together(s, d, [*(i for line in lines for i in line.causes), "W_bar", "P"], goes("employment", hundredth(l0), hundredth(l1)), ", and ", goes("the real wage", hundredth(w0), hundredth(w1)))
     s.finish()

@@ -11,6 +11,8 @@ from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.asad import ASAD
 from pymacro102.models.shortrun import GAP_NAME, ZERO, level_low
 
+NO_YEARS = "The difference of the interest rates lasts for zero years, so the exchange rate stays at its value of the long run."
+
 # The exchange rate ---------------------------------------------------------------------------------
 
 
@@ -68,7 +70,7 @@ class ExchangeRate(Book):
         low, high = d.now("E", at={"i": 0}), d.now("E", at={"i": 0.12})
         made = d.curve("i", "E", ends=(0, 0.12), height=[calc("*", calc("least", low, 0.9 * base), 0.97), calc("*", calc("most", high, 1.1 * base), 1.03)], title=words("The exchange rate of ", d.place()), still="Raise i by one point, and then n to 5. How much stronger is the currency?", reasons=self.WHY)  # fmt: skip
         gap = calc("*", calc("-", calc("/", d.now("E"), d.now("E_bar")), 1), 100)
-        told = if_positive(calc("-", calc("size", gap), 5e-3), words("The currency is ", tenth(calc("size", gap)), if_positive(gap, " percent stronger", " percent weaker"), " than in the long run."), "The two interest rates are equal, so the exchange rate is at its value of the long run.")
+        told = if_positive(calc("-", calc("size", gap), 5e-3), words("The currency is ", tenth(calc("size", gap)), if_positive(gap, " percent stronger", " percent weaker"), " than in the long run."), if_positive(calc("-", 0.5, d.now("n")), NO_YEARS, "The two interest rates are equal, so the exchange rate is at its value of the long run."))
         story = made._picture.story
         story["notes"] = [*story["notes"], {"moved": [i for i in self.keywords if i in d.now_numbers], "text": told}]
         if self._before is None:
@@ -99,10 +101,10 @@ class ExchangeRate(Book):
         jump = calc("*", calc("-", calc("/", d.now("E"), d.now("E_bar")), 1), 100)
         first = if_positive(calc("-", calc("size", jump), 5e-3), words("In year 0, the currency ", if_positive(jump, "appreciates", "depreciates"), " by ", tenth(calc("size", jump)), " percent. Then it ", if_positive(jump, "depreciates", "appreciates"), " by about ", tenth(calc("size", calc("*", d.now("i − i_w"), 100))), " percent a year, until it is back at ", d.now("E_bar"), " in year ", d.now("n"), "."), words("The exchange rate stays at its value of the long run, ", d.now("E_bar"), "."))  # fmt: skip
         self._jump_steps(d, letters, n)
-        return d.finish(words("The exchange rate of ", d.place(), " over the years"), d.story([], letters, "Raise i to 0.06 and n to 5. Why does the currency depreciate after the first year?", [], first), d.sliders(letters), [*d.equation("E_bar"), *d.equation("E")])  # fmt: skip
+        return d.finish(words("The exchange rate of ", d.place(), " over the years"), d.story([], letters, "Raise i to 0.06 and n to 5. Why does the currency depreciate after its jump in year 0?", [], first), d.sliders(letters), [*d.equation("E_bar"), *d.equation("E")])  # fmt: skip
 
     def _jump_steps(self, d: Drawing, letters: list[str], n: int) -> None:
-        from pymacro102._steps import Steps, change, differ, instead, moves
+        from pymacro102._steps import Steps, both, change, differ, instead, moves
 
         s = Steps(d, ())
         s.start("Start", words("The exchange rate is ", d.start("E"), " in year 0, and ", d.start("E_bar"), " in the long run."))
@@ -114,7 +116,8 @@ class ExchangeRate(Book):
                 s.arrow([0, 0], [d.start("E"), d.now("E")], "shift")
             s.step("plain", "At once", words(why, moves(d, i, more, less), " ", instead("In year 0, the exchange rate", d.start("E"), d.now("E")), "."), again="Now the next change.")
             back = calc("*", d.now("i − i_w"), 100)
-            s.step("end", "The years after", words("Each year, ", if_positive(back, "the currency depreciates", "the currency appreciates"), " by about ", tenth(calc("size", back)), " percent. This is just the difference between the two interest rates, so no bond is better than the other one. In year ", d.now("n"), ", the exchange rate is ", d.now("E_bar"), "."), differ(d.now("i"), d.now("i_w")))
+            s.step("end", "The years after", words("Each year, ", if_positive(back, "the currency depreciates", "the currency appreciates"), " by about ", tenth(calc("size", back)), " percent. This is just the difference between the two interest rates, so no bond is better than the other one. In year ", d.now("n"), ", the exchange rate is ", d.now("E_bar"), "."), both(differ(d.now("i"), d.now("i_w")), calc("-", d.now("n"), 0.5)))
+            s.step("end", "The years after", NO_YEARS, both(differ(d.now("i"), d.now("i_w")), calc("-", 0.5, d.now("n"))))
             s.step("end", "The years after", words("The two interest rates are equal, so the exchange rate stays at ", d.now("E_bar"), "."), calc("-", 1e-9, calc("size", d.now("i − i_w"))))
         s.finish()
 
@@ -217,7 +220,7 @@ class CurrencyPeg(Book):
         d = Drawing(self)
         d.line([0, 0.3], [d.now("i_w")] * 2, INK, "interest rate abroad: %{y:.3~g}", width=1.4, dash="dot")
         d.note(0.3, d.now("i_w"), "interest rate abroad", INK, xanchor="right", yanchor="top", yshift=-2)
-        made = d.curve("fall", "i", ends=(0, 0.3), height=[level_low(d.now("i_w")), level(0.6, calc("*", d.now("i", at={"fall": 0.3}), 1.1))], title=words("The interest rate that defends the peg of ", d.place()), still="Investors trust the peg. Move fall to 0.1. Which interest rate keeps them?", reasons=self.WHY)  # fmt: skip
+        made = d.curve("fall", "i", ends=(0, 0.3), height=[level_low(d.now("i_w")), level(0.6, calc("*", d.now("i", at={"fall": 0.3}), 1.1))], title=words("The interest rate that defends the peg of ", d.place()), still="Move fall, the loss that investors expect. Which interest rate keeps them?", reasons=self.WHY)  # fmt: skip
         high = calc("*", calc("-", d.now("i"), d.now("i_w")), 100)
         told = if_positive(calc("-", high, 5e-3), words("The central bank must pay ", tenth(high), " points more than abroad, or it loses its foreign reserves."), "Investors trust the peg, so the interest rate is the one abroad. The central bank has no monetary policy of its own.")
         story = made._picture.story
@@ -289,7 +292,7 @@ class OpenIS(Book):
         more = "Investment rises. The currency also becomes weaker, so exports are cheaper abroad and net exports rise too."
         made = d.curve("R", "Y_tilde", flip=True, ends=(0, 10), height=[level(-10, d.now("Y_tilde", at={"R": 10})), level(10, d.now("Y_tilde", at={"R": 0}))], title=words("The IS curve of the open economy ", d.place()),
             still="Move R to 6. How much of the fall in output comes from net exports?", reasons={
-                "R": ("The real interest rate rises", "The real interest rate falls", less, more), "R_w": (*OPEN["R_w"], ""), "b_nx": (*OPEN["b_nx"], ""), "b_i": (*OPEN["b_i"], ""),
+                "R": ("The real interest rate rises", "The real interest rate falls", less, more), "R_w": tuple(if_positive(calc("-", d.now("b_nx"), 1e-9), w, f"The interest rate abroad is {k}, and net exports do not react to it") for w, k in zip(OPEN["R_w"], ("higher", "lower"), strict=True)) + ("",), "b_nx": (*OPEN["b_nx"], ""), "b_i": (*OPEN["b_i"], ""),
                 "a": ("Households, firms, or foreigners want to buy more at every interest rate", "Households, firms, or foreigners want to buy less at every interest rate", ""),
                 "r_bar": ("The marginal product of capital is higher", "The marginal product of capital is lower", ""),
             })  # fmt: skip
@@ -358,8 +361,14 @@ class OpenEconomy(ASAD):
 
     def _draw_is(self) -> Graph:
         """The IS curve with and without the channel of trade, Figure 20.4."""
-        numbers = {i: self[i] for i in ("R_w", "b_i", "b_nx", "a", "r_bar")}
-        return OpenIS.make(self.place, R=numbers["r_bar"], **numbers)._draw_diagram()
+        first = self._before or self
+
+        def curve(m: OpenEconomy) -> OpenIS:
+            return OpenIS.make(self.place, R=first["r_bar"], **{i: m[i] for i in ("R_w", "b_i", "b_nx", "a", "r_bar")})
+
+        made = curve(self)
+        made._before = curve(first) if self._before is not None else None
+        return made._draw_diagram()
 
     def _draw_exports(self) -> Graph:
         """Net exports over the years: they rise when the interest rate abroad is higher than at home."""
@@ -373,7 +382,7 @@ class OpenEconomy(ASAD):
         d.layout["xaxis"] = axis("Year", range=[-0.3, n + 0.3], zeroline=False)
         d.layout["yaxis"] = axis("Net exports, change from year 0 (percent)", range=[calc("*", side, -1), side], **ZERO)
         d.layout["margin"] |= {"r": 24}
-        first = words("In year 1, net exports are ", tenth(calc("size", d.now("NX", year=1))), if_positive(d.now("NX", year=1), " percent of potential output higher", " percent of potential output lower"), " than before. The interest rate is ", d.now("R", year=1), " percent in this country and ", d.now("R_w", year=1), " percent abroad.")
+        first = words("In year 1, net exports are ", if_positive(calc("-", 5e-3, calc("size", d.now("NX", year=1))), "the same as", words(tenth(calc("size", d.now("NX", year=1))), if_positive(d.now("NX", year=1), " percent of potential output higher than", " percent of potential output lower than"))), " before. The interest rate is ", d.now("R", year=1), " percent in this country and ", d.now("R_w", year=1), " percent abroad.")
         return d.finish(words("Net exports of ", d.place()), d.story([], letters, "The interest rate abroad rises: move R_w to 7. When are net exports back at their old level?", [], first), d.sliders(letters), d.equation("NX"))
 
 

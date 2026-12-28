@@ -1,5 +1,15 @@
 # Changes
 
+## 0.3.1
+
+Better sentences: all notebooks and all texts of the graphs were read once more against the book.
+
+- A reason now fits the direction and the place of each change. For example, a fall of research productivity has its own words, a household that cannot borrow no longer "spreads" its income, and a line that falls and then rises is not called steeper.
+- When one parameter does nothing, the graph says why, for example the interest rate abroad with `b_nx=0`.
+- `.change(pi_start=...)` works, as the graphs say.
+- `pm.open_economy().change(...).plot("is curve")` shows the curve before and after the change.
+- Several hidden answers in the notebooks are more exact.
+
 ## 0.3.0
 
 The last graphs of the plan.

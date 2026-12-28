@@ -79,12 +79,23 @@ class Trade(Book):
         "L_s": ("The South has more workers", "The South has fewer workers", "The South makes apples, so the supply of apples in the world changes, and with it the price of a computer in apples."),
     }  # fmt: skip
 
+    def _later(self, d: Drawing, i: str) -> object:
+        """Why the price moves. When one country makes both goods, the world price is its own price before trade."""
+        at = {k: calc("-", 1e-6, calc("size", calc("-", d.now("p"), d.now(f"p_{k}")))) for k in "ns"}
+        found = self.WHY[i][2]
+        for k, name in (("s", "South"), ("n", "North")):
+            own = i in (f"x_{k}", f"z_{k}")
+            told = f"The {name} makes both goods here, so the world price is its own price before trade" + (", and this price changes." if own else ".")
+            found = if_positive(at[k], told, found)
+        return found
+
     def _specialized(self, d: Drawing) -> dict:
         low, high = calc("-", d.now("p"), d.now("p_n")), calc("-", d.now("p_s"), d.now("p"))
-        return if_positive(
+        same = calc("-", 1e-9, calc("size", calc("-", d.now("p_s"), d.now("p_n"))))
+        return if_positive(same, words("A computer costs ", d.now("p"), " apples in both countries, also without trade. Nobody has a comparative advantage, so nobody gains from trade."), if_positive(
             calc("least", low, high), words("The price of ", d.now("p"), " apples is between the prices before trade, ", d.now("p_n"), " and ", d.now("p_s"), ". So each country makes only one good: the North makes computers, and the South makes apples."),
             if_positive(low, words("The price of ", d.now("p"), " apples is the price of the South before trade. The North is too small to make all computers, so the South makes both goods and gains nothing from trade."), words("The price of ", d.now("p"), " apples is the price of the North before trade. The South is too small to make all apples, so the North makes both goods and gains nothing from trade.")),
-        )  # fmt: skip
+        ))  # fmt: skip
 
     def _draw_consumption(self) -> Graph:
         """What one person can consume with and without trade, in the North and in the South."""
@@ -115,10 +126,10 @@ class Trade(Book):
         first = words(self._specialized(d), " Trade is worth ", tenth(d.now("gain_n")), " percent more of both goods in the North, and ", tenth(d.now("gain_s")), " percent more in the South.")
         s = Steps(d, ())
         p0, p1 = d.start("p"), d.now("p")
-        s.start("Start: free trade", words("A computer costs ", hundredth(p0), " apples. Each country consumes more than it can make alone."))
+        s.start("Start: free trade", words("A computer costs ", hundredth(p0), " apples. ", if_positive(calc("-", calc("least", d.start("gain_n"), d.start("gain_s")), 1e-6), "Each country consumes more than it can make alone.", "A country gains from trade only when this price is different from its own price before trade.")))
         for i in letters:
             s.round([i])
-            up, down, later = self.WHY[i]
+            up, down, later = *self.WHY[i][:2], self._later(d, i)
             why = words(moves(d, i, words(up, ": ", change(d, i), ". "), words(down, ": ", change(d, i), ". ")))
             s.step("plain", "The price", words(why, later, " ", goes("The price of a computer", hundredth(p0), hundredth(p1), " apples"), "."), again=AGAIN)
             for k, name, panel in SIDES:
@@ -139,7 +150,7 @@ class Trade(Book):
         for i, text in (("p_n", "price of the North before trade"), ("p_s", "price of the South before trade")):
             d.line([0, right], [d.now(i)] * 2, GAP, text + ": %{y:.3~g} apples", width=1.4, dash="dot")
             d.note(right, d.now(i), text, GAP, xanchor="right", yanchor="top" if i == "p_n" else "bottom", yshift=-2 if i == "p_n" else 2)
-        return d.curve("L_s", "p", ends=(0, right), height=[0, level(1.25 * d.number("p_s"), calc("*", d.now("p_s"), 1.25))], title="The price of a computer with free trade", still="When is the South so large that it gains nothing from trade?", reasons=self.WHY)
+        return d.curve("L_s", "p", ends=(0, right), height=[0, level(1.25 * d.number("p_s"), calc("*", d.now("p_s"), 1.25))], title="The price of a computer with free trade", still="When is the South so large that it gains nothing from trade?", reasons={i: (*w[:2], self._later(d, i)) for i, w in self.WHY.items()})
 
     def _draw_gains(self) -> Graph:
         """The gains from trade of both countries for every size of the South."""

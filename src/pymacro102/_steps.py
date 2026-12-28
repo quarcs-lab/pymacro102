@@ -171,7 +171,7 @@ def because(d, letter: str, up: str = "", down: str = "", *more: str) -> tuple[o
     People invest a larger share of output: s goes from 0.4 to 0.6.
     """
     first = moves(d, letter, words(up, ": ", change(d, letter), ". "), words(down, ": ", change(d, letter), ". ")) if up else words("Now ", change(d, letter), ". ")  # fmt: skip
-    return first, moves(d, letter, " " + more[0], " " + more[-1]) if more else ""
+    return first, moves(d, letter, *(" " + i if isinstance(i, str) else words(" ", i) for i in (more[0], more[-1]))) if more else ""
 
 
 def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape: str, straight: bool, reasons: dict, flip: bool = False) -> None:  # fmt: skip
@@ -222,6 +222,8 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
         turned = if_positive(turned, 1, -1)
         climb = [calc("-", f(y, at={x: high}), f(y, at={x: near})) for f in (d.now, d.start)]
         steeper = if_positive(calc("-", dust, size(climb[0])), "is upright now" if flip else "is flat now", if_positive(calc("-", size(climb[0]), size(climb[1])), *(("becomes flatter", "becomes steeper") if flip else ("becomes steeper", "becomes flatter"))))  # fmt: skip
+        other = calc("-", calc("*", calc("*", *climb), -1), TINY)  # it fell, and now it rises
+        steeper = if_positive(other, if_positive(climb[0], "now rises, although it fell before", "now falls, although it rose before"), steeper)
         way = if_positive(lift, *(("to the right", "to the left") if flip else ("up", "down")))
         higher = if_positive(lift, "higher", "lower")
         end = words(f" At {x} = ", d.now(x), ", ", goes(what, d.start(y), d.now(y), unit), ".", last)

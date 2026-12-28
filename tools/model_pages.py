@@ -279,7 +279,7 @@ Faster money growth brings more revenue, but the revenue has a **ceiling**: it s
     [
         ("Seigniorage and the deficit", "The curve shows the revenue for every rate of money growth. The deficit is 3 percent of GDP.", "pm.seigniorage().plot()"),
         ("A larger deficit", "The deficit rises from 3 to 5 percent of GDP. The economy moves along the curve, and the curve becomes flatter and flatter.", "pm.seigniorage().change(sigma=5).plot(steps=True)"),
-        ("People hold less currency", "In a high inflation, people spend their money faster. The curve shifts down, and the same deficit needs more inflation.", "pm.seigniorage().change(V=16).plot(steps=True)"),
+        ("People hold less currency", "When inflation is high, people spend their money faster. The curve shifts down, and the same deficit needs more inflation.", "pm.seigniorage().change(V=16).plot(steps=True)"),
         ("Inflation for every deficit", "Each additional percent of GDP costs more inflation than the one before.", 'pm.seigniorage().change(sigma=5).plot("inflation")'),
     ],
 )

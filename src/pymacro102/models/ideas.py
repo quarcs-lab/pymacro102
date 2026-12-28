@@ -6,7 +6,7 @@ from pymacro102._draw import Drawing
 from pymacro102._live import Graph, calc, if_positive, level, words
 from pymacro102._look import GAP
 from pymacro102._say import hundredth, percent
-from pymacro102._steps import instead
+from pymacro102._steps import instead, moves
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import path_steps
 
@@ -22,7 +22,12 @@ CAUSES = {
     "N": ("The population is larger in year 0", "The population is smaller in year 0"),
 }  # fmt: skip
 LEVEL = "This is a level effect: growth changes only during the transition, and in the long run it returns to the same rate. "
-GROWTH = "This is a growth effect: the slope of the balanced growth path is different, so the two paths move further apart every year. "
+GROWTH = "This is a growth effect: the slope of the balanced growth path is different, so in the long run the two paths move further and further apart. "
+
+POPULATION = (
+    "This is the level of the path in year 0. The path is also steeper, so it is higher than the old one after some decades.",
+    "This is the level of the path in year 0. The path is also flatter, so it is lower than the old one after some decades.",
+)
 
 
 def _fewer(graph: Graph) -> Graph:
@@ -52,10 +57,10 @@ class Growing(Book):
         rate = words(hundredth(percent(d.now(self.exact))), " percent a year")
         near = calc("-", calc("size", calc("-", calc("/", calc("last", bgp), d.now("y", year=n)), 1)), 0.02)
         ends = if_positive(near, words("After ", n, " years, the economy is still on its way to the balanced growth path. "), "")
-        path_steps(d, "y", n, "output per person", [(i, *CAUSES[i], words(what.get(i, LEVEL), "On the balanced growth path, output per person grows by ", rate, ". ", ends)) for i in letters],
+        path_steps(d, "y", n, "output per person", [(i, *CAUSES[i], words(moves(d, i, *what[i]) if isinstance(what.get(i), tuple) else what.get(i, LEVEL), "On the balanced growth path, output per person grows by ", rate, ". ", ends)) for i in letters],
                    begin=words("On the balanced growth path, it grows by ", rate, "."))  # fmt: skip
         first = calc("-", calc("/", d.now("y", year=1), d.now("y")), 1)
-        said = words("In year 1, output per person grows by ", hundredth(percent(first)), " percent. On the balanced growth path, it grows by ", rate, ".")
+        said = words("From year 0 to year 1, output per person grows by ", hundredth(percent(first)), " percent. On the balanced growth path, it grows by ", rate, ".")
         tell = [instead(f"output per person after {n} years", d.start("y", year=n), d.now("y", year=n))]
         made = d.path("y", n, ratio="on", still=still, first=said, tell=tell, title=words("Output per person in ", d.place()), also=[calc("last", bgp)], label="Output per person, y (ratio scale)", more=tuple(letters))
         made._picture.story["outcomes"] = []
@@ -67,8 +72,8 @@ class Growing(Book):
         """The growth rate of output per person, year by year."""
         d = Drawing(self)
         rest, was = percent(d.now(self.exact)), percent(d.start(self.exact))
-        path_steps(d, "100 g_y", self.years, "the growth rate of output per person", [(i, *CAUSES[i], what.get(i, "Growth returns to the same rate in the long run. A change of the growth rate that ends is a level effect.")) for i in letters], rest, was, " percent", goal="the rate of balanced growth")  # fmt: skip
-        first = words("Output per person grows by ", hundredth(d.now("100 g_y")), " percent in year 0, and by ", hundredth(rest), " percent on the balanced growth path.")
+        path_steps(d, "100 g_y", self.years, "the growth rate of output per person", [(i, *CAUSES[i], what.get(i, "Growth returns to the same rate in the long run. When growth changes only for some years, only the level of the path is different in the end: this is a level effect.")) for i in letters], rest, was, " percent", goal="the rate of balanced growth")  # fmt: skip
+        first = words("From year 0 to year 1, output per person grows by ", hundredth(d.now("100 g_y")), " percent. It grows by ", hundredth(rest), " percent on the balanced growth path.")
         made = d.path("100 g_y", self.years, rest=rest, first=first, label="Growth of output per person (percent)", title=words("The growth rate of output per person in ", d.place()), still="Raise z, and then raise n. Which change raises growth for some years, and which one forever?", tell=[instead(f"the growth rate after {self.years} years", hundredth(d.start("100 g_y", year=self.years)), hundredth(d.now("100 g_y", year=self.years)), " percent")])  # fmt: skip
         made._picture.story["outcomes"] = []
         for note in made._picture.layout["annotations"]:
@@ -133,11 +138,11 @@ class Romer(Growing):
     def _draw_path(self) -> Graph:
         """Output per person over the years: Figures 6.2 to 6.4."""
         return self._paths(["z", "l", "γ", "n", "N", "A"], {
-            "l": "At first, output per person is lower, because fewer people produce it. More researchers then find more ideas, year after year. " + LEVEL,
-            "z": "New ideas arrive faster, and growth is high at first. Then it slows down, because the stock of ideas is larger. " + LEVEL,
+            "l": ("At first, output per person is lower, because fewer people produce it. More researchers then find more ideas, year after year. " + LEVEL, "At first, output per person is higher, because more people produce it. Fewer researchers then find fewer ideas, year after year. " + LEVEL),
+            "z": ("New ideas arrive faster, and growth is high at first. Then it slows down, because the stock of ideas is larger. " + LEVEL, "New ideas arrive more slowly, and growth is low at first. Then it recovers, because each new idea is added to a smaller stock of ideas. " + LEVEL),
             "n": GROWTH, "γ": GROWTH,
             "A": "The stock of ideas in year 0 does not change the balanced growth path, so both paths come together. ",
-            "N": "More people mean more researchers and more ideas. " + LEVEL,
+            "N": ("More people mean more researchers and more ideas. " + LEVEL, "Fewer people mean fewer researchers and fewer ideas. " + LEVEL),
         }, "Move z, and then n. Which one changes the level of the path, and which one changes its slope?")  # fmt: skip
 
     def _draw_growth(self) -> Graph:
@@ -156,7 +161,8 @@ class Romer(Growing):
         return d.curve("l", "y*", ends=(0.001, 0.999), title=words("The research share and the level of output in ", d.place()),
             height=[0, level(1.25 * d.value_of(d.start("y*", at={"l": d.start("γ / (1 + γ)")})), calc("*", top, 1.1))],
             still="More researchers mean more ideas, but fewer people who produce output. Which research share gives the highest path?",
-            reasons={"l": (*CAUSES["l"], "Two effects work against each other: more ideas, and fewer people who produce output."), **{i: (*CAUSES[i], "") for i in ("z", "γ", "n", "N")}},
+            reasons={"l": (*CAUSES["l"], "Two effects work against each other: more ideas, and fewer people who produce output."), **{i: (*CAUSES[i], "") for i in ("z", "γ", "N")}, "n": (*CAUSES["n"], *POPULATION)},
+            notes=[{"moved": ["n"], "text": moves(d, "n", *POPULATION)}],
         )  # fmt: skip
 
 
@@ -238,7 +244,7 @@ class SolowRomer(Growing):
         letters = ["s", "z", "l", "d", "γ", "n", "N", "A", "K"]
         rest, was = d.now("KY*"), d.start("KY*")
         lasting = "The capital-output ratio converges to s / (g_Y* + d)."
-        path_steps(d, "KY", self.years, "the capital-output ratio", [(i, *CAUSES[i], lasting if i in "sdnγ" else "The capital-output ratio returns to the same value: ideas change capital and output in the same proportion in the long run.") for i in letters], rest, was, goal="its value on the balanced growth path")  # fmt: skip
+        path_steps(d, "KY", self.years, "the capital-output ratio", [(i, *CAUSES[i], lasting if i in "sdnγ" else ("The capital-output ratio returns to the same value: the capital of year 0 is not part of it." if i == "K" else "The capital-output ratio returns to the same value: ideas change capital and output in the same proportion in the long run.")) for i in letters], rest, was, goal="its value on the balanced growth path")  # fmt: skip
         made = d.path("KY", self.years, rest=rest, title=words("The capital-output ratio of ", d.place()), first=words("Capital is worth ", hundredth(d.now("KY")), " years of output in year 0, and ", hundredth(rest), " on the balanced growth path."), still="Raise s, and then raise z. Which one changes the capital-output ratio forever?", label="Capital-output ratio, K/Y", tell=[instead(f"the capital-output ratio after {self.years} years", hundredth(d.start("KY", year=self.years)), hundredth(d.now("KY", year=self.years)))])  # fmt: skip
         made._picture.story["outcomes"] = []
         for note in made._picture.layout["annotations"]:

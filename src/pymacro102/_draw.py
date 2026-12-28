@@ -663,11 +663,11 @@ class Drawing:
         direct = [i for i in self.needs(y, this_year=True) if i != x]
         moved = self.moved_at(x, y, low, high, height)
         time = self.model.time
-        way, there = f"takes many {time}s, and it is not on this {shape}.", f"The point moves along the {shape}"
+        way, there = f"How the economy gets from one to the other is not on this {shape}.", f"The point moves along the {shape}"
         alone = f"{there}." if x in self.needs(y, this_year=True) else f"{there}. A change of {x} works only through the next {time}s."
         if rests:
             there = f"This is another place on the same {shape}"
-            alone = f"{there}. The way to it {way}"
+            alone = f"{there}. How the economy gets there is not on this {shape}."
         if x not in self.needs(y):
             there = alone = f"{x} does not change {y}, so the {shape} is flat."
         about = [
@@ -702,7 +702,7 @@ class Drawing:
             why = (reasons or {}) if self.model._as_taught() else {}
             if rests:
                 two = "two steady states" if "steady state" in self.meaning.get(y, "") else "the long run before and after"
-                why = {"compare": f"This compares {two}. The way from one to the other {way}"} | why
+                why = {"compare": f"This compares {two}. {way}"} | why
             of_a_curve(self, x, y, low, high, height, shape, self._straight(x, y), why, flip)
         letters = [i for i in self.now_numbers if i == x or i in letters]
         return self.finish(
@@ -734,6 +734,8 @@ class Drawing:
         steeper = calc("-", calc("size", climb[0]), calc("size", climb[1]))
         names = ("flatter", "steeper") if flip else ("steeper", "flatter")
         turns = words(f"The whole {shape} turns and becomes ", if_positive(steeper, *names), ".")
+        other = calc("-", calc("*", calc("*", *climb), -1), tiny_move(0))  # it fell, and now it rises
+        turns = if_positive(other, words(f"The whole {shape} turns: ", if_positive(climb[0], "before, it fell, and now it rises.", "before, it rose, and now it falls.")), turns)
         return if_positive(moved, if_positive(tilt, turns, words(f"The whole {shape} shifts, and its slope stays ", almost, "the same.")), stays)
 
     def _straight(self, x: str, y: str) -> bool:
@@ -1236,10 +1238,12 @@ class Pair:
         turned, more = self.turned, calc("-", calc("size", climb[0]), calc("size", climb[1]))
         names = ("becomes flatter", "becomes steeper") if turned else ("becomes steeper", "becomes flatter")
         flat = calc("-", dust, calc("size", climb[0]))
+        other = calc("-", calc("*", calc("*", *climb), -1), calc("*", dust, dust))  # it fell, and now it rises
+        more_words = if_positive(other, if_positive(climb[0], "now rises, although it fell before", "now falls, although it rose before"), if_positive(more, *names))
         return {
             "jump": jump, "shifts": calc("-", calc("size", jump), dust), "turns": calc("-", calc("size", tilt), dust),
             "goes": if_positive(jump, "to the right" if turned else "up", "to the left" if turned else "down"),
-            "tilts": if_positive(flat, "is upright now" if turned else "is flat now", if_positive(more, *names)),
+            "tilts": if_positive(flat, "is upright now" if turned else "is flat now", more_words),
             "moves": calc("-", calc("most", *(calc("size", self.gap(i)) for i in self.ends)), dust),
         }  # fmt: skip
 

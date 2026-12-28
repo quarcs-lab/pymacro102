@@ -96,6 +96,13 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
             more=words("With the changes so far, the new equilibrium would be ", there, " ", other),
         )  # fmt: skip
 
+    abroad = (", and output falls.", ", and output rises.")
+    quiet = -1  # positive when the interest rate abroad changed, and net exports do not react to it
+    if "R_w" in d.model.shifting:
+        trades = calc("-", d.now("b_nx"), 1e-9)
+        abroad = [if_positive(trades, b, a) for a, b in zip(abroad, (", the currency becomes stronger, and net exports fall. Output falls.", ", the currency becomes weaker, and net exports rise. Output rises."), strict=True)]
+        quiet = both(differ(d.now("R_w"), d.start("R_w")), neither(trades))
+
     def supply_round(letters: list[str], kind: str, told: object, none: object, did: dict) -> None:
         """Supply moves, and the economy moves along the AD curve."""
         s.round(letters)
@@ -118,7 +125,7 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
         along = if_positive(
             calc("-", answers, 1e-9),
             words(
-                if_positive(up, "Inflation rises. The central bank answers with a higher interest rate, so firms invest less, and output falls.", "Inflation falls. The central bank answers with a lower interest rate, so firms invest more, and output rises."),
+                if_positive(up, words("Inflation rises. The central bank answers with a higher interest rate, so firms invest less", abroad[0]), words("Inflation falls. The central bank answers with a lower interest rate, so firms invest more", abroad[1])),
                 if_positive(calc("-", d.now("ν"), 1e-9), words(if_positive(up, " Lower output also slows inflation down", " Higher output also pushes inflation up"), ", so inflation is ", p1, " percent, and not ", asks, "."), ""),
             ),
             words(if_positive(up, "Inflation rises. ", "Inflation falls. "), if_positive(calc("-", 1e-9, d.now("m")), "This central bank does not react (m = 0), ", "The central bank answers, but spending does not react to the interest rate (b = 0), "), same),
@@ -202,11 +209,11 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
     # a new target does nothing when nobody answers to inflation, and then only a moves the line
     idle = moves(d, "a", *[if_positive(calc("-", 1e-9, d.now("m")), "But it does not react to inflation (m = 0), so the new target changes nothing here. ", "But spending does not react to the interest rate (b = 0), so the new target changes nothing here. ")] * 2)
     demand_round(["a", "f", "π_bar", *d.model.shifting], "shift", words(
-        *(moves(d, i, words(up, ": ", change(d, i), ". "), words(down, ": ", change(d, i), ". ")) for i, (up, down) in d.model.shifting.items()),
+        *(moves(d, i, words(if_positive(quiet, "The interest rate abroad is higher", up), ": ", change(d, i), ". "), words(if_positive(quiet, "The interest rate abroad is lower", down), ": ", change(d, i), ". ")) for i, (up, down) in d.model.shifting.items()),
         moves(d, "f", words("Banks are afraid of losses and add a larger risk premium to every loan: ", change(d, "f"), ". "), words("Banks are less afraid and add a smaller risk premium: ", change(d, "f"), ". ")),
         moves(d, "a", *(words(i, ": ", change(d, "a"), ". ") for i in wants_of(d.model))),
         moves(d, "π_bar", words("The central bank accepts a higher inflation: ", change(d, "π_bar"), ". ", if_positive(answers, "At every inflation, the interest rate is lower than before, so firms invest more. ", idle)), words("The central bank wants a lower inflation: ", change(d, "π_bar"), ". ", if_positive(answers, "At every inflation, the interest rate is higher than before, so firms invest less. ", idle))),
-    ), one_or_more(d, ["a", "f", "π_bar", *d.model.shifting], deaf, cancel), demand)  # fmt: skip
+    ), one_or_more(d, ["a", "f", "π_bar", *d.model.shifting], if_positive(quiet, "But net exports do not react to interest rates (b_nx = 0)", deaf), cancel), demand)  # fmt: skip
 
     s.round([], whole=True)
     _next_years(s, d, buys, sells, wide, tall, answers, goes_on, years)

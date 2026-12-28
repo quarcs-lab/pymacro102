@@ -188,7 +188,10 @@ def cross_steps(d, x, y, lines, pairs, box, names, unit, start="", end=None, pan
             goes_ = did["goes"]
             if line.way == "side" and not line.turned:
                 goes_ = if_positive(did["jump"], *(("to the right", "to the left") if line.falls else ("to the left", "to the right")))
-            off = f"{d.model.arguments.get(letter, letter)} is not on the axes, so the whole {line.word} "
+            own = d.model.arguments.get(letter, letter)
+            off = f"{own} is not on the axes, so the whole {line.word} "
+            if line.of == letter:  # the letter is the place of the whole line
+                off = f"The supply is fixed at {own}, so the whole {line.word} " if line.turned else f"The height of this line is {own}, so the whole {line.word} "
             keeps = f" The {other.word} stays."
             s.step("shift", f"Shift of the {line.word}", words(reason, off, "shifts ", goes_, ".", keeps), did["moves"] if not line.straight else both(did["shifts"], neither(did["turns"])), again=AGAIN, **HELD)  # fmt: skip
             if line.straight:
@@ -208,7 +211,7 @@ def cross_steps(d, x, y, lines, pairs, box, names, unit, start="", end=None, pan
             far = calc("-", y1, y0) if other.by == "y" else calc("-", x1, x0)
             s.step("along", f"Movement along the {other.word}", if_positive(far, *other.along), moved, **HELD)
             s.step("end", "New equilibrium", arrives, moved)
-            s.step("plain", "The equilibrium stays", words(reason, f"But the {line.word} still goes through the old equilibrium, so nothing else changes."), neither(moved), again=AGAIN)  # fmt: skip
+            s.step("plain", "The equilibrium stays", words(reason, f"But the {line.word} still goes through the old equilibrium, so nothing else changes."), neither(moved), again=if_positive(did["moves"], "", AGAIN))  # fmt: skip
     if len(letters) > 1:
         together(s, d, letters, whole or words(goes(names[0], x0, x1, unit[0]), ", and ", goes(names[1], y0, y1, unit[1])))
     s.finish()

@@ -115,7 +115,7 @@ The supply of capital and the supply of labor are fixed, so they are vertical li
          "The supply of capital shifts to the right, and demand stays. The rental price falls from ⟦pm.production()['r*']⟧ to ⟦pm.production(K=2)['r*']⟧."),
         ("", """**Predict:** the same change in the market for labor. Does the wage rise or fall? Does the supply of labor shift?""",
          'pm.production().change(K=2).plot("labor market", steps=True)',
-         "Labor demand shifts up, because each worker now has more capital. The wage rises from ⟦pm.production()['w*']⟧ to ⟦pm.production(K=2)['w*']⟧. Labor supply does not move."),
+         "Labor demand shifts up and to the right, because each worker now has more capital. The wage rises from ⟦pm.production()['w*']⟧ to ⟦pm.production(K=2)['w*']⟧. Labor supply does not move."),
         ("Who gets the output?", """The payments to labor and capital add up to all output. In the next graph, move **K**, **L**, and **A**.
 
 **Predict:** which of these sliders changes the share of labor in GDP?""",
@@ -129,7 +129,7 @@ The supply of capital and the supply of labor are fixed, so they are vertical li
     ],
     ("The model is three lines of Python:", "A, K, L = 1, 8, 64\nY = A * K ** (1 / 3) * L ** (2 / 3)\nprint(\"Output:\", round(Y, 2))\nprint(\"Rental price of capital:\", round(Y / 3 / K, 3))\nprint(\"Wage:\", round(2 * Y / 3 / L, 3))"),
     [
-        ("**Twice of everything.** Double both K and L with `pm.production(K=8, L=64).change(K=16, L=128).plot()`. What happens to output, and what happens to the wage?", "Output doubles, and the wage stays the same. These are constant returns to scale."),
+        ("**Twice as much of everything.** Double both K and L with `pm.production(K=8, L=64).change(K=16, L=128).table()`. What happens to output, and what happens to the wage?", "Output doubles, and the wage stays the same. These are constant returns to scale."),
         ("**An epidemic.** One third of the workers die, and the capital stays. Use `pm.production().change(L=2/3).plot(\"labor market\")`. Does the wage of the others rise or fall?", "It rises, because each worker now has more capital. Total output falls."),
         ("**Another share of capital.** Set `alpha=0.5` with `pm.production(alpha=0.5, A=4, K=8).table()`. How much richer is Mainland now?", "Output per person is ⟦pm.production(alpha=0.5, A=4, K=8)['y*'] : 1⟧, so it is richer than with an exponent of 1/3. With a larger exponent, capital explains more of the difference."),
     ],
@@ -152,7 +152,7 @@ The stock of ideas $A_t$ has no depreciation. In the code, $\bar{\ell}$ is `l`, 
 
 **Predict:** the scale of the graph is a ratio scale. Does the path of output per person become flat, as in the Solow model?""",
          'mine = pm.learn.romer("""\n    z = 1, l = 0.1, gamma = 0.6, n = 0.05\n    N0 = 1, A0 = 2\n    y = (1 - l) A^gamma      # output per person\n    ΔA = z l N               # new ideas\n    ΔN = n N                 # new people\n""")\nmine.plot()',
-         "No. It is a straight line on a ratio scale, so growth never ends. This is a **balanced growth path**: the growth rate of output per person is constant, ⟦100 * pm.romer()['g_y*']⟧ percent a year."),
+         "No. It is a straight line on a ratio scale, so growth never ends. This is a **balanced growth path**: the growth rate of output per person is constant, about ⟦100 * pm.romer()['g_y*']⟧ percent a year."),
         ("A rise in research productivity", r"""Researchers become better: each of them finds eight times as many ideas, so $\bar{z}$ rises from 1 to 8.
 
 **Predict:** does output per person jump in year 0? Is growth higher forever, or only for some time?""",
@@ -169,7 +169,7 @@ $$g_y^* = \gamma\,\bar{n}$$
 
 **Predict:** population growth falls from 5 to 3 percent a year. What happens to the growth of output per person?""",
          'pm.romer().change(n=0.03).plot("growth")',
-         "It falls from ⟦100 * pm.romer()['g_y*']⟧ to ⟦100 * pm.romer(n=0.03)['g_y*']⟧ percent a year, and it stays there. To keep growth constant, the number of researchers has to keep growing."),
+         "It falls slowly, year after year, from about ⟦100 * pm.romer()['g_y*']⟧ to about ⟦100 * pm.romer(n=0.03)['g_y*']⟧ percent, and in the long run it stays there. To keep growth constant, the number of researchers has to keep growing."),
         ("Capital and ideas together", r"""The last model has both engines. Investment adds capital, as in the Solow model, and research adds ideas.
 
 **Predict:** the investment rate rises from 5 to 15 percent. Does the growth rate rise forever?""",
@@ -184,7 +184,7 @@ $$g_y^* = \gamma\,\bar{n}$$
     ("The heart of the program is a loop. Each year, it adds the new ideas and the new people:", "z, l, gamma, n = 1, 0.1, 0.6, 0.05\nA, N = 2, 1\n\nfor year in range(100):\n    A, N = A + z * l * N, N * (1 + n)\n\nprint(\"Output per person after 100 years:\", round((1 - l) * A**gamma, 1))\nprint(\"With the library:\", round(mine.simulate(years=100).data[\"y\"].iloc[-1], 1))"),
     [
         ("**The best research share.** Which research share gives the highest balanced growth path? Use `pm.romer().plot(\"research share\")`.", "The share γ / (1 + γ), which is ⟦0.6 / 1.6 : 3⟧ with γ = 0.6. With more researchers, too few people produce output."),
-        ("**No more population growth.** What happens to growth when the population grows by only 1 percent a year? Predict first, and use `pm.romer().change(n=0.01).plot(\"growth\")`.", "Growth of output per person falls to about 0.6 percent a year. The stock of ideas still grows, but more and more slowly in percent."),
+        ("**Slower population growth.** What happens to growth when the population grows by only 1 percent a year? Predict first, and use `pm.romer().change(n=0.01).plot(\"growth\")`.", "Growth of output per person falls slowly, and in the long run it is about 0.6 percent a year. The stock of ideas still grows, but more and more slowly in percent."),
         ("**A war.** Half of the capital is gone. Compare `pm.solow_romer()` with an economy that has half of its capital. Is the loss permanent?", "No. The economy grows faster for some decades, and it returns to the same balanced growth path. This is the principle of transition dynamics."),
     ],
 ))
@@ -239,7 +239,7 @@ $$\Delta u_{t+1} = \bar{s}\,(1 - u_t) - \bar{f}\,u_t$$
     [
         ("**A very high tax.** For which tax rate is employment only half of 45? Use `pm.labor_market().plot(\"tax\")`, and move the point.", "For a tax rate of about 58 percent."),
         ("**A higher labor supply.** More people want to work at every wage, so `a_s` falls from 10 to 0. Trace the change with `pm.labor_market().change(a_s=0).plot(steps=True)`.", "Labor supply shifts down and to the right. Employment rises to ⟦pm.labor_market(a_s=0)['L*']⟧, and the wage falls to ⟦pm.labor_market(a_s=0)['w*']⟧."),
-        ("**Two countries.** In Europe, people lose their job less often, and they need more time to find a new one. Compare s = 0.01 and f = 0.1 with s = 0.02 and f = 0.3.", "The natural rates are ⟦100 * pm.bathtub(f=0.1)['u*'] : 1⟧ and ⟦100 * pm.bathtub(s=0.02, f=0.3)['u*'] : 1⟧ percent. A country can have low flows and still have more unemployment."),
+        ("**Two countries.** In Europe, people lose their job less often, and they need more time to find a new one. Compare s = 0.01 and f = 0.1 with s = 0.02 and f = 0.3.", "The natural rates are ⟦100 * pm.bathtub(f=0.1)['u*'] : 1⟧ and ⟦100 * pm.bathtub(s=0.02, f=0.3)['u*']⟧ percent. A country can have low flows and still have more unemployment."),
     ],
 ))
 
@@ -272,7 +272,7 @@ $$\pi^* = \bar{g}_M - \bar{g}_Y$$
          "A rate of 3 percent. The money supply then grows as fast as the goods. With a money growth of 5 percent, inflation is ⟦pm.quantity_theory()['π*']⟧ percent."),
         ("", """**Predict:** the central bank lets the money supply grow by 10 percent a year, and not by 5 percent. How does the path of the price level change? Is there a jump in year 0?""",
          'pm.quantity_theory().change(g_M=10).plot("price level", steps=True)',
-         "Inflation rises from 2 to ⟦pm.quantity_theory(g_M=10)['π*']⟧ percent a year. Nothing jumps in year 0. The two paths move apart, and the distance grows every year."),
+         "Inflation rises from 2 to ⟦pm.quantity_theory(g_M=10)['π*']⟧ percent a year. The price level does not jump in year 0. The two paths move apart, and the distance grows every year."),
         ("Paying for a deficit with new money", r"""A government cannot raise taxes, and nobody gives it a loan. So its central bank prints money for a deficit of $\sigma$ percent of GDP. The revenue from new money is called **seigniorage**. As a share of GDP it is
 
 $$\frac{\Delta M_t}{P_t Y_t} = \frac{\bar{g}_M}{(1+\bar{g}_M)\,\bar{V}}$$
@@ -323,7 +323,7 @@ $$u_t - \bar{u} = -\frac{1}{2}\,\tilde{Y}_t$$
 
 **Predict:** the natural rate $\bar{u}$ is 5 percent, and output is 2 percent below potential. What is the unemployment rate?""",
          'mine = pm.learn.okun_law("""\n    Y_tilde = -2                 # short-run output (percent)\n    u_bar = 5                    # natural rate of unemployment\n    u = u_bar - 1/2 × Y_tilde    # unemployment rate\n""")\nmine.plot()',
-         "It is ⟦pm.okun_law(Y_tilde=-2)['u']⟧ percent. Each percent of lost output costs half a point of unemployment. Firms keep some workers in a recession, so unemployment moves by less than output."),
+         "It is ⟦pm.okun_law(Y_tilde=-2)['u']⟧ percent. Each percent of lost output adds half a point to unemployment. Firms keep some workers in a recession, so unemployment moves by less than output."),
         ("", """**Predict:** the economy goes from this recession into a boom, with output 2 percent above potential. Is unemployment zero?""",
          "pm.okun_law(Y_tilde=-2).change(Y_tilde=2).plot(steps=True)",
          "No. It is ⟦pm.okun_law(Y_tilde=2)['u']⟧ percent, one point below the natural rate. Even in a boom, people change jobs, and some of them are between two jobs."),
@@ -356,7 +356,7 @@ In the code, `past pi` is the inflation of last year.
     ("The inflation of each year is the one of last year, plus the effect of the boom:", "pi, nu, output = 2, 0.5, 2\n\nfor year in range(1, 6):\n    pi = pi + nu * output\n    print(\"Year\", year, \" inflation:\", pi, \"percent\")"),
     [
         ("**The cost of lower inflation.** Inflation is 6 percent, and a government wants 2 percent. Output is 2 percent below potential each year. How many years does it take? Use `pm.phillips_curve(pi_start=6, Y_tilde=-2).plot(\"path\")`, and move **years**.", "Four years, because inflation falls by one point each year. The economy loses 8 percent of one year of output."),
-        ("**Unemployment and inflation.** Combine the two laws. In which direction does inflation move when unemployment is below its natural rate?", "It rises. Unemployment below the natural rate means that output is above potential. This is the older form of the Phillips curve."),
+        ("**Unemployment and inflation.** Combine the two laws. In which direction does inflation move when unemployment is below its natural rate?", "It rises. Unemployment below the natural rate means that output is above potential. This is the Phillips curve with unemployment on the horizontal axis."),
     ],
 ))
 
@@ -445,7 +445,7 @@ An oil shock raises $\bar{o}$ by 2 points for one year.
     ],
     ("The whole chain fits in a small loop. The central bank holds the real rate at 6 percent for five years:", "pi, R, b, r_bar, nu = 10, 6, 2, 5, 0.5\n\nfor year in range(1, 6):\n    output = -b * (R - r_bar)        # the IS curve\n    pi = pi + nu * output            # the Phillips curve\n    print(\"Year\", year, \" output:\", output, \" inflation:\", pi, \" nominal rate:\", R + pi)"),
     [
-        ("**Behind the curve.** Inflation rises to 4 percent, and the central bank leaves its nominal rate at 7 percent. Is policy tighter or looser now? Use `pm.is_mp().change(pi=4).plot(steps=True)`.", "It is looser. The real rate falls to ⟦pm.is_mp(pi=4)['R']⟧ percent, and output rises to ⟦pm.is_mp(pi=4)['Y_tilde']⟧ percent, which adds more inflation. A central bank has to raise its nominal rate by more than inflation."),
+        ("**Behind the curve.** Inflation rises to 4 percent, and the central bank leaves its nominal rate at 7 percent. Is policy tighter or looser now? Use `pm.is_mp().change(pi=4).plot(steps=True)`.", "It is looser. The real rate falls to ⟦pm.is_mp(pi=4)['R']⟧ percent, and output rises to ⟦pm.is_mp(pi=4)['Y_tilde']⟧ percent, which adds more inflation. A central bank has to raise its nominal rate by more than the rise of inflation."),
         ("**Faster or slower?** The central bank can end the inflation in two years with an output of −5 percent, or in five years with −2 percent. Compare both paths. Is the total loss different?", "The total loss is the same, 10 percent, because each point of inflation costs 1/ν = 2 percent of output. The fast way has a deeper recession, and the slow way a longer one."),
     ],
 ))
@@ -521,7 +521,7 @@ The next graph starts with a housing crash: demand is 2 percent lower, and the c
 
 **Predict:** which curve does the premium move? What happens to output?""",
          "pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2).change(f=4).plot(steps=True)",
-         "The rate for firms rises to ⟦pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2, f=4)['R']⟧ percent, and the central bank did not do anything. Output falls to ⟦pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2, f=4)['Y_tilde']⟧ percent."),
+         "The MP curve. It shifts up by 4 points, because firms now pay the rate of the central bank plus the premium. The rate for firms rises to ⟦pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2, f=4)['R']⟧ percent, although the central bank did not do anything. The economy moves along the IS curve, and output falls to ⟦pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2, f=4)['Y_tilde']⟧ percent."),
         ("The zero lower bound", """The central bank wants to bring output back to zero.
 
 **Predict:** lower **i** in the graph above as far as it goes. Is this enough?""",
@@ -631,7 +631,7 @@ The second equation is the **Euler equation**.
          "pm.consumption(b_max=0).change(y_today=2).plot(steps=True)",
          "All of it: consumption today rises from ⟦pm.consumption(b_max=0)['c_today']⟧ to ⟦pm.consumption(b_max=0, y_today=2)['c_today']⟧. For this household, the marginal propensity to consume is one. So a payment to people who cannot borrow has a much larger effect on spending than a payment to people who can."),
     ],
-    ("The whole model is a few lines:", "y_today, y_future, f_today, R, beta = 1, 5, 0, 0.05, 1\nX = f_today + y_today + y_future / (1 + R)\nc_today = X / (1 + beta)\nc_future = (1 + R) * (f_today + y_today - c_today) + y_future\nprint(\"Today:\", round(c_today, 2), \" Future:\", round(c_future, 2))\nprint(\"Euler equation holds:\", round(c_future / c_today, 4) == round(beta * (1 + R), 4))"),
+    ("The whole model is a few lines:", "y_today, y_future, f_today, R, beta = 1, 5, 0, 0.05, 1\nX = f_today + y_today + y_future / (1 + R)\nc_today = X / (1 + beta)\nc_future = (1 + R) * (f_today + y_today - c_today) + y_future\nprint(\"Today:\", round(c_today, 3), \" Future:\", round(c_future, 3))\nprint(\"Euler equation holds:\", round(c_future / c_today, 4) == round(beta * (1 + R), 4))"),
     [
         ("**A lottery ticket.** The household wins 2 today, so `f_today` is 2. How much of it does the household consume today?", "One half, which is 1. It does not matter whether the money is labor income or financial wealth."),
         ("**An impatient household.** Set beta to 0.5. What happens to consumption in both periods? Use `pm.consumption().change(beta=0.5).plot(steps=True)`.", "It consumes ⟦pm.consumption(beta=0.5)['c_today'] : 2⟧ today and ⟦pm.consumption(beta=0.5)['c_future'] : 2⟧ in the future. It borrows even more."),
@@ -883,7 +883,7 @@ $$\frac{y}{y_{US}} = \underbrace{\Big(\frac{K/Y}{(K/Y)_{US}}\Big)^{\frac{\alpha}
     ("The residual is one line:", "g_Y, g_K, g_L, alpha = 3, 3, 1.5, 1 / 3\nprint(\"Growth of productivity:\", round(g_Y - alpha * g_K - (1 - alpha) * g_L, 2), \"percent\")\n\ntable = pm.data(\"accounting\")\nmexico = table[table.country == \"Mexico\"].set_index(\"year\")\ngrowth = 100 * mexico[[\"gdp\", \"capital\", \"workers\"]].pct_change().loc[1990:2023].mean()\nprint(growth.round(2))"),
     [
         ("**Your own country.** Use `pm.growth_accounting(country=\"...\").plot()` with your country. Which part was the largest?", "There is no single answer. If productivity is below zero, output grew by less than the inputs, for example because of a crisis."),
-        ("**Hours and schooling.** Workers can work more hours, and they can have more schooling. Compare `labor=\"persons\"`, `labor=\"hours\"`, and `labor=\"quality\"` for South Korea. What happens to productivity?", "With schooling, the contribution of labor is larger, and less is left for productivity. The residual depends on how well we measure the inputs."),
+        ("**Hours and schooling.** Workers can work more hours, and they can have more schooling. Compare `labor=\"persons\"`, `labor=\"hours\"`, and `labor=\"quality\"` for South Korea. What happens to productivity?", "With hours, the contribution of labor falls from ⟦pm.growth_accounting(country='South Korea')['from labor'] : 2⟧ to ⟦pm.growth_accounting(country='South Korea', labor='hours')['from labor'] : 2⟧ points, because each person works fewer hours than before. So more is left for productivity: ⟦pm.growth_accounting(country='South Korea', labor='hours')['g_A'] : 1⟧ points, and not ⟦pm.growth_accounting(country='South Korea')['g_A'] : 1⟧. With schooling, the contribution of labor rises again, to ⟦pm.growth_accounting(country='South Korea', labor='quality')['from labor'] : 1⟧ points, and productivity gives ⟦pm.growth_accounting(country='South Korea', labor='quality')['g_A'] : 1⟧ points. The residual depends on how well we measure the inputs."),
         ("**An older gap.** Compare your country in 1990 and in 2023 with `pm.development_accounting(country=\"...\", year=1990).table()`.", "Look first at y, and then at the three parts. A country can catch up through capital, through schooling, or through productivity."),
     ],
     ["The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, \"The Next Generation of the Penn World Table\", American Economic Review 105, 2015), CC BY 4.0."],
@@ -1024,7 +1024,7 @@ $$\beta = \frac{3}{2}\,\bar{\phi} + \frac{1}{2}\,\bar{\psi}$$
     ],
     ("The same estimates from random islands. With only 64 of them, each sample is a little different:", "import numpy as np\n\nrng = np.random.default_rng(1)\nfever, climate, own, luck, error = rng.normal(size=(5, 64))\ntrue = 5 - 0.6 * fever + 0.5 * climate + 0.8 * own\nincome = 2 + true + 0.5 * climate + 0.5 * luck\nmeasured = true + error\n\nprint(\"Simple regression:\", round(np.cov(measured, income)[0, 1] / np.var(measured, ddof=1), 2))\nprint(\"With the instrument:\", round(np.cov(fever, income)[0, 1] / np.cov(fever, measured)[0, 1], 2))"),
     [
-        ("**Many samples.** Change the number in `default_rng(1)` and run the cell again, ten times. Which of the two estimates moves more from sample to sample?", "The one with the instrument. It is right on average, but it is less precise. This is the price for the correct answer."),
+        ("**Many samples.** Change the number in `default_rng(1)` and run the cell again, ten times. Which of the two estimates moves more from sample to sample?", "The one with the instrument. It is close to the truth in the middle of many samples, but it is less precise. This is the price for the correct answer."),
         ("**A bad instrument.** Suppose that the fevers of the past also make people ill today, and this lowers income. Is the estimate with the instrument still right?", "No. The instrument would then have a second way to income, and the estimate would give all of it to institutions."),
     ],
     ["The study behind this appendix: D. Acemoglu, S. Johnson, and J. A. Robinson, \"The Colonial Origins of Comparative Development\", American Economic Review 91, 2001. The islands and their numbers are imaginary."],

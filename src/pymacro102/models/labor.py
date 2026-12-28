@@ -16,7 +16,7 @@ CAUSES = {
     "b_d": ("The value of an additional worker falls faster", "The value of an additional worker falls more slowly"),
     "a_s": ("People ask for a higher wage before they work", "People accept a lower wage before they work"),
     "b_s": ("Each additional worker asks for a larger rise of the wage", "Each additional worker asks for a smaller rise of the wage"),
-    "τ": ("The tax on labor income rises, so workers need a higher wage from the firm to keep the same", "The tax on labor income falls, so a lower wage from the firm leaves workers the same"),
+    "τ": ("The tax on labor income rises, so workers need a higher wage from the firm to take home the same amount", "The tax on labor income falls, so workers take home the same amount at a lower wage from the firm"),
 }  # fmt: skip
 
 
@@ -106,7 +106,7 @@ class LaborMarket(Book):
         lines = [self._demand(d), self._supply(d)]
         rigid = "w_bar" in d.now_numbers
         titles = ("Employment, L", "Wage that firms pay, w" if "τ" in d.now_numbers else "Wage, w")
-        names = ("employment", "the wage")
+        names = ("employment", "the wage that firms pay" if "τ" in d.now_numbers else "the wage")
         box = self._box(d)
         pairs = cross(d, "L" if rigid else "L*", "w" if rigid else "w*", lines, box, names, titles=titles, on=("L", "w"), steps=not rigid)
         letters = [i for i in self.keywords if i in d.now_numbers]
@@ -356,7 +356,7 @@ class Bathtub(Book):
         d = Drawing(self)
         return d.curve("s", "u*", ends=(0, 0.05), title=words("The natural rate of unemployment in ", d.place()), reasons={
             "s": ("Workers lose their job more often", "Workers lose their job less often", "More jobs are lost each month, so more people are unemployed when the two flows are equal.", "Fewer jobs are lost each month, so fewer people are unemployed when the two flows are equal."),
-            "f": ("The unemployed find a job more easily", "The unemployed find a job with more difficulty", "Unemployment lasts shorter, so fewer people are unemployed at the same time.", "Unemployment lasts longer, so more people are unemployed at the same time."),
+            "f": ("The unemployed find a job more easily", "The unemployed find a job with more difficulty", "People are unemployed for a shorter time, so fewer of them are unemployed in the same month.", "People are unemployed for a longer time, so more of them are unemployed in the same month."),
         })  # fmt: skip
 
 

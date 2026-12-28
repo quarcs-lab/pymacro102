@@ -100,8 +100,8 @@ class ASAD(Book):
         total = calc("sum", d.years(LONG, "Y_tilde", first=1))
         size = calc("size", total)
         return if_positive(
-            calc("-", size, 0.02), words("All years together, the economy ", if_positive(total, "gains ", "loses "), tenth(size), " percent of the potential output of one year."),
-            if_positive(calc("-", calc("max", calc("size", d.years(self.years, "Y_tilde"))), 0.01), "All years together, output is as high as without the change: the boom and the recession cancel out.", ""),
+            calc("least", calc("-", size, 0.02), calc("+", d.now("m"), 1e-9)), words("All years together, the economy ", if_positive(total, "gains ", "loses "), tenth(size), " percent of the potential output of one year."),
+            if_positive(calc("least", calc("-", calc("max", calc("size", d.years(self.years, "Y_tilde"))), 0.01), calc("+", d.now("m"), 1e-9)), "All years together, output is as high as without the change: the boom and the recession cancel out.", ""),
         )  # fmt: skip
 
     def _never(self, d: Drawing) -> object:

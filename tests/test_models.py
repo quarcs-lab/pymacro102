@@ -166,3 +166,44 @@ def test_the_simulated_islands_have_the_slopes_of_the_formulas():
     model = pm.institutions()
     assert np.cov(seen, income)[0, 1] / np.var(seen, ddof=1) == pytest.approx(model["OLS"], abs=1e-3)
     assert np.cov(z["fever"], income)[0, 1] / np.cov(z["fever"], seen)[0, 1] == pytest.approx(1, abs=1e-3)
+
+
+def told(graph) -> str:
+    return " ".join([graph.text, *(s["text"] for s in (graph.steps if graph.has_steps else []))])
+
+
+@pytest.mark.parametrize("graph, right, wrong", [
+    (lambda: pm.romer().change(z=0.5).plot(), "New ideas arrive more slowly", "arrive faster"),
+    (lambda: pm.romer().change(l=0.05).plot(), "At first, output per person is higher", "is lower, because"),
+    (lambda: pm.phillips_curve(Y_tilde=2).change(Y_tilde=1).plot(), "than they would have done", "slowly than last year"),
+    (lambda: pm.okun_law(g=5).change(g=3).plot("growth"), "or it falls by less", "so unemployment rises."),
+    (lambda: pm.production().change(K=2).plot("capital market"), "The supply is fixed at K", "K is not on the axes"),
+    (lambda: pm.phillips_curve(years=10).change(Y_tilde=2).plot("path"), "still away from potential", "is back at potential"),
+    (lambda: pm.labor_market().change(tau=0.25).plot(), "the wage that firms pay rises from 55 to 62.86", "and the wage rises"),
+    (lambda: pm.foreign_debt().change(nx=-0.06).plot(), "a deficit makes them smaller", "lends more"),
+    (lambda: pm.open_economy(b_nx=0).change(R_w=7).plot(), "net exports do not react to interest rates", "cancel out"),
+    (lambda: pm.open_economy(b_nx=0).change(R_w=7).plot("is curve"), "net exports do not react", "net exports rise"),
+    (lambda: pm.open_economy().change(o=1).plot(), "the currency becomes stronger, and net exports fall", "invest less, and output falls"),
+    (lambda: pm.consumption(b_max=0).change(y_today=2).plot(), "consumes all of the additional money today", "spreads"),
+    (lambda: pm.government_debt().change(i=0.05).plot("dynamics"), "before, it fell, and now it rises", "steeper"),
+    (lambda: pm.dsge(W_bar=0.75, P=1.15).change(P=1.3).plot(), "labor supply sets employment", "There is no unemployment"),
+    (lambda: pm.trade(L_s=100).change(x_n=200).plot(), "The North makes both goods here", "makes only computers"),
+    (lambda: pm.trade(L_s=100).change(x_n=200).plot("price"), "The North makes both goods here", "makes only computers"),
+    (lambda: pm.trade(x_s=80, z_s=8).plot(), "Nobody has a comparative advantage", "too small"),
+    (lambda: pm.exchange_rate(i=0.06).change(n=0).plot("path"), "lasts for zero years", "Each year, the currency"),
+    (lambda: pm.development_accounting().change(y=0.9, h=0.6).plot(), "productivity does not explain the gap", "Productivity explains"),
+    (lambda: pm.augmented_solow().change(beta=0).plot("investment rate"), "the two models are the same", "by only"),
+    (lambda: pm.investment(tau=0.35).plot("tobin q"), "leaves out the tax", "has its desired capital"),
+    (lambda: pm.as_ad().change(m=-0.2, o=1).plot(), "Taylor principle", "cancel out"),
+])  # fmt: skip
+def test_the_reasons_fit_the_direction_and_the_place_of_the_change(graph, right, wrong):
+    """What an economist who read all sentences found: a reason must be true for this change, and not only for the usual one."""
+    text = told(graph())
+    assert right in text and wrong not in text, text
+
+
+def test_other_names_in_a_change():
+    assert after(pm.phillips_curve().change(pi_start=5), "π", 0) == 5
+    assert after(pm.as_ad().change(pi_start=5), "π", 0) == 5
+    with pytest.raises(ValueError, match="never doubles"):
+        pm.growth(g=0)

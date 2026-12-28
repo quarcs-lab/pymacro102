@@ -12,7 +12,7 @@ from pymacro102._equations import ALWAYS
 from pymacro102._live import Graph, calc, if_positive, level, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import tenth
-from pymacro102._steps import Steps, change, differ, instead, moves
+from pymacro102._steps import Steps, change, differ, instead, moves, points
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
 
@@ -311,14 +311,14 @@ class PhillipsCurve(Book):
         low = calc("least", 0, d.now("π", at={"Y_tilde": -6.5}))
         made = d.curve("Y_tilde", "π", ends=(-6.5, 6.5), height=[low, top], title=words("The Phillips curve in ", d.place()), still="Move Y_tilde to 2, a boom. Then move o, an oil shock. Which one is a movement along the curve?",
             reasons={
-                "Y_tilde": ("The economy produces more relative to potential", "The economy produces less relative to potential", "Firms have more buyers than they expected, so they raise prices faster than last year.", "Firms have fewer buyers than they expected, so they raise prices more slowly than last year."),
+                "Y_tilde": ("The economy produces more relative to potential", "The economy produces less relative to potential", "Firms have more buyers than before the change, so they raise prices faster than they would have done.", "Firms have fewer buyers than before the change, so they raise prices more slowly than they would have done."),
                 "o": ("A shock raises the costs of firms, for example expensive oil", "A shock lowers the costs of firms, for example cheap oil", "At the same output, inflation is higher.", "At the same output, inflation is lower."),
                 "past π": ("Firms expect more inflation, because inflation was higher last year", "Firms expect less inflation, because inflation was lower last year", "Expected inflation moves the whole curve by the same number of points."),
                 "ν": ("Prices react more strongly to short-run output", "Prices react less strongly to short-run output", "The curve turns around the point where output is at potential."),
             })  # fmt: skip
         d.layout["xaxis"] |= ZERO
         more = d.now("change of π")
-        note = words("Inflation is ", if_positive(calc("-", calc("size", more), 5e-4), words(calc("size", more), if_positive(more, if_positive(calc("-", calc("size", more), 1), " points higher than last year.", if_positive(calc("-", calc("size", more), 0.9995), " point higher than last year.", " points higher than last year.")), " points lower than last year.")), "the same as last year."))
+        note = words("Inflation is ", if_positive(calc("-", calc("size", more), 5e-4), words(points(more), if_positive(more, " higher than last year.", " lower than last year.")), "the same as last year."))
         story = made._picture.story
         story["notes"] = [*story["notes"], {"moved": ["Y_tilde", "ν", "o", "past π"], "text": note}]
         return made
@@ -348,12 +348,15 @@ class PhillipsCurve(Book):
         d.two_panels()
         d.layout["margin"] |= {"r": 20}
         total, end = calc("sum", gaps), calc("last", prices)
-        lost = if_positive(calc("-", calc("size", total), 5e-3), words(" All years together, output ", if_positive(total, "gained", "lost"), " is ", tenth(calc("size", total)), " percent of the potential output of one year."), "")
+        lost = if_positive(calc("-", calc("size", total), 5e-3), words(" All years together, the economy ", if_positive(total, "gains ", "loses "), tenth(calc("size", total)), " percent of the potential output of one year."), "")
         first = words("Inflation goes from ", d.now("past π"), " to ", tenth(d.now("π", year=1)), " percent in year 1 and to ", tenth(end), f" percent in year {n}.", lost)
         reasons = {
             "Y_tilde": ("Output is higher relative to potential", "Output is lower relative to potential"), "years of Y_tilde": ("This lasts longer", "This lasts for fewer years"), "ν": ("Prices react more strongly to short-run output", "Prices react less strongly to short-run output"),
             "o": ("A shock raises the costs of firms in year 1", "A shock lowers the costs of firms in year 1"), "past π": ("Inflation is higher in year 0", "Inflation is lower in year 0"),
         }  # fmt: skip
+        back = "When output is back at potential, inflation stays where it is. "
+        if "years of Y_tilde" in d.now_numbers:  # the change can last as long as the picture
+            back = if_positive(calc("least", calc("-", d.now("years of Y_tilde"), n - 0.5), calc("-", calc("size", d.now("Y_tilde")), 1e-9)), f"Output is still away from potential in year {n}, so inflation is still changing. ", back)
         s = Steps(d, ())
         s.start("Start", words("Inflation is ", d.start("past π"), " percent in year 0 and ", tenth(calc("last", was)), f" percent in year {n}."))
         for i in letters:
@@ -366,7 +369,7 @@ class PhillipsCurve(Book):
                 s.step("plain", f"Year {t}", words(why, told) if t == 1 else told, again=AGAIN if t == 1 else None)
             with s.drawn():
                 s.arrow([n, n], [calc("last", was), end], "shift")
-            s.step("end", f"Year {n}", words("When output is back at potential, inflation stays where it is. ", instead(f"In year {n}, inflation", tenth(calc("last", was)), tenth(end), " percent"), "."))  # fmt: skip
+            s.step("end", f"Year {n}", words(back, instead(f"In year {n}, inflation", tenth(calc("last", was)), tenth(end), " percent"), "."))  # fmt: skip
         s.finish()
         rows = [*d.equation("π"), *d.equation("sacrifice")]
         return d.finish(words("Inflation and short-run output in ", d.place()), d.story([], letters, "Inflation is 10 percent: move pi_start to 10. Which Y_tilde brings it to 5 percent in five years?", [], first), d.sliders(letters), rows)  # fmt: skip
@@ -435,7 +438,7 @@ class OkunLaw(Book):
         d = Drawing(self)
         return d.curve("g", "change of u", ends=(-6, 8), height=[level_low(calc("-", d.now("change of u", at={"g": 8}), 0.4)), level(4.5, d.now("change of u", at={"g": -6}))], title=words("Growth and unemployment in ", d.place()), still="At which growth rate does unemployment stay the same?",
             reasons={
-                "g": ("Output grows faster", "Output grows more slowly", "Firms hire more people, so unemployment changes by less, or it falls.", "Firms hire fewer people, so unemployment rises."),
+                "g": ("Output grows faster", "Output grows more slowly", "Firms hire more people, so unemployment rises by less, or it falls by more.", "Firms hire fewer people, so unemployment rises by more, or it falls by less."),
                 "g_bar": ("Potential output grows faster", "Potential output grows more slowly", "The economy now needs more growth to keep unemployment where it is.", "The economy now needs less growth to keep unemployment where it is."),
                 "slope": ("Unemployment reacts more strongly to output", "Unemployment reacts less strongly to output", "The line turns around the point where output grows as fast as potential output."),
             })  # fmt: skip
