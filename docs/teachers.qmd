@@ -1,0 +1,63 @@
+---
+title: "For teachers"
+subtitle: "20 lessons, 31 models, and one notebook for each chapter."
+description-meta: "An order for the lessons, their chapters in the book, and ideas for using the graphs of pymacro102 in class."
+---
+
+You can use one graph for five minutes, or a full lesson for one class. Students need a browser and nothing else.
+
+## Lessons and chapter notebooks
+
+The two kinds of notebooks have different tasks, and they work well together.
+
+- **A lesson** begins with a question about the economy. Students predict, move a graph, and find the economics before they see an equation. Most lessons use the models of several chapters.
+- **A chapter notebook** follows one chapter of the book [Data Science and Macroeconomic Models](https://quarcs-lab.github.io/macro102-site/). Students type the equations, draw the figures of the book, and solve its kind of tasks.
+
+A simple plan for a week: the lesson in class, then the chapter of the book, and then the chapter notebook at home.
+
+## How a lesson works
+
+1. **Predict.** Students read a question and write down what they expect, with a reason.
+2. **Try this.** They run a cell and move a slider.
+3. **What happened?** They open the closed answer and compare it with their prediction.
+4. **The equations behind the graphs.** Now they see the model that they have used.
+5. **Explain a new case.** They apply the idea to a situation without a graph. One possible answer is closed below it, and other good answers exist.
+
+## An order for the lessons
+
+The order follows the book. It is a suggestion, and each lesson also works alone. *Start here* explains the first steps with Python, and the last lesson ends with a project. The last column gives the chapters and appendices of the book.
+
+{{< include _live/order.md >}}
+
+## One graph in class
+
+- **Ask first.** Show a graph, read its question aloud, and let students vote before you move the slider.
+- **Go through a change step by step.** `pm.as_ad().change(o=2).plot(steps=True)` traces an oil shock. Ask before each **Next**: which curve shifts, and where is the economy next year?
+- **Put the prediction into the graph.** `pm.solow().predict(s=0.6, y=3, after="steady state")` draws what the class expects beside the answer.
+- **Keep only the sliders that you need.** `pm.solow(k0=2.7).plot(sliders=["s"])` leaves one.
+- **Use a country that students know.** Many graphs with real data take a country, such as `pm.production().plot("productivity", country="Peru")`.
+- **Go back.** The button **Back to the start** brings back the picture that the graph opened with.
+
+Every [model page](models/index.qmd) has all graphs of one model. You can project it without any code.
+
+## Graphs for slides, handouts, and exams
+
+```python
+graph = pm.solow(k0=2.7).plot()
+
+pm.save(graph, "solow.html")    # a web page that keeps the sliders
+pm.save(graph, "solow.png")     # a picture for print
+pm.save(pm.solow().table(), "solow.tex")    # a LaTeX table
+```
+
+A picture needs Google Chrome and two more packages: `pip install "pymacro102[print] @ git+https://github.com/quarcs-lab/pymacro102"`. A web page and a LaTeX table need nothing more.
+
+`pm.solow(k0=2.7).python()` writes the same calculation in plain Python. This is useful for a class that also learns to program.
+
+## Your course keeps its numbers
+
+Every notebook loads a fixed version of the library, and not the newest one. So a graph shows the same numbers in each class, also after the library changes. In your own notebook, copy the first cell of the lesson that you use.
+
+## Tell us
+
+Do you miss a graph, or did something confuse your students? Please [write to us on GitHub](https://github.com/quarcs-lab/pymacro102/issues).

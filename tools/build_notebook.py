@@ -1,10 +1,10 @@
-"""Writes the notebooks of the chapters and runs them.
+"""Writes the notebooks of the lessons and of the chapters, and runs them.
 
     uv run python tools/build_notebook.py            write them
     uv run python tools/build_notebook.py --check    fail when one of them is old
 
 Change this script and not the notebooks. A saved notebook has no output, so that it stays small. The words follow the
-order of the book, and every number in them has a test in tests/test_chapters.py.
+order of the book, and every number in them has a test in tests/test_chapters.py. The lessons stand in lessons.py.
 """
 
 import sys
@@ -13,9 +13,11 @@ from pathlib import Path
 
 import chapters
 import edition
+import lessons
 import nbformat
 from nbclient import NotebookClient
 from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
+from shapes import say
 
 FOLDER = Path(__file__).resolve().parents[1] / "notebooks"
 INSTALL = f"# Version {edition.VERSION} of the library, always the same one\n%pip install -q {edition.SOURCE}\n\nimport pymacro102 as pm"
@@ -308,6 +310,50 @@ def rows_of(one: chapters.Lesson) -> list:
     ]
 
 
+NUMBERS = {name.split("-")[0].removeprefix("ch0").removeprefix("ch").removeprefix("app"): name for name in (SOLOW_NAME, *(one.name for one in chapters.LESSONS))}  # "5" or "D"
+
+
+def linked(words: list[str]) -> str:
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + (", and " if len(words) > 2 else " and ") + words[-1]
+
+
+def chapter_links(one: lessons.Story) -> str:
+    """The chapters of the book behind a lesson, as links to the book."""
+    return linked([f"[{'Chapter' if n.isdigit() else 'Appendix'} {n}]({BOOK}/notebooks/{NUMBERS[n]}.html)" for n in one.chapters])
+
+
+FIRST = (
+    "This is a **notebook**: a page with text and with gray boxes, which are called cells. Each cell holds a short program in "
+    "the language Python. Google may say that it did not write this notebook. Choose **Run anyway**."
+)
+
+
+def lesson_rows(one: lessons.Story) -> list:
+    """The notebook of a lesson: the story first, then the equations, what you found, and a new case."""
+    first = f"\n\n{FIRST}" if one.name == "start-here" else ""
+    rows = [
+        f"# {one.title}\n\n{badge('lessons/' + one.name)}\n\n*A lesson for {chapter_links(one)} of the book [Data Science and Macroeconomic Models]({BOOK}/), by Carlos Mendez.*"
+        f"\n\n{one.intro}{first}\n\n{HOW}",
+        code(INSTALL),
+        AGAIN,
+    ]
+    for i, (head, words, source, answer) in enumerate(one.parts, 1):
+        rows += [f"## {i}. {head}\n\n{words}", code(source), told(say(answer))]
+    number = len(one.parts) + 1
+    words, models = one.equations
+    rows += [f"## {number}. The equations behind the graphs\n\n{words}", *(code(f"{m}.equations()") for m in models)]
+    rows += [
+        f"## {number + 1}. What you found\n\n" + "\n".join(f"- {i}" for i in one.found),
+        f"## {number + 2}. Explain a new case\n\n{one.case[0]}\n\nWrite down your explanation first. Then compare it with this one.",
+        told(one.case[1]).replace("What happened?", "One possible answer"),
+        f"**Where to go next:** {chapter_links(one)} of the book hold{'s' if len(one.chapters) == 1 else ''} the full models, and the [chapter notebooks](https://quarcs-lab.github.io/pymacro102/chapters/) let you type them yourself.",
+    ]
+    if one.sources:
+        rows.append("## Sources\n\n" + "\n".join(f"- {i}" for i in one.sources))
+    return rows
+
+
+LESSONS = {one.name: lesson_rows(one) for one in lessons.STORIES}
 NOTEBOOKS = dict(sorted({SOLOW_NAME: SOLOW, **{one.name: rows_of(one) for one in chapters.LESSONS}}.items(), key=lambda n: (n[0][:3] == "app", n[0])))
 
 
@@ -337,10 +383,11 @@ def main() -> None:
     check = "--check" in sys.argv
     if not check:
         edition.check()
-    FOLDER.mkdir(exist_ok=True)
+    (FOLDER / "lessons").mkdir(parents=True, exist_ok=True)
+    everything = NOTEBOOKS | {f"lessons/{name}": rows for name, rows in LESSONS.items()}
     with ThreadPoolExecutor(4) as pool:  # each notebook has a computer program of its own
-        list(pool.map(run, NOTEBOOKS.values()))
-    for name, rows in NOTEBOOKS.items():
+        list(pool.map(run, everything.values()))
+    for name, rows in everything.items():
         file, text = FOLDER / f"{name}.ipynb", nbformat.writes(build(rows)) + "\n"
         if not check:
             file.write_text(text, encoding="utf-8")

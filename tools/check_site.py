@@ -2,7 +2,7 @@
 
     uv run python tools/check_site.py
 
-Is every model, function, named graph, and chapter there? Does every link lead somewhere? Does an answer stay closed?
+Is every model, function, named graph, lesson, and chapter there? Does every link lead somewhere? Does an answer stay closed?
 """
 
 import re
@@ -13,8 +13,10 @@ from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from build_notebook import NOTEBOOKS
+from build_notebook import LESSONS as LESSON_NOTEBOOKS
+from build_notebook import NOTEBOOKS, NUMBERS
 from build_site import COMMANDS, TOOLS, functions, slug
+from lessons import GROUPS, LESSONS
 from site_content import CHAPTERS, COLAB, MODELS, SITE
 
 import pymacro102 as pm
@@ -57,6 +59,16 @@ def everything_is_there() -> list[str]:
     files = [f.stem for f in (ROOT / "notebooks").glob("*.ipynb")]
     if sorted(chapters) != sorted(files) or sorted(chapters) != sorted(NOTEBOOKS):
         bad.append("The chapters do not hold every notebook exactly once.")
+    if sorted(x for g in GROUPS for x in g.lessons) != sorted(LESSONS) or sorted(LESSONS) != sorted(f.stem for f in (ROOT / "notebooks/lessons").glob("*.ipynb")):
+        bad.append("The groups do not hold every lesson exactly once, or a lesson has no notebook.")
+    bad += [f"No lesson uses pm.{m}()" for m in MODELS if not any(m in one.models for one in LESSONS.values())]
+    for name, one in LESSONS.items():
+        code = "\n".join(source for _, _, source, _ in one.parts)
+        bad += [f"lessons/{name}: the code never uses pm.{m}()" for m in one.models if f"pm.{m}(" not in code]
+        bad += [f"lessons/{name}: pm.{m}() is not in its list of models" for m in re.findall(r"pm\.(\w+)\(", code) if m in MODELS and m not in one.models]
+        homes = {next(c.number.split()[1] for c in CHAPTERS if m in c.models) for m in one.models}
+        bad += [f"lessons/{name}: chapter {n} is missing in its list" for n in homes - set(one.chapters)]
+        bad += [f"lessons/{name}: there is no chapter {n}" for n in one.chapters if n not in NUMBERS]
     for name, page in MODELS.items():
         code = "\n".join(source for _, _, source in page.graphs + page.real)
         made = [getattr(pm, name)()]
@@ -73,7 +85,8 @@ def everything_is_there() -> list[str]:
 def pages_are_good() -> list[str]:
     bad = []
     pages = {f: Page(f.read_text(encoding="utf-8")) for f in SITE_FOLDER.rglob("*.html") if "site_libs" not in f.parts}
-    wanted = [f"chapters/{c.notebook}" for c in CHAPTERS] + [f"models/{x}" for x in MODELS]
+    wanted = [f"lessons/{x}" for x in LESSONS] + ["lessons/index", "teachers"]
+    wanted += [f"chapters/{c.notebook}" for c in CHAPTERS] + [f"models/{x}" for x in MODELS]
     alone = [slug(x) for x in functions()] + [f"command-{x}" for x in COMMANDS]
     wanted += [f"reference/{x}" for x in alone]
     wanted += ["index", "data", "equations", "graphs-and-tables", "use-with-llms", "changelog", "reference/commands"]
@@ -110,18 +123,18 @@ def pages_are_good() -> list[str]:
                 bad.append(f"{short}: {link} leads nowhere")
             elif parts.fragment and goal in pages and unquote(parts.fragment) not in pages[goal].names:
                 bad.append(f"{short}: {link} has no such place")
-    for name, rows in NOTEBOOKS.items():
+    for name, rows in [*((f"chapters/{x}", r) for x, r in NOTEBOOKS.items()), *((f"lessons/{x}", r) for x, r in LESSON_NOTEBOOKS.items())]:
         answers = sum(r.count("<details>") for r in rows if isinstance(r, str))
-        page = pages.get(SITE_FOLDER / "chapters" / f"{name}.html")
+        page = pages.get(SITE_FOLDER / f"{name}.html")
         if page and page.answers != answers:
-            bad.append(f"chapters/{name} has {page.answers} closed answers and not {answers}")
+            bad.append(f"{name} has {page.answers} closed answers and not {answers}")
     graphs = sum(p.graphs for p in pages.values())
     print(f"{len(pages)} files, {count} links inside the site, {graphs} live graphs")
     return bad
 
 
 def words_are_plain() -> list[str]:
-    files = [*DOCS.glob("*.qmd"), ROOT / "tools" / "site_content.py"]
+    files = [*DOCS.glob("*.qmd"), *(ROOT / "tools" / f for f in ("site_content.py", "lessons.py"))]
     files = [f for f in files if f.name != "changelog.qmd"]
     return [f"{f.name} has an em dash" for f in files if "—" in f.read_text(encoding="utf-8")]
 

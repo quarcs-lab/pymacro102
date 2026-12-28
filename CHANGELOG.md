@@ -1,5 +1,14 @@
 # Changes
 
+## Lessons and website, December 29, 2026
+
+The library itself did not change, so the version is still 0.4.0.
+
+- **20 lessons** that begin with a question, each with its own notebook. Together they use all 31 models.
+- **Home page:** a picture with the Solow model, and an entrance by question.
+- **Phones:** tables, cards, and the list of functions fit a small screen.
+- **Website:** a page for teachers, chapters and models in the order of the parts of the book, and lessons on the page of each model and each chapter.
+
 ## 0.4.0
 
 Real data for Chapters 4, 8, and 9. Each graph names its source and its last year.

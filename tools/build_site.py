@@ -1,10 +1,10 @@
-"""Writes the pages of the website that come from the library: chapters, models, functions, and live graphs.
+"""Writes the pages of the website that come from the library: lessons, chapters, models, functions, and live graphs.
 
     uv run python tools/build_site.py
     quarto render docs
 
 It runs all the code of the pages, so a page always shows what the library does today. An error stops the build. The
-generated files are not in git: docs/chapters, docs/models, docs/reference, docs/graphs, docs/_live, and a few more
+generated files are not in git: docs/lessons, docs/chapters, docs/models, docs/reference, docs/graphs, docs/_live, and a few more
 (.gitignore lists them).
 """
 
@@ -27,10 +27,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_llms
 import plotly.graph_objects as go
-from build_notebook import AGAIN, INSTALL, NOTEBOOKS
+from build_notebook import AGAIN, INSTALL, NOTEBOOKS, NUMBERS, linked
+from build_notebook import LESSONS as LESSON_NOTEBOOKS
+from lessons import GROUPS, LESSONS
 from reference_content import COMMANDS as COMMAND_WORDS
 from reference_content import TOOLS as TOOL_WORDS
-from site_content import CHAPTERS, COLAB, LIVE, MODELS, Chapter
+from site_content import CHAPTERS, COLAB, LIVE, MODELS, PARTS, Chapter
 
 import pymacro102 as pm
 from pymacro102._live import Graph
@@ -39,7 +41,7 @@ from pymacro102._model import Check, Code, Maths, Model
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 GRAPHS = DOCS / "graphs"
-FOLDERS = ["chapters", "models", "reference", "graphs", "_live"]
+FOLDERS = ["lessons", "chapters", "models", "reference", "graphs", "_live"]
 TOOLS = list(TOOL_WORDS)  # data, table, save
 COMMANDS = list(COMMAND_WORDS)  # plot, table, predict, and the other commands that every model has
 QUARTO_MD = "markdown-superscript-subscript-citations+lists_without_preceding_blankline"
@@ -233,6 +235,37 @@ def model_card(name: str, root: str) -> str:
 """
 
 
+def lesson_card(name: str, root: str) -> str:
+    one = LESSONS[name]
+    chip = f"[{one.data}]{{.pm-chip}}" if one.data else ""
+    return f"""::: {{.g-col-12 .g-col-md-6 .pm-card}}
+### [{one.title}]({root}lessons/{name}.qmd)
+{one.card}
+
+::: {{.pm-card__links}}
+{button("Read", f"{root}lessons/{name}.qmd")}
+{button("Colab", f"{COLAB}/lessons/{name}.ipynb", "colab")}
+{chip}
+:::
+:::
+"""
+
+
+def lessons_with(models: list[str]) -> list[str]:
+    """The lessons in which these models appear. A lesson that begins with one of them stands first."""
+    found = [x for x, one in LESSONS.items() if set(models) & set(one.models)]
+    return sorted(found, key=lambda x: (x == "start-here", LESSONS[x].models[0] not in models))
+
+
+def chapter_words(one, root: str) -> str:
+    """The chapters behind a lesson, as links to the pages of this website."""
+    return linked([f"[{'Chapter' if n.isdigit() else 'Appendix'} {n}]({root}chapters/{NUMBERS[n]}.qmd)" for n in one.chapters])
+
+
+def icon(name: str) -> str:
+    return f'`<i class="bi bi-{name} pm-icon" aria-hidden="true"></i>`{{=html}} '
+
+
 def grid(cards: list[str]) -> str:
     return "::: {.grid .pm-grid}\n" + "\n".join(cards) + ":::\n\n"
 
@@ -250,6 +283,28 @@ def boxes(text: str) -> str:
     """The closed answers of a notebook, as raw parts of the page."""
     text = text.replace("<details>\n<summary>", '<details class="pm-answer"><summary>')
     return re.sub(r'^<details class="pm-answer"><summary>.*?</summary>$|^</details>$', lambda m: raw(m[0]).strip(), text, flags=re.M)
+
+
+def lesson_page(name: str) -> str:
+    one, rows, names = LESSONS[name], LESSON_NOTEBOOKS[name][1:], {}
+    links = " ".join(button(f"pm.{m}()", f"../models/{m}.qmd") for m in one.models)
+    page = [
+        front(one.title, description=one.card),
+        f"::: {{.pm-actions}}\n{colab('lessons/' + name)} {links}\n:::\n\n",
+        one.intro + "\n\n",
+        NOTE,
+    ]
+    for row in rows:
+        if isinstance(row, str):
+            if row != AGAIN and not row.startswith("**Where to go next:**"):
+                page.append(boxes(row) + "\n\n")
+        elif row[1] == INSTALL:
+            run(row[1], names, "../")
+        else:
+            page.append(cell(row[1], names, "../"))
+    page.append(f"## Where to go next\n\nThe full models of this lesson are in {chapter_words(one, '../')}. There you type them yourself.\n\n")
+    page.append(grid([model_card(m, "../") for m in one.models]))
+    return "".join(page)
 
 
 def chapter_page(name: str) -> str:
@@ -271,6 +326,7 @@ def chapter_page(name: str) -> str:
             run(row[1], names, "../")
         else:
             page.append(cell(row[1], names, "../"))
+    page.append("## Lessons with these models\n\n" + grid([lesson_card(x, "../") for x in lessons_with(c.models)]))
     return "".join(page)
 
 
@@ -311,7 +367,7 @@ def model_page(name: str) -> str:
     if page.figures:
         rows = "".join(f"- **{figure}**, {words}: `{source}`\n" for figure, words, source in page.figures)
         out.append(f"## The figures of the book\n\nThese commands draw the figures of [{chapter.number}]({chapter.book}) with sliders.\n\n{rows}\n")
-    out.append("## The chapter with this model\n\n" + grid([chapter_card(chapter, "../")]))
+    out.append("## The chapter and the lessons with this model\n\n" + grid([chapter_card(chapter, "../"), *(lesson_card(x, "../") for x in lessons_with([name]))]))
     return "".join(out)
 
 
@@ -436,20 +492,50 @@ def functions() -> list[str]:
 
 
 def indexes() -> dict[str, str]:
-    """The pages that list chapters, models, and functions."""
+    """The pages that list lessons, chapters, models, and functions."""
     models = [m for c in CHAPTERS for m in c.models]
-    cards = grid([chapter_card(c, "../") for c in CHAPTERS])
+    lessons = [
+        front("Lessons", subtitle=f"{len(LESSONS)} questions about the economy. The graphs come first, and the equations second.", toc=True),
+        "Begin with [Start here](start-here.qmd). After that, follow the order of this page, or take the question that interests you. "
+        "Each lesson is a page to read and a notebook for Google Colab, and you need no Python to begin.\n\n"
+        "A lesson follows one question through several models. A [chapter notebook](../chapters/index.qmd) follows one chapter of the "
+        "book, with its equations and its figures. So take the lesson before the chapter, to discover the economics, or after it, to use the models.\n\n",
+    ]
+    topics = []
+    for g in GROUPS:
+        lessons.append(f"## {icon(g.icon)}{g.name}\n\n{g.words}\n\n" + grid([lesson_card(x, "../") for x in g.lessons]))
+        links = "".join(f"- [{LESSONS[x].title}](lessons/{x}.qmd)\n" for x in g.lessons)
+        wide = "" if len(g.lessons) == 1 else " .g-col-md-6"
+        topics.append(f"::: {{.g-col-12{wide} .pm-card}}\n### {icon(g.icon)}{g.name}\n{g.words}\n\n{links}:::\n")
+    order, n = [], 0
+    for g in GROUPS:
+        order.append(f"### {g.name}\n\n| Order | Lesson | Models | Chapter |\n|:---:|:---|:---|:---|\n")
+        for x in g.lessons:
+            n += 1
+            used = ", ".join(f"[`{m}`](models/{m}.qmd)" for m in LESSONS[x].models)
+            homes = ", ".join(f"[{c}](chapters/{NUMBERS[c]}.qmd)" for c in LESSONS[x].chapters)
+            order.append(f"| {n} | [{LESSONS[x].title}](lessons/{x}.qmd) | {used} | {homes} |\n")
+        order.append('\n: {tbl-colwidths="[10,38,37,15]"}\n\n')
+
+    def by_part(cards) -> str:
+        """The cards of the chapters or of their models, under the parts of the book."""
+        out = []
+        for name, words, numbers in PARTS:
+            mine = [c for c in CHAPTERS if c.number.split()[1] in numbers]
+            out.append(f"## {name}\n\n{words}\n\n" + grid([card for c in mine for card in cards(c)]))
+        return "".join(out)
+
     chapters = [
         front("Chapters", subtitle="One notebook for each chapter of the book that has a model.", toc=True),
         "Each chapter is a page to read and a notebook for Google Colab. They follow the order of the book. "
         "Chapters 1, 2, 10, and 21 have no model of their own.\n\n",
-        cards,
+        by_part(lambda c: [chapter_card(c, "../")]),
     ]
     pages = [
         front("Models", subtitle="Each model opens with one line of code.", toc=True),
         "All models share the same commands. `.plot()` draws a graph with sliders, `.table()` shows the numbers, and "
         "[eight more commands](../reference/commands.qmd) let you predict, change, and compare.\n\n",
-        grid([model_card(m, "../") for m in models]),
+        by_part(lambda c: [model_card(m, "../") for m in c.models]),
     ]
     widths = '\n: {tbl-colwidths="[26,50,24]"}\n\n'
 
@@ -472,10 +558,12 @@ def indexes() -> dict[str, str]:
         ":::\n",
     ]
     return {
+        "lessons/index.qmd": "".join(lessons),
         "chapters/index.qmd": "".join(chapters),
         "models/index.qmd": "".join(pages),
         "reference/index.qmd": "".join(reference),
-        "_live/chapters.md": grid([chapter_card(c, "") for c in CHAPTERS]),
+        "_live/topics.md": grid(topics),
+        "_live/order.md": "".join(order),
     }
 
 
@@ -495,6 +583,7 @@ def sidebars() -> str:
     models = [m for c in CHAPTERS for m in c.models]
     learn = [slug(n) for n in functions() if n.startswith("learn.")]
     bars = [
+        menu("lessons", "Lessons", "All lessons", [(g.name, g.lessons) for g in GROUPS]),
         menu("chapters", "Chapters", "All chapters", [(c.number, [c.notebook]) for c in CHAPTERS]),
         menu("models", "Models", "All models", [(c.number, c.models) for c in CHAPTERS]),
         menu(
@@ -529,7 +618,7 @@ def ink(text: str) -> str:
 def write(job: tuple[str, str, str]) -> str:
     """One page. The pages do not depend on each other, so several of them can run at the same time."""
     file, kind, name = job
-    makers = {"chapter": chapter_page, "model": model_page, "reference": reference_page, "command": command_page, "live": live}
+    makers = {"lesson": lesson_page, "chapter": chapter_page, "model": model_page, "reference": reference_page, "command": command_page, "live": live}
     makers["commands"] = lambda _: commands_page()
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):  # pm.save writes files
         text = ink(makers[kind](name))
@@ -541,7 +630,8 @@ def main() -> None:
     for folder in FOLDERS:
         shutil.rmtree(DOCS / folder, ignore_errors=True)
         (DOCS / folder).mkdir(parents=True)
-    jobs = [(f"chapters/{c.notebook}.qmd", "chapter", c.notebook) for c in CHAPTERS]
+    jobs = [(f"lessons/{x}.qmd", "lesson", x) for x in LESSONS]
+    jobs += [(f"chapters/{c.notebook}.qmd", "chapter", c.notebook) for c in CHAPTERS]
     jobs += [(f"models/{x}.qmd", "model", x) for x in MODELS]
     jobs += [(f"reference/{slug(x)}.qmd", "reference", x) for x in functions()]
     jobs += [(f"reference/command-{x}.qmd", "command", x) for x in COMMANDS]

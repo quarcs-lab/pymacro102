@@ -15,15 +15,16 @@ page-layout: full
 
 Move a model, and trace what happens.
 
-31 models and real data, in Python.
+31 models, 20 lessons, and real data, in Python.
 :::
 :::
 
 ::: {.hero-cta}
-[All chapters](chapters/index.qmd){.pm-btn .pm-btn--primary}
+[Start here](lessons/start-here.qmd){.pm-btn .pm-btn--primary}
+[All lessons](lessons/index.qmd){.pm-btn .pm-btn--app}
+[All chapters](chapters/index.qmd){.pm-btn .pm-btn--app}
 [All models](models/index.qmd){.pm-btn .pm-btn--app}
-[All functions](reference/index.qmd){.pm-btn .pm-btn--app}
-[Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch05-the-solow-growth-model.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="ch05-the-solow-growth-model" target="_blank" rel="noopener"}
+[Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/start-here.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="lessons/start-here" target="_blank" rel="noopener"}
 :::
 
 **pymacro102** holds the models of intermediate macroeconomics. Every graph has a slider for each parameter. You move one, and trace the economy from the old equilibrium to the new one. It is the companion library of the book [Data Science and Macroeconomic Models](https://quarcs-lab.github.io/macro102-site/) (Macro 102), by Carlos Mendez.
@@ -34,13 +35,15 @@ Capital per person starts below its steady state. **Predict:** where does the ec
 
 {{< include _live/home.md >}}
 
-[More about this model](models/solow.qmd)
+[More about this model](models/solow.qmd), or [a lesson that begins with it](lessons/can-investment-keep-growth-going.qmd).
 
-## Chapters
+## Choose a question
 
-{{< include _live/chapters.md >}}
+{{< include _live/topics.md >}}
 
-Chapters 1, 2, 10, and 21 have no model of their own, so they have no page here.
+## Or follow the book
+
+There is one notebook for [each chapter of the book](chapters/index.qmd) that has a model. You type its equations, draw its figures with sliders, and compare the model with real data.
 
 ## Two ways to work
 

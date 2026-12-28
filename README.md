@@ -50,6 +50,45 @@ There is nothing to install on your computer.
 
 **One notebook for each function**, in [notebooks/reference](notebooks/reference). The list of all models below has a link for each of them.
 
+## Lessons that begin with a question
+
+Each lesson begins with a question about the world. You predict, you move the model, and then you open the answer. The equations come at the end. The [website](https://quarcs-lab.github.io/pymacro102/lessons/) shows all lessons with their graphs.
+
+**Start here**
+
+- [Start here: four questions about an economy](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/start-here.ipynb)
+
+**The long run**
+
+- [Capital or productivity: what would make a poor country rich?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/capital-or-productivity.ipynb)
+- [Can a country invest its way to lasting growth?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/can-investment-keep-growth-going.ipynb)
+- [Which disaster leaves a scar?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/which-disaster-leaves-a-scar.ipynb)
+- [Two poor countries: why does only one of them catch up?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/do-poor-countries-catch-up.ipynb)
+- [Machines or schools: where should a country invest?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/machines-or-schools.ipynb)
+- [Why is anybody unemployed in good times?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/why-is-anybody-unemployed.ipynb)
+- [Who pays when a government prints money?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/who-pays-when-money-is-printed.ipynb)
+
+**The short run**
+
+- [What does a recession cost, and what does it buy?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/what-does-a-recession-buy.ipynb)
+- [You set the interest rate](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/you-set-the-interest-rate.ipynb)
+- [One oil shock, three central banks](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/one-oil-shock-three-central-banks.ipynb)
+- [What can a central bank do at a rate of zero?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/what-can-a-bank-do-at-zero.ipynb)
+- [Which shock was it?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/which-shock-was-it.ipynb)
+
+**Decisions and policy**
+
+- [Would you spend a tax rebate?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/would-you-spend-a-tax-rebate.ipynb)
+- [How far does an interest rate reach?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/how-far-does-an-interest-rate-reach.ipynb)
+- [Can a government borrow forever?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/can-a-government-borrow-forever.ipynb)
+- [Who gains when a country opens its borders?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/who-gains-from-trade.ipynb)
+- [Should a country fix its exchange rate?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/should-a-country-fix-its-exchange-rate.ipynb)
+
+**Evidence, and the whole economy**
+
+- [Do good laws make a country rich?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/do-good-laws-make-a-country-rich.ipynb)
+- [One crisis, from the first day to the last decade](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/one-crisis-from-start-to-end.ipynb)
+
 ## Install
 
 ```bash
@@ -265,7 +304,7 @@ uv run python tools/publish_site.py    # puts the website on the branch gh-pages
 ## How the repository is organized
 
 - `src/pymacro102/models/` holds the models, one file for each topic, and `src/pymacro102/datasets/` holds the data.
-- `tools/build_notebook.py` writes the notebooks of the chapters. `tools/build_reference_notebooks.py` writes one notebook for each function. Change these scripts and not the notebooks.
+- `tools/build_notebook.py` writes the notebooks of the chapters and of the lessons. The words of the lessons are in `tools/lessons.py`. `tools/build_reference_notebooks.py` writes one notebook for each function. Change these scripts and not the notebooks.
 - `tools/edition.py` names the version that every notebook loads, so a graph shows the same numbers next year.
 - `tools/build_site.py` and `quarto render docs` build the website. `tools/check_site.py` tests its links.
 

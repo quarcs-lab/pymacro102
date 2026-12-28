@@ -596,6 +596,47 @@ p code, li code, td code {
     padding: 0.4rem 0.2rem;
     font-size: 0.92em;
   }
+  .table td code {
+    padding: 0;
+    font-size: 11px;
+    background: none;
+  }
+  .pm-index { // the name and its notebook in one line, and the description below
+    colgroup, thead {
+      display: none;
+    }
+    table, tbody {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 0.15rem 0.5rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid $pm-border;
+    }
+    td {
+      display: block;
+      border: 0;
+      padding: 0;
+      code {
+        font-size: 0.8rem;
+      }
+    }
+    td:nth-child(2) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+  .pm-table {
+    padding: 0.4rem 0.35rem;
+    .gt_table td, .gt_table th { // the table of the library brings its own padding
+      padding-left: 4px !important;
+      padding-right: 4px !important;
+      font-size: 13px !important;
+    }
+  }
 }
 .hero-cta {
   position: relative; // above the shadow of the picture
@@ -640,6 +681,15 @@ p code, li code, td code {
     font-size: 0.94rem;
     color: $pm-muted;
   }
+  > :last-child, > :last-child > :last-child {
+    margin-bottom: 0;
+  }
+  .anchorjs-link { // the invisible # after a title would take a line of its own
+    display: none;
+  }
+}
+.pm-grid > .pm-card:only-child {
+  grid-column: 1 / -1;
 }
 .pm-card__links {
   margin-top: 0.85rem;

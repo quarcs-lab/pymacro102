@@ -7,6 +7,7 @@ import inspect
 import re
 from pathlib import Path
 
+from lessons import GROUPS, LESSONS
 from site_content import CHAPTERS, MODELS, REPO, SITE
 
 import pymacro102 as pm
@@ -54,6 +55,8 @@ def short() -> str:
     out = [RULES, "\n## Models\n"]
     for c in CHAPTERS:
         out += [f"- [pm.{m}]({SITE}/models/{m}.html): {MODELS[m].title}, {c.number}. {MODELS[m].question}" for m in c.models]
+    out.append("\n## Lessons\n\nEach one begins with a question. The graphs come first, and the equations second.\n")
+    out += [f"- [{LESSONS[x].title}]({SITE}/lessons/{x}.html): {LESSONS[x].card}" for g in GROUPS for x in g.lessons]
     out.append("\n## Chapters\n")
     out += [f"- [{c.number}, {c.title}]({SITE}/chapters/{c.notebook}.html): {c.words}" for c in CHAPTERS]
     out += [

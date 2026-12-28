@@ -13,6 +13,7 @@ docs/.quarto/
 docs/_live/
 docs/_sidebars.yml
 docs/graphs/
+docs/lessons/
 docs/chapters/
 docs/models/
 docs/reference/

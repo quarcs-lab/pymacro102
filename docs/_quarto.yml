@@ -24,6 +24,10 @@ website:
     logo: images/logo-navbar.svg
     logo-alt: "pymacro102"
     left:
+      - text: "Start here"
+        file: lessons/start-here.qmd
+      - text: "Lessons"
+        file: lessons/index.qmd
       - text: "Chapters"
         file: chapters/index.qmd
       - text: "Models"
@@ -32,6 +36,8 @@ website:
         file: reference/index.qmd
       - text: "More"
         menu:
+          - text: "For teachers"
+            file: teachers.qmd
           - text: "Graphs and tables"
             file: graphs-and-tables.qmd
           - text: "How to write an equation"
