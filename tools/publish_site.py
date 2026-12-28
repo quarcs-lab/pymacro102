@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from check_site import SITE_FOLDER
-from edition import ROOT, git
+from edition import git
 
 BRANCH = "gh-pages"
 
