@@ -17,6 +17,8 @@ Every model comes in two forms that give the same numbers and the same graphs:
 
 This is the first version. It holds the Solow growth model of Chapter 5. The other chapters follow, and names can still change.
 
+The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/pymacro102/), with a live graph for every model.
+
 ## Open it in Google Colab
 
 There is nothing to install on your computer.
@@ -123,13 +125,22 @@ The data come from the [Penn World Table 11.0](https://doi.org/10.34894/FABVLR) 
 
 [pymacro101](https://github.com/quarcs-lab/pymacro101) is the library of the introductory course. The two libraries work in the same way, and they are independent of each other. pymacro102 uses the terms and the notation of an intermediate course. [ENGINE.md](ENGINE.md) says which parts the two have in common.
 
-## Tests
+## How the library is checked
 
-The tests compare the library with the numbers and the figures of Chapter 5. They also compare the graph in the browser with the calculation in Python, at many positions of the sliders.
+All checks run on our own computer before every push, and not on GitHub. The two workflows on GitHub do the same work, and they start only by hand.
+
+- **Tests:** the numbers and the figures of the book, and the graph in the browser against the calculation in Python, at many positions of the sliders.
+- **Notebooks:** every cell of every notebook runs.
+- **Website:** all code of the pages runs, and every link inside the site leads somewhere.
 
 ```bash
 uv sync
+uv run ruff check
 uv run pytest
+uv run python tools/build_reference_notebooks.py --check --run
+uv run python tools/build_notebook.py --check
+uv run python tools/build_site.py && quarto render docs && uv run python tools/check_site.py
+uv run python tools/publish_site.py    # puts the website on the branch gh-pages
 ```
 
 ## How the repository is organized

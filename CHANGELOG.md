@@ -11,3 +11,4 @@ The first version, with the Solow growth model of Chapter 5.
 - Displayed equations use the notation of the book: a bar marks a parameter, a star marks a steady state, and t is the year. In the code, the names stay short: `s`, `d`, `A`, `n`, `k0`.
 - `pm.data()` holds the data of Figures 5.3, 5.8, 5.9, and 5.10.
 - The engine comes from pymacro101. ENGINE.md says which version, and what is different here.
+- All checks run on our own computer before every push. The workflows on GitHub start only by hand.

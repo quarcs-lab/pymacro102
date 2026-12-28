@@ -1,9 +1,9 @@
+# The same checks run on our own computer before every push (README, "How the library is checked").
+# Here they start only by hand: Actions, Tests, Run workflow.
 name: Tests
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
