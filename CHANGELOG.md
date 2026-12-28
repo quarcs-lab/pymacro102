@@ -1,5 +1,16 @@
 # Changes
 
+## 0.4.0
+
+Real data for Chapters 4, 8, and 9. Each graph names its source and its last year.
+
+- **`pm.production().plot("predicted income")`**, **`"capital and income"`**, and **`"productivity"`** (Chapter 4): 110 countries from 1980 to 2023. Capital alone predicts incomes that are too high, and total factor productivity explains the rest.
+- **`pm.quantity_theory().plot("countries")`** (Chapter 8): average money growth and inflation in 128 countries since 1990, beside the quantity theory.
+- **`pm.phillips_curve().plot("united states")`** and **`pm.okun_law().plot("united states")`** (Chapter 9): one point for each year since 1960, and a line that you fit yourself.
+- **`pm.okun_law().plot("actual and potential")`** (Chapter 9): GDP of the United States since 1929, and its short-run output.
+- New tables: `pm.data("production")`, `pm.data("money growth")`, and `pm.data("united states")`.
+- New sections with these graphs in the notebooks of Chapters 4, 8, and 9.
+
 ## 0.3.1
 
 Better sentences: all notebooks and all texts of the graphs were read once more against the book.

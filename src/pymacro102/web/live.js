@@ -124,6 +124,7 @@
     max: (a) => Math.max(...a.filter(Number.isFinite)), min: (a) => Math.min(...a.filter(Number.isFinite)),
     sum: (a) => a.reduce((x, y) => x + y, 0), last: (a) => a[a.length - 1],
     round: (a) => (a < 0 ? -1 : 1) * Math.floor(Math.abs(a) + 0.5), log2: (a) => Math.log2(a), size: (a) => Math.abs(a), root: (a) => (a > 0 ? Math.sqrt(a) : 0),
+    middle: (a) => { const s = [...a].sort((x, y) => x - y); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; },   // the median
     walk: (a) => { let s = 0; return a.map((x) => (s += x)); },
   };
 

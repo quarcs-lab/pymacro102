@@ -685,8 +685,9 @@ class Model:
         if graph is not None and (x is not None or y is not None):
             raise ValueError(f'A graph with a name has its own axes. Write .plot("{graph}"), or your own graph such as .plot(x="k", y="y"), and not both.')  # fmt: skip
         if country is not None:
-            if graph not in self.worlds or graph not in self.graphs:
-                own = [i for i in self.worlds if i in self.graphs]
+            graph = graph.replace("_", " ") if isinstance(graph, str) else graph
+            own = [i for i in self.worlds if i in self.graphs and "country" in inspect.signature(getattr(self, self.graphs[i])).parameters]
+            if graph not in own:
                 raise ValueError(
                     f"Here, only these graphs name a country: {', '.join(own)}."
                     if own

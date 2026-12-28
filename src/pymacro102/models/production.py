@@ -11,6 +11,7 @@ from pymacro102._steps import one_by_one
 from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar
 from pymacro102.models.diagram import Line, cross, window
+from pymacro102.models.productiondata import capital_and_income_graph, predicted_income_graph, productivity_graph
 
 CAUSES = {
     "A": ("Total factor productivity rises, so the same capital and labor produce more", "Total factor productivity falls, so the same capital and labor produce less"),
@@ -44,7 +45,9 @@ class Production(Book):
     rows = ["Y* = A K^α L^(1 − α)", "r* = α Y* / K", "w* = (1 − α) Y* / L", "k = K / L", "y* = A k^α"]
     axes = (("K", "Y*"), ("A", "Y*"), ("L", "Y*"), ("K", "y*"), ("K", "r*"), ("L", "w*"), ("K", "w*"), ("L", "r*"), ("A", "y*"), ("α", "y*"))
     reach = {"A": (0.2, 3.0), "K": 3.0, "L": 3.0, "α": (0.1, 0.7)}
-    graphs = {"output": "_draw_output", "per person": "_draw_person", "capital market": "_draw_capital", "labor market": "_draw_labor", "shares": "_draw_shares"}
+    graphs = {"output": "_draw_output", "per person": "_draw_person", "capital market": "_draw_capital", "labor market": "_draw_labor", "shares": "_draw_shares",
+              "predicted income": "_draw_predicted", "capital and income": "_draw_two_countries", "productivity": "_draw_productivity"}  # fmt: skip
+    worlds = ("predicted income", "capital and income", "productivity")
     main = "Y*"
 
     def _reasons(self, y: str, more: dict | None = None) -> dict:
@@ -162,6 +165,18 @@ class Production(Book):
             ["labor: w* × L̄ = ⟦w*⟧ × ⟦L⟧", "capital: r* × K̄ = ⟦r*⟧ × ⟦K⟧"], "w* L̄ + r* K̄ = Y*", height=230,
         )  # fmt: skip
 
+    def _draw_predicted(self, country: str = "China") -> Graph:
+        """The income that capital alone predicts, and the actual one, in 110 real countries."""
+        return predicted_income_graph(country)
+
+    def _draw_two_countries(self, country: str = "China") -> Graph:
+        """The production function of a real country, and the one with American productivity."""
+        return capital_and_income_graph(country)
+
+    def _draw_productivity(self, country: str = "China") -> Graph:
+        """Total factor productivity of 110 real countries, year by year."""
+        return productivity_graph(country)
+
     def compare(self, *others) -> Result:
         """Several economies side by side. For two of them, a sentence splits the income ratio into productivity and capital."""
         found = Book.compare(self, *others)
@@ -195,13 +210,20 @@ def production(A: float = 1, K: float = 1, L: float = 1, alpha: float = 1 / 3, n
     pm.production().plot("shares")                          two thirds for labor, one third for capital
     pm.production(A=4, K=8, name="Mainland").compare(pm.production())     why is one economy richer?
 
+    Three graphs have real data for 110 countries. Choose one of them with country:
+
+    pm.production().plot("predicted income")                        can capital alone explain incomes?
+    pm.production().plot("capital and income", country="Bolivia")   how large is the part of productivity?
+    pm.production().plot("productivity", country="Japan")           productivity since 1980. Press Play.
+
     A: total factor productivity
     K: capital
     L: labor
     alpha: exponent of capital, and the share of capital in GDP. The book uses 1/3.
     name: the name of the economy
 
-    The graphs are "output", "per person", "capital market", "labor market", and "shares".
+    The graphs are "output", "per person", "capital market", "labor market", "shares", "predicted income",
+    "capital and income", and "productivity".
     """
     return Production.make(name, A=A, K=K, L=L, α=alpha)
 

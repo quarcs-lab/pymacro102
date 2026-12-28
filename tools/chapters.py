@@ -125,7 +125,22 @@ The supply of capital and the supply of labor are fixed, so they are vertical li
 
 **Predict:** how much richer is Mainland? Which of the two differences matters more?""",
          'islandia = pm.production()\nmainland = pm.production(A=4, K=8, name="Mainland")\nmainland.compare(islandia).plot("y*")',
-         "Mainland is ⟦pm.production(A=4, K=8)['y*'] / pm.production()['y*']⟧ times as rich. Eight times the capital gives only a factor of 2, because capital has diminishing returns. Productivity gives a factor of 4. In the data, productivity also explains most of the difference between rich and poor countries."),
+         "Mainland is ⟦pm.production(A=4, K=8)['y*'] / pm.production()['y*']⟧ times as rich. Eight times the capital gives only a factor of 2, because capital has diminishing returns. Productivity gives a factor of 4."),
+        ("Real countries", r"""Now the data. Give every country the same productivity as the United States, $\bar{A} = 1$. Then the model predicts income from capital alone: $y^* = \bar{k}^{1/3}$. All numbers are relative to the United States.
+
+**Predict:** in the next graph, a country on the dotted line is exactly as rich as the model says. Where do the poor countries lie: on the line, above it, or below it?""",
+         'pm.production().plot("predicted income", country="Bolivia")',
+         "Far above it. The model predicts that poor countries are much richer than they are. For the typical country, the prediction is 2.8 times the actual income. With alpha = 1, the poor countries fall below the line, but capital does not earn all of the income in any country. So another exponent is not the answer."),
+        ("", r"""The missing piece is productivity. We cannot see it, but we can calculate it. Choose the $\bar{A}$ that makes the model fit exactly:
+
+$$\bar{A} = \frac{y^*}{\bar{k}^{1/3}}$$
+
+**Predict:** in 2023, China had 35 percent of the capital per person of the United States, and 30 percent of its income. Is its productivity closer to 40 percent or to 90 percent of the American one?""",
+         'pm.production().plot("capital and income", country="China")',
+         "Closer to 40 percent: it was ⟦pm.data('production').set_index(['country', 'year']).loc[('China', 2023), 'productivity'] : 2⟧. With American productivity, China would have 71 percent of American income. Press Play: from 1980 to 2023, both capital and productivity came closer to the ones of the United States."),
+        ("", """**Predict:** which countries have a higher productivity than the United States? And is productivity more important for the income gap of poor countries than capital?""",
+         'pm.production().plot("productivity", country="Burundi")',
+         "In 2023, five of the 110 countries had a higher productivity: Ireland, Luxembourg, Norway, Singapore, and Switzerland. The five richest countries were 82 times as rich as the five poorest ones. Capital explains a factor of about 5, and productivity a factor of about 16."),
     ],
     ("The model is three lines of Python:", "A, K, L = 1, 8, 64\nY = A * K ** (1 / 3) * L ** (2 / 3)\nprint(\"Output:\", round(Y, 2))\nprint(\"Rental price of capital:\", round(Y / 3 / K, 3))\nprint(\"Wage:\", round(2 * Y / 3 / L, 3))"),
     [
@@ -273,6 +288,11 @@ $$\pi^* = \bar{g}_M - \bar{g}_Y$$
         ("", """**Predict:** the central bank lets the money supply grow by 10 percent a year, and not by 5 percent. How does the path of the price level change? Is there a jump in year 0?""",
          'pm.quantity_theory().change(g_M=10).plot("price level", steps=True)',
          "Inflation rises from 2 to ⟦pm.quantity_theory(g_M=10)['π*']⟧ percent a year. The price level does not jump in year 0. The two paths move apart, and the distance grows every year."),
+        ("Money and prices around the world", """Does this work outside of Islandia? Each point in the next graph is a real country, with its average money growth and its average inflation since 1990. The line is the quantity theory.
+
+**Predict:** do the points rise from the left to the right? Set **g_Y** to zero: do most countries lie above or below the line then?""",
+         'pm.quantity_theory().plot("countries", country="Bolivia")',
+         "The points rise: where money grows fast, prices grow fast. With g_Y = 0, most countries lie below the line, because their real GDP grows and needs a part of the new money. Half of the countries lie above the line when g_Y is about 5.8 percent. This is more than the growth of real GDP in most countries, which suggests that velocity fell in many of them."),
         ("Paying for a deficit with new money", r"""A government cannot raise taxes, and nobody gives it a loan. So its central bank prints money for a deficit of $\sigma$ percent of GDP. The revenue from new money is called **seigniorage**. As a share of GDP it is
 
 $$\frac{\Delta M_t}{P_t Y_t} = \frac{\bar{g}_M}{(1+\bar{g}_M)\,\bar{V}}$$
@@ -337,6 +357,16 @@ $$u_t - \bar{u} = -\frac{1}{2}\,\tilde{Y}_t$$
 **Predict:** output does not grow at all this year. Does unemployment stay the same?""",
          'pm.okun_law().change(g=0).plot("growth")',
          "No, it rises by ⟦pm.okun_law(g=0)['change of u']⟧ point. The economy can produce 2 percent more each year. When output stays the same, some workers are not needed any more."),
+        ("The United States since 1929", """Now the data. The left side shows actual and potential GDP of the United States on a ratio scale, and the right side shows short-run output.
+
+**Predict:** which two events before 1950 have the largest numbers on the right? How large was the deepest recession after 1950?""",
+         'pm.okun_law().plot("actual and potential")',
+         "The Great Depression, with output ⟦-pm.data('united states').set_index('year').short_run_output[1933] : 0⟧ percent below potential in 1933, and the Second World War, with output ⟦pm.data('united states').set_index('year').short_run_output[1944] : 0⟧ percent above potential in 1944. After 1950, the deepest one is 1982, with ⟦-pm.data('united states').set_index('year').short_run_output[1982] : 1⟧ percent below potential. Nobody published potential GDP before 1949, so the dotted part is an estimate, and its first years are not reliable: 1929 was no boom of 25 percent."),
+        ("", """Each point in the next graph is one year of the United States since 1960.
+
+**Predict:** is the slope of one half a good description of these points? Move **slope** until the squared misses are as small as possible.""",
+         'pm.okun_law().plot("united states")',
+         "The points fall close to a line. The squared misses are smallest with a slope of about 0.63, so unemployment reacted a little more than the one half of the rule. After the Great Recession, in 2010, unemployment stayed high although output was already recovering."),
         ("The Phillips curve", r"""Now the prices. In a boom, firms raise their prices by more than usual. So short-run output **changes** inflation:
 
 $$\pi_t = \pi_{t-1} + \bar{\nu}\,\tilde{Y}_t + \bar{o}$$
@@ -352,6 +382,11 @@ In the code, `past pi` is the inflation of last year.
         ("A boom over several years", """**Predict:** the boom lasts five years. What is inflation in year 5? Does it come back when the boom is over?""",
          'pm.phillips_curve().change(Y_tilde=2).plot("path")',
          "It rises by one point each year and reaches ⟦after(pm.phillips_curve(Y_tilde=2), 'π', 5)⟧ percent in year 5. After the boom, it stays there. To bring it down again, output has to be below potential for some time."),
+        ("The Phillips curve in the data", """Each point in the next graph is one year of the United States since 1961, with its short-run output and the change of its inflation.
+
+**Predict:** do all years lie close to a line, as with the law of Okun? Move **nu** until the squared misses are as small as possible, and find the years that stay far away.""",
+         'pm.phillips_curve().plot("united states")',
+         "The points rise, but they are far from any line. The squared misses are smallest with a nu of about 0.35. In 1974, the price of oil raised inflation by almost 5 points, while output was below potential. In 2023, inflation fell by almost 4 points, while output was above potential. Inflation shocks move the points away from the line, and this is why the equation has $\\bar{o}$."),
     ],
     ("The inflation of each year is the one of last year, plus the effect of the boom:", "pi, nu, output = 2, 0.5, 2\n\nfor year in range(1, 6):\n    pi = pi + nu * output\n    print(\"Year\", year, \" inflation:\", pi, \"percent\")"),
     [

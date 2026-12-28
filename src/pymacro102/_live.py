@@ -229,6 +229,7 @@ ONE = {
     "log2": lambda a: math.log2(a),
     "size": abs,
     "root": lambda a: math.sqrt(a) if a > 0 else 0.0,
+    "middle": lambda a: (sorted(a)[(len(a) - 1) // 2] + sorted(a)[len(a) // 2]) / 2,  # the median
 }
 
 

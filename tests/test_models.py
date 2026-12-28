@@ -3,10 +3,13 @@
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 from economies import ECONOMIES
+from helpers import moved
 
 import pymacro102 as pm
+from pymacro102._words import show
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
@@ -207,3 +210,112 @@ def test_other_names_in_a_change():
     assert after(pm.as_ad().change(pi_start=5), "π", 0) == 5
     with pytest.raises(ValueError, match="never doubles"):
         pm.growth(g=0)
+
+
+# Real data ------------------------------------------------------------------------------------------
+
+
+def test_production_data_have_the_numbers_of_the_book():
+    """Figures 4.5 to 4.7: the typical gap of 2.8, the productivity of China, and the split between rich and poor countries."""
+    t = pm.data("production").set_index(["country", "year"])
+    assert len(t) == 111 * 44 and t.loc["United States"].eq(1).drop(columns="code").all().all()
+    china = t.loc[("China", 2023)]
+    assert (round(china.income, 2), round(china.capital, 2), round(china.productivity, 2)) == (0.30, 0.35, 0.42)
+    now = t.xs(2023, level="year").drop("Venezuela")
+    said = now.capital ** (1 / 3)
+    assert len(now) == 110 and round((said / now.income).median(), 1) == 2.8
+    ranked = now.sort_values("income")
+    poor, rich = ranked.head(5), ranked.tail(5)
+    ratio, capital = rich.income.mean() / poor.income.mean(), (rich.capital.mean() / poor.capital.mean()) ** (1 / 3)
+    assert round(ratio) == 82 and round(capital, 1) == 5.2 and round(ratio / capital) == 16
+    assert sorted(now.index[now.productivity > 1]) == ["Ireland", "Luxembourg", "Norway", "Singapore", "Switzerland"]
+
+
+def test_predicted_income_counts_what_the_table_says():
+    graph = pm.production().plot("predicted income", country="Bolivia")
+    now = pm.data("production").query("year == 2023 and country != 'Venezuela'")
+    for alpha in (1 / 3, 0.6, 1.0):
+        said = now.capital**alpha
+        text = moved(graph, {"α": alpha}).text
+        assert f"{(said > now.income * (1 + 1e-4)).sum()} of the 110 countries" in text
+        assert f"the prediction is {(said / now.income).median():.1f} times" in text.replace("1 times", "1.0 times")
+    assert "GDP per person of Bolivia was 13.2 percent" in graph.text
+
+
+@pytest.mark.parametrize("country, year", [("China", 1980), ("Japan", 2000), ("Bolivia", 2023)])
+def test_productivity_is_what_is_left(country, year):
+    row = pm.data("production").set_index(["country", "year"]).loc[(country, year)]
+    assert row.productivity * row.capital ** (1 / 3) == pytest.approx(row.income, rel=2e-3)
+    for name in ("capital and income", "productivity"):
+        graph = pm.production().plot(name, country=country)
+        text = moved(graph, {}, year=year - 1980).text
+        assert f"In {year}, " in text and show(round(row.productivity, 3)) in text
+        assert ("Press Play" in text) == (year == 2023)
+
+
+def test_money_growth_data_come_from_the_world_bank():
+    """The averages of six countries, calculated from the yearly numbers of the World Bank as they stood on December 28, 2026."""
+    t = pm.data("money growth").set_index("country")
+    read = {"Bolivia": (14.887, 6.346), "Brazil": (215.952, 238.733), "Japan": (2.130, 0.712), "United States": (5.808, 2.698)}
+    for country, (money, prices) in read.items():
+        assert (t.money_growth[country], t.inflation[country]) == pytest.approx((money, prices), abs=2e-3)
+    assert len(t) == 128 and t.years_of_money.min() >= 20 and t.years_of_inflation.min() >= 20
+    assert (t.years_of_money - t.years_of_inflation).abs().max() <= 5
+    logs = np.log(t[["money_growth", "inflation"]])
+    assert round(logs.corr().iloc[0, 1], 2) == 0.93
+    graph = pm.quantity_theory().plot("countries")
+    for g in (0.0, 3.0, 5.8):
+        assert f"{(t.inflation > t.money_growth - g).sum()} of the 128 countries" in moved(graph, {"g_Y": g}).text
+    with pytest.raises(ValueError, match="fewer than 20 years"):
+        pm.quantity_theory().plot("countries", country="Argentina")
+
+
+def test_united_states_data_are_the_ones_of_the_agencies():
+    """Numbers read at FRED on December 28, 2026: GDPC1 and GDPPOT by quarter, GDPCA by year, and UNRATE and CPIAUCSL by month."""
+    t = pm.data("united states").set_index("year")
+    quarters = {
+        1961: ((3493.703, 3553.021, 3621.252, 3692.289), (3623.226, 3656.718, 3691.179, 3725.697)),
+        1982: ((7295.631, 7328.912, 7300.896, 7303.817), (7708.282, 7763.630, 7820.190, 7878.160)),
+        2009: ((16298.262, 16269.145, 16326.281, 16502.754), (17063.794, 17122.683, 17177.410, 17230.327)),
+        2020: ((20709.212, 19077.992, 20558.879, 20791.917), (20825.890, 20925.856, 21020.539, 21116.617)),
+        2025: ((23650.213, 23884.563, 24112.966, 24125.479), (23414.656, 23548.518, 23680.152, 23811.224)),
+    }
+    for year, (actual, potential) in quarters.items():
+        gap = np.mean([100 * (y / p - 1) for y, p in zip(actual, potential, strict=True)])
+        assert t.short_run_output[year] == pytest.approx(gap, abs=2e-3)
+    level = {1929: 1191.124, 1933: 877.431, 1944: 2524.752, 1982: 7307.314, 2009: 16349.110, 2025: 23943.305}
+    for year, billions in level.items():  # from dollars of 2017 to dollars of 2022
+        assert t.gdp[year] / billions * 1000 == pytest.approx(1.18026, rel=2e-5)
+    jobs = (7.8, 8.3, 8.7, 9.0, 9.4, 9.5, 9.5, 9.6, 9.8, 10.0, 9.9, 9.9)
+    assert t.unemployment[2009] == pytest.approx(np.mean(jobs), abs=2e-3)
+    natural = (5.21229, 5.28311, 5.39525, 5.50390)
+    assert t.natural_unemployment[2009] == pytest.approx(np.mean(natural), abs=2e-3)
+    before = (212.174, 212.687, 213.448, 213.942, 215.208, 217.463, 219.016, 218.690, 218.877, 216.995, 213.153, 211.398)
+    after_ = (211.933, 212.705, 212.495, 212.709, 213.022, 214.790, 214.726, 215.445, 215.861, 216.509, 217.234, 217.347)
+    assert t.inflation[2009] == pytest.approx(100 * (np.mean(after_) / np.mean(before) - 1), abs=2e-3)
+    since = t.loc[1961:]
+    assert since.change_of_inflation.iloc[1:].to_numpy() == pytest.approx(since.inflation.diff().iloc[1:].to_numpy(), abs=2e-3)
+
+
+def test_the_lines_that_fit_the_united_states_best():
+    """The slopes that the notebook of Chapter 9 names, and the least squares of the book (0.35, and −0.62)."""
+    t = pm.data("united states").set_index("year")
+    x, y = t.short_run_output.loc[1961:], t.change_of_inflation.loc[1961:]
+    u, v = t.short_run_output.loc[1960:], (t.unemployment - t.natural_unemployment).loc[1960:]
+    assert round((x * y).sum() / (x * x).sum(), 2) == 0.35 and round((u * v).sum() / (u * u).sum(), 2) == -0.63
+    assert round(np.polyfit(x, y, 1)[0], 2) == 0.35 and round(np.polyfit(u, v, 1)[0], 2) == -0.62
+    phillips, okun = pm.phillips_curve().plot("united states"), pm.okun_law().plot("united states")
+    for graph, letter, best, sign, a, b in ((phillips, "ν", 0.35, 1, x, y), (okun, "slope", 0.63, -1, u, v)):
+        misses = {k: ((b - sign * k * a) ** 2).sum() for k in (best - 0.05, best, best + 0.05)}
+        assert misses[best] == min(misses.values())
+        for k, total in misses.items():
+            assert f"add up to {show(round(total, 1))}." in moved(graph, {letter: k}).text
+    assert "output was 4.7 percent below potential, and inflation fell by 4.1 points" in phillips.text
+
+
+def test_only_a_graph_with_countries_takes_a_country():
+    for call in (lambda: pm.okun_law().plot("united states", country="Japan"), lambda: pm.convergence().plot("dispersion", country="Japan")):
+        with pytest.raises(ValueError, match="country"):
+            call()
+    with pytest.raises(ValueError, match="country of comparison"):
+        pm.production().plot("productivity", country="USA")

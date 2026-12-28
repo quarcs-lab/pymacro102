@@ -9,6 +9,7 @@ from pymacro102._say import hundredth, percent, tenth
 from pymacro102._steps import instead, points
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import Line, before_and_after, cross, path_steps
+from pymacro102.models.moneydata import money_growth_graph
 
 # Growth -------------------------------------------------------------------------------------------
 
@@ -141,7 +142,8 @@ class QuantityTheory(Book):
     rows = ["P* = M V / Y", "π* = g_M + g_V − g_Y", "ΔM = g_M / 100 × M", "ΔV = g_V / 100 × V", "ΔY = g_Y / 100 × Y"]
     axes = (("g_M", "π*"), ("g_Y", "π*"), ("g_V", "π*"), ("M", "P*"), ("V", "P*"), ("Y", "P*"))
     reach = {"g_M": (0.0, 20.0), "g_Y": (-2.0, 8.0), "g_V": (-4.0, 4.0), "M": 3.0, "V": 3.0, "Y": 3.0}
-    graphs = {"inflation": "_draw_inflation", "price level": "_draw_prices"}
+    graphs = {"inflation": "_draw_inflation", "price level": "_draw_prices", "countries": "_draw_world"}
+    worlds = ("countries",)
     path_graph = "price level"
     main = "P*"
     years = 30
@@ -172,6 +174,10 @@ class QuantityTheory(Book):
         made._picture.equations = [*d.equation("P*"), *d.equation("π*")]
         return made
 
+    def _draw_world(self, country: str = "Bolivia") -> Graph:
+        """Money growth and inflation in 128 real countries since 1990."""
+        return money_growth_graph(country)
+
 
 def quantity_theory(g_M: float = 5, g_Y: float = 3, g_V: float = 0, M0: float = 100, V0: float = 2, Y0: float = 200, name: str = "Islandia") -> QuantityTheory:
     """The quantity theory of money, Chapter 8: M V = P Y, so inflation is money growth minus the growth of real GDP.
@@ -180,6 +186,7 @@ def quantity_theory(g_M: float = 5, g_Y: float = 3, g_V: float = 0, M0: float = 
     pm.quantity_theory().change(g_M=10).plot()           the central bank lets the money supply grow faster
     pm.quantity_theory().change(g_M=10).plot("price level")
     pm.quantity_theory().change(M0=200).plot("price level")    twice the money, twice the price level
+    pm.quantity_theory().plot("countries", country="Japan")    real data: 128 countries since 1990
 
     Growth rates are in percent: 5 is 5 percent a year.
 
@@ -191,7 +198,7 @@ def quantity_theory(g_M: float = 5, g_Y: float = 3, g_V: float = 0, M0: float = 
     Y0: real GDP in year 0
     name: the name of the economy
 
-    The graphs are "inflation" and "price level".
+    The graphs are "inflation", "price level", and "countries".
     """
     return QuantityTheory.make(name, g_M=g_M, g_Y=g_Y, g_V=g_V, M=M0, V=V0, Y=Y0)
 

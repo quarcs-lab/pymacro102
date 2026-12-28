@@ -2,6 +2,29 @@
 
 The files come from public databases. `tools/build_data.py` writes them from the data of the book *Data Science and Macroeconomic Models* (Macro 102), with short English names of the countries.
 
+## production.csv
+
+- **What it holds:** GDP per person (`income`) and capital per person (`capital`), both relative to the United States in the same year, for the 111 countries with data since 1960, from 1980 to 2023. `pm.data("production")` adds `productivity`, which is income / capital^(1/3).
+- **Used in:** the graphs "predicted income", "capital and income", and "productivity" of `pm.production()`, Figures 4.4 to 4.7 of the book.
+- **Source:** Penn World Table 11.0, as below. The capital stock is an estimate of the book, by perpetual inventory with a depreciation rate of 5 percent. The first years of a country depend on a guess for its first stock, so the file starts in 1980.
+- **License:** CC BY 4.0, as below.
+
+## money.csv
+
+- **What it holds:** the average growth of broad money and the average inflation of consumer prices, in percent a year, from 1990 to 2025, for 128 countries, and the number of years behind each average.
+- **Used in:** the graph "countries" of `pm.quantity_theory()`, Figure 8.4 of the book.
+- **Source:** World Bank, World Development Indicators, series FM.LBL.BMNY.ZG and FP.CPI.TOTL.ZG. https://datacatalog.worldbank.org/search/dataset/0037712
+- **License:** CC BY 4.0, as below.
+- **Difference from the book:** the book fills missing inflation rates from the Global Database of Inflation, and it shows 165 countries. That database states no license, so this file uses the World Development Indicators alone. It keeps the countries with at least 20 years behind both averages, and with at most 5 years of difference between the two. So a hyperinflation is in both averages, or in none of them. Argentina, Venezuela, and Zimbabwe are therefore not in the file.
+
+## united_states.csv
+
+- **What it holds:** actual and potential GDP in trillions of US dollars of 2022, short-run output, inflation and its change, the unemployment rate, and the natural rate of unemployment, by year, from 1929 to 2025. The rates of prices and unemployment start in 1960.
+- **Used in:** the graphs "united states" and "actual and potential" of `pm.okun_law()`, and the graph "united states" of `pm.phillips_curve()`, Figures 9.2, 9.3, 9.7, and 9.8 of the book.
+- **Sources, all through FRED, Federal Reserve Bank of St. Louis:** U.S. Bureau of Economic Analysis, real GDP (GDPCA, GDPC1) and the GDP deflator (A191RD3A086NBEA). U.S. Congressional Budget Office, potential GDP (GDPPOT) and the short-term natural rate of unemployment (NROUST). U.S. Bureau of Labor Statistics, consumer prices (CPIAUCSL) and the unemployment rate (UNRATE).
+- **License:** public domain, as FRED states for each series. It asks for a citation.
+- **What was calculated:** since 1960, short-run output is the average of the four quarters. The values of October 2025 do not exist, because the government was closed, and they lie between the two months beside it. Potential GDP before 1949 is an estimate of the book, a smooth trend, and its first years are not reliable.
+
 ## growth.csv
 
 - **What it holds:** GDP per person in US dollars of 2021 (`gdp_per_person`) and gross investment in percent of GDP (`investment_rate`), for 185 countries, from 1950 to 2023. Some countries begin later.

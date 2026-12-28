@@ -100,6 +100,19 @@ islandia.compare(mainland, pm.solow(s=0.2, name="Third island")).plot("y*")    #
 
 `.change()` gives a new model, so everything on this page works after it.
 
+### Real data beside a model
+
+Some models also have graphs with real data. They stand in the list below with the word "country" or "year". Choose a country in the call, or later in the list under the graph:
+
+```python
+pm.production().plot("capital and income", country="Bolivia")   # Chapter 4: capital and productivity
+pm.quantity_theory().plot("countries", country="Japan")          # Chapter 8: money growth and inflation
+pm.phillips_curve().plot("united states")                         # Chapter 9: one point for each year
+pm.okun_law().plot("actual and potential")                        # Chapter 9: GDP since 1929
+```
+
+The numbers of your own model do not change these graphs. Their last line names the source and the years of the data.
+
 A table of real data has a graph too: `pm.data("capital output").head(10).plot("investment_rate")`. Write the names of its columns.
 
 ### Keep a graph
@@ -219,6 +232,9 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 | `"capital market"` | The market for capital in Islandia | steps |
 | `"labor market"` | The market for labor in Islandia | steps |
 | `"shares"` | Who earns the GDP of Islandia? |  |
+| `"predicted income"` | Can capital alone explain incomes? 110 countries | country |
+| `"capital and income"` | Capital and productivity of China | country |
+| `"productivity"` | Productivity and income in 110 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -294,6 +310,7 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 |:---|:---|:---|
 | `"inflation"` | Money growth and inflation in Islandia | steps |
 | `"price level"` | The price level of Islandia | steps |
+| `"countries"` | Money growth and inflation in 128 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -328,6 +345,8 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 | `"diagram"` | Okun's law in Islandia | steps |
 | `"growth"` | Growth and unemployment in Islandia | steps |
 | `"cycle"` | A business cycle in Islandia |  |
+| `"united states"` | Okun's law in the United States, 1960 to 2025 |  |
+| `"actual and potential"` | Actual and potential GDP in the United States, 1929 to 2025 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -339,6 +358,7 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 |:---|:---|:---|
 | `"diagram"` | The Phillips curve in Islandia | steps |
 | `"path"` | Inflation and short-run output in Islandia | steps |
+| `"united states"` | The Phillips curve in the United States, 1961 to 2025 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 

@@ -9,15 +9,20 @@ from pymacro102._live import NAME, Graph, pick, words
 from pymacro102._look import ALONG, BLUE, GAP, GRAY, GUESS, INK, SHIFT, axis
 from pymacro102._model import Model
 from pymacro102._words import capital, clean, show, the
+from pymacro102.models._make import bar
 
 
 class World(Model):
     """A cloud of countries. `me` is the number of the country with a name, and it has no slider."""
 
     speak = "level"
-    meaning = {"me": "the country with a name", "d": "depreciation rate", "α": "share of capital in income"}
-    arguments = {"α": "alpha"}
-    reach = {"d": (0.02, 0.2), "α": (0.2, 0.5)}
+    meaning = {
+        "me": "the country with a name", "d": "depreciation rate", "α": "share of capital in income", "g_Y": "growth of real GDP (percent)",
+        "ν": "sensitivity of inflation to short-run output", "slope": "rise of unemployment for each percent of lost output",
+    }  # fmt: skip
+    arguments = {"α": "alpha", "ν": "nu"}
+    shown = {"g_Y": bar("g", "Y"), "ν": bar("ν"), "slope": (r"\text{slope}", "slope")}
+    reach = {"d": (0.02, 0.2), "α": (0.2, 0.5), "g_Y": (0.0, 10.0), "ν": (0.0, 1.0), "slope": (0.0, 1.0)}
     parts = ("d", "α")
     positive = ("d", "α")
 

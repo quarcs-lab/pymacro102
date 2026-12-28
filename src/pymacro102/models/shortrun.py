@@ -14,6 +14,7 @@ from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import tenth
 from pymacro102._steps import Steps, change, differ, instead, moves, points
 from pymacro102.models._make import Book, bar, dated
+from pymacro102.models.cycledata import okun_graph, output_graph, phillips_graph
 from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
 
 GAP_NAME = (r"\tilde{Y}_t", "Ỹ<sub>t</sub>")
@@ -292,7 +293,8 @@ class PhillipsCurve(Book):
     rows = ["π = past π + ν Y_tilde + o", "change of π = ν Y_tilde + o", "sacrifice = 1 / ν"]
     axes = (("Y_tilde", "π"), ("Y_tilde", "change of π"), ("ν", "sacrifice"))
     reach = {"Y_tilde": (-6.0, 6.0), "ν": (0.1, 1.5), "o": (-4.0, 4.0), "years of Y_tilde": (1.0, 10.0), "past π": (0.0, 12.0)}
-    graphs = {"diagram": "_draw_diagram", "path": "_draw_path"}
+    graphs = {"diagram": "_draw_diagram", "path": "_draw_path", "united states": "_draw_us"}
+    worlds = ("united states",)
     path_graph = "path"
     main = "π"
     years = 10
@@ -375,6 +377,10 @@ class PhillipsCurve(Book):
         rows = [*d.equation("π"), *d.equation("sacrifice")]
         return d.finish(words("Inflation and short-run output in ", d.place()), d.story([], letters, "Inflation is 10 percent: move pi_start to 10. Which Y_tilde brings it to 5 percent in five years?", [], first), d.sliders(letters), rows)  # fmt: skip
 
+    def _draw_us(self) -> Graph:
+        """The Phillips curve and the data of the United States, one point for each year."""
+        return phillips_graph()
+
 
 def phillips_curve(Y_tilde: float = 0, nu: float = 0.5, o: float = 0, years: int = 5, pi_start: float = 2, name: str = "Islandia") -> PhillipsCurve:
     """The Phillips curve of Chapters 9 and 12: a boom raises inflation and a slump lowers it, π = past π + ν Ỹ + o.
@@ -383,6 +389,7 @@ def phillips_curve(Y_tilde: float = 0, nu: float = 0.5, o: float = 0, years: int
     pm.phillips_curve().change(Y_tilde=2).plot()                     a boom: a movement along the curve
     pm.phillips_curve().change(o=2).plot()                           an oil shock: the curve shifts
     pm.phillips_curve(pi_start=10).change(Y_tilde=-2).plot("path")   a disinflation over five years
+    pm.phillips_curve().plot("united states")                        real data: one point for each year since 1961
 
     Inflation and short-run output are in percent: 2 is 2 percent.
 
@@ -393,7 +400,7 @@ def phillips_curve(Y_tilde: float = 0, nu: float = 0.5, o: float = 0, years: int
     pi_start: inflation in year 0. It is the inflation that people expect for year 1.
     name: the name of the economy
 
-    The graphs are "diagram" and "path".
+    The graphs are "diagram", "path", and "united states".
     """
     return PhillipsCurve.make(name, **{"Y_tilde": Y_tilde, "ν": nu, "o": o, "years of Y_tilde": years, "past π": pi_start})
 
@@ -421,7 +428,8 @@ class OkunLaw(Book):
     rows = ["u = u_bar − slope × Y_tilde", "change of u = −slope × (g − g_bar)"]
     axes = (("Y_tilde", "u"), ("g", "change of u"))
     reach = {"Y_tilde": (-8.0, 6.0), "u_bar": (2.0, 10.0), "slope": (0.0, 1.0), "g": (-6.0, 8.0), "g_bar": (0.0, 5.0)}
-    graphs = {"diagram": "_draw_diagram", "growth": "_draw_growth", "cycle": "_draw_cycle"}
+    graphs = {"diagram": "_draw_diagram", "growth": "_draw_growth", "cycle": "_draw_cycle", "united states": "_draw_us", "actual and potential": "_draw_output"}
+    worlds = ("united states", "actual and potential")
     main = "u"
 
     def _draw_diagram(self) -> Graph:
@@ -480,6 +488,14 @@ class OkunLaw(Book):
                             words("Output grows with potential output, and unemployment is at its natural rate of ", d.now("u_bar"), " percent."))  # fmt: skip
         return d.finish(words("A business cycle in ", d.place()), d.story([], letters, "Move Y_tilde to −3: a recession in year 2 and a boom in year 6. When is unemployment highest?", [], first), d.sliders(letters), d.equation("u"))  # fmt: skip
 
+    def _draw_us(self) -> Graph:
+        """Okun's law and the data of the United States, one point for each year."""
+        return okun_graph()
+
+    def _draw_output(self) -> Graph:
+        """Actual and potential GDP of the United States since 1929."""
+        return output_graph()
+
 
 def level_low(need: object) -> dict:
     """The lower end of an axis: zero, or less when a number needs it."""
@@ -493,6 +509,8 @@ def okun_law(Y_tilde: float = 0, u_bar: float = 5, slope: float = 0.5, g: float 
     pm.okun_law().change(Y_tilde=-2).plot()           a recession
     pm.okun_law().change(g=-1).plot("growth")         a year in which output falls
     pm.okun_law().change(Y_tilde=-3).plot("cycle")    output and unemployment over a business cycle
+    pm.okun_law().plot("united states")               real data: one point for each year since 1960
+    pm.okun_law().plot("actual and potential")        real data: GDP since 1929
 
     All rates and short-run output are in percent: 5 is 5 percent.
 
@@ -503,7 +521,7 @@ def okun_law(Y_tilde: float = 0, u_bar: float = 5, slope: float = 0.5, g: float 
     g_bar: growth rate of potential output
     name: the name of the economy
 
-    The graphs are "diagram", "growth", and "cycle".
+    The graphs are "diagram", "growth", "cycle", "united states", and "actual and potential".
     """
     return OkunLaw.make(name, Y_tilde=Y_tilde, u_bar=u_bar, slope=slope, g=g, g_bar=g_bar)
 

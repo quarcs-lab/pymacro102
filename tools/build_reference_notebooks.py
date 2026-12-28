@@ -111,7 +111,7 @@ def model_rows(name: str) -> list:
             out += [f"### {head}\n\n{words}", python(source)]
     if page.real:
         out.append(
-            "## Real countries\n\nThe same function also opens the data of the book. Where a call names a country, you can put your own one there."
+            "## Real data\n\nThe same function also opens the data of the book. Where a call names a country, you can put your own one there."
         )
         for head, words, source in page.real:
             out += [f"### {head}\n\n{words}", python(source)]

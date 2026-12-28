@@ -59,8 +59,12 @@ Markets are competitive, so each input is paid its marginal product. In equilibr
         ("Who gets the output?", "The shares do not change when capital, labor, or productivity change. They depend only on alpha.", 'pm.production().plot("shares")'),
         ("Two economies", "Mainland has eight times the capital per person and four times the productivity of Islandia. Which difference matters more?", 'pm.production(A=4, K=8, name="Mainland").compare(pm.production()).plot("y*")'),
     ],
-    [],
-    [("Figure 4.1", "the diminishing marginal product of capital", 'pm.production().plot("per person")'), ("Figure 4.2", "the markets for capital and labor", 'pm.production().plot("capital market")')],
+    [
+        ("Can capital alone explain incomes?", "Each point is a country. The model has the same productivity everywhere here. Move **alpha**: can another exponent of capital bring the points to the dotted line?", 'pm.production().plot("predicted income", country="Bolivia")'),
+        ("Capital, or productivity?", "The black curve is the production function of the United States, and the blue one belongs to the country that you choose. The distance between the two comes from productivity.", 'pm.production().plot("capital and income", country="China")'),
+        ("Productivity since 1980", "Press **Play**. A country on the dotted line has as much capital per person as the United States, so all of its distance comes from productivity.", 'pm.production().plot("productivity", country="South Korea")'),
+    ],
+    [("Figure 4.1", "the diminishing marginal product of capital", 'pm.production().plot("per person")'), ("Figure 4.2", "the markets for capital and labor", 'pm.production().plot("capital market")'), ("Figures 4.4 and 4.6", "predicted incomes, and the production functions of the United States and China", 'pm.production().plot("capital and income")'), ("Figure 4.5", "the prediction of the model for income per person", 'pm.production().plot("predicted income")'), ("Figure 4.7", "measuring productivity so that the model fits exactly", 'pm.production().plot("productivity")')],
 )
 TRIED["production"] = Try(
     "A=1, K=1, L=1",
@@ -250,6 +254,10 @@ So the money supply decides the price level, and the growth of money decides inf
         ("The price level over the years", "The same change over time. Inflation is higher, so the price level rises faster each year.", 'pm.quantity_theory().change(g_M=10).plot("price level")'),
         ("Twice the money", "The money supply doubles once. The price level doubles, and inflation stays the same.", 'pm.quantity_theory().change(M0=200).plot("price level")'),
     ],
+    [
+        ("Money growth and inflation around the world", "Each point is the average of a country since 1990. The line is the quantity theory, and **g_Y** moves it. Point at a country to see how many years are behind its two averages.", 'pm.quantity_theory().plot("countries", country="Bolivia")'),
+    ],
+    [("Figure 8.4", "money growth and inflation around the world", 'pm.quantity_theory().plot("countries")')],
 )
 TRIED["quantity_theory"] = Try(
     "g_M=5, g_Y=3, g_V=0, M0=100, V0=2, Y0=200",
@@ -345,8 +353,11 @@ The rule also works with growth rates. When the economy grows as fast as potenti
         ("Growth and unemployment", "The change in unemployment for each growth rate of output.", 'pm.okun_law().change(g=-1).plot("growth")'),
         ("A business cycle", "Eight years with a recession and a boom. Unemployment is highest when output is farthest below potential.", 'pm.okun_law().change(Y_tilde=-3).plot("cycle")'),
     ],
-    [],
-    [("Figure 9.1", "economic fluctuations and short-run output", 'pm.okun_law(Y_tilde=3).plot("cycle")'), ("Figure 9.8", "the law of Okun", "pm.okun_law().plot()")],
+    [
+        ("Okun's law in the United States", "One point for each year since 1960. Move **slope** until the line fits best.", 'pm.okun_law().plot("united states")'),
+        ("Actual and potential GDP since 1929", "On the ratio scale, the two lines are almost the same. The distance between them, on the right, is short-run output.", 'pm.okun_law().plot("actual and potential")'),
+    ],
+    [("Figure 9.1", "economic fluctuations and short-run output", 'pm.okun_law(Y_tilde=3).plot("cycle")'), ("Figure 9.8", "the law of Okun", "pm.okun_law().plot()"), ("Figures 9.2 and 9.3", "actual and potential GDP of the United States, and short-run output", 'pm.okun_law().plot("actual and potential")'), ("Figure 9.8", "the data of the United States", 'pm.okun_law().plot("united states")')],
 )
 TRIED["okun_law"] = Try(
     "Y_tilde=0, u_bar=5, slope=0.5, g=2, g_bar=2",
@@ -377,8 +388,10 @@ With an output of zero, inflation stays where it is. To bring it down, an econom
         ("An oil shock", "Inflation is higher at every output, so the curve shifts up.", "pm.phillips_curve().change(o=2).plot(steps=True)"),
         ("A disinflation, year by year", "Inflation is 10 percent. Output stays 2 percent below potential for five years, and inflation falls by one point each year.", 'pm.phillips_curve(pi_start=10).change(Y_tilde=-2).plot("path")'),
     ],
-    [],
-    [("Figures 9.6 and 12.7", "the Phillips curve", "pm.phillips_curve().plot()"), ("Figure 12.8", "an oil price increase", "pm.phillips_curve().change(o=2).plot()"), ("Figures 12.11 and 12.12", "a recession and falling inflation", 'pm.phillips_curve(pi_start=10).change(Y_tilde=-2).plot("path")')],
+    [
+        ("The Phillips curve in the United States", "One point for each year since 1961. Move **nu** until the line fits best. The years far from the line had shocks, such as the price of oil in 1974.", 'pm.phillips_curve().plot("united states")'),
+    ],
+    [("Figures 9.6 and 12.7", "the Phillips curve", "pm.phillips_curve().plot()"), ("Figure 12.8", "an oil price increase", "pm.phillips_curve().change(o=2).plot()"), ("Figures 12.11 and 12.12", "a recession and falling inflation", 'pm.phillips_curve(pi_start=10).change(Y_tilde=-2).plot("path")'), ("Figure 9.7", "measuring the Phillips curve", 'pm.phillips_curve().plot("united states")')],
 )
 TRIED["phillips_curve"] = Try(
     "Y_tilde=0, nu=0.5, o=0, years=5, pi_start=2",

@@ -226,12 +226,19 @@ islandia.simulate(s=[0.2, 0.4, 0.6]).table()   # three investment rates
 islandia.compare(pm.solow(A=2, name="Mainland")).table()
 
 pm.data()                                      # the list of data tables
+pm.production().plot("productivity", country="Bolivia")    # a real country among 110
 pm.data("growth")                              # GDP per person and investment in 185 countries
 pm.growth_accounting(country="China").plot()   # the growth of a real country, split into its parts
 pm.save(islandia.plot(), "solow.html")         # a web page that keeps the sliders
 ```
 
-The data come from the [Penn World Table](https://doi.org/10.34894/FABVLR), versions 11.0 and 10.0 (CC BY 4.0). [The notes on the data](src/pymacro102/datasets/README.md) name every source and every change.
+The graphs with real data are in Chapters 4, 5, 8, and 9, and in Appendices D and E. The data come from these sources:
+
+- **Income, capital, and productivity:** the [Penn World Table](https://doi.org/10.34894/FABVLR), versions 11.0 and 10.0 (CC BY 4.0).
+- **Money growth and inflation:** the [World Development Indicators](https://datacatalog.worldbank.org/search/dataset/0037712) of the World Bank (CC BY 4.0).
+- **The United States since 1929:** the Bureau of Economic Analysis, the Congressional Budget Office, and the Bureau of Labor Statistics, through [FRED](https://fred.stlouisfed.org/series/GDPC1).
+
+[The notes on the data](src/pymacro102/datasets/README.md) name every source and every change.
 
 ## How it relates to pymacro101
 
