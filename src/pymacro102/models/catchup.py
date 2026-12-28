@@ -292,7 +292,7 @@ class AugmentedSolow(Book):
         d.layout["xaxis"] = axis("Investment rate in physical capital, s_K", range=[0, high])
         d.layout["yaxis"] = axis("Steady state of output, ŷ*", range=[0, top])
         d.layout["margin"] |= {"r": 24}
-        first = words("One percent more investment raises the steady state of output by ", e, " percent with human capital, and by only ", e0, " percent without it. More physical capital raises output, and a part of this output becomes human capital. ", when(["s_K"], words("The two curves start at the same point. Without human capital, the steady state is now ", less, ", and not ", d.now("y*"), ". "), ""))
+        first = words("One percent more investment raises the steady state of output by ", e, " percent with human capital, and by only ", e0, " percent without it. More physical capital raises output, and a part of this output becomes human capital.", when(["s_K"], words(" The two curves start at the same point. Without human capital, the steady state is now ", less, ", and not ", d.now("y*"), "."), ""))
         letters = ["s_K", "s_H", "n", "g", "d", "α", "β"]
         return d.finish(words("Investment and income in ", d.place()), d.story([d.outcome("y*")], letters, "Lower beta to zero. What happens to the two curves?", [], first), d.sliders(letters, ("s_K",)), [*d.equation("y*")])
 

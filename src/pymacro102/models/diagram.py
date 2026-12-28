@@ -171,7 +171,7 @@ def cross_steps(d, x, y, lines, pairs, box, names, unit, start="", end=None, pan
     x0, x1, y0, y1 = d.start(x), d.now(x), d.start(y), d.now(y)
     (left, right), _ = box
     s = Steps(d, (x, y), panel or None)
-    s.start("Start: the equilibrium", words(start or words("The two lines cross at the equilibrium: ", names[0], " is ", x0, unit[0], ", and ", names[1], " is ", y0, unit[1], ". "), ORDER))  # fmt: skip
+    s.start("Start: the equilibrium", words(start or words("The two lines cross at the equilibrium: ", names[0], " is ", x0, unit[0], ", and ", names[1], " is ", y0, unit[1], "."), ORDER))  # fmt: skip
     moved = calc("most", differ(x1, x0), differ(y1, y0))
     arrives = end or words("The two lines cross at a new equilibrium. From the old equilibrium to the new one, ", goes(names[0], x0, x1, unit[0]), ", and ", goes(names[1], y0, y1, unit[1]), ".")  # fmt: skip
     letters = []

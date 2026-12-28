@@ -173,7 +173,7 @@ def rigid_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> None:
     was_stuck = calc("-", d.start("U"), 1e-6)
     s = Steps(d, ("w", "L"))
     hide = ("was", "point", "jobless", "guides", "wedge")
-    s.start("Start", words(if_positive(was_stuck, words("The rigid wage of ", w0, " is above the wage at which the lines cross. Firms employ ", tenth(l0), " workers, and ", tenth(d.start("U")), " more people want a job. "), words("Labor demand and labor supply cross at a wage of ", w0, " and an employment of ", tenth(l0), ". Everybody who wants a job at this wage has one. ")), ORDER))  # fmt: skip
+    s.start("Start", words(if_positive(was_stuck, words("The rigid wage of ", w0, " is above the wage at which the lines cross. Firms employ ", tenth(l0), " workers, and ", tenth(d.start("U")), " more people want a job."), words("Labor demand and labor supply cross at a wage of ", w0, " and an employment of ", tenth(l0), ". Everybody who wants a job at this wage has one.")), ORDER))  # fmt: skip
     jobs = from_to("employment", tenth(l0), tenth(l1))
     ends = words(
         if_positive(stuck, words("The market does not clear, and ", jobs, ". At the wage of ", w1, ", ", tenth(d.now("N")), " people want to work, so ", tenth(d.now("U")), " people find no job."), words("The market clears at a wage of ", w1, ": ", jobs, ". Everybody who wants a job at this wage has one.")),

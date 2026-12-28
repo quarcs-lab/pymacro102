@@ -43,7 +43,7 @@ def test_every_slider_works_in_every_graph(name):
         figure = here.figure
         assert len(figure.data) > 0
         assert "?" not in here.text.replace("?", "", here.text.count("? ") + here.text.endswith("?")), (now, here.text)
-        assert not re.search(r"None|nan|inf\b|  |\.\.", here.text), (now, here.text)
+        assert not re.search(r"None|\bnan\b|\binf\b|  |\.\.", here.text), (now, here.text)
         for axis in ("xaxis", "yaxis"):
             low, high = getattr(figure.layout, axis).range or (0, 1)
             assert low < high

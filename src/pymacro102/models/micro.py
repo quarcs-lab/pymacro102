@@ -243,7 +243,7 @@ class Investment(Book):
         right = level(2.6 * d.number("K*"), calc("*", d.now("K*"), 1.35))
         top = level(2.6 * d.number("uc"), calc("*", d.now("uc"), 1.35))
         left = calc("*", right, 0.02)
-        cross(d, "K*", "uc", [product, cost], ((left, right), (0, top)), ("desired capital", "the user cost"), titles=("Capital, K", "Marginal product and user cost"), on=("K", "uc"), start=words("The firm invests until the marginal product of capital is equal to the user cost. This is the case at a capital of ", hundredth(d.start("K*")), ", where both are ", d.start("uc"), ". "))  # fmt: skip
+        cross(d, "K*", "uc", [product, cost], ((left, right), (0, top)), ("desired capital", "the user cost"), titles=("Capital, K", "Marginal product and user cost"), on=("K", "uc"), start=words("The firm invests until the marginal product of capital is equal to the user cost. This is the case at a capital of ", hundredth(d.start("K*")), ", where both are ", d.start("uc"), "."))  # fmt: skip
         letters = [i for i in ("R", "d", "g_pk", "τ", "A", "L") if i in d.now_numbers]
         told = words(before_and_after(("desired capital", hundredth(d.start("K*")), hundredth(d.now("K*")), "")), "One unit of capital costs ", percent(d.now("uc")), " percent of its price for each year. The firm wants a capital of ", hundredth(d.now("K*")), ", because the last unit then adds just as much output.")
         return d.finish(words("Desired capital in ", d.place()), d.story([], letters, "Raise the interest rate. What happens to the capital that the firm wants?", [], told), d.sliders(letters), [*d.equation("uc"), *d.equation("K*")])  # fmt: skip

@@ -133,7 +133,7 @@ class DSGE(Book):
         n = self.years
         sticky = "W_bar" in d.now_numbers
         y, work = ("Y", "L") if sticky else ("Y*", "L*")
-        letters = d.shift = [i for i in self.keywords if i in d.now_numbers]
+        d.shift = [i for i in self.keywords if i in d.now_numbers]
         years, d.timed = list(range(n + 1)), True
         found = []
         for letter, color, name in (("A", INK, "productivity"), (y, BLUE, "output"), (work, GAP, "employment")):

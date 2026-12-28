@@ -19,14 +19,29 @@ The function without `learn`, such as pm.solow(k0=2.7), gives the same results i
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 
 from pymacro102 import _equations as eq
 from pymacro102._draw import UNNAMED
 from pymacro102._model import Model
+from pymacro102.models import abroad as _abroad
+from pymacro102.models import accounts as _accounts
+from pymacro102.models import asad as _asad
+from pymacro102.models import catchup as _catchup
+from pymacro102.models import debt as _debt
+from pymacro102.models import dsge as _dsge
+from pymacro102.models import ideas as _ideas
+from pymacro102.models import institutions as _institutions
+from pymacro102.models import labor as _labor
+from pymacro102.models import micro as _micro
+from pymacro102.models import money as _money
+from pymacro102.models import production as _production
+from pymacro102.models import shortrun as _shortrun
 from pymacro102.models import solow as _solow
+from pymacro102.models import trade as _trade
 
-__all__ = ["model", "solow"]
+__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "model", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "solow", "solow_romer", "stock_price", "trade"]
 
 
 def __dir__() -> list[str]:
@@ -44,16 +59,26 @@ def model(text: str, name: str = UNNAMED) -> Model:
     return Model(text, name)
 
 
+def _starts(kind: type[Model], text: str) -> str:
+    """A student writes A0 = 2 for the start of A, as the book does. In the equations, A is this number in every year."""
+    for word, letter in getattr(kind, "also", {}).items():
+        if isinstance(text, str) and word.endswith("0"):
+            text = re.sub(rf"(^|[,;\n])(\s*){word}(\s*=)", rf"\1\2{letter}\3", text)
+    return text
+
+
 def _typed(kind: type[Model], text: str, name: str, fast: Callable) -> Model:
     """A model of the library, written by a student."""
-    made = kind(text, name)
+    made = kind(_starts(kind, text), name)
     made.only_positive = False
     for i in (*made.parts, *made.limits, *made.positive):
         if i in made._numbers:
             made._number(i, made._numbers[i])
 
     def short_form(numbers: dict[str, float]) -> Model:
-        return fast(name=name, **{kind.arguments.get(i, i): v for i, v in numbers.items() if i in kind.keywords})
+        also = getattr(kind, "also", {})
+        known = {also.get(i, i): v for i, v in numbers.items()}
+        return fast(name=name, **{kind.arguments.get(i, i): v for i, v in known.items() if i in kind.keywords})
 
     made._fast = short_form
     if len(made._lines) == len(made._numbers):
@@ -78,3 +103,404 @@ def solow(text: str, name: str = "Islandia") -> Model:
         c* = (1 - s) × y*
     """
     return _typed(_solow.Solow, _solow.typed_text(text), name, _solow.solow)
+
+# The models of the other chapters ------------------------------------------------------------------
+
+
+def growth(text: str, name: str = "Islandia") -> Model:
+    """The constant growth rule, typed by you.
+
+    pm.learn.growth('''
+        g = 0.02, y0 = 6
+        Δy = g y
+    ''').plot()
+
+    `.check()` compares each line with pm.growth. Another line gives the doubling time: t_double = ln(2) / ln(1 + g)
+    """
+    return _typed(_money.Growth, text, name, _money.growth)
+
+
+def production(text: str, name: str = "Islandia") -> Model:
+    """The production model, typed by you.
+
+    pm.learn.production('''
+        A = 1, K = 8, L = 64
+        Y* = A K^(1/3) L^(2/3)
+        r* = 1/3 × Y* / K
+        w* = 2/3 × Y* / L
+    ''').plot()
+
+    `.check()` compares each line with pm.production. With another share of capital, add alpha = 0.4, and write it in the place of 1/3.
+    """
+    return _typed(_production.Production, text, name, _production.production)
+
+
+def romer(text: str, name: str = "Islandia") -> Model:
+    """The Romer model, typed by you.
+
+    pm.learn.romer('''
+        z = 1, l = 0.1, gamma = 0.6, n = 0.05, N0 = 1, A0 = 2
+        y = (1 - l) A^gamma
+        ΔA = z l N
+        ΔN = n N
+    ''').plot()
+
+    `.check()` compares each line with pm.romer. The growth rate on the balanced growth path is one more line: g_y* = gamma n
+    """
+    return _typed(_ideas.Romer, text, name, _ideas.romer)
+
+
+def solow_romer(text: str, name: str = "Islandia") -> Model:
+    """The Solow and the Romer model in one, typed by you.
+
+    pm.learn.solow_romer('''
+        s = 0.05, d = 0.02, z = 1, l = 0.1, gamma = 2/3, n = 0.03, N0 = 1, A0 = 3.33, K0 = 3
+        Y = A^gamma K^(1/3) ((1 - l) N)^(2/3)
+        y = Y / N
+        ΔK = s Y - d K
+        ΔA = z l N
+        ΔN = n N
+    ''').plot()
+
+    `.check()` compares each line with pm.solow_romer.
+    """
+    return _typed(_ideas.SolowRomer, text, name, _ideas.solow_romer)
+
+
+def labor_market(text: str, name: str = "Islandia") -> Model:
+    """The labor market, typed by you.
+
+    pm.learn.labor_market('''
+        a_d = 100, b_d = 1, a_s = 10, b_s = 1
+        L* = (a_d - a_s) / (b_d + b_s)
+        w* = a_d - b_d L*
+    ''').plot()
+
+    `.check()` compares each line with pm.labor_market.
+    """
+    return _typed(_labor.LaborMarket, text, name, _labor.labor_market)
+
+
+def bathtub(text: str, name: str = "Islandia") -> Model:
+    """The bathtub model of unemployment, typed by you.
+
+    pm.learn.bathtub('''
+        s = 0.01, f = 0.2, u0 = 0.1
+        Δu = s (1 - u) - f u
+        u* = s / (s + f)
+    ''').plot()
+
+    `.check()` compares each line with pm.bathtub.
+    """
+    return _typed(_labor.Bathtub, text, name, _labor.bathtub)
+
+
+def quantity_theory(text: str, name: str = "Islandia") -> Model:
+    """The quantity theory of money, typed by you.
+
+    pm.learn.quantity_theory('''
+        M = 100, V = 2, Y = 200
+        P* = M V / Y
+    ''').plot()
+
+    `.check()` compares each line with pm.quantity_theory. With growth rates in percent: g_M = 5, g_Y = 3, g_V = 0, and pi* = g_M + g_V - g_Y
+    """
+    return _typed(_money.QuantityTheory, text, name, _money.quantity_theory)
+
+
+def fisher(text: str, name: str = "Islandia") -> Model:
+    """The Fisher equation, typed by you.
+
+    pm.learn.fisher('''
+        i = 4, pi = 2
+        R = i - pi
+    ''').plot()
+
+    `.check()` compares each line with pm.fisher.
+    """
+    return _typed(_money.Fisher, text, name, _money.fisher)
+
+
+def is_curve(text: str, name: str = "Islandia") -> Model:
+    """The IS curve, typed by you.
+
+    pm.learn.is_curve('''
+        R = 5, a = 0, b = 2, r_bar = 5
+        Y_tilde = a - b (R - r_bar)
+    ''').plot()
+
+    `.check()` compares each line with pm.is_curve.
+    """
+    return _typed(_shortrun.ISCurve, text, name, _shortrun.is_curve)
+
+
+def is_mp(text: str, name: str = "Islandia") -> Model:
+    """The IS/MP diagram, typed by you.
+
+    pm.learn.is_mp('''
+        i = 7, pi = 2, a = 0, b = 2, r_bar = 5
+        R = i - pi
+        Y_tilde = a - b (R - r_bar)
+    ''').plot()
+
+    `.check()` compares each line with pm.is_mp.
+    """
+    return _typed(_shortrun.ISMP, text, name, _shortrun.is_mp)
+
+
+def phillips_curve(text: str, name: str = "Islandia") -> Model:
+    """The Phillips curve, typed by you.
+
+    pm.learn.phillips_curve('''
+        Y_tilde = 2, nu = 0.5, o = 0, past pi = 2
+        pi = past pi + nu Y_tilde + o
+    ''').plot()
+
+    `.check()` compares each line with pm.phillips_curve. `past pi` is the inflation of last year, which people expect to continue.
+    """
+    return _typed(_shortrun.PhillipsCurve, text, name, _shortrun.phillips_curve)
+
+
+def okun_law(text: str, name: str = "Islandia") -> Model:
+    """The law of Okun, typed by you.
+
+    pm.learn.okun_law('''
+        Y_tilde = -2, u_bar = 5
+        u = u_bar - 1/2 × Y_tilde
+    ''').plot()
+
+    `.check()` compares each line with pm.okun_law.
+    """
+    return _typed(_shortrun.OkunLaw, text, name, _shortrun.okun_law)
+
+
+def as_ad(text: str, name: str = "Islandia") -> Model:
+    """The AS/AD framework, typed by you.
+
+    pm.learn.as_ad('''
+        o = 2, a = 0, pi_bar = 2, m = 0.5, nu = 1, b = 2, r_bar = 2, past pi = 2
+        Y_tilde = a - b m (pi - pi_bar)
+        pi = past pi + nu Y_tilde + o
+        R = r_bar + m (pi - pi_bar)
+    ''').plot()
+
+    `.check()` compares each line with pm.as_ad. `past pi` is the inflation of last year. The first equation is the AD curve, and the second one is the AS curve.
+    """
+    return _typed(_asad.ASAD, text, name, _asad.as_ad)
+
+
+def deflationary_spiral(text: str, name: str = "Islandia") -> Model:
+    """The deflationary spiral, typed by you.
+
+    pm.learn.deflationary_spiral('''
+        i_bar = 5, a = -3, b = 1, nu = 0.5, r_bar = 2, past pi = 0
+        R = i_bar - past pi
+        Y_tilde = a - b (R - r_bar)
+        pi = past pi + nu Y_tilde
+    ''').plot()
+
+    `.check()` compares each line with pm.deflationary_spiral.
+    """
+    return _typed(_asad.Spiral, text, name, _asad.deflationary_spiral)
+
+
+def consumption(text: str, name: str = "Islandia") -> Model:
+    """The model of consumption, typed by you.
+
+    pm.learn.consumption('''
+        y_today = 1, y_future = 5, f_today = 0, R = 0.05, beta = 1
+        X = f_today + y_today + y_future / (1 + R)
+        c_today = X / (1 + beta)
+        c_future = beta (1 + R) c_today
+    ''').plot()
+
+    `.check()` compares each line with pm.consumption.
+    """
+    return _typed(_micro.Consumption, text, name, _micro.consumption)
+
+
+def investment(text: str, name: str = "Islandia") -> Model:
+    """The model of investment, typed by you.
+
+    pm.learn.investment('''
+        R = 0.02, d = 0.08, gpk = 0, A = 0.3, L = 1
+        uc = R + d - gpk
+        K* = L (A / (3 uc))^(3/2)
+    ''').plot()
+
+    `.check()` compares each line with pm.investment.
+    """
+    return _typed(_micro.Investment, text, name, _micro.investment)
+
+
+def stock_price(text: str, name: str = "Harbor Boatworks") -> Model:
+    """The price of a share, typed by you.
+
+    pm.learn.stock_price('''
+        dividend = 3, R = 0.05, g = 0
+        p_s = dividend / (R - g)
+    ''').plot()
+
+    `.check()` compares each line with pm.stock_price.
+    """
+    return _typed(_micro.StockPrice, text, name, _micro.stock_price)
+
+
+def government_debt(text: str, name: str = "Islandia") -> Model:
+    """The debt-GDP ratio, typed by you.
+
+    pm.learn.government_debt('''
+        b0 = 99.5, i = 0.03, g = 0.04, d = 2
+        Δb = (i - g) / (1 + g) × b + d
+        b* = (1 + g) d / (g - i)
+    ''').plot()
+
+    `.check()` compares each line with pm.government_debt.
+    """
+    return _typed(_debt.GovernmentDebt, text, name, _debt.government_debt)
+
+
+def foreign_debt(text: str, name: str = "Islandia") -> Model:
+    """Net foreign assets, typed by you.
+
+    pm.learn.foreign_debt('''
+        f0 = 0, nx = -0.03, g = 0.04, r = 0
+        Δf = (r - g) / (1 + g) × f + nx
+        f* = (1 + g) nx / (g - r)
+    ''').plot()
+
+    `.check()` compares each line with pm.foreign_debt.
+    """
+    return _typed(_debt.ForeignDebt, text, name, _debt.foreign_debt)
+
+
+def trade(text: str, name: str = "Islandia") -> Model:
+    """The model of trade, typed by you.
+
+    pm.learn.trade('''
+        x_n = 160, z_n = 16, L_n = 100, x_s = 100, z_s = 2, L_s = 400
+        p_n = x_n / z_n
+        p_s = x_s / z_s
+        p = max(p_n, min(p_s, L_s x_s / (L_n z_n)))
+        w_n = max(x_n, p z_n)
+        w_s = max(x_s, p z_s)
+    ''').plot()
+
+    `.check()` compares each line with pm.trade.
+    """
+    return _typed(_trade.Trade, text, name, _trade.trade)
+
+
+def exchange_rate(text: str, name: str = "Islandia") -> Model:
+    """The exchange rate, typed by you.
+
+    pm.learn.exchange_rate('''
+        P = 100, P_w = 92, i = 0.06, i_w = 0.05, n = 1
+        E_bar = P_w / P
+        E = E_bar ((1 + i) / (1 + i_w))^n
+    ''').plot()
+
+    `.check()` compares each line with pm.exchange_rate.
+    """
+    return _typed(_abroad.ExchangeRate, text, name, _abroad.exchange_rate)
+
+
+def open_economy(text: str, name: str = "Islandia") -> Model:
+    """The open economy in the AS/AD framework, typed by you.
+
+    pm.learn.open_economy('''
+        R_w = 7, a = 0, o = 0, b_nx = 1, b_i = 1, pi_bar = 2, m = 0.5, nu = 1, r_bar = 5, past pi = 2
+        Y_tilde = a + b_nx (R_w - r_bar) - (b_i + b_nx) m (pi - pi_bar)
+        pi = past pi + nu Y_tilde + o
+        R = r_bar + m (pi - pi_bar)
+    ''').plot()
+
+    `.check()` compares each line with pm.open_economy.
+    """
+    return _typed(_abroad.OpenEconomy, text, name, _abroad.open_economy)
+
+
+def dsge(text: str, name: str = "Islandia") -> Model:
+    """The labor market of a DSGE model, typed by you.
+
+    pm.learn.dsge('''
+        A = 1, rho = 0.958, K = 1, l = 0.9, c = 0.6
+        L* = (2/3 × A K^(1/3) l / c)^(3/4)
+        w* = c L* / l
+        Y* = A K^(1/3) L*^(2/3)
+        ΔA = (rho - 1) (A - 1)
+    ''').plot()
+
+    `.check()` compares each line with pm.dsge.
+    """
+    return _typed(_dsge.DSGE, text, name, _dsge.dsge)
+
+
+def growth_accounting(text: str, name: str = "Islandia") -> Model:
+    """Growth accounting, typed by you.
+
+    pm.learn.growth_accounting('''
+        g_Y = 3, g_K = 3, g_L = 1.5, alpha = 1/3
+        g_A = g_Y - alpha g_K - (1 - alpha) g_L
+    ''').plot()
+
+    `.check()` compares each line with pm.growth_accounting.
+    """
+    return _typed(_accounts.GrowthAccounting, text, name, _accounts.growth_accounting)
+
+
+def development_accounting(text: str, name: str = "Islandia") -> Model:
+    """Development accounting, typed by you.
+
+    pm.learn.development_accounting('''
+        y = 0.25, KY = 0.8, h = 0.7, alpha = 1/3
+        TFP = y / (KY^(alpha / (1 - alpha)) h)
+    ''').plot()
+
+    `.check()` compares each line with pm.development_accounting.
+    """
+    return _typed(_accounts.DevelopmentAccounting, text, name, _accounts.development_accounting)
+
+
+def convergence(text: str, name: str = "Islandia") -> Model:
+    """The speed of convergence, typed by you.
+
+    pm.learn.convergence('''
+        alpha = 1/3, n = 0.01, g = 0.02, d = 0.05
+        beta = (1 - alpha) (n + g + d)
+        half_life = ln(2) / beta
+    ''').plot()
+
+    `.check()` compares each line with pm.convergence.
+    """
+    return _typed(_catchup.Convergence, text, name, _catchup.convergence)
+
+
+def augmented_solow(text: str, name: str = "Islandia") -> Model:
+    """The Solow model with human capital, typed by you.
+
+    pm.learn.augmented_solow('''
+        s_K = 0.2, s_H = 0.1, n = 0.01, g = 0.02, d = 0.03, alpha = 1/3, beta = 1/3, k0 = 10, h0 = 5
+        y = k^alpha h^beta
+        Δk = s_K y - (n + g + d) k
+        Δh = s_H y - (n + g + d) h
+    ''').plot()
+
+    `.check()` compares each line with pm.augmented_solow.
+    """
+    return _typed(_catchup.AugmentedSolow, text, name, _catchup.augmented_solow)
+
+
+def institutions(text: str, name: str = "the islands") -> Model:
+    """Institutions and income, typed by you.
+
+    pm.learn.institutions('''
+        phi = 0.5, psi = 0.5, confound = 0.5, noise = 1, strength = 0.6
+        beta = 3/2 phi + 1/2 psi
+        Var_R = strength^2 + confound^2 + 0.64
+        OLS = (beta Var_R + 0.5 confound) / (Var_R + noise^2)
+    ''').plot()
+
+    `.check()` compares each line with pm.institutions.
+    """
+    return _typed(_institutions.Institutions, text, name, _institutions.institutions)

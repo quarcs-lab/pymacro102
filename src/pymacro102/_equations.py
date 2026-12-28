@@ -40,6 +40,7 @@ GREEK = {
     "sigma": "σ",
     "tau": "τ",
     "phi": "φ",
+    "psi": "ψ",
     "omega": "ω",
     "ell": "ℓ",
 }

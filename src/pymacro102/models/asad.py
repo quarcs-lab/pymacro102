@@ -356,7 +356,7 @@ class Spiral(Book):
         years, d.timed = list(range(1, n + 2)), True
 
         def of(y: str, start: bool = False) -> dict:
-            return d.years(n, y, start=start)
+            return d.years(n, y, **({"start": True} if start else {}))
 
         for panel, rows in (("", (("R", BLUE, "real rate, R"), ("π", INK, "inflation, π"))), ("2", (("Y_tilde", GAP, "short-run output, Ỹ"),))):
             found = []

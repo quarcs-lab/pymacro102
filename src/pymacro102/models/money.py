@@ -157,7 +157,7 @@ class QuantityTheory(Book):
         n = self.years
         slope = "On the ratio scale, the slope of the path is inflation. It is different from now on, so the two price levels move further apart every year."
         shift = "Inflation is the same as before, so the two paths are parallel: money is neutral in the long run."
-        path_steps(d, "P*", n, "the price level", [(i, *MONEY[i], slope if i[0] == "g" else shift) for i in self.keywords], begin=words(" Inflation is ", d.now("π*"), " percent a year."))
+        path_steps(d, "P*", n, "the price level", [(i, *MONEY[i], slope if i[0] == "g" else shift) for i in self.keywords], begin=words("Inflation is ", d.now("π*"), " percent a year."))
         first = words("Inflation is ", d.now("g_M"), " + ", d.now("g_V"), " − ", d.now("g_Y"), " = ", d.now("π*"), " percent a year. After ", n, " years, the price level is ", hundredth(d.now("P*", year=n)), ".")
         made = d.path("P*", n, ratio="on", first=first, title=words("The price level of ", d.place()), label="Price level, P* (ratio scale)", tell=[instead(f"the price level after {n} years", hundredth(d.start("P*", year=n)), hundredth(d.now("P*", year=n)))],
                       still="Move g_M, and then M0. Which one changes inflation, and which one only the level of prices?")  # fmt: skip

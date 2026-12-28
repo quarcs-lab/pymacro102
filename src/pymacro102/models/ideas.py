@@ -53,7 +53,7 @@ class Growing(Book):
         near = calc("-", calc("size", calc("-", calc("/", calc("last", bgp), d.now("y", year=n)), 1)), 0.02)
         ends = if_positive(near, words("After ", n, " years, the economy is still on its way to the balanced growth path. "), "")
         path_steps(d, "y", n, "output per person", [(i, *CAUSES[i], words(what.get(i, LEVEL), "On the balanced growth path, output per person grows by ", rate, ". ", ends)) for i in letters],
-                   begin=words(" On the balanced growth path, it grows by ", rate, "."))  # fmt: skip
+                   begin=words("On the balanced growth path, it grows by ", rate, "."))  # fmt: skip
         first = calc("-", calc("/", d.now("y", year=1), d.now("y")), 1)
         said = words("In year 1, output per person grows by ", hundredth(percent(first)), " percent. On the balanced growth path, it grows by ", rate, ".")
         tell = [instead(f"output per person after {n} years", d.start("y", year=n), d.now("y", year=n))]

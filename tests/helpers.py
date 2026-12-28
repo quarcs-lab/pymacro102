@@ -6,6 +6,8 @@ import random
 import re
 from pathlib import Path
 
+from economies import ECONOMIES
+
 import pymacro102 as pm
 from pymacro102._live import Graph, State
 
@@ -92,4 +94,8 @@ def all_graphs() -> dict[str, Graph]:
         "many values": base.simulate(s=[0.2, 0.4, 0.6]).plot("c*"),
         "one table": pm.data("capital output").head(8).plot("capital_output"),
     }
+    for calls in ECONOMIES.values():
+        for n, call in enumerate(calls):
+            model = eval(call, {"pm": pm})  # noqa: S307
+            graphs |= {f"{call[3:]}, {g}": model.plot(g) for g in model.graphs if n == 0 or g not in model.worlds}
     return graphs
