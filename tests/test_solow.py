@@ -306,3 +306,37 @@ def test_mistakes_get_a_clear_message(call, words):
 def test_names_of_graphs_can_have_a_line():
     assert pm.solow().plot("golden_rule").title == pm.solow().plot("golden rule").title
     assert re.search("Did you mean 'solow'", str(pytest.raises(AttributeError, lambda: pm.solwo).value))
+
+
+@pytest.mark.parametrize("more", [
+    "", "k* = (s A / d)^(3/2)", "y* = (s / d)^(1/2) × A^(3/2)", "c = (1 - s) × y \n g_k = Δk / k",
+    "k* = (s A / d)^(3/2) \n y* = (s / d)^(1/2) × A^(3/2) \n c* = (1 - s) × y*",
+])  # fmt: skip
+@pytest.mark.parametrize("change", [{}, {"s": 0.6}, {"d": 0.05}, {"k0": 4}])
+def test_a_short_typed_model_has_the_same_graphs_and_steps(more, change):
+    """The student can leave out lines. The graphs of the typed lines are those of pm.solow, with the same steps."""
+    typed, short = pm.learn.solow(f"s = 0.4, d = 0.1, A = 1, k0 = 2.7 \n y = A k^(1/3) \n Δk = s y - d k \n {more}"), pm.solow(k0=2.7)
+    typed, short = (m.change(**change) if change else m for m in (typed, short))
+    drawn = 0
+    for name in typed.graphs:
+        try:
+            graph = typed.plot(name)
+        except ValueError as problem:
+            assert "one more line" in str(problem)
+            continue
+        same = short.plot(name)
+        assert repr(graph) == repr(same) and graph.has_steps == same.has_steps
+        assert [s["text"] for s in graph.steps or []] == [s["text"] for s in same.steps or []]
+        drawn += 1
+    assert drawn >= 5
+
+
+def test_another_equation_keeps_its_own_graph():
+    other = pm.learn.solow("s = 0.4, d = 0.1, A = 1, k0 = 2.7 \n y = A k^(1/2) \n Δk = s y - d k")
+    assert not other.plot().has_steps and "rises from 16 to 25" in other.change(s=0.5).plot().text
+
+
+def test_the_words_for_the_start_of_capital_are_not_those_of_every_year():
+    typed = pm.learn.solow("s = 0.4, d = 0.1, A = 1 \n k0 = 2.7   # capital per person in year 0 \n y = A k^(1/3) \n Δk = s y - d k")
+    assert typed.plot()._picture.layout["xaxis"]["title"]["text"] == "Capital per person, k"
+    assert repr(typed.equations()).count("in year 0") == 1

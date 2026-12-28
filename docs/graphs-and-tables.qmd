@@ -1,0 +1,217 @@
+---
+title: "Graphs and tables"
+subtitle: "Every argument of .plot() and .table(), and every graph of the library."
+description-meta: "A guide to .plot() and .table() in pymacro102: all arguments, their values, short examples, and the names of all graphs."
+---
+
+Every model has `.plot()` and `.table()`. A graph shows a pattern, and its sliders let you try something. A table shows exact numbers. Begin with the graph.
+
+The examples on this page use one small economy:
+
+```python
+import pymacro102 as pm
+
+islandia = pm.solow(k0=2.7)
+islandia.plot()     # the graph
+islandia.table()    # the numbers
+```
+
+## .plot() {#plot}
+
+```python
+islandia.plot()                                      # the main graph
+islandia.plot("golden rule")                         # another graph of the same model
+islandia.plot(x="k", y="y")                          # a graph of your own
+islandia.plot("output", sliders=["s"])               # only one slider
+islandia.plot("convergence", country="Bolivia")      # one country among many
+islandia.plot("investment", country=["Japan", "Bolivia"])    # several countries
+islandia.change(s=0.6).plot(steps=True)              # a change, traced step by step
+```
+
+| Argument | What you can write | Without it |
+|:---|:---|:---|
+| `graph` | The name of a graph, in quotation marks. It stands first, so `.plot("output")` is enough. [The names of all graphs](#names) are below. | The main graph of the model |
+| `x` | A letter whose number you can move, such as `x="k"` | The usual letter for `y` |
+| `y` | A letter or a product, such as `y="y"` or `y="s y"`. Several of them stand in square brackets: `y=["s y", "d k"]`. | The usual result for `x` |
+| `sliders` | The letters that keep a slider, such as `sliders=["s", "A"]`. `sliders=[]` leaves none. | All sliders |
+| `country` | A country, with its English name. Only for the graphs with **country** in the list below. The graph "investment" also takes several countries in square brackets. | The countries of the book |
+| `steps` | `steps=True` opens the graph with the first step of an explanation | The graph opens as usual, with the button **Step by step** below it |
+| `guide` | `guide=True` is for a graph that tells a story, with a question first. No graph of this version has one, so it is refused. | The graph opens as usual |
+
+### What goes together
+
+- `sliders` works with every other argument.
+- `steps=True` works with a name and with `x` and `y`, when that graph has steps. It needs a change: write `.change(s=0.6)` first, or move a slider and press **Next**.
+- `country` needs the name of its graph.
+- A mistake gives a message that names the right words. Read it, and try again.
+
+These calls are refused, and this is why:
+
+| Refused | Why |
+|:---|:---|
+| `islandia.plot("output", x="k", y="y")` | A graph with a name has its own axes. Write the name, or `x` and `y`. |
+| `islandia.plot(x="y", y="k")` | `x` needs a number that you can move. The model calculates `y`. |
+| `islandia.plot(y="s y")` | For a product, say also what stands on the horizontal axis. |
+| `islandia.plot("output", country="Bolivia")` | This graph shows the model and no real countries |
+| `islandia.plot("convergence", steps=True)` | Real data have no steps |
+| `islandia.plot("diagram", guide=True)` | Only a story that begins with a question has a guide |
+| `islandia.plot(sliders=["q"])` | The model has no letter q |
+
+### Read and enter values
+
+**View values** opens the visible points of a graph as a table. It follows your sliders, the country, the year, and the step. You can move between the controls with Tab, and the arrow keys move a slider. The box beside a slider accepts exact numbers. A wrong entry gets an explanation, and the graph keeps its last valid value.
+
+### Trace a change: the button and `steps=True` {#steps}
+
+A graph explains a change in small steps, from before to after. There are two ways to them, and both show the same steps:
+
+- **The button.** Move one slider, and press **Step by step**. Then press **Next**. You need no code.
+- **`steps=True`.** The graph opens with the steps switched on. This is useful in a notebook or in class, after `.change()`:
+
+```python
+pm.solow().change(s=0.6).plot(steps=True)             # the investment curve shifts
+pm.solow().change(d=0.15).plot(steps=True)            # the depreciation line turns
+pm.solow().change(k0=4).plot(steps=True)              # an earthquake: no line shifts
+pm.solow().change(s=0.6).plot("output", steps=True)   # the uses of output, before and after
+```
+
+| Word | What it means | Color |
+|:---|:---|:---|
+| **Shift of a curve** | Something changed that is not on the axes. The whole curve has a new place. | green |
+| **Turn of a line** | The line has a new slope | green |
+| **Net investment is not zero** | At the old steady state, investment and depreciation no longer fit together | brown |
+| **Movement along a line** | Only the numbers on the axes change. The line stays where it is. | orange |
+| **The new steady state** | The lines cross here now | |
+
+In this model, capital per person is given in each year. So the shift happens first, and the movement along the lines follows year by year. The steps show the first years one at a time, and then the whole transition. When you move two sliders, the steps tell one change after the other.
+
+### The graph of a result
+
+`.simulate()` and `.compare()` give a result. Its `.plot()` is simpler: it takes one letter of the table, and nothing else.
+
+```python
+islandia.simulate(years=60).plot()               # output per person over the years
+islandia.simulate(years=60).plot("k")            # another letter
+islandia.simulate(s=[0.2, 0.4, 0.6]).plot("y*")  # several values of one letter
+mainland = pm.solow(A=2, k0=2.7, name="Mainland")
+islandia.compare(mainland).plot()                # two economies
+islandia.compare(mainland, pm.solow(s=0.2, name="Third island")).plot("y*")    # three or more: bars of one letter
+```
+
+`.change()` gives a new model, so everything on this page works after it.
+
+A table of real data has a graph too: `pm.data("capital output").head(10).plot("investment_rate")`. Write the names of its columns.
+
+### Keep a graph
+
+```python
+graph = islandia.plot()
+pm.save(graph, "solow.html")     # a web page that keeps the sliders and the steps
+```
+
+`pm.save(graph, "solow.pdf")` makes a picture for print, also as .svg or .png. `height=` is its height in inches. A picture needs Google Chrome and two more packages: `pip install "pymacro102[print] @ git+https://github.com/quarcs-lab/pymacro102"`.
+
+## .table() {#table}
+
+```python
+islandia.table()                               # every number, with its letter and its meaning
+islandia.table("y", "k")                       # only some letters
+islandia.table(s=[0.2, 0.4, 0.6])              # three experiments, one in each row
+islandia.table(years=5)                        # five years
+islandia.table("y", years=60, every=10)        # only output per person, and only every tenth year
+islandia.table(years=9, s={1: 0.6})            # s is 0.6 in year 1, and then it is over
+islandia.change(s=0.6).table()                 # the start and now, side by side
+```
+
+| Argument | What you can write | Without it |
+|:---|:---|:---|
+| `letters` | One letter or several, each in quotation marks, such as `.table("y", "k")`. They stand first. | All letters |
+| `years` | A whole number from 1 to 2,000. For a model with time. | One moment, and no years |
+| `every` | `every=10` shows every tenth year, and `every=1` shows all | A table of more than 12 rows chooses a step by itself, and says it below |
+| `values`: a letter with a list | One letter with several values, such as `s=[0.2, 0.4, 0.6]` | The numbers of the model |
+| `values`: a letter with years | Together with `years`: `s={1: 0.6}` for year 1, or `s=[0.5, 0.6]` for the years 1 and 2 | No shock |
+
+A shock of one year is over in the next year. The capital that it added stays, and it wears out slowly.
+
+| Refused | Why |
+|:---|:---|
+| `islandia.table("q")` | The table has no letter q. The message lists the letters. |
+| `islandia.table(s=0.6)` | Several values need square brackets. For one new number, write `.change(s=0.6).table()`. |
+| `islandia.table(k=[1, 8], s=[0.1, 0.2])` | One letter at a time |
+| `islandia.table(years=5, s=0.6)` | A shock needs its years: `s={1: 0.6}`. For a change that stays, write `.change(s=0.6).table(years=5)`. |
+| `islandia.table(years=60, every=0)` | `every` needs a whole number from 1 |
+
+### The table of a result
+
+```python
+islandia.simulate(years=60).table("y", every=10)      # the same as islandia.table("y", years=60, every=10)
+islandia.compare(mainland).table()                    # one column for each economy
+islandia.compare(mainland).table("y", "k*")
+```
+
+Here, `.table()` takes letters and `every`.
+
+### Tables of real data, and of your own numbers
+
+```python
+pm.data("growth").table()                    # the first 12 rows
+pm.data("growth").head(20).table(every=1)    # the first 20 rows
+pm.table({"Islandia": 0.4, "Mainland": 0.2}, title="Investment rate", decimals=1)
+```
+
+| Argument of `pm.table()` | What you can write | Without it |
+|:---|:---|:---|
+| `numbers` | Names with a number each, names with a list each, or a table of pandas | It is needed |
+| `title` | Words above the table | No title |
+| `decimals` | How many places after the decimal point | The table chooses |
+
+### Take a table with you
+
+```python
+table = islandia.table(years=5)
+table.data                         # the numbers for pandas, with all decimals
+table.gt                           # the object of Great Tables, for your own colors
+pm.save(table, "solow.tex")        # a LaTeX table, also as .html
+```
+
+## The other commands {#commands}
+
+| Command | What it does | Example |
+|:---|:---|:---|
+| `.change()` | A copy with a new parameter or a new equation. The start stays in the graph. | `islandia.change(s=0.6).plot()` |
+| `.predict()` | Say what you expect, and then see the answer. `after=` is a year or `"steady state"`. | `islandia.predict(s=0.6, y=3, after="steady state")` |
+| `.simulate()` | Many years, or several values of one letter | `islandia.simulate(years=60)` |
+| `.compare()` | Two economies or more, side by side | `islandia.compare(mainland)` |
+| `.equations()` | The equations, as in the book | `islandia.equations()` |
+| `.steps()` | Each **equation** with its numbers. This is not the same as `.plot(steps=True)`, which explains a **graph**. | `islandia.steps()` |
+| `.check()` | Compares your own equations with those of the library | `pm.learn.solow("s = 0.4, d = 0.1, A = 1, k0 = 2.7, y = A k^(1/2)").check()` |
+| `.python()` | The same calculation in plain Python | `islandia.python()` |
+
+[The commands of every model](reference/commands.qmd) shows each one with its result.
+
+## The names of all graphs {#names}
+
+The first graph of each list is the main one: `.plot()` without a name draws it. **Steps** means that the graph has the button **Step by step** and takes `steps=True`. **Country** means that it takes `country=`.
+
+The models that you type with `pm.learn` have the same names. Each graph needs its letters, so a short model may not have all of them. Then the message says which equation is missing.
+
+<!-- graphs: written by tools/graph_list.py -->
+
+### `pm.solow()` {#graphs-solow}
+
+`pm.solow()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The Solow diagram of Islandia | steps |
+| `"output"` | The Solow diagram with output, Islandia | steps |
+| `"transition"` | Output per person in Islandia | steps |
+| `"growth"` | Transition dynamics in Islandia | steps |
+| `"golden rule"` | The golden rule in Islandia | steps |
+| `"capital output"` | Capital and investment in 110 countries | country |
+| `"convergence"` | Do poor countries catch up? 110 countries | country |
+| `"investment"` | Investment in South Korea, the Philippines, and the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+<!-- end of graphs -->

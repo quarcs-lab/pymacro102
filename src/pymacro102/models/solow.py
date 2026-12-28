@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import re
 
 from pymacro102 import _equations as eq
@@ -102,6 +103,7 @@ class Solow(Model):
     }
     worlds = ("capital output", "convergence", "investment")
     path_graph = "transition"
+    lines_of = {"output": ("k*", "y*", "c*"), "growth": ("g_k", "k*"), "golden rule": ("y*", "c*")}  # a graph asks for them
     columns = ("c",)
     main = "y"
     years = 60
@@ -188,8 +190,33 @@ class Solow(Model):
             result.text = f"{result.text} {more}".strip()
         return result
 
+    def _completed(self) -> Solow | None:
+        """A typed economy with the lines that the student left out, when every line of the student is one of the book.
+
+        So a short model has the same graphs and the same steps as pm.solow. The lines that it adds follow from the typed ones.
+        """
+        own = {x.name for x in self._lines if x.name and not x.is_number}
+        if not {"y", "Δk"} <= own:
+            return None
+        more = [row for row in self.rows if row.partition(" = ")[0] not in own]
+        before = self._before and self._before._completed()
+        if not more or (self._before and before is None):
+            return None
+        made = copy.copy(self)
+        try:
+            made._read("\n".join([self._text(), *more]))
+        except eq.EquationError:
+            return None
+        made._before = before
+        return made if made._as_taught() else None
+
     def _plot(self, graph, x, y) -> Graph:
         graph = graph.replace("_", " ").replace("-", " ") if isinstance(graph, str) else graph
+        if x is None and y is None and graph not in self.worlds:
+            if graph in self.lines_of:
+                self._need(graph, *self.lines_of[graph])
+            if (whole := self._completed()) is not None:
+                return whole._plot(graph, None, None)
         made = super()._plot(graph, x, y)
         if graph not in self.worlds and (more := self._warning()):
             story = made._picture.story
@@ -213,6 +240,8 @@ class Solow(Model):
         """The value to which the economy converges. Without a line for it, it is the value after many years."""
         if letter + "*" in d.names:
             return d.now(letter + "*", **more)
+        if "k*" in d.names:  # the student wrote k* and not y*: output follows from k*
+            return d.now(letter, at={"k": d.now("k*", **more)}, **more)
         return if_positive(self._converges(d, **more), d.now(letter, year=1500, **more), d.now(letter, year=0, **more))
 
     def _converges(self, d: Drawing, **more) -> dict | None:
@@ -413,7 +442,7 @@ class Solow(Model):
         return made
 
     def _draw_golden_rule(self) -> Graph:
-        """Output and consumption in the steady state forevery investment rate."""
+        """Output and consumption in the steady state for every investment rate."""
         self._need("golden rule", "y*", "c*")
         if "s" not in self._numbers:
             raise ValueError("This graph needs a number for the investment rate, such as s = 0.4.")
@@ -474,6 +503,9 @@ def solow(
     k0: capital per person in year 0. Without it, the economy starts in its steady state.
     n: population growth rate, such as 0.02 for 2 percent a year. Without it, the population is constant.
     name: the name of the economy
+
+    The graphs are "diagram", "output", "transition", "growth", and "golden rule". Three more show real countries:
+    "capital output", "convergence", and "investment".
     """
     numbers = {"s": s, "d": d, "A": A} | ({} if n is None else {"n": n})
     fast(Solow, name, numbers | {"k": 1}, _rows(n))  # every number is checked before the steady state needs it
@@ -490,4 +522,5 @@ def typed_text(text: str) -> str:
     """A student writes k0 = 2.7 for the start of k, as the book does."""
     if not isinstance(text, str):
         return text
+    text = re.sub(r"(?m)^(\s*k_?0\s*=[^#\n]*#.*?),? in year 0\s*$", r"\1", text)  # k is this capital in every year
     return re.sub(r"(^|[,;\n])(\s*)k_?0(\s*=)", r"\1\2k\3", text)

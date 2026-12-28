@@ -1,0 +1,72 @@
+---
+pagetitle: "pymacro102: models of intermediate macroeconomics that you can move"
+description-meta: "Models of intermediate macroeconomics, in Python. Every graph has a slider for each parameter. The companion library of the book Data Science and Macroeconomic Models."
+title-block-style: none
+toc: false
+body-classes: pm-home
+page-layout: full
+---
+
+# pymacro102 {.unlisted .unnumbered}
+
+Models of intermediate macroeconomics, in Python. This library is the companion of the book [Data Science and Macroeconomic Models](https://quarcs-lab.github.io/macro102-site/) (Macro 102), by Carlos Mendez.
+
+::: {.hero-cta}
+[The Solow growth model](chapters/ch05-the-solow-growth-model.qmd){.pm-btn .pm-btn--primary}
+[All functions](reference/index.qmd){.pm-btn .pm-btn--app}
+[Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch05-the-solow-growth-model.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="ch05-the-solow-growth-model" target="_blank" rel="noopener"}
+:::
+
+## Try it now
+
+Capital per person starts below its steady state. **Predict:** where does the economy stop growing? Then press **Play**, and move **s**, the investment rate.
+
+{{< include _live/home.md >}}
+
+[More about this model](models/solow.qmd)
+
+## Chapters
+
+{{< include _live/chapters.md >}}
+
+This is the first version of the library. It begins with Chapter 5, and the other chapters follow.
+
+## Two ways to work
+
+Each model comes in two forms. Both give the same numbers and the same graphs.
+
+::: {.grid .pm-grid}
+
+::: {.g-col-12 .g-col-lg-6}
+### Learn: type the equations
+
+Write the model in normal mathematics, and see each step.
+
+{{< include _live/home-steps.md >}}
+
+[How to write an equation](equations.qmd)
+:::
+
+::: {.g-col-12 .g-col-lg-6}
+### Simulate: one line
+
+Change one parameter, and see the steady state before and after.
+
+{{< include _live/home-simulate.md >}}
+
+[All arguments of `.plot()` and `.table()`](graphs-and-tables.qmd)
+:::
+
+:::
+
+## Install
+
+In Google Colab, you install nothing on your computer. The first cell of each notebook loads the library. On your own computer, you need Python 3.11 or newer:
+
+```bash
+pip install git+https://github.com/quarcs-lab/pymacro102
+```
+
+A notebook always loads a fixed version of the library, so its graphs keep their numbers. The [changelog](changelog.qmd) lists what is new. Names can still change.
+
+If you use pymacro102 in your work, please [cite it](https://github.com/quarcs-lab/pymacro102/blob/main/CITATION.cff). For a first course, there is a sister library, [pymacro101](https://quarcs-lab.github.io/pymacro101/).

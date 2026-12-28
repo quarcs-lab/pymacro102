@@ -1,0 +1,100 @@
+"""Writes docs/llms.txt and docs/llms-full.txt, which explain the library to AI assistants.
+
+tools/build_site.py calls it, so there is no need to run it alone.
+"""
+
+import inspect
+import re
+from pathlib import Path
+
+from site_content import CHAPTERS, MODELS, REPO, SITE
+
+import pymacro102 as pm
+from pymacro102._model import Model
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+INSTALL = f"pip install git+{REPO}"
+RULES = f"""# pymacro102
+
+> Models of intermediate macroeconomics, in Python: the companion of the book Data Science and Macroeconomic Models
+> (Macro 102). Every graph has a slider for each parameter. Library version {pm.__version__}.
+
+Install: {INSTALL}
+The library is not on PyPI. Import: import pymacro102 as pm. It needs Python 3.11 or newer.
+
+Every model has two forms with the same numbers and the same graphs:
+
+- Simulate, in one line: pm.solow(k0=2.7).plot()
+- Learn, with equations in normal mathematics: pm.learn.solow(\"\"\"s = 0.4, d = 0.1, A = 1, k0 = 2.7
+  y = A k^(1/3)
+  Δk = s y - d k\"\"\").plot()
+
+Rules:
+
+- Begin with .plot(), a graph with sliders. .table() shows numbers, and .data holds them for pandas.
+- Named graphs are words, such as pm.solow().plot("golden rule"). Use only the names in the help of a model.
+- .plot() takes graph, x, y, sliders, country, steps, and guide. A name, or x and y, but not both.
+- .table() takes letters, years, every, and one letter with several values: .table("y", years=60, every=10).
+- Comparative statics are a copy: pm.solow().change(s=0.6).plot() keeps the start in the graph.
+- pm.solow().change(s=0.6).plot(steps=True) traces the change in small steps. .steps() is another command: it shows each
+  equation with its numbers.
+- An economy without k0 starts in its steady state.
+- pm.solow().predict(s=0.6, y=3, after="steady state") shows a prediction beside the answer.
+- Rates and shares are fractions, so s=0.4 is 40 percent and n=0.02 is 2 percent a year.
+- Parameters have no bar in the code: s is s-bar of the book. Displayed equations show the bars.
+- In equations, a space means "times", and AK is one name. Powers need parentheses: k^(1/3).
+- A wrong name gives a message that lists the right ones. Read it, and do not guess again.
+- For students: ask for a prediction before you show a result.
+"""
+
+
+def short() -> str:
+    out = [RULES, "\n## Models\n"]
+    for c in CHAPTERS:
+        out += [f"- [pm.{m}]({SITE}/models/{m}.html): {MODELS[m].title}, {c.number}. {MODELS[m].question}" for m in c.models]
+    out.append("\n## Chapters\n")
+    out += [f"- [{c.number}, {c.title}]({SITE}/chapters/{c.notebook}.html): {c.words}" for c in CHAPTERS]
+    out += [
+        "\n## Other pages\n",
+        f"- [Reference]({SITE}/reference/index.html): every function",
+        f"- [Commands]({SITE}/reference/commands.html): .plot(), .table(), .predict(), .change(), and the others",
+        f"- [Graphs and tables]({SITE}/graphs-and-tables.html): every argument of .plot() and .table(), and all graphs",
+        f"- [How to write an equation]({SITE}/equations.html)",
+        f"- [Data]({SITE}/data.html): tables, sources, and licenses",
+        f"- [Changelog]({SITE}/changelog.html)",
+        f"- [The help of every function in one file]({SITE}/llms-full.txt)",
+        f"- [Source code]({REPO})",
+    ]
+    return "\n".join(out) + "\n"
+
+
+def entry(name: str, thing: object) -> str:
+    return f"\n### {name}\n\n{name}{inspect.signature(thing)}\n\n{inspect.getdoc(thing)}\n"
+
+
+def full() -> str:
+    models = [m for c in CHAPTERS for m in c.models]
+    out = [short(), "\n## Commands of every model\n"]
+    commands = ["plot", "table", "predict", "change", "compare", "simulate", "steps", "equations", "check", "python"]
+    out += [entry(f".{c}", getattr(Model, c)) for c in commands]
+    guide = (DOCS / "graphs-and-tables.qmd").read_text(encoding="utf-8").split("---\n", 2)[2]
+    guide = re.sub(r"\]\(([\w/-]+)\.qmd", rf"]({SITE}/\1.html", guide)
+    out.append("\n## Graphs and tables: the guide\n")
+    out.append(re.sub(r"^#", "##", re.sub(r"^: \{tbl.*\}\n|<!--.*-->\n| \{#[\w-]+\}", "", guide, flags=re.M), flags=re.M))
+    out.append("\n## Simulate\n")
+    out += [entry(f"pm.{m}", getattr(pm, m)) for m in models]
+    out.append("\n## Learn\n")
+    out += [entry(f"pm.learn.{m}", getattr(pm.learn, m)) for m in [*models, "model"] if hasattr(pm.learn, m)]
+    out.append("\n## Data, tables, and files\n")
+    out += [entry(f"pm.{m}", getattr(pm, m)) for m in ["data", "table", "save"]]
+    tables = pm.data()
+    out.append("\nThe tables of pm.data():\n")
+    out += [f"- {name}: {words}" for name, words in tables[tables.columns[0]].items()]
+    return "\n".join(out) + "\n"
+
+
+def main() -> None:
+    (DOCS / "llms.txt").write_text(short(), encoding="utf-8")
+    (DOCS / "llms-full.txt").write_text(full(), encoding="utf-8")

@@ -1,0 +1,60 @@
+# Builds the website and the notebooks and checks them. It publishes the website at
+# https://quarcs-lab.github.io/pymacro102/ from main, as soon as the repository is public and has GitHub Pages
+# (Settings, Pages, Source: GitHub Actions). Until then, it only checks.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: "1.8.27"
+      - run: uv sync
+      - run: uv run python tools/build_site.py
+      - run: quarto render docs
+      - run: uv run python tools/check_site.py
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && !github.event.repository.private && github.event.repository.has_pages
+        with:
+          path: docs/_site
+
+  notebooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - run: uv run python tools/build_reference_notebooks.py --check --run
+      - run: uv run python tools/build_notebook.py --check
+
+  publish:
+    needs: [build, notebooks]
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private && github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

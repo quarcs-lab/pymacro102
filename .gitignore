@@ -13,10 +13,10 @@ docs/.quarto/
 docs/_live/
 docs/_sidebars.yml
 docs/graphs/
-docs/lessons/
+docs/chapters/
 docs/models/
 docs/reference/
 docs/changelog.qmd
-docs/macro102.qmd
 docs/llms.txt
 docs/llms-full.txt
+docs/.gitignore

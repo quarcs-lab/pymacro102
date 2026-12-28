@@ -1,0 +1,164 @@
+"""The words of the website and of the notebooks of the reference: the chapters, and the page of each model.
+
+tools/build_site.py runs the code in this file and writes the pages. tools/check_site.py tests that no model, chapter,
+function, or named graph is missing.
+"""
+
+from dataclasses import dataclass, field
+
+SITE = "https://quarcs-lab.github.io/pymacro102"
+REPO = "https://github.com/quarcs-lab/pymacro102"
+COLAB = "https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks"
+BOOK = "https://quarcs-lab.github.io/macro102-site"
+
+
+@dataclass
+class Chapter:
+    number: str
+    title: str
+    question: str
+    words: str  # one or two sentences for the card
+    notebook: str
+    models: list[str]
+    book: str  # the page of the chapter
+
+
+CHAPTERS = [
+    Chapter(
+        "Chapter 5",
+        "The Solow growth model",
+        "Can more and more capital make a country rich forever?",
+        "The Solow diagram, the steady state, comparative statics, transition dynamics, and the data of 110 countries.",
+        "ch05-the-solow-growth-model",
+        ["solow"],
+        f"{BOOK}/notebooks/ch05-the-solow-growth-model.html",
+    ),
+]
+
+
+@dataclass
+class Page:
+    title: str
+    question: str
+    idea: str
+    graphs: list[tuple[str, str, str]]  # a heading, a few words, and the code
+    real: list[tuple[str, str, str]] = field(default_factory=list)
+    figures: list[tuple[str, str, str]] = field(default_factory=list)  # a figure of the book, its words, and the code
+
+
+MODELS = {
+    "solow": Page(
+        "The Solow growth model",
+        "Can more and more capital make a country rich forever?",
+        """Each year, an economy invests a fixed share of its output, and a fixed share of its capital wears out. While investment is larger than depreciation, capital per person grows. Capital has diminishing returns, so each additional unit adds less output and less investment than the one before.
+
+In the end, investment only replaces the capital that wears out. This is the **steady state**. A higher investment rate raises the steady state, but growth still ends there.""",
+        [
+            (
+                "The Solow diagram",
+                "Capital per person starts below its steady state. Press **Play**, and watch net investment, the bar between the two lines.",
+                "pm.solow(k0=2.7).plot()",
+            ),
+            (
+                "Output, investment, and consumption",
+                "The output curve shows both uses of output. The bar above investment is consumption.",
+                'pm.solow().plot("output")',
+            ),
+            (
+                "A rise in the investment rate, step by step",
+                "Press **Next**. The investment curve shifts, and then the economy moves year by year to its new steady state.",
+                "pm.solow().change(s=0.6).plot(steps=True)",
+            ),
+            (
+                "Output per person during the transition",
+                "The same change over time. Growth is fast at first, and then it fades.",
+                'pm.solow().change(s=0.6).plot("transition")',
+            ),
+            (
+                "Transition dynamics",
+                "The growth rate depends on the distance to the steady state. Far below it, an economy grows fast.",
+                'pm.solow(k0=2.7).plot("growth")',
+            ),
+            (
+                "The golden rule",
+                "One investment rate gives the highest consumption per person in the steady state. Which one?",
+                'pm.solow().plot("golden rule")',
+            ),
+            (
+                "Population growth",
+                "New people need capital too, so the line of depreciation becomes steeper.",
+                "pm.solow(d=0.08, n=0.02).change(n=0.03).plot()",
+            ),
+            (
+                "Two economies side by side",
+                "Both start with the same capital. One of them has twice the productivity.",
+                'pm.solow(k0=2.7).compare(pm.solow(A=2, k0=2.7, name="Mainland")).plot()',
+            ),
+        ],
+        [
+            (
+                "The capital-output ratio",
+                "The model predicts K*/Y* = s/d. Move **d** until the line goes through the middle of the points.",
+                'pm.solow().plot("capital output", country="South Korea")',
+            ),
+            (
+                "Do poor countries catch up?",
+                "Look at the orange points, the members of the OECD, and then at all countries. The two answers are different.",
+                'pm.solow().plot("convergence", country="Bolivia")',
+            ),
+            (
+                "Investment in three countries",
+                "The investment rates of South Korea, the Philippines, and the United States since 1950. You can choose other countries.",
+                'pm.solow().plot("investment")',
+            ),
+        ],
+        [
+            ("Figure 5.1", "the Solow diagram", "pm.solow(k0=2.7).plot()"),
+            ("Figure 5.2", "the Solow diagram with output", 'pm.solow().plot("output")'),
+            ("Figure 5.3", "capital across countries", 'pm.solow().plot("capital output")'),
+            ("Figures 5.4 and 5.5", "a rise in the investment rate", "pm.solow().change(s=0.6).plot()"),
+            ("Figures 5.6 and 5.7", "a rise in the depreciation rate", "pm.solow().change(d=0.15).plot()"),
+            ("Figures 5.8 and 5.9", "growth in the OECD and in the world", 'pm.solow().plot("convergence")'),
+            ("Figure 5.10", "investment in three countries", 'pm.solow().plot("investment")'),
+            ("Figure 5.11", "population growth", "pm.solow(d=0.08, n=0.02).plot()"),
+            ("Figures 5.12 and 5.13", "an earthquake", "pm.solow().change(k0=4).plot()"),
+        ],
+    ),
+}
+
+LIVE = {  # the live parts of the pages that stand in docs/
+    "home": "pm.solow(k0=2.7).plot()",
+    "home-steps": '''pm.learn.solow("""
+    s = 0.4                 # investment rate
+    d = 0.1                 # depreciation rate
+    A = 1                   # productivity
+    k0 = 2.7                # capital per person in year 0
+    y = A k^(1/3)           # output per person
+    Δk = s y - d k          # net investment
+""").steps()''',
+    "home-simulate": "pm.solow().change(s=0.6).table()",
+    "own-model": '''economy = pm.learn.model("""
+    A = 1                   # productivity
+    s = 0.4                 # investment rate
+    d = 0.1                 # depreciation rate
+    k = 1                   # capital per person
+    y = A k^(1/3)           # output per person
+    Δk = s y - d k          # net investment
+""")
+economy.plot(x="k", y=["s y", "d k"])''',
+    "unknown": '''pm.learn.model("""
+    s = 0.4                 # investment rate
+    d = 0.1                 # depreciation rate
+    k = ?                   # capital per person in the steady state
+    s k^(1/3) = d k
+""").steps()''',
+    "bars": '''pm.learn.model("""
+    r_bar = 2               # marginal product of capital in the long run
+    R = 5                   # real interest rate
+    b = 0.5                 # sensitivity of investment
+    x = -b (R - r_bar)      # short-run output
+""").equations()''',
+    "data": "pm.data()",
+    "data-use": '''growth = pm.data("growth")
+growth[growth.country == "Bolivia"].plot("gdp_per_person")''',
+}

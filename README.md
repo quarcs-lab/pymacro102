@@ -132,6 +132,13 @@ uv sync
 uv run pytest
 ```
 
+## How the repository is organized
+
+- `src/pymacro102/models/` holds one file for each model, and `src/pymacro102/datasets/` holds the data.
+- `tools/build_notebook.py` writes the notebooks of the chapters. `tools/build_reference_notebooks.py` writes one notebook for each function. Change these scripts and not the notebooks.
+- `tools/edition.py` names the version that every notebook loads, so a graph shows the same numbers next year.
+- `tools/build_site.py` and `quarto render docs` build the website. `tools/check_site.py` tests its links.
+
 ## License and citation
 
 The code has the [MIT license](LICENSE), and the data keep [their own licenses](src/pymacro102/datasets/README.md). If you use pymacro102 in your work, please [cite it](CITATION.cff).
