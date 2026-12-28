@@ -7,7 +7,8 @@ Every graph has a slider for each parameter, so you can move an economy and watc
 ```python
 import pymacro102 as pm
 
-pm.solow(k0=2.7).plot()
+pm.solow(k0=2.7).plot()          # the Solow diagram
+pm.as_ad().change(o=2).plot()    # an oil shock in the AS/AD framework, year by year
 ```
 
 Every model comes in two forms that give the same numbers and the same graphs:
@@ -15,7 +16,7 @@ Every model comes in two forms that give the same numbers and the same graphs:
 - **Learn:** type the equations in normal mathematics, and see each step.
 - **Simulate:** get the results in one line, with just a few arguments.
 
-This is the first version. It holds the Solow growth model of Chapter 5. The other chapters follow, and names can still change.
+The library has 29 models, from Chapter 3 to Chapter 20 and from Appendices D to G of the book. Names can still change.
 
 The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/pymacro102/), with a live graph for every model.
 
@@ -23,10 +24,31 @@ The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/py
 
 There is nothing to install on your computer.
 
-- [The Solow growth model](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch05-the-solow-growth-model.ipynb), the notebook of Chapter 5: the Solow diagram, the steady state, comparative statics, transition dynamics, and real data.
-- One notebook for each function, in [notebooks/reference](notebooks/reference). Begin with these two:
-  - [`pm.solow()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/solow.ipynb), the model in one line
-  - [`pm.learn.solow()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-solow.ipynb), the model that you type yourself
+**One notebook for each chapter:**
+
+- Chapter 3: [An overview of long-run economic growth](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch03-an-overview-of-long-run-economic-growth.ipynb)
+- Chapter 4: [A model of production](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch04-a-model-of-production.ipynb)
+- Chapter 5: [The Solow growth model](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch05-the-solow-growth-model.ipynb)
+- Chapter 6: [Growth and ideas](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch06-growth-and-ideas.ipynb)
+- Chapter 7: [The labor market, wages, and unemployment](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch07-the-labor-market-wages-and-unemployment.ipynb)
+- Chapter 8: [Inflation](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch08-inflation.ipynb)
+- Chapter 9: [An introduction to the short run](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch09-an-introduction-to-the-short-run.ipynb)
+- Chapter 11: [The IS curve](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch11-the-is-curve.ipynb)
+- Chapter 12: [Monetary policy and the Phillips curve](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch12-monetary-policy-and-the-phillips-curve.ipynb)
+- Chapter 13: [Stabilization policy and the AS/AD framework](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch13-stabilization-policy-and-the-as-ad-framework.ipynb)
+- Chapter 14: [Financial crises and the short-run model](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch14-financial-crises-and-the-short-run-model.ipynb)
+- Chapter 15: [DSGE models: the frontier of business cycle research](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch15-dsge-models-the-frontier-of-business-cycle-research.ipynb)
+- Chapter 16: [Consumption](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch16-consumption.ipynb)
+- Chapter 17: [Investment](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch17-investment.ipynb)
+- Chapter 18: [The government and the macroeconomy](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch18-the-government-and-the-macroeconomy.ipynb)
+- Chapter 19: [International trade](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch19-international-trade.ipynb)
+- Chapter 20: [Exchange rates and international finance](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch20-exchange-rates-and-international-finance.ipynb)
+- Appendix D: [Growth and development accounting](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appD-growth-and-development-accounting.ipynb)
+- Appendix E: [Growth and convergence across countries](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appE-growth-and-convergence-across-countries.ipynb)
+- Appendix F: [The augmented Solow growth model](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appF-augmented-solow-growth-model.ipynb)
+- Appendix G: [Growth and institutions](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appG-growth-and-institutions.ipynb)
+
+**One notebook for each function**, in [notebooks/reference](notebooks/reference). The list of all models below has a link for each of them.
 
 ## Install
 
@@ -36,26 +58,103 @@ pip install git+https://github.com/quarcs-lab/pymacro102
 
 You need Python 3.11 or newer. In Google Colab, put `%pip install -q` in the place of `pip install`.
 
-## The Solow growth model
+## The models
 
-`pm.solow(s=0.4, d=0.1, A=1)` is Islandia, the example of the book. Its steady state is k* = 8, y* = 2, and c* = 1.2.
+Each name opens the notebook of the function in Google Colab. The [website](https://quarcs-lab.github.io/pymacro102/models/) shows every model with live graphs.
 
-- `s` is the investment rate.
-- `d` is the depreciation rate.
-- `A` is productivity.
-- `k0` is capital per person in year 0. Without it, the economy starts in its steady state.
-- `n` is the population growth rate. With it, you get the extended model of the chapter.
+**Chapter 3: An overview of long-run economic growth**
 
-Its graphs:
+- [`pm.growth()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/growth.ipynb): constant growth
 
-- `.plot()` draws the Solow diagram beside output per person over the years. **Play** lets the years pass.
-- `.plot("output")` adds the output curve, with consumption as the gap between output and investment.
-- `.plot("transition")` follows output per person to the new steady state.
-- `.plot("growth")` shows the principle of transition dynamics: growth is fastest far below the steady state.
-- `.plot("golden rule")` finds the investment rate with the highest consumption in the steady state.
-- `.plot("capital output")` compares the model with the capital-output ratios of 110 countries.
-- `.plot("convergence", country="Bolivia")` asks if poor countries catch up.
-- `.plot("investment")` compares the investment rates of South Korea, the Philippines, and the United States.
+**Chapter 4: A model of production**
+
+- [`pm.production()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/production.ipynb): the production model
+
+**Chapter 5: The Solow growth model**
+
+- [`pm.solow()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/solow.ipynb): the Solow growth model
+
+**Chapter 6: Growth and ideas**
+
+- [`pm.romer()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/romer.ipynb): the Romer model
+- [`pm.solow_romer()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/solow_romer.ipynb): the Solow and Romer model
+
+**Chapter 7: The labor market, wages, and unemployment**
+
+- [`pm.labor_market()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/labor_market.ipynb): the labor market
+- [`pm.bathtub()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/bathtub.ipynb): the bathtub model of unemployment
+
+**Chapter 8: Inflation**
+
+- [`pm.quantity_theory()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/quantity_theory.ipynb): the quantity theory of money
+- [`pm.fisher()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/fisher.ipynb): the Fisher equation
+
+**Chapter 9: An introduction to the short run**
+
+- [`pm.okun_law()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/okun_law.ipynb): the law of Okun
+- [`pm.phillips_curve()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/phillips_curve.ipynb): the Phillips curve
+
+**Chapter 11: The IS curve**
+
+- [`pm.is_curve()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/is_curve.ipynb): the IS curve
+
+**Chapter 12: Monetary policy and the Phillips curve**
+
+- [`pm.is_mp()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/is_mp.ipynb): monetary policy in the IS/MP diagram
+
+**Chapter 13: Stabilization policy and the AS/AD framework**
+
+- [`pm.as_ad()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/as_ad.ipynb): the AS/AD framework
+
+**Chapter 14: Financial crises and the short-run model**
+
+- [`pm.deflationary_spiral()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/deflationary_spiral.ipynb): the deflationary spiral
+
+**Chapter 15: DSGE models: the frontier of business cycle research**
+
+- [`pm.dsge()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/dsge.ipynb): a simple DSGE model
+
+**Chapter 16: Consumption**
+
+- [`pm.consumption()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/consumption.ipynb): the model of consumption
+
+**Chapter 17: Investment**
+
+- [`pm.investment()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/investment.ipynb): the model of investment
+- [`pm.stock_price()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/stock_price.ipynb): the price of a share
+
+**Chapter 18: The government and the macroeconomy**
+
+- [`pm.government_debt()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/government_debt.ipynb): government debt
+
+**Chapter 19: International trade**
+
+- [`pm.trade()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/trade.ipynb): the model of trade
+- [`pm.foreign_debt()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/foreign_debt.ipynb): trade deficits and foreign debt
+
+**Chapter 20: Exchange rates and international finance**
+
+- [`pm.exchange_rate()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/exchange_rate.ipynb): the exchange rate
+- [`pm.open_economy()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/open_economy.ipynb): the open economy in the short run
+
+**Appendix D: Growth and development accounting**
+
+- [`pm.growth_accounting()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/growth_accounting.ipynb): growth accounting
+- [`pm.development_accounting()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/development_accounting.ipynb): development accounting
+
+**Appendix E: Growth and convergence across countries**
+
+- [`pm.convergence()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/convergence.ipynb): the speed of convergence
+
+**Appendix F: The augmented Solow growth model**
+
+- [`pm.augmented_solow()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/augmented_solow.ipynb): the Solow model with human capital
+
+**Appendix G: Growth and institutions**
+
+- [`pm.institutions()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/institutions.ipynb): institutions and income
+
+Chapters 1, 2, 10, and 21 have no model of their own, so they have no function.
 
 ## Comparative statics, traced from before to after
 
@@ -68,6 +167,16 @@ islandia.change(d=0.15).plot("transition")         # capital depreciates faster
 islandia.change(k0=4).plot()                       # an earthquake destroys half of the capital
 islandia.change(n=0.02).plot()                     # the population begins to grow
 islandia.predict(s=0.6, y=3, after="steady state") # say first what you expect
+```
+
+The same commands work with every model:
+
+```python
+pm.labor_market(w_bar=55).change(a_d=80).plot(steps=True)   # labor demand falls, and the wage cannot fall
+pm.is_mp().change(i=8).plot(steps=True)                     # the central bank raises its interest rate
+pm.as_ad(years=9).change(a=2).plot(steps=True)              # a demand shock that lasts nine years
+pm.government_debt().change(i=0.05).plot()                  # an interest rate above the growth of GDP
+pm.open_economy().change(R_w=7).plot("path")                # a higher interest rate abroad
 ```
 
 With **Step by step**, a graph tells one change in the order of the explanation. The investment curve shifts, investment is now larger than depreciation, and capital per person grows. Year after year, the economy moves along the curves, until it arrives at a new steady state.
@@ -116,10 +225,11 @@ islandia.compare(pm.solow(A=2, name="Mainland")).table()
 
 pm.data()                                      # the list of data tables
 pm.data("growth")                              # GDP per person and investment in 185 countries
+pm.growth_accounting(country="China").plot()   # the growth of a real country, split into its parts
 pm.save(islandia.plot(), "solow.html")         # a web page that keeps the sliders
 ```
 
-The data come from the [Penn World Table 11.0](https://doi.org/10.34894/FABVLR) (CC BY 4.0). [The notes on the data](src/pymacro102/datasets/README.md) name every source and every change.
+The data come from the [Penn World Table](https://doi.org/10.34894/FABVLR), versions 11.0 and 10.0 (CC BY 4.0). [The notes on the data](src/pymacro102/datasets/README.md) name every source and every change.
 
 ## How it relates to pymacro101
 
@@ -145,7 +255,7 @@ uv run python tools/publish_site.py    # puts the website on the branch gh-pages
 
 ## How the repository is organized
 
-- `src/pymacro102/models/` holds one file for each model, and `src/pymacro102/datasets/` holds the data.
+- `src/pymacro102/models/` holds the models, one file for each topic, and `src/pymacro102/datasets/` holds the data.
 - `tools/build_notebook.py` writes the notebooks of the chapters. `tools/build_reference_notebooks.py` writes one notebook for each function. Change these scripts and not the notebooks.
 - `tools/edition.py` names the version that every notebook loads, so a graph shows the same numbers next year.
 - `tools/build_site.py` and `quarto render docs` build the website. `tools/check_site.py` tests its links.

@@ -5,16 +5,8 @@ Each number in an answer has a test in tests/test_reference.py.
 
 from dataclasses import dataclass
 
-
-@dataclass
-class Try:
-    """One change of a model: say first what you expect, and then look."""
-
-    written: str  # the call with its usual numbers written out, for a student who wants to change them
-    change: str
-    ask: str
-    answer: str
-    start: str = ""  # numbers of the economy before the change, when they are not the usual ones
+from model_pages import LEARNED, TRIED
+from shapes import Learn, Try
 
 
 TRY = {
@@ -27,20 +19,7 @@ TRY = {
         "investment is larger than depreciation. After 20 years, it is 2.34. The new steady state is at 2.45, and there "
         "growth ends again.",
     ),
-}
-
-
-@dataclass
-class Learn:
-    """A model that a student types, one change, and one line with a mistake."""
-
-    text: str
-    change: str
-    ask: str
-    answer: str
-    wrong: str  # the wrong line
-    mistake: str
-    more: tuple[str, str, str] | None = None  # a second model with the same function: heading, words, and its lines
+} | TRIED
 
 
 LEARN = {
@@ -69,7 +48,7 @@ y = A k^(1/3)                 # output per person
 k* = (s A / (n + d))^(3/2)    # capital per person in the steady state""",
         ),
     ),
-}
+} | LEARNED
 OWN = Learn(
     """A = 1                 # productivity
 s = 0.4               # investment rate

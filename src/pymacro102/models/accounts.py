@@ -144,7 +144,7 @@ def growth_accounting(g_Y: float = 3, g_K: float = 3, g_L: float = 1.5, alpha: f
     g_Y, g_K, g_L: growth of output, of capital, and of labor, in percent a year
     alpha: share of capital in income
     country: a real country. Then the three growth rates are averages of the Penn World Table.
-    start, end: the first and the last year of these averages, from 1970 to 2023
+    start, end: the first and the last year of these averages, from 1970 to 2023. The same year twice gives this one year.
     labor: "persons" for workers, "hours" for hours of work, or "quality" for hours weighted with human capital
     name: the name of the economy
 
@@ -154,11 +154,11 @@ def growth_accounting(g_Y: float = 3, g_K: float = 3, g_L: float = 1.5, alpha: f
         return GrowthAccounting.make(name or "Islandia", g_Y=g_Y, g_K=g_K, g_L=g_L, α=alpha)
     _check_labor(labor)
     t = _rates(labor)
-    if not FIRST < start + 1 <= end <= LAST:
-        raise ValueError(f"Choose years between {FIRST} and {LAST}, with start before end.")
+    if not FIRST <= start <= end <= LAST:
+        raise ValueError(f"Choose years between {FIRST} and {LAST}, and start is not later than end.")
     me = find_country(country, sorted(set(t.country)), "accounting")
     one = t[(t.country == me) & (t.year >= start) & (t.year <= end)]
-    if one.year.min() > start + 1 or one.year.max() < end:
+    if one.year.min() > max(start, FIRST + 1) or one.year.max() < end:
         raise ValueError(f'{me} has no complete data for these years with labor="{labor}". It has them from {t[t.country == me].year.min()} to {t[t.country == me].year.max()}.')
     made = GrowthAccounting.make(name or me, **{i: round(float(one[i].mean()), 3) for i in ("g_Y", "g_K", "g_L")}, α=alpha)
     made.told = f"Averages from {start} to {end}. Data: {PENN}"

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from pymacro102 import _equations as eq
 from pymacro102._draw import Drawing
 from pymacro102._live import Graph
@@ -32,6 +34,18 @@ def plus_and_minus(model, letter: str) -> tuple[str, str]:
     if line is None or not (isinstance(line.right, eq.Two) and line.right.sign == "-"):
         raise ValueError(f"This graph needs a line such as {model.example}.")
     return eq.text(line.right.left), eq.text(line.right.right)
+
+
+def own_letters(kind, text: str) -> str:
+    """The letters of the library in the text of a student: A0 = 2 is the start of A, and gpk is another name for g_pk."""
+    for word, letter in getattr(kind, "also", {}).items():
+        if not isinstance(text, str):
+            return text
+        if word.endswith("0"):  # in the equations, A is this number in every year
+            text = re.sub(rf"(^|[,;\n])(\s*){word}(\s*=)", rf"\1\2{letter}\3", text)
+        elif word.isascii():
+            text = re.sub(rf"(?m)^[^#\n]*", lambda row: re.sub(rf"(?<!\w){word}(?![\w*])", letter, row[0]), text)  # noqa: B023, F541
+    return text
 
 
 class Book(Model):
@@ -74,6 +88,7 @@ class Book(Model):
         return made
 
     def change(self, *lines: str, name: str | None = None, **new):
+        lines = tuple(own_letters(type(self), row) for row in lines)
         wants = {i for i in self._own_names(new) if i in self.optional}
         wants |= {eq.greek(row.partition("=")[0].strip()) for row in lines if isinstance(row, str)} & set(self.optional)
         if (more := self._with(wants)) is not self:

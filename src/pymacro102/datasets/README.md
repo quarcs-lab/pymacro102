@@ -16,6 +16,20 @@ The files come from public databases. `tools/build_data.py` writes them from the
 - **Source:** Penn World Table 11.0, as above. The capital stock is an estimate of the book: perpetual inventory, with a depreciation rate of 5 percent for every country. It is not the capital stock of the Penn World Table.
 - **License:** CC BY 4.0, as above.
 
+## accounting.csv
+
+- **What it holds:** output, capital, workers, hours of work, and human capital, by country and year, from 1970 to 2023. Growth over the years uses the columns in constant national prices (`gdp`, `capital`), and comparisons of countries use the columns in international prices (`output`, `output_now`, `capital_now`).
+- **Used in:** `pm.growth_accounting()` and `pm.development_accounting()`, Appendix D of the book.
+- **Source:** Penn World Table 11.0, as above. The numbers have five digits.
+- **License:** CC BY 4.0, as above.
+
+## catching_up.csv
+
+- **What it holds:** GDP per person in US dollars of 2017, for 84 countries with complete data from 1960 to 2019.
+- **Used in:** the graph "countries" of `pm.convergence()`, Appendix E of the book.
+- **Source:** Penn World Table 10.0. Feenstra, Inklaar, and Timmer (2015), as above.
+- **License:** CC BY 4.0, as above.
+
 ## oecd.csv
 
 - **What it holds:** the 38 members of the OECD, the year in which each one joined, and a mark for the 24 members of Figure 5.8.

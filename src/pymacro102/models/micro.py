@@ -268,7 +268,7 @@ class Investment(Book):
             "d": ("A larger share of the capital wears out each year", "A smaller share of the capital wears out each year", ""), **{i: (*v, "") for i, v in self.PRODUCT.items()},
         })  # fmt: skip
         q = d.now("q")
-        told = if_positive(calc("-", calc("size", calc("-", q, 1)), 5e-3), if_positive(calc("-", q, 1), "q is above one: the stock market pays more for the firm than its capital costs, so the firm should invest.", "q is below one: the firm is worth less than its capital costs, so it should not replace all worn capital."), "q is one: the firm has its desired capital.")
+        told = if_positive(calc("-", calc("size", calc("-", q, 1)), 5e-3), if_positive(calc("-", q, 1), "q is above one: the stock market pays more for the firm than its capital costs, so the firm should invest.", "q is below one: the firm is worth less than its capital costs, so it should not replace all of the capital that wears out."), "q is one: the firm has its desired capital.")
         story = made._picture.story
         story["notes"] = [*story["notes"], {"moved": [i for i in self.keywords if i in d.now_numbers], "text": told}]
         return made

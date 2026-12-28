@@ -4,23 +4,14 @@ tools/build_site.py runs the code in this file and writes the pages. tools/check
 function, or named graph is missing.
 """
 
-from dataclasses import dataclass, field
+from chapters import OTHERS
+from model_pages import PAGES
+from shapes import Chapter, Page
 
 SITE = "https://quarcs-lab.github.io/pymacro102"
 REPO = "https://github.com/quarcs-lab/pymacro102"
 COLAB = "https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks"
 BOOK = "https://quarcs-lab.github.io/macro102-site"
-
-
-@dataclass
-class Chapter:
-    number: str
-    title: str
-    question: str
-    words: str  # one or two sentences for the card
-    notebook: str
-    models: list[str]
-    book: str  # the page of the chapter
 
 
 CHAPTERS = [
@@ -34,17 +25,7 @@ CHAPTERS = [
         f"{BOOK}/notebooks/ch05-the-solow-growth-model.html",
     ),
 ]
-
-
-@dataclass
-class Page:
-    title: str
-    question: str
-    idea: str
-    graphs: list[tuple[str, str, str]]  # a heading, a few words, and the code
-    real: list[tuple[str, str, str]] = field(default_factory=list)
-    figures: list[tuple[str, str, str]] = field(default_factory=list)  # a figure of the book, its words, and the code
-
+CHAPTERS = sorted([*CHAPTERS, *OTHERS], key=lambda c: (c.number[0] == "A", len(c.number), c.number))  # the appendices stand last
 
 MODELS = {
     "solow": Page(
@@ -124,7 +105,7 @@ In the end, investment only replaces the capital that wears out. This is the **s
             ("Figures 5.12 and 5.13", "an earthquake", "pm.solow().change(k0=4).plot()"),
         ],
     ),
-}
+} | PAGES
 
 LIVE = {  # the live parts of the pages that stand in docs/
     "home": "pm.solow(k0=2.7).plot()",

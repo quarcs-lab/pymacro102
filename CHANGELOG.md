@@ -1,5 +1,19 @@
 # Changes
 
+## 0.2.0
+
+All chapters of the book with a model, from Chapter 3 to Chapter 20, and Appendices D to G.
+
+- **Growth in the long run:** `growth()`, `production()`, `romer()`, and `solow_romer()`.
+- **Labor and money:** `labor_market()`, `bathtub()`, `quantity_theory()`, and `fisher()`.
+- **The short run:** `okun_law()`, `phillips_curve()`, `is_curve()`, `is_mp()`, `as_ad()`, and `deflationary_spiral()`. In a dynamic model, each shock is traced year by year.
+- **Households, firms, and the government:** `dsge()`, `consumption()`, `investment()`, `stock_price()`, and `government_debt()`.
+- **The open economy:** `trade()`, `foreign_debt()`, `exchange_rate()`, and `open_economy()`.
+- **The appendices:** `growth_accounting()` and `development_accounting()` with the data of real countries, `convergence()`, `augmented_solow()`, and `institutions()`.
+- Every new model has both forms, a page on the website, and its own notebooks. Each chapter has a notebook too.
+- New data: `pm.data("accounting")` for growth and development accounting, and `pm.data("catching up")` for 84 countries since 1960.
+- `.check()` finds more mistakes with a letter that stands at zero.
+
 ## 0.1.0
 
 The first version, with the Solow growth model of Chapter 5.

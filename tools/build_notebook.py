@@ -8,8 +8,10 @@ order of the book, and every number in them has a test in tests/test_chapters.py
 """
 
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import chapters
 import edition
 import nbformat
 from nbclient import NotebookClient
@@ -275,7 +277,38 @@ You can skip this part. It shows that the library hides nothing. This command wr
 - The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0. The capital stock is an estimate of the book, with a depreciation rate of 5 percent.""",
 ]
 
-NOTEBOOKS = {SOLOW_NAME: SOLOW}
+
+def rows_of(one: chapters.Lesson) -> list:
+    """The notebook of a chapter: the parts of its lesson, the same in plain Python, tasks, and sources."""
+    number = one.number.removeprefix("Chapter ").removeprefix("Appendix ")
+    rows = [
+        f"# {one.title}\n\n{badge(one.name)}\n\n*A companion to {one.number} of the book [Data Science and Macroeconomic Models]({one.book}), by Carlos Mendez.*"
+        f"\n\n{one.intro}\n\n{HOW}",
+        code(INSTALL),
+        AGAIN,
+    ]
+    section = 0
+    for head, words, source, answer in one.parts:
+        if head:
+            section += 1
+            words = f"## {section}. {head}\n\n{words}"
+        rows += [words, code(source), told(answer)]
+    words, source = one.plain
+    rows += [f"## {section + 1}. The same results in plain Python\n\nYou can skip this part. It shows that the library hides nothing. {words}", code(source)]
+    tasks = "\n".join(f"{k}. {task}" for k, (task, _) in enumerate(one.tasks, 1))
+    answers = "\n".join(f"{k}. {answer}" for k, (_, answer) in enumerate(one.tasks, 1))
+    book = f"- The model and its notation follow {one.number} of *Data Science and Macroeconomic Models* by Carlos Mendez (CC BY-NC 4.0)."
+    if number.isdigit():
+        book += " The chapter follows the structure of C. I. Jones, *Macroeconomics*, 6th edition (2024)."
+    return [
+        *rows,
+        f"## {section + 2}. Your turn\n\n{tasks}",
+        f"<details>\n<summary><b>Answers</b></summary>\n\n{answers}\n\n</details>",
+        "## Sources\n\n" + "\n".join([book, *(f"- {i}" for i in one.sources)]),
+    ]
+
+
+NOTEBOOKS = dict(sorted({SOLOW_NAME: SOLOW, **{one.name: rows_of(one) for one in chapters.LESSONS}}.items(), key=lambda n: (n[0][:3] == "app", n[0])))
 
 
 def build(rows: list) -> nbformat.NotebookNode:
@@ -305,8 +338,9 @@ def main() -> None:
     if not check:
         edition.check()
     FOLDER.mkdir(exist_ok=True)
+    with ThreadPoolExecutor(4) as pool:  # each notebook has a computer program of its own
+        list(pool.map(run, NOTEBOOKS.values()))
     for name, rows in NOTEBOOKS.items():
-        run(rows)
         file, text = FOLDER / f"{name}.ipynb", nbformat.writes(build(rows)) + "\n"
         if not check:
             file.write_text(text, encoding="utf-8")

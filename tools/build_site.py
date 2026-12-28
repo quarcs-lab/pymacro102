@@ -441,8 +441,8 @@ def indexes() -> dict[str, str]:
     cards = grid([chapter_card(c, "../") for c in CHAPTERS])
     chapters = [
         front("Chapters", subtitle="One notebook for each chapter of the book that has a model.", toc=True),
-        "Each chapter is a page to read and a notebook for Google Colab. The library is new, and it begins with Chapter 5. "
-        "The other chapters follow.\n\n",
+        "Each chapter is a page to read and a notebook for Google Colab. They follow the order of the book. "
+        "Chapters 1, 2, 10, and 21 have no model of their own.\n\n",
         cards,
     ]
     pages = [

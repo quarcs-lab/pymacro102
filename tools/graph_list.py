@@ -16,7 +16,35 @@ START, END = "<!-- graphs: written by tools/graph_list.py -->\n", "<!-- end of g
 
 # Each model, and its forms with other graphs. A graph that needs more letters stands with the form that has them.
 FORMS = {
+    "growth": ["pm.growth()"],
+    "production": ["pm.production()"],
     "solow": ["pm.solow()"],
+    "romer": ["pm.romer()"],
+    "solow_romer": ["pm.solow_romer()"],
+    "labor_market": ["pm.labor_market()"],
+    "bathtub": ["pm.bathtub()"],
+    "quantity_theory": ["pm.quantity_theory()"],
+    "fisher": ["pm.fisher()"],
+    "okun_law": ["pm.okun_law()"],
+    "phillips_curve": ["pm.phillips_curve()"],
+    "is_curve": ["pm.is_curve()"],
+    "is_mp": ["pm.is_mp()"],
+    "as_ad": ["pm.as_ad()"],
+    "deflationary_spiral": ["pm.deflationary_spiral()"],
+    "dsge": ["pm.dsge()"],
+    "consumption": ["pm.consumption()"],
+    "investment": ["pm.investment()"],
+    "stock_price": ["pm.stock_price()"],
+    "government_debt": ["pm.government_debt()"],
+    "trade": ["pm.trade()"],
+    "foreign_debt": ["pm.foreign_debt()"],
+    "exchange_rate": ["pm.exchange_rate()"],
+    "open_economy": ["pm.open_economy()"],
+    "growth_accounting": ["pm.growth_accounting()"],
+    "development_accounting": ["pm.development_accounting()"],
+    "convergence": ["pm.convergence()"],
+    "augmented_solow": ["pm.augmented_solow()"],
+    "institutions": ["pm.institutions()"],
 }
 
 

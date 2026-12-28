@@ -19,7 +19,6 @@ The function without `learn`, such as pm.solow(k0=2.7), gives the same results i
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 
 from pymacro102 import _equations as eq
@@ -40,6 +39,7 @@ from pymacro102.models import production as _production
 from pymacro102.models import shortrun as _shortrun
 from pymacro102.models import solow as _solow
 from pymacro102.models import trade as _trade
+from pymacro102.models._make import own_letters
 
 __all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "model", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "solow", "solow_romer", "stock_price", "trade"]
 
@@ -59,17 +59,9 @@ def model(text: str, name: str = UNNAMED) -> Model:
     return Model(text, name)
 
 
-def _starts(kind: type[Model], text: str) -> str:
-    """A student writes A0 = 2 for the start of A, as the book does. In the equations, A is this number in every year."""
-    for word, letter in getattr(kind, "also", {}).items():
-        if isinstance(text, str) and word.endswith("0"):
-            text = re.sub(rf"(^|[,;\n])(\s*){word}(\s*=)", rf"\1\2{letter}\3", text)
-    return text
-
-
 def _typed(kind: type[Model], text: str, name: str, fast: Callable) -> Model:
     """A model of the library, written by a student."""
-    made = kind(_starts(kind, text), name)
+    made = kind(own_letters(kind, text), name)
     made.only_positive = False
     for i in (*made.parts, *made.limits, *made.positive):
         if i in made._numbers:

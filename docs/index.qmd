@@ -12,7 +12,8 @@ page-layout: full
 Models of intermediate macroeconomics, in Python. This library is the companion of the book [Data Science and Macroeconomic Models](https://quarcs-lab.github.io/macro102-site/) (Macro 102), by Carlos Mendez.
 
 ::: {.hero-cta}
-[The Solow growth model](chapters/ch05-the-solow-growth-model.qmd){.pm-btn .pm-btn--primary}
+[All chapters](chapters/index.qmd){.pm-btn .pm-btn--primary}
+[All models](models/index.qmd){.pm-btn .pm-btn--app}
 [All functions](reference/index.qmd){.pm-btn .pm-btn--app}
 [Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch05-the-solow-growth-model.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="ch05-the-solow-growth-model" target="_blank" rel="noopener"}
 :::
@@ -29,7 +30,7 @@ Capital per person starts below its steady state. **Predict:** where does the ec
 
 {{< include _live/chapters.md >}}
 
-This is the first version of the library. It begins with Chapter 5, and the other chapters follow.
+Chapters 1, 2, 10, and 21 have no model of their own, so they have no page here.
 
 ## Two ways to work
 

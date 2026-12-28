@@ -49,8 +49,12 @@ LATIN = {letter: word for word, letter in GREEK.items()}
 
 def greek(name: str) -> str:
     """pi is π, and pi_bar is π_bar."""
+    if not isinstance(name, str):
+        return name
     first, line, rest = name.partition("_")
-    return GREEK.get(first, first) + line + rest if isinstance(name, str) else name
+    star = "*" if first.endswith("*") else ""  # pi* is π*
+    first = first.removesuffix("*")
+    return GREEK.get(first, first) + star + line + rest
 
 
 TILDE = {"Ỹ": "Y_tilde", "Y\u0303": "Y_tilde"}  # short-run output, as a student can paste it from the book

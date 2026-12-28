@@ -342,6 +342,7 @@ class Spiral(Book):
     speak = "level"
     main = "Y_tilde"
     years = 3
+    first_year = 1
     when = 1
 
     @classmethod

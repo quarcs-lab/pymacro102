@@ -201,6 +201,7 @@ class Model:
     unit = ""  # stands after the name of an axis
     time = "year"
     years = 50  # how far a graph over time goes
+    first_year = 0  # the number of the first year in a table
     no_steps = "This graph has no steps. Leave out steps=True, and move the sliders."
     no_guide = "This graph has no guide. Leave out guide=True, and move the sliders."
     guides: dict[str, str] = {}  # for each graph with a guide: what to write when the numbers do not fit its story
@@ -451,7 +452,7 @@ class Model:
         lines = eq.read(self._text())
         numbers = eq.numbers_of(lines)
         plan = {i: p | {"rest": numbers.get(p.get("rest"), p.get("rest"))} for i, p in self._plan().items()}
-        return Code(eq.python(lines, numbers, typed, years, plan, self.time))
+        return Code(eq.python(lines, numbers, typed, max(1, years - self.first_year), plan, self.time))
 
     # Try something --------------------------------------------------------------------------------
 
@@ -589,6 +590,8 @@ class Model:
         last = then.years if year > 1000 else max(year, min(then.years, 2 * year if year > 1 else then.years))
         graph = d.path(y, last, self.time, first=first, still="", also=[number] if number is not None else [])
         graph._picture.story |= {"outcomes": [], "notes": []}
+        if then.first_year:
+            d.layout["xaxis"]["title"]["text"] = f"{then.time.capitalize()}s after {then.time} {then.first_year}"
         if number is not None:
             d.dot(min(year, last), number, "your prediction", "bottom left" if year > last / 3 else "bottom right", GUESS, f"your prediction<br>{y} = {show(number)}", symbol="diamond")  # fmt: skip
         return graph
@@ -616,6 +619,8 @@ class Model:
         if int(when_) != when_ or not 0 < when_ <= 1000:
             raise ValueError(f"after= needs a number of {self.time}s, such as after=20.")
         when_ = int(when_)
+        if self.first_year:
+            return when_ - self.first_year, f" in {self.time} {when_}"
         return when_, f" in {self.time} 1" if when_ == 1 else f" after {when_} {self.time}s"
 
     def _doubt(self, d: Drawing, y: str, year: int | None) -> object:
@@ -851,17 +856,21 @@ class Model:
                 raise ValueError(
                     f"Write a shock with its years, for example {self._keyword(self.inputs[0])}={{1: 2}}. You can use: {self._keywords_said()}."
                 )
-            plan[letter] = {"years": {str(int(t)): self._number(letter, v) for t, v in when_and_how.items()}, "rest": None if letter in eq.moves(self._lines) else self[letter]}
+            plan[letter] = {"years": {str(int(t) - self.first_year): self._number(letter, v) for t, v in when_and_how.items()}, "rest": None if letter in eq.moves(self._lines) else self[letter]}
         stocks = [i for i in eq.moves(self._lines) if not i.startswith("past ")]
-        path = Engine(self._lines, self._numbers, plan).path(self._numbers, years)
+        path = Engine(self._lines, self._numbers, plan).path(self._numbers, years - self.first_year)
         main = {y for _, y in self.axes if not y.endswith("*")} | set(self.columns)
         letters = [i for i in self._letters() if i in stocks or i in main or len({clean(v[i]) for v in path}) > 1]
         table = pd.DataFrame(
-            {i: [clean(v[i]) for v in path] for i in letters}, index=pd.Index(range(years + 1), name=self.time)
+            {i: [clean(v[i]) for v in path] for i in letters}, index=pd.Index(range(self.first_year, years + 1), name=self.time)
         )
 
         def draw(y: str | None = None) -> Graph:
             """Draw one letter of the table."""
+            if self.first_year:
+                made = copy.copy(self)
+                made.years = max(1, years - self.first_year)
+                return made._key_graph(self.path_graph)
             return Drawing(self, plan=plan).path(self._column(table, y), years, self.time)
 
         # a number of year 0 becomes a column for all years
@@ -1123,7 +1132,9 @@ def _neighbors(m: Model, letters: tuple[str, ...]) -> list[Model]:
         new = {}
         for i, letter in enumerate(x for x in m.inputs if x in letters):
             v, factor = m[letter], (0.6, 1.3, 1.7, 0.8, 2.1, 1.45, 0.7)[(3 * n + 2 * i + n * i) % 7]
-            new[letter] = clean(v * factor) if v else (0.5, -0.4, 0.9)[(n + i) % 3]
+            reach = m.reach.get(getattr(m, "also", {}).get(letter, letter))
+            small = min(1, max(abs(x) for x in reach)) if isinstance(reach, tuple) else 1  # a rate moves by some points
+            new[letter] = clean(v * factor) if v else (0.5, -0.4, 0.9)[(n + i) % 3] * small
             if letter in m.parts and not abs(new[letter]) < 1:
                 new[letter] = v / 2
             if letter in m.whole:

@@ -39,7 +39,7 @@ from pymacro102.models.shortrun import is_curve, is_mp, okun_law, phillips_curve
 from pymacro102.models.solow import solow
 from pymacro102.models.trade import trade
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "data", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "learn", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "save", "solow", "solow_romer", "stock_price", "table", "trade"]
 
 

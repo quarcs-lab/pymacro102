@@ -55,7 +55,8 @@ def test_words_of_the_book(name):
     graph = GRAPHS[name]
     text = graph.text + graph.page().split('id="page">')[1].split("</script>")[0]
     found = re.findall(r"\btools?\b|\bisland\b|resting point|\bat rest\b|saving rate|wears? out|worn", text)
-    assert not [i for i in found if i not in ("wears out", "wear out")]
+    allowed = ("wears out", "wear out", *(["island"] if name.startswith("institutions") else []))  # Appendix G has islands
+    assert not [i for i in found if i not in allowed]
 
 
 def test_the_axis_stays_when_a_slider_moves():
