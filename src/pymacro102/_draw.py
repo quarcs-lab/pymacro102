@@ -64,7 +64,13 @@ def positions(value: float, start: float, reach: tuple[float, float] | float | N
 
 def _name(meaning: str | None) -> str:
     """A comment such as "notes in the box, in units" is a name and a unit. A sentence needs only the name."""
-    return (meaning or "").split(", ")[0]
+    return (meaning or "").split(", ")[0].split(" (")[0]
+
+
+def unit_of(meaning: str | None) -> str:
+    """The unit after a number: " percent" for a letter with the meaning "inflation (percent)"."""
+    found = re.search(r" \((percent|years|points)\)$", meaning or "")
+    return f" {found[1]}" if found else ""
 
 
 class Drawing:
@@ -318,6 +324,7 @@ class Drawing:
 
     def axis(self, name: str) -> str:
         meaning = self.meaning.get(name)
+        name = eq.readable(name)
         return (f"{capital(meaning)}, {name}" if meaning else name) + self.model.unit
 
     def range(self, starts: list, nows: list, room: float = 1.25) -> list:
@@ -432,7 +439,7 @@ class Drawing:
         } | ({"new": "the new equation" if self.other == 1 else "the new equations"} if self.other and not self.named else {})
 
     def outcome(self, source: str, after: str = "", name: str | None = None, **more) -> dict:
-        meaning = name or self.meaning.get(source)
+        meaning = name or _name(self.meaning.get(source))  # the words before the first comma
         what, plain = meaning or f"value of {source}", with_article(meaning) if meaning else source
         more_than_one = {"many": True} if meaning and many(meaning) else {}
         ends = {"now": self.now(source, **more), "start": self.start(source, **more)}
@@ -474,6 +481,8 @@ class Drawing:
         if name == i:
             return {}
         words_ = self.meaning.get(i) or i
+        if i not in eq.moves(self.lines):  # another name for a number that stays, such as tau for τ
+            return {"shown": name}
         return {"shown": name, "words": words_ if f"{self.model.time} 0" in words_ else f"{words_} in {self.model.time} 0"}
 
     def _ends_of(self, i: str) -> dict:

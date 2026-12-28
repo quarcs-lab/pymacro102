@@ -32,7 +32,9 @@ GREEK = {
     "epsilon": "ε",
     "theta": "θ",
     "lambda": "λ",
+    "kappa": "κ",
     "mu": "μ",
+    "nu": "ν",
     "pi": "π",
     "rho": "ρ",
     "sigma": "σ",
@@ -48,6 +50,14 @@ def greek(name: str) -> str:
     """pi is π, and pi_bar is π_bar."""
     first, line, rest = name.partition("_")
     return GREEK.get(first, first) + line + rest if isinstance(name, str) else name
+
+
+TILDE = {"Ỹ": "Y_tilde", "Y\u0303": "Y_tilde"}  # short-run output, as a student can paste it from the book
+
+
+def readable(name: str) -> str:
+    """The name of a letter in a sentence or on an axis: Y_tilde is Ỹ."""
+    return name.replace("Y_tilde", "Ỹ")
 
 
 FUNCTIONS: dict[str, Callable] = {"sqrt": math.sqrt, "ln": math.log, "exp": math.exp, "min": min, "max": max}
@@ -398,6 +408,8 @@ def read(source: str) -> list[Line]:
     for row in source.splitlines():
         code, _, meaning = row.partition("#")
         code = unicodedata.normalize("NFC", code)
+        for sign, words in TILDE.items():
+            code = code.replace(sign, words)
         for sign, words in FRACTIONS.items():
             code = code.replace(sign, words)
         # "A = 2, k = 8" is two lines
@@ -759,6 +771,9 @@ def _write_name(name: str, style: str, shown: dict | None = None) -> str:
             letter = "\\" + LATIN[bar[1]] if bar[1] in LATIN else bar[1]
             words.append((r"\Delta " if change else "") + rf"\bar{{{letter}}}" + ("^*" if star else ""))
             continue
+        if tilde := re.fullmatch(r"(\w+?)_tilde", word):  # Y_tilde is short-run output: Y with a tilde
+            words.append((r"\Delta " if change else "") + rf"\tilde{{{tilde[1]}}}" + ("^*" if star else ""))
+            continue
         split_word = re.fullmatch(r"([^\W\d])_?(\d+|[^\W_]+)", word) if "_" in word or word[-1].isdigit() else None
         made = "\\" + latin if word in LATIN else f"{split_word[1]}_{{{split_word[2]}}}" if split_word else word
         if len(word) > 1 and not split_word:
@@ -775,6 +790,8 @@ def _html_name(word: str) -> str:
     star, word = "*" if word.endswith("*") else "", word.removesuffix("*")
     if found := re.fullmatch(r"(Δ?)(\w+?)_bar", word):
         return f"{found[1]}{found[2]}\u0304{star}"
+    if found := re.fullmatch(r"(Δ?)(\w+?)_tilde", word):
+        return f"{found[1]}{found[2]}\u0303{star}"
     if found := re.fullmatch(r"(Δ?[^\W\d_])_(\w+)", word):
         return f"{found[1]}<sub>{found[2]}</sub>{star}"
     return word + star

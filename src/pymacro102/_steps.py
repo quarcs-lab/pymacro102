@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 
+from pymacro102 import _equations as eq
 from pymacro102._live import calc, if_positive, words
 from pymacro102._look import ALONG, PALE, QUIET, SHIFT
 from pymacro102._words import many, with_article
@@ -180,18 +181,21 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
     direct = [i for i in d.needs(y, this_year=True) if i != x]  # the others work only through the next years
     waits = [i for i in others if i not in direct]
     later = f"through the next {d.model.time}s"
-    name = (d.meaning.get(y) or "").split(",")[0]
+    from pymacro102._draw import unit_of
+
+    name = (d.meaning.get(y) or "").split(",")[0].split(" (")[0]
+    shown = eq.readable(y)
     if " " in y and name:  # "growth of money" is a letter that already is a name
         name = f"the amount of {name}" if many(name) else name
     if len(y) > 2 and y.isalpha() and y.islower() and name:  # a letter that is a word comes first: search, the average number of months until ..., is 5
         what = with_article(name) if y in name.split() else f"{y}, {with_article(name)},"
     else:
-        what = name if " " in y and name else f"{name} {y}" if name and name != y else y
+        what = name if " " in y and name else f"{with_article(name)} {shown}" if name and name != y else shown
     what = reasons.get("said", what)
     near = calc("+", low, calc("*", calc("-", high, low), 0.05))
     dust = tiny_move(d.start(y))
     rounds = []
-    unit, compare = reasons.get("unit", ""), reasons.get("compare")
+    unit, compare = reasons.get("unit", unit_of(d.meaning.get(y))), reasons.get("compare")
     if x in letters:
         first, last = because(d, x, *reasons.get(x, ()))
         last = words(if_positive(differ(d.now(y), d.start(y), 1e-9), last, reasons.get("flat", "")), if_positive(calc("*", d.now(y), -1), reasons.get("below", "")), reasons.get("later", ""))  # fmt: skip
