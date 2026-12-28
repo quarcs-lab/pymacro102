@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from model_pages import LEARNED, TRIED
 from shapes import Learn, Try
 
-
 TRY = {
     "solow": Try(
         "s=0.4, d=0.1, A=1, k0=8",

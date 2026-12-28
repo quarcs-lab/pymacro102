@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 VERSION = "0.2.0"
-COMMIT = "f0a0276ddb016dd9127dbdf9e6e923dbcb92417d"  # the full name of the commit with this version: it cannot change, but a tag can
+COMMIT = "a6d8f0e9fc9ae45ffceb23282f27db298003854f"  # the full name of the commit with this version: it cannot change, but a tag can
 
 HOME = "git+https://github.com/quarcs-lab/pymacro102@"
 SOURCE = HOME + COMMIT

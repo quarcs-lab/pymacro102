@@ -223,8 +223,8 @@ def path_steps(d, y: str, years: int, what: str, rounds: list[tuple], rest: obje
     time = d.model.time
     s = Steps(d, (), panel)
     now = f"{capital_(what)} is "
-    calm = words(f"It is at {goal}, so the path is flat." if goal != "its steady state" else "It is in its steady state, so the path is flat.") if rest is not None else ""
-    s.start("Start", words(now, d.now(y), unit, f" in {time} 0. ", if_positive(differ(rest, d.now(y), 5e-4), words(f"It converges to {goal}, ", rest, unit, "."), calm) if rest is not None else "", begin))  # fmt: skip
+    calm = words(f" It is at {goal}, so the path is flat." if goal != "its steady state" else " It is in its steady state, so the path is flat.") if rest is not None else ""
+    s.start("Start", words(now, d.now(y), unit, f" in {time} 0.", if_positive(differ(rest, d.now(y), 5e-4), words(f" It converges to {goal}, ", rest, unit, "."), calm) if rest is not None else "", words(" ", begin) if begin else ""))  # fmt: skip
 
     def arrow(t: int) -> None:
         with s.drawn():

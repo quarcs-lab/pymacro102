@@ -68,7 +68,7 @@ class Growth(Book):
         d = Drawing(self)
         d.line(d.sweep("g", 0.005, 0.1, "g"), d.sweep("g", 0.005, 0.1, "t_70"), GAP, "Rule of 70<br>g = %{x:.3~g}<br>%{y:.3~g} years", width=1.6, dash="dot")
         made = d.curve("g", "t_double", ends=(0.005, 0.1), height=[0, 145], title=words("The doubling time in ", d.place()), still="Move g from 0.02 to 0.04. What happens to the doubling time?",
-                       reasons={"g": ("Income grows faster", "Income grows more slowly", "With twice the growth rate, income needs half of the time to double.")})  # fmt: skip
+                       reasons={"g": ("Income grows faster", "Income grows more slowly", "With twice the growth rate, income needs half of the time to double."), "below": " A number below zero looks back: income was twice as high that many years ago."})  # fmt: skip
         made._picture.legend = [*made._picture.legend, {"mark": "dots", "text": "Rule of 70", "color": GAP, "show": True}]
         return made
 

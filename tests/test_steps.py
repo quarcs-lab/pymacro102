@@ -35,7 +35,7 @@ def test_the_words_have_no_hole_and_agree_with_their_own_numbers(name):
         walk, axes = here._walk(), set()
         for one in walk:
             text, where = one["text"], (now, one["name"], one["text"])
-            assert text.endswith(".") and not re.search(r"\?|  | \.|\.\.|None|nan|: \.|, \.", text), where
+            assert text.endswith(".") and not re.search(r"\?|  | \.|\.\.|None|\bnan\b|: \.|, \.", text), where
             for way, a, b in re.findall(rf"(rises|falls) from {NUMBER} to {NUMBER}", text):
                 assert (number(b) > number(a)) if way == "rises" else (number(b) < number(a)), where
             for a, b in re.findall(rf"goes from {NUMBER} to {NUMBER}", text):

@@ -65,7 +65,7 @@ def everything_is_there() -> list[str]:
         for model in made:
             main, *others = graph_names(model)
             bad += [f'models/{name}: the graph "{g}" is missing' for g in others if f'plot("{g}"' not in code]
-            if ".plot()" not in code and f'plot("{main}"' not in code:
+            if not re.search(r"\.plot\((steps=True)?\)", code) and f'plot("{main}"' not in code:
                 bad.append(f"models/{name}: the main graph is missing")
     return bad
 

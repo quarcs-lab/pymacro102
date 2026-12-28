@@ -7,6 +7,8 @@ import html
 import os
 
 import pytest
+from economies import ECONOMIES
+from helpers import moved
 from plotly.offline import get_plotlyjs
 
 import pymacro102 as pm
@@ -151,3 +153,24 @@ def test_the_sliders_move_every_graph_of_the_model(opened, typed, width):
         assert told.split() == model.change(s=0.6).plot(name).text.split()  # the browser says what Python says
         assert graph.locator("body").evaluate("e => e.scrollWidth <= e.clientWidth + 1"), "the page is too wide"
         assert not errors
+
+
+@pytest.mark.parametrize("width", [390, 800])
+@pytest.mark.parametrize("name", ECONOMIES)
+def test_every_model_opens_on_a_phone_and_on_a_computer(opened, name, width):
+    """Each graph of each model: the page fits, a slider moves it, and the browser says what Python says."""
+    model = eval(ECONOMIES[name][0], {"pm": pm})  # noqa: S307
+    for one in model.graphs:
+        made = model.plot(one)
+        graph, errors = opened(made, width=width)
+        assert graph.locator("body").evaluate("e => e.scrollWidth <= e.clientWidth + 1"), (one, "the page is too wide")
+        if made._picture.sliders:
+            slider = made._picture.sliders[0]
+            value = slider["values"][3 * len(slider["values"]) // 4]
+            box = graph.locator(f'[id="s-{slider["letter"]}"]').locator("..").locator('input[type="text"]')
+            box.fill(str(value))
+            box.press("Tab")
+            told = moved(made, {slider["letter"]: value}).text
+            pw.expect(graph.locator("#story")).to_have_text(told, use_inner_text=True)
+        assert graph.locator("body").evaluate("e => e.scrollWidth <= e.clientWidth + 1"), (one, "the page is too wide")
+        assert not errors, (one, errors)

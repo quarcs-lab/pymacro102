@@ -201,7 +201,8 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
         last = words(if_positive(differ(d.now(y), d.start(y), 1e-9), last, reasons.get("flat", "")), if_positive(calc("*", d.now(y), -1), reasons.get("below", "")), reasons.get("later", ""))  # fmt: skip
         if x not in d.needs(y, this_year=True):
             last = words(last, f" A change of {x} works only {later}.")
-        result = words(capital(goes(what, d.start(y), d.now(y), unit)), ".", last)
+        known = calc("-", 1e12, size(d.now(y)))  # the doubling time of an income that does not grow has no value
+        result = if_positive(known, words(capital(goes(what, d.start(y), d.now(y), unit)), ".", last), capital(words(f"{what} has no value with these numbers.")))
         if compare:  # each point of the curve needs a long time, so the way from one to the other is not on the curve
             rounds.append(([x], [("plain", f"Another place on the same {shape}", words(first, f"{x} is on the axis, so the {shape} stays. ", result, " ", compare))]))  # fmt: skip
         else:

@@ -197,6 +197,31 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 
 <!-- graphs: written by tools/graph_list.py -->
 
+### `pm.growth()` {#graphs-growth}
+
+`pm.growth()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Constant growth in Islandia | steps |
+| `"doubling time"` | The doubling time in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.production()` {#graphs-production}
+
+`pm.production()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"output"` | The production function of Islandia | steps |
+| `"per person"` | GDP per person in Islandia | steps |
+| `"capital market"` | The market for capital in Islandia | steps |
+| `"labor market"` | The market for labor in Islandia | steps |
+| `"shares"` | Who earns the GDP of Islandia? |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.solow()` {#graphs-solow}
 
 `pm.solow()`
@@ -211,6 +236,305 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 | `"capital output"` | Capital and investment in 110 countries | country |
 | `"convergence"` | Do poor countries catch up? 110 countries | country |
 | `"investment"` | Investment in South Korea, the Philippines, and the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.romer()` {#graphs-romer}
+
+`pm.romer()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Output per person in Islandia | steps |
+| `"growth"` | The growth rate of output per person in Islandia | steps |
+| `"research share"` | The research share and the level of output in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.solow_romer()` {#graphs-solow_romer}
+
+`pm.solow_romer()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Output per person in Islandia | steps |
+| `"growth"` | The growth rate of output per person in Islandia | steps |
+| `"capital output"` | The capital-output ratio of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.labor_market()` {#graphs-labor_market}
+
+`pm.labor_market()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The labor market of Islandia | steps |
+| `"tax"` | Employment and the tax rate in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.bathtub()` {#graphs-bathtub}
+
+`pm.bathtub()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"flows"` | The bathtub model of Islandia | steps |
+| `"path"` | The unemployment rate of Islandia | steps |
+| `"natural rate"` | The natural rate of unemployment in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.quantity_theory()` {#graphs-quantity_theory}
+
+`pm.quantity_theory()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"inflation"` | Money growth and inflation in Islandia | steps |
+| `"price level"` | The price level of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.fisher()` {#graphs-fisher}
+
+`pm.fisher()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"real rate"` | The real interest rate in Islandia | steps |
+| `"after tax"` | The tax on interest in Islandia |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.okun_law()` {#graphs-okun_law}
+
+`pm.okun_law()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Okun's law in Islandia | steps |
+| `"growth"` | Growth and unemployment in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.phillips_curve()` {#graphs-phillips_curve}
+
+`pm.phillips_curve()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The Phillips curve in Islandia | steps |
+| `"path"` | Inflation and short-run output in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.is_curve()` {#graphs-is_curve}
+
+`pm.is_curve()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The IS curve in Islandia | steps |
+| `"multiplier"` | The multiplier in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.is_mp()` {#graphs-is_mp}
+
+`pm.is_mp()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The IS/MP diagram of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.as_ad()` {#graphs-as_ad}
+
+`pm.as_ad()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Aggregate supply and aggregate demand in Islandia | steps |
+| `"path"` | Inflation and short-run output in Islandia |  |
+| `"loop"` | The inflation-output loop of Islandia |  |
+| `"interest rate"` | The interest rate of the central bank of Islandia |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.deflationary_spiral()` {#graphs-deflationary_spiral}
+
+`pm.deflationary_spiral()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | A stuck interest rate in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.dsge()` {#graphs-dsge}
+
+`pm.dsge()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The labor market of the DSGE model for Islandia | steps |
+| `"impulse response"` | The impulse response of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.consumption()` {#graphs-consumption}
+
+`pm.consumption()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"budget"` | The choice of a household in Islandia | steps |
+| `"consumption function"` | The consumption function of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.investment()` {#graphs-investment}
+
+`pm.investment()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Desired capital in Islandia | steps |
+| `"investment rate"` | The investment rate and the corporate tax in Islandia | steps |
+| `"tobin q"` | Tobin's q in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.stock_price()` {#graphs-stock_price}
+
+`pm.stock_price()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"price"` | The price of a share in Harbor Boatworks | steps |
+| `"price earnings"` | The price-earnings ratio in Harbor Boatworks | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.government_debt()` {#graphs-government_debt}
+
+`pm.government_debt()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Government debt in Islandia | steps |
+| `"dynamics"` | Debt dynamics in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.trade()` {#graphs-trade}
+
+`pm.trade()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"consumption"` | Trade between the North and the South | steps |
+| `"price"` | The price of a computer with free trade | steps |
+| `"gains"` | The gains from trade |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.foreign_debt()` {#graphs-foreign_debt}
+
+`pm.foreign_debt()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Net foreign assets of Islandia | steps |
+| `"dynamics"` | The change of net foreign assets of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.exchange_rate()` {#graphs-exchange_rate}
+
+`pm.exchange_rate()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"interest rate"` | The exchange rate of Islandia | steps |
+| `"path"` | The exchange rate of Islandia over the years | steps |
+| `"long run"` | The exchange rate of Islandia in the long run | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.open_economy()` {#graphs-open_economy}
+
+`pm.open_economy()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Aggregate supply and aggregate demand in Islandia | steps |
+| `"path"` | Inflation and short-run output in Islandia |  |
+| `"loop"` | The inflation-output loop of Islandia |  |
+| `"interest rate"` | The interest rate of the central bank of Islandia |  |
+| `"is curve"` | The IS curve of the open economy Islandia | steps |
+| `"net exports"` | Net exports of Islandia |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.growth_accounting()` {#graphs-growth_accounting}
+
+`pm.growth_accounting()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"contributions"` | Where does growth come from in Islandia? | steps |
+| `"countries"` | Growth accounting in China | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.development_accounting()` {#graphs-development_accounting}
+
+`pm.development_accounting()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"parts"` | Why is Islandia not as rich as the United States? | steps |
+| `"countries"` | Why are some countries poor? 142 countries | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.convergence()` {#graphs-convergence}
+
+`pm.convergence()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | The way of Islandia to its steady state | steps |
+| `"speed"` | The speed of convergence in Islandia | steps |
+| `"countries"` | Do poor countries grow faster? 84 countries | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.augmented_solow()` {#graphs-augmented_solow}
+
+`pm.augmented_solow()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | The transition of Islandia | steps |
+| `"investment rate"` | Investment and income in Islandia |  |
+| `"speed"` | How fast does Islandia converge? |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.institutions()` {#graphs-institutions}
+
+`pm.institutions()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"islands"` | Do better institutions make a country richer? | steps |
+| `"instrument"` | An instrument: old fevers, institutions, and income | steps |
+| `"bias"` | What the simple regression finds | steps |
 
 : {tbl-colwidths="[20,60,20]"}
 

@@ -165,7 +165,7 @@ def romer(z: float = 1, l: float = 0.1, gamma: float = 0.6, n: float = 0.05, N0:
 
     pm.romer(gamma=0.7).plot()                       the balanced growth path
     pm.romer().change(z=8).plot()                    a rise in research productivity
-    pm.romer(l=0.03).change(l=0.35).plot(steps=True) a rise in the research share, step by step
+    pm.romer(l=0.03).change(l=0.35).plot(steps=True)  a rise in the research share, step by step
     pm.romer().change(n=0.03).plot("growth")         slower population growth means slower growth forever
     pm.romer().plot("research share")                the share that gives the highest path
 

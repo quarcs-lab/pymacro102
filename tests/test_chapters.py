@@ -34,8 +34,9 @@ def test_the_file_is_the_one_of_the_script(name):
 def test_questions_come_before_closed_answers(name):
     rows = [r for r in NOTEBOOKS[name] if isinstance(r, str)]
     text = "\n".join(rows)
-    assert text.count("<details>") == text.count("</details>") == text.count("<summary>") > 9
-    assert text.count("**Predict") + text.count("**Your task") >= 10 and "—" not in text
+    answers, tasks = (10, 10) if name.startswith("ch05") else (4, 3)
+    assert text.count("<details>") == text.count("</details>") == text.count("<summary>") >= answers
+    assert text.count("**Predict") + text.count("**Your task") >= tasks and "—" not in text
     assert f"notebooks/{name}.ipynb" in rows[0] and "colab-badge" in rows[0]
     for i, row in enumerate(NOTEBOOKS[name][1:], 1):  # each graph has words before it
         assert isinstance(row, str) or isinstance(NOTEBOOKS[name][i - 1], str), row

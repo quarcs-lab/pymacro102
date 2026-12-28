@@ -824,6 +824,8 @@ The interest rate **abroad** matters too. When it rises, the own currency become
     [
         ("A higher interest rate abroad, for nine years", "The AD curve shifts to the right, and the AS curve follows year by year.", "pm.open_economy().change(R_w=7).plot(steps=True)"),
         ("Inflation and output over the years", "The boom ends when inflation has caught up. After the shock, output is below potential.", 'pm.open_economy().change(R_w=7).plot("path")'),
+        ("The loop of output and inflation", "Each point is one year. The economy goes around once, and it comes back to potential output and the inflation target.", 'pm.open_economy().change(R_w=7).plot("loop")'),
+        ("The interest rates at home and abroad", "Interest rates abroad are higher for nine years. The central bank raises the real interest rate at home, because inflation is higher.", 'pm.open_economy().change(R_w=7).plot("interest rate")'),
         ("The IS curve with and without trade", "Net exports make the curve flatter, so monetary policy has more effect.", 'pm.open_economy().plot("is curve")'),
         ("Net exports", "Net exports rise at once, and then they fall with the higher interest rate at home.", 'pm.open_economy().change(R_w=7).plot("net exports")'),
     ],
