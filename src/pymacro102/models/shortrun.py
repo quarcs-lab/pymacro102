@@ -349,7 +349,8 @@ class PhillipsCurve(Book):
         d.layout["margin"] |= {"r": 20}
         total, end = calc("sum", gaps), calc("last", prices)
         lost = if_positive(calc("-", calc("size", total), 5e-3), words(" All years together, the economy ", if_positive(total, "gains ", "loses "), tenth(calc("size", total)), " percent of the potential output of one year."), "")
-        first = words("Inflation goes from ", d.now("past π"), " to ", tenth(d.now("π", year=1)), " percent in year 1 and to ", tenth(end), f" percent in year {n}.", lost)
+        flat = calc("-", 1e-9, calc("most", calc("size", calc("-", end, d.now("past π"))), calc("size", calc("-", d.now("π", year=1), d.now("past π")))))
+        first = if_positive(flat, words("Inflation stays at ", d.now("past π"), " percent in every year, because output is at potential."), words("Inflation goes from ", d.now("past π"), " to ", tenth(d.now("π", year=1)), " percent in year 1 and to ", tenth(end), f" percent in year {n}.", lost))
         reasons = {
             "Y_tilde": ("Output is higher relative to potential", "Output is lower relative to potential"), "years of Y_tilde": ("This lasts longer", "This lasts for fewer years"), "ν": ("Prices react more strongly to short-run output", "Prices react less strongly to short-run output"),
             "o": ("A shock raises the costs of firms in year 1", "A shock lowers the costs of firms in year 1"), "past π": ("Inflation is higher in year 0", "Inflation is lower in year 0"),
