@@ -9,6 +9,7 @@ from importlib.resources import files
 import pandas as pd
 
 PENN = "Penn World Table 11.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0"
+PENN10 = "Penn World Table 10.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0"
 OECD = "OECD, Members and partners"
 LEFT_OUT = {"Venezuela": "hyperinflation broke its price data in 2023"}
 SHORT = {
@@ -39,6 +40,14 @@ def _oecd() -> pd.DataFrame:
     return _file("oecd.csv").sort_values(["joined", "country"], ignore_index=True)
 
 
+def _accounting() -> pd.DataFrame:
+    return _file("accounting.csv").sort_values(["country", "year"], ignore_index=True)
+
+
+def _catching_up() -> pd.DataFrame:
+    return _file("catching_up.csv").sort_values(["country", "year"], ignore_index=True)
+
+
 TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
     "growth": (
         "GDP per person and the investment rate in 185 countries, by year, 1950 to 2023 (Chapter 5)",
@@ -55,10 +64,25 @@ TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
         OECD,
         _oecd,
     ),
+    "accounting": (
+        "output, capital, workers, hours, and human capital, by country and year, 1970 to 2023 (Appendix D)",
+        PENN,
+        _accounting,
+    ),
+    "catching up": (
+        "GDP per person in 84 countries, by year, 1960 to 2019 (Appendix E)",
+        PENN10,
+        _catching_up,
+    ),
 }
 COLUMNS: dict[str, dict[str, str]] = {  # what stands in each column
     "growth": {"gdp_per_person": "US dollars of 2021", "investment_rate": "percent of GDP"},
     "capital output": {"investment_rate": "percent of GDP, average since 1990", "capital_output": "capital in years of GDP"},
+    "accounting": {
+        "gdp": "millions of US dollars of 2021, for growth over the years", "capital": "millions of US dollars of 2021, for growth over the years", "workers": "millions of people",
+        "hours": "hours of work a year for each worker", "human_capital": "index", "output": "millions of US dollars of 2021, for comparisons of countries", "output_now": "millions of US dollars, current prices", "capital_now": "millions of US dollars, current prices",
+    },  # fmt: skip
+    "catching up": {"gdp_per_person": "US dollars of 2017"},
     "oecd": {"joined": "year", "in_figure": "True for the 24 countries of Figure 5.8"},
 }
 
@@ -70,6 +94,8 @@ def data(name: str | None = None) -> pd.DataFrame:
     pm.data("growth")           GDP per person and investment, one row for each country and year
     pm.data("capital output")   investment and the capital-output ratio, one row for each country
     pm.data("oecd")             the members of the OECD
+    pm.data("accounting")       output, capital, and labor, one row for each country and year
+    pm.data("catching up")      GDP per person from 1960 to 2019 in 84 countries
 
     The source of a table is in `.attrs["source"]`.
     """

@@ -14,6 +14,7 @@ from pymacro102._steps import Steps, both, change, differ, goes, moves, neither,
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import AGAIN, HELD, ORDER, Line, before_and_after, cross, path_steps
 
+
 class DSGE(Book):
     """The labor market of a small DSGE model."""
 

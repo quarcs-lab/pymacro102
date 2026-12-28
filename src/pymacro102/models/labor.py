@@ -6,9 +6,8 @@ from pymacro102._draw import Drawing
 from pymacro102._live import CLOCK, Graph, calc, if_positive, level, words
 from pymacro102._look import BLUE, GAP, INK, axis
 from pymacro102._say import goes, hundredth, tenth
-from pymacro102._steps import Steps, both, change, differ, moves, neither, points, size, together
+from pymacro102._steps import Steps, both, change, differ, instead, moves, neither, points, size, together
 from pymacro102._steps import goes as from_to
-from pymacro102._steps import instead
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import AGAIN, HELD, ORDER, Line, cross, path_steps, window
 

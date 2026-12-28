@@ -1,0 +1,5041 @@
+country,code,year,gdp_per_person
+Argentina,ARG,1960,3266.19
+Argentina,ARG,1961,3367.92
+Argentina,ARG,1962,3158.89
+Argentina,ARG,1963,3086.62
+Argentina,ARG,1964,3245.48
+Argentina,ARG,1965,3685.96
+Argentina,ARG,1966,3612.35
+Argentina,ARG,1967,3720.61
+Argentina,ARG,1968,3773.12
+Argentina,ARG,1969,4044.72
+Argentina,ARG,1970,4063.26
+Argentina,ARG,1971,4183.66
+Argentina,ARG,1972,4215.04
+Argentina,ARG,1973,4382.38
+Argentina,ARG,1974,4513.27
+Argentina,ARG,1975,4394.13
+Argentina,ARG,1976,4273.84
+Argentina,ARG,1977,4375.02
+Argentina,ARG,1978,4181.25
+Argentina,ARG,1979,4497.21
+Argentina,ARG,1980,4685.33
+Argentina,ARG,1981,4575.43
+Argentina,ARG,1982,4509.82
+Argentina,ARG,1983,4849.06
+Argentina,ARG,1984,5096.86
+Argentina,ARG,1985,4811.63
+Argentina,ARG,1986,5392.42
+Argentina,ARG,1987,5704.15
+Argentina,ARG,1988,5888.18
+Argentina,ARG,1989,5701.74
+Argentina,ARG,1990,6060.62
+Argentina,ARG,1991,7181.83
+Argentina,ARG,1992,8517.82
+Argentina,ARG,1993,9655.88
+Argentina,ARG,1994,11124.5
+Argentina,ARG,1995,12178.8
+Argentina,ARG,1996,15508.7
+Argentina,ARG,1997,15905.6
+Argentina,ARG,1998,15791.7
+Argentina,ARG,1999,14642.1
+Argentina,ARG,2000,14315.9
+Argentina,ARG,2001,13209.4
+Argentina,ARG,2002,12113.7
+Argentina,ARG,2003,12627.8
+Argentina,ARG,2004,13452.5
+Argentina,ARG,2005,14225.6
+Argentina,ARG,2006,15433.9
+Argentina,ARG,2007,16890.3
+Argentina,ARG,2008,17958.4
+Argentina,ARG,2009,17073.2
+Argentina,ARG,2010,19224.1
+Argentina,ARG,2011,21374.8
+Argentina,ARG,2012,21410.9
+Argentina,ARG,2013,21395
+Argentina,ARG,2014,20584.6
+Argentina,ARG,2015,21213.4
+Argentina,ARG,2016,20922.6
+Argentina,ARG,2017,23335.7
+Argentina,ARG,2018,23104.9
+Argentina,ARG,2019,22114.7
+Australia,AUS,1960,15411.1
+Australia,AUS,1961,15446.5
+Australia,AUS,1962,16058.3
+Australia,AUS,1963,17097.5
+Australia,AUS,1964,17521.5
+Australia,AUS,1965,17459.3
+Australia,AUS,1966,18277.2
+Australia,AUS,1967,18671.1
+Australia,AUS,1968,19798.4
+Australia,AUS,1969,20833.8
+Australia,AUS,1970,21008.2
+Australia,AUS,1971,21243.4
+Australia,AUS,1972,21927.9
+Australia,AUS,1973,22763
+Australia,AUS,1974,21651.7
+Australia,AUS,1975,21482.8
+Australia,AUS,1976,22110.6
+Australia,AUS,1977,22028.3
+Australia,AUS,1978,22882.7
+Australia,AUS,1979,23405.3
+Australia,AUS,1980,23889.7
+Australia,AUS,1981,24747.8
+Australia,AUS,1982,23847.7
+Australia,AUS,1983,24836.2
+Australia,AUS,1984,25378.4
+Australia,AUS,1985,25815.3
+Australia,AUS,1986,25798.2
+Australia,AUS,1987,27260.9
+Australia,AUS,1988,28664
+Australia,AUS,1989,29293.1
+Australia,AUS,1990,28446.3
+Australia,AUS,1991,28024.2
+Australia,AUS,1992,28685
+Australia,AUS,1993,29439
+Australia,AUS,1994,30574.1
+Australia,AUS,1995,31672.7
+Australia,AUS,1996,32874.9
+Australia,AUS,1997,35416.9
+Australia,AUS,1998,36670.9
+Australia,AUS,1999,38226.1
+Australia,AUS,2000,38371.9
+Australia,AUS,2001,39355.7
+Australia,AUS,2002,40030.7
+Australia,AUS,2003,41458.4
+Australia,AUS,2004,42455.9
+Australia,AUS,2005,44410.4
+Australia,AUS,2006,44156.4
+Australia,AUS,2007,44824.2
+Australia,AUS,2008,44704.6
+Australia,AUS,2009,44472.5
+Australia,AUS,2010,46550.2
+Australia,AUS,2011,48067.3
+Australia,AUS,2012,47892.9
+Australia,AUS,2013,50129.5
+Australia,AUS,2014,49482.4
+Australia,AUS,2015,48067.2
+Australia,AUS,2016,50384.8
+Australia,AUS,2017,50417.6
+Australia,AUS,2018,51523.4
+Australia,AUS,2019,50770.6
+Austria,AUT,1960,10125.1
+Austria,AUT,1961,10655.4
+Austria,AUT,1962,10910.1
+Austria,AUT,1963,11333.8
+Austria,AUT,1964,11818.1
+Austria,AUT,1965,12144.2
+Austria,AUT,1966,12665.4
+Austria,AUT,1967,12974.8
+Austria,AUT,1968,13502.6
+Austria,AUT,1969,14113.3
+Austria,AUT,1970,14907.3
+Austria,AUT,1971,15592.9
+Austria,AUT,1972,16529.6
+Austria,AUT,1973,17422.4
+Austria,AUT,1974,17759.5
+Austria,AUT,1975,17857.8
+Austria,AUT,1976,18389.7
+Austria,AUT,1977,19162.5
+Austria,AUT,1978,19206.7
+Austria,AUT,1979,19994.1
+Austria,AUT,1980,20130.9
+Austria,AUT,1981,19940.6
+Austria,AUT,1982,20107
+Austria,AUT,1983,20555.6
+Austria,AUT,1984,20512.6
+Austria,AUT,1985,20888.5
+Austria,AUT,1986,21858.1
+Austria,AUT,1987,22711.1
+Austria,AUT,1988,23977.4
+Austria,AUT,1989,25380.7
+Austria,AUT,1990,26945.3
+Austria,AUT,1991,28377.6
+Austria,AUT,1992,29299.7
+Austria,AUT,1993,29711.4
+Austria,AUT,1994,31046.4
+Austria,AUT,1995,32535.6
+Austria,AUT,1996,32345.7
+Austria,AUT,1997,34679.7
+Austria,AUT,1998,36685.4
+Austria,AUT,1999,37788.5
+Austria,AUT,2000,38963.1
+Austria,AUT,2001,38068.9
+Austria,AUT,2002,38496.2
+Austria,AUT,2003,38972.5
+Austria,AUT,2004,40233.9
+Austria,AUT,2005,42630.6
+Austria,AUT,2006,43611.9
+Austria,AUT,2007,45291
+Austria,AUT,2008,46389.2
+Austria,AUT,2009,45644.8
+Austria,AUT,2010,46604.1
+Austria,AUT,2011,48603.3
+Austria,AUT,2012,49524.3
+Austria,AUT,2013,49500.3
+Austria,AUT,2014,49767.2
+Austria,AUT,2015,51671.3
+Austria,AUT,2016,53297.4
+Austria,AUT,2017,54483.4
+Austria,AUT,2018,55363.4
+Austria,AUT,2019,55581.6
+Burundi,BDI,1960,721.551
+Burundi,BDI,1961,607.385
+Burundi,BDI,1962,644.797
+Burundi,BDI,1963,655.449
+Burundi,BDI,1964,658.812
+Burundi,BDI,1965,663.058
+Burundi,BDI,1966,657.013
+Burundi,BDI,1967,720.217
+Burundi,BDI,1968,709.36
+Burundi,BDI,1969,664.846
+Burundi,BDI,1970,818.029
+Burundi,BDI,1971,816.48
+Burundi,BDI,1972,739.078
+Burundi,BDI,1973,802.389
+Burundi,BDI,1974,777.878
+Burundi,BDI,1975,746.769
+Burundi,BDI,1976,862.417
+Burundi,BDI,1977,1010.75
+Burundi,BDI,1978,925.208
+Burundi,BDI,1979,921.698
+Burundi,BDI,1980,894.59
+Burundi,BDI,1981,923.176
+Burundi,BDI,1982,885.804
+Burundi,BDI,1983,903.931
+Burundi,BDI,1984,903.553
+Burundi,BDI,1985,974.137
+Burundi,BDI,1986,992.185
+Burundi,BDI,1987,946.37
+Burundi,BDI,1988,993.47
+Burundi,BDI,1989,927.46
+Burundi,BDI,1990,913.833
+Burundi,BDI,1991,930.046
+Burundi,BDI,1992,883.969
+Burundi,BDI,1993,811.969
+Burundi,BDI,1994,829.443
+Burundi,BDI,1995,748.129
+Burundi,BDI,1996,694.769
+Burundi,BDI,1997,699.22
+Burundi,BDI,1998,736.96
+Burundi,BDI,1999,742.871
+Burundi,BDI,2000,680.272
+Burundi,BDI,2001,668.902
+Burundi,BDI,2002,670.777
+Burundi,BDI,2003,673.003
+Burundi,BDI,2004,692.944
+Burundi,BDI,2005,659.509
+Burundi,BDI,2006,658.632
+Burundi,BDI,2007,656.382
+Burundi,BDI,2008,675.047
+Burundi,BDI,2009,679.875
+Burundi,BDI,2010,709.141
+Burundi,BDI,2011,717.898
+Burundi,BDI,2012,735.185
+Burundi,BDI,2013,763.586
+Burundi,BDI,2014,788.82
+Burundi,BDI,2015,783.78
+Burundi,BDI,2016,799.881
+Burundi,BDI,2017,784.767
+Burundi,BDI,2018,763.191
+Burundi,BDI,2019,752.005
+Belgium,BEL,1960,11286.5
+Belgium,BEL,1961,11730.1
+Belgium,BEL,1962,12283.5
+Belgium,BEL,1963,12604.8
+Belgium,BEL,1964,13408.6
+Belgium,BEL,1965,13853
+Belgium,BEL,1966,14199.3
+Belgium,BEL,1967,14663.8
+Belgium,BEL,1968,15216.7
+Belgium,BEL,1969,16256.4
+Belgium,BEL,1970,17217.5
+Belgium,BEL,1971,17732.3
+Belgium,BEL,1972,18851
+Belgium,BEL,1973,20242.3
+Belgium,BEL,1974,20878
+Belgium,BEL,1975,20421.8
+Belgium,BEL,1976,21710.5
+Belgium,BEL,1977,22122.2
+Belgium,BEL,1978,22944.2
+Belgium,BEL,1979,23733.2
+Belgium,BEL,1980,24644.3
+Belgium,BEL,1981,23053.7
+Belgium,BEL,1982,22293.9
+Belgium,BEL,1983,21617.2
+Belgium,BEL,1984,21634.6
+Belgium,BEL,1985,21424.6
+Belgium,BEL,1986,22491.8
+Belgium,BEL,1987,23274
+Belgium,BEL,1988,24976.1
+Belgium,BEL,1989,26226.3
+Belgium,BEL,1990,27180.6
+Belgium,BEL,1991,27637.6
+Belgium,BEL,1992,28436.7
+Belgium,BEL,1993,28411.5
+Belgium,BEL,1994,29367.5
+Belgium,BEL,1995,30220
+Belgium,BEL,1996,31830.3
+Belgium,BEL,1997,32094.3
+Belgium,BEL,1998,33290.4
+Belgium,BEL,1999,34688.5
+Belgium,BEL,2000,36767.9
+Belgium,BEL,2001,36860.1
+Belgium,BEL,2002,37286.4
+Belgium,BEL,2003,37180.3
+Belgium,BEL,2004,37940
+Belgium,BEL,2005,39444.5
+Belgium,BEL,2006,40485.8
+Belgium,BEL,2007,42015.2
+Belgium,BEL,2008,42673.3
+Belgium,BEL,2009,42173.1
+Belgium,BEL,2010,44664.3
+Belgium,BEL,2011,44893
+Belgium,BEL,2012,45120.9
+Belgium,BEL,2013,44956.1
+Belgium,BEL,2014,45298.6
+Belgium,BEL,2015,47019
+Belgium,BEL,2016,48381.1
+Belgium,BEL,2017,49722
+Belgium,BEL,2018,50087.6
+Belgium,BEL,2019,51043.1
+Benin,BEN,1960,1695.08
+Benin,BEN,1961,1678.11
+Benin,BEN,1962,1574.78
+Benin,BEN,1963,1614.99
+Benin,BEN,1964,1674.11
+Benin,BEN,1965,1761.22
+Benin,BEN,1966,1765.22
+Benin,BEN,1967,1780.71
+Benin,BEN,1968,1898.8
+Benin,BEN,1969,1920.45
+Benin,BEN,1970,2044.21
+Benin,BEN,1971,2056.69
+Benin,BEN,1972,2040.78
+Benin,BEN,1973,2135.75
+Benin,BEN,1974,2124.26
+Benin,BEN,1975,1790.04
+Benin,BEN,1976,1822.44
+Benin,BEN,1977,1707.17
+Benin,BEN,1978,1729.68
+Benin,BEN,1979,1792.37
+Benin,BEN,1980,1977.04
+Benin,BEN,1981,2115.16
+Benin,BEN,1982,1589.73
+Benin,BEN,1983,1583.17
+Benin,BEN,1984,1716.24
+Benin,BEN,1985,1819.04
+Benin,BEN,1986,1580.35
+Benin,BEN,1987,1420.97
+Benin,BEN,1988,1419.38
+Benin,BEN,1989,1288.03
+Benin,BEN,1990,1280.41
+Benin,BEN,1991,1293.75
+Benin,BEN,1992,1283.57
+Benin,BEN,1993,1296.31
+Benin,BEN,1994,1158.6
+Benin,BEN,1995,1241.92
+Benin,BEN,1996,1305.78
+Benin,BEN,1997,1367.29
+Benin,BEN,1998,1396.33
+Benin,BEN,1999,1473.8
+Benin,BEN,2000,1586.91
+Benin,BEN,2001,1642.48
+Benin,BEN,2002,1757.95
+Benin,BEN,2003,1832.97
+Benin,BEN,2004,1925.21
+Benin,BEN,2005,1940.44
+Benin,BEN,2006,1926.09
+Benin,BEN,2007,1940.43
+Benin,BEN,2008,1978
+Benin,BEN,2009,1964.45
+Benin,BEN,2010,1911.06
+Benin,BEN,2011,2003.14
+Benin,BEN,2012,2193.91
+Benin,BEN,2013,2389.65
+Benin,BEN,2014,2617.38
+Benin,BEN,2015,2878.91
+Benin,BEN,2016,2940.41
+Benin,BEN,2017,2890.58
+Benin,BEN,2018,2971.95
+Benin,BEN,2019,3113.81
+Burkina Faso,BFA,1960,899.626
+Burkina Faso,BFA,1961,867.875
+Burkina Faso,BFA,1962,930.381
+Burkina Faso,BFA,1963,896.909
+Burkina Faso,BFA,1964,938.907
+Burkina Faso,BFA,1965,929.182
+Burkina Faso,BFA,1966,931.635
+Burkina Faso,BFA,1967,1014.3
+Burkina Faso,BFA,1968,1029.69
+Burkina Faso,BFA,1969,1032.38
+Burkina Faso,BFA,1970,974.404
+Burkina Faso,BFA,1971,887.78
+Burkina Faso,BFA,1972,1076.95
+Burkina Faso,BFA,1973,992.287
+Burkina Faso,BFA,1974,1018.19
+Burkina Faso,BFA,1975,999.358
+Burkina Faso,BFA,1976,995.659
+Burkina Faso,BFA,1977,1067.45
+Burkina Faso,BFA,1978,1157.02
+Burkina Faso,BFA,1979,1164.67
+Burkina Faso,BFA,1980,1137.67
+Burkina Faso,BFA,1981,1186.85
+Burkina Faso,BFA,1982,1141.05
+Burkina Faso,BFA,1983,1050.1
+Burkina Faso,BFA,1984,1034.84
+Burkina Faso,BFA,1985,1076.65
+Burkina Faso,BFA,1986,1153.56
+Burkina Faso,BFA,1987,1109.89
+Burkina Faso,BFA,1988,1148.31
+Burkina Faso,BFA,1989,1121.5
+Burkina Faso,BFA,1990,1085.53
+Burkina Faso,BFA,1991,1132.7
+Burkina Faso,BFA,1992,1110.98
+Burkina Faso,BFA,1993,1124.84
+Burkina Faso,BFA,1994,984.305
+Burkina Faso,BFA,1995,1055.39
+Burkina Faso,BFA,1996,1136.85
+Burkina Faso,BFA,1997,1170.96
+Burkina Faso,BFA,1998,1244.75
+Burkina Faso,BFA,1999,1323.3
+Burkina Faso,BFA,2000,1304.65
+Burkina Faso,BFA,2001,1349.82
+Burkina Faso,BFA,2002,1378.01
+Burkina Faso,BFA,2003,1440.52
+Burkina Faso,BFA,2004,1469.52
+Burkina Faso,BFA,2005,1528.59
+Burkina Faso,BFA,2006,1530.96
+Burkina Faso,BFA,2007,1504.61
+Burkina Faso,BFA,2008,1508.35
+Burkina Faso,BFA,2009,1497.32
+Burkina Faso,BFA,2010,1600.05
+Burkina Faso,BFA,2011,1673.36
+Burkina Faso,BFA,2012,1713.68
+Burkina Faso,BFA,2013,1725.24
+Burkina Faso,BFA,2014,1709.21
+Burkina Faso,BFA,2015,1704.72
+Burkina Faso,BFA,2016,1846.72
+Burkina Faso,BFA,2017,1930.91
+Burkina Faso,BFA,2018,2053.08
+Burkina Faso,BFA,2019,2146.94
+Bangladesh,BGD,1960,1599.69
+Bangladesh,BGD,1961,1567.39
+Bangladesh,BGD,1962,1631.14
+Bangladesh,BGD,1963,1696.33
+Bangladesh,BGD,1964,1657.67
+Bangladesh,BGD,1965,1608.12
+Bangladesh,BGD,1966,1602.36
+Bangladesh,BGD,1967,1529.56
+Bangladesh,BGD,1968,1540.36
+Bangladesh,BGD,1969,1574
+Bangladesh,BGD,1970,1651.91
+Bangladesh,BGD,1971,1584.27
+Bangladesh,BGD,1972,1475.42
+Bangladesh,BGD,1973,1216.45
+Bangladesh,BGD,1974,1200.64
+Bangladesh,BGD,1975,1131.13
+Bangladesh,BGD,1976,1254.15
+Bangladesh,BGD,1977,1283.46
+Bangladesh,BGD,1978,1283.06
+Bangladesh,BGD,1979,1329.15
+Bangladesh,BGD,1980,1287.84
+Bangladesh,BGD,1981,1282.02
+Bangladesh,BGD,1982,1243.21
+Bangladesh,BGD,1983,1244.27
+Bangladesh,BGD,1984,1327.25
+Bangladesh,BGD,1985,1345.19
+Bangladesh,BGD,1986,1346.99
+Bangladesh,BGD,1987,1329.66
+Bangladesh,BGD,1988,1341.83
+Bangladesh,BGD,1989,1457.6
+Bangladesh,BGD,1990,1478.82
+Bangladesh,BGD,1991,1515.03
+Bangladesh,BGD,1992,1520.69
+Bangladesh,BGD,1993,1535.9
+Bangladesh,BGD,1994,1576.4
+Bangladesh,BGD,1995,1602.22
+Bangladesh,BGD,1996,1605.46
+Bangladesh,BGD,1997,1575.91
+Bangladesh,BGD,1998,1553.04
+Bangladesh,BGD,1999,1510.11
+Bangladesh,BGD,2000,1496.26
+Bangladesh,BGD,2001,1504.88
+Bangladesh,BGD,2002,1539.99
+Bangladesh,BGD,2003,1560.45
+Bangladesh,BGD,2004,1583.87
+Bangladesh,BGD,2005,1615.68
+Bangladesh,BGD,2006,1753.37
+Bangladesh,BGD,2007,1931.5
+Bangladesh,BGD,2008,2081.38
+Bangladesh,BGD,2009,2276.07
+Bangladesh,BGD,2010,2526.52
+Bangladesh,BGD,2011,2808.1
+Bangladesh,BGD,2012,3070.05
+Bangladesh,BGD,2013,3225.39
+Bangladesh,BGD,2014,3407.38
+Bangladesh,BGD,2015,3607.26
+Bangladesh,BGD,2016,3836.66
+Bangladesh,BGD,2017,4097.66
+Bangladesh,BGD,2018,4373.03
+Bangladesh,BGD,2019,4639.61
+Bolivia,BOL,1960,1547.37
+Bolivia,BOL,1961,1597.59
+Bolivia,BOL,1962,1606.87
+Bolivia,BOL,1963,1673.58
+Bolivia,BOL,1964,1769.35
+Bolivia,BOL,1965,1916.15
+Bolivia,BOL,1966,1979
+Bolivia,BOL,1967,2035.6
+Bolivia,BOL,1968,1783.33
+Bolivia,BOL,1969,1814.08
+Bolivia,BOL,1970,1852.45
+Bolivia,BOL,1971,1916.98
+Bolivia,BOL,1972,1910.56
+Bolivia,BOL,1973,1984.72
+Bolivia,BOL,1974,2256.2
+Bolivia,BOL,1975,2143.31
+Bolivia,BOL,1976,2234.55
+Bolivia,BOL,1977,2305.64
+Bolivia,BOL,1978,2197.04
+Bolivia,BOL,1979,2276.55
+Bolivia,BOL,1980,2293.25
+Bolivia,BOL,1981,2344.35
+Bolivia,BOL,1982,2334.2
+Bolivia,BOL,1983,2257.72
+Bolivia,BOL,1984,2367.42
+Bolivia,BOL,1985,2452.54
+Bolivia,BOL,1986,2341.58
+Bolivia,BOL,1987,2366.39
+Bolivia,BOL,1988,2166.03
+Bolivia,BOL,1989,2272.4
+Bolivia,BOL,1990,2376.97
+Bolivia,BOL,1991,2443.57
+Bolivia,BOL,1992,2495.34
+Bolivia,BOL,1993,2609.04
+Bolivia,BOL,1994,2809.07
+Bolivia,BOL,1995,3045.36
+Bolivia,BOL,1996,3276.91
+Bolivia,BOL,1997,3278.65
+Bolivia,BOL,1998,3295.22
+Bolivia,BOL,1999,3286.9
+Bolivia,BOL,2000,3305.01
+Bolivia,BOL,2001,3353.54
+Bolivia,BOL,2002,3426.58
+Bolivia,BOL,2003,3595.39
+Bolivia,BOL,2004,3839.03
+Bolivia,BOL,2005,3993.54
+Bolivia,BOL,2006,4360.74
+Bolivia,BOL,2007,4519.02
+Bolivia,BOL,2008,4895.66
+Bolivia,BOL,2009,4915.02
+Bolivia,BOL,2010,5426.89
+Bolivia,BOL,2011,5928.58
+Bolivia,BOL,2012,6539.69
+Bolivia,BOL,2013,7058.61
+Bolivia,BOL,2014,7296.24
+Bolivia,BOL,2015,7336.41
+Bolivia,BOL,2016,7542.38
+Bolivia,BOL,2017,8267.91
+Bolivia,BOL,2018,8585.16
+Bolivia,BOL,2019,8625.34
+Brazil,BRA,1960,2451.22
+Brazil,BRA,1961,2684.65
+Brazil,BRA,1962,2775.12
+Brazil,BRA,1963,2873.77
+Brazil,BRA,1964,2939.1
+Brazil,BRA,1965,3055.56
+Brazil,BRA,1966,3092.45
+Brazil,BRA,1967,3251.32
+Brazil,BRA,1968,3481.97
+Brazil,BRA,1969,3460.35
+Brazil,BRA,1970,3851.69
+Brazil,BRA,1971,4190.33
+Brazil,BRA,1972,4590.54
+Brazil,BRA,1973,5129.72
+Brazil,BRA,1974,5302.97
+Brazil,BRA,1975,5429.81
+Brazil,BRA,1976,5818.32
+Brazil,BRA,1977,5876.12
+Brazil,BRA,1978,5916.15
+Brazil,BRA,1979,6118.8
+Brazil,BRA,1980,6025.69
+Brazil,BRA,1981,5963.12
+Brazil,BRA,1982,5979.98
+Brazil,BRA,1983,5738.97
+Brazil,BRA,1984,5925.38
+Brazil,BRA,1985,6104.85
+Brazil,BRA,1986,6749.5
+Brazil,BRA,1987,6846.54
+Brazil,BRA,1988,6830.68
+Brazil,BRA,1989,6751.32
+Brazil,BRA,1990,6412.6
+Brazil,BRA,1991,6878.57
+Brazil,BRA,1992,6989.42
+Brazil,BRA,1993,7390.26
+Brazil,BRA,1994,8151.48
+Brazil,BRA,1995,9331.18
+Brazil,BRA,1996,10935.9
+Brazil,BRA,1997,10481.4
+Brazil,BRA,1998,9928.9
+Brazil,BRA,1999,9381.33
+Brazil,BRA,2000,9376.09
+Brazil,BRA,2001,9193.91
+Brazil,BRA,2002,9218.69
+Brazil,BRA,2003,9103.77
+Brazil,BRA,2004,9501.22
+Brazil,BRA,2005,9603.29
+Brazil,BRA,2006,10373.1
+Brazil,BRA,2007,11417.3
+Brazil,BRA,2008,12529.2
+Brazil,BRA,2009,12966.4
+Brazil,BRA,2010,14894.3
+Brazil,BRA,2011,16436.9
+Brazil,BRA,2012,16246.9
+Brazil,BRA,2013,16377.5
+Brazil,BRA,2014,16175.5
+Brazil,BRA,2015,15067.6
+Brazil,BRA,2016,14248.7
+Brazil,BRA,2017,14283.5
+Brazil,BRA,2018,14587.9
+Brazil,BRA,2019,14629.6
+Central African Republic,CAF,1960,1470.9
+Central African Republic,CAF,1961,1564.79
+Central African Republic,CAF,1962,1548.94
+Central African Republic,CAF,1963,1428.4
+Central African Republic,CAF,1964,1471.36
+Central African Republic,CAF,1965,1443.15
+Central African Republic,CAF,1966,1394.35
+Central African Republic,CAF,1967,1264.12
+Central African Republic,CAF,1968,1518.95
+Central African Republic,CAF,1969,1490.76
+Central African Republic,CAF,1970,1523.45
+Central African Republic,CAF,1971,1450.42
+Central African Republic,CAF,1972,1393.35
+Central African Republic,CAF,1973,1470.84
+Central African Republic,CAF,1974,1332.89
+Central African Republic,CAF,1975,1267.8
+Central African Republic,CAF,1976,1263.96
+Central African Republic,CAF,1977,1306.75
+Central African Republic,CAF,1978,1310.33
+Central African Republic,CAF,1979,1253.72
+Central African Republic,CAF,1980,1127.7
+Central African Republic,CAF,1981,1295.04
+Central African Republic,CAF,1982,1248.6
+Central African Republic,CAF,1983,1157.55
+Central African Republic,CAF,1984,1217.16
+Central African Republic,CAF,1985,1317.43
+Central African Republic,CAF,1986,1259.34
+Central African Republic,CAF,1987,1146.05
+Central African Republic,CAF,1988,1184.42
+Central African Republic,CAF,1989,1223.36
+Central African Republic,CAF,1990,1188.15
+Central African Republic,CAF,1991,1140.64
+Central African Republic,CAF,1992,1064.33
+Central African Republic,CAF,1993,1012.4
+Central African Republic,CAF,1994,1160.23
+Central African Republic,CAF,1995,1147.27
+Central African Republic,CAF,1996,987.401
+Central African Republic,CAF,1997,1030.79
+Central African Republic,CAF,1998,1057.77
+Central African Republic,CAF,1999,1033.23
+Central African Republic,CAF,2000,1039.53
+Central African Republic,CAF,2001,1032.76
+Central African Republic,CAF,2002,1006.84
+Central African Republic,CAF,2003,933.426
+Central African Republic,CAF,2004,940.234
+Central African Republic,CAF,2005,932.476
+Central African Republic,CAF,2006,968.505
+Central African Republic,CAF,2007,1000.24
+Central African Republic,CAF,2008,1007.65
+Central African Republic,CAF,2009,1062.64
+Central African Republic,CAF,2010,1097.65
+Central African Republic,CAF,2011,1115.61
+Central African Republic,CAF,2012,1227.08
+Central African Republic,CAF,2013,803.013
+Central African Republic,CAF,2014,769.981
+Central African Republic,CAF,2015,826.403
+Central African Republic,CAF,2016,873.063
+Central African Republic,CAF,2017,913.038
+Central African Republic,CAF,2018,925.611
+Central African Republic,CAF,2019,954.049
+Canada,CAN,1960,14920.2
+Canada,CAN,1961,15151.1
+Canada,CAN,1962,15801.9
+Canada,CAN,1963,16276.9
+Canada,CAN,1964,17087.7
+Canada,CAN,1965,17919
+Canada,CAN,1966,18747.6
+Canada,CAN,1967,18948.6
+Canada,CAN,1968,19517
+Canada,CAN,1969,20220.6
+Canada,CAN,1970,20405.3
+Canada,CAN,1971,21049.5
+Canada,CAN,1972,21977.1
+Canada,CAN,1973,23515.8
+Canada,CAN,1974,24492.4
+Canada,CAN,1975,24410.2
+Canada,CAN,1976,25603.5
+Canada,CAN,1977,25859.1
+Canada,CAN,1978,26309.9
+Canada,CAN,1979,27401.2
+Canada,CAN,1980,27582
+Canada,CAN,1981,28008.6
+Canada,CAN,1982,26603.4
+Canada,CAN,1983,27319.1
+Canada,CAN,1984,28819.8
+Canada,CAN,1985,30058.8
+Canada,CAN,1986,30125.2
+Canada,CAN,1987,31325.6
+Canada,CAN,1988,32615.2
+Canada,CAN,1989,33195.3
+Canada,CAN,1990,32550.1
+Canada,CAN,1991,31241.2
+Canada,CAN,1992,31032.1
+Canada,CAN,1993,31500
+Canada,CAN,1994,32769.4
+Canada,CAN,1995,33773.9
+Canada,CAN,1996,34293.7
+Canada,CAN,1997,37178.9
+Canada,CAN,1998,37832
+Canada,CAN,1999,39850.1
+Canada,CAN,2000,41723.9
+Canada,CAN,2001,41184.1
+Canada,CAN,2002,40974.8
+Canada,CAN,2003,41907.7
+Canada,CAN,2004,43256.2
+Canada,CAN,2005,44707.2
+Canada,CAN,2006,44836.1
+Canada,CAN,2007,45035.8
+Canada,CAN,2008,44972.4
+Canada,CAN,2009,41663.3
+Canada,CAN,2010,43327.9
+Canada,CAN,2011,44909.4
+Canada,CAN,2012,45084.8
+Canada,CAN,2013,46629.5
+Canada,CAN,2014,47210.6
+Canada,CAN,2015,46030.8
+Canada,CAN,2016,46233.8
+Canada,CAN,2017,48182
+Canada,CAN,2018,48927.5
+Canada,CAN,2019,49312.6
+Switzerland,CHE,1960,22510
+Switzerland,CHE,1961,23742.4
+Switzerland,CHE,1962,24301.5
+Switzerland,CHE,1963,24949.8
+Switzerland,CHE,1964,26062.7
+Switzerland,CHE,1965,26614.5
+Switzerland,CHE,1966,27127.9
+Switzerland,CHE,1967,27871.5
+Switzerland,CHE,1968,28701.8
+Switzerland,CHE,1969,29801.9
+Switzerland,CHE,1970,31194
+Switzerland,CHE,1971,32477.3
+Switzerland,CHE,1972,33501.9
+Switzerland,CHE,1973,34169.7
+Switzerland,CHE,1974,34080.8
+Switzerland,CHE,1975,31344.9
+Switzerland,CHE,1976,31327.8
+Switzerland,CHE,1977,31814.3
+Switzerland,CHE,1978,33034.4
+Switzerland,CHE,1979,33887.2
+Switzerland,CHE,1980,34978.9
+Switzerland,CHE,1981,34977.2
+Switzerland,CHE,1982,35121.9
+Switzerland,CHE,1983,35288.1
+Switzerland,CHE,1984,35725.7
+Switzerland,CHE,1985,36198.9
+Switzerland,CHE,1986,38007.1
+Switzerland,CHE,1987,38515.9
+Switzerland,CHE,1988,39213.4
+Switzerland,CHE,1989,40934.4
+Switzerland,CHE,1990,42625.3
+Switzerland,CHE,1991,41742.3
+Switzerland,CHE,1992,41108.8
+Switzerland,CHE,1993,41090.1
+Switzerland,CHE,1994,41809.1
+Switzerland,CHE,1995,42120.7
+Switzerland,CHE,1996,40833.5
+Switzerland,CHE,1997,44712.7
+Switzerland,CHE,1998,46737
+Switzerland,CHE,1999,47612.1
+Switzerland,CHE,2000,48356.9
+Switzerland,CHE,2001,48023.6
+Switzerland,CHE,2002,47137.1
+Switzerland,CHE,2003,46722.4
+Switzerland,CHE,2004,47565.5
+Switzerland,CHE,2005,49566
+Switzerland,CHE,2006,53944.1
+Switzerland,CHE,2007,58836.1
+Switzerland,CHE,2008,60649.9
+Switzerland,CHE,2009,59648.1
+Switzerland,CHE,2010,60598.2
+Switzerland,CHE,2011,64200.3
+Switzerland,CHE,2012,65524.5
+Switzerland,CHE,2013,64672.4
+Switzerland,CHE,2014,65468.5
+Switzerland,CHE,2015,67558.8
+Switzerland,CHE,2016,68182
+Switzerland,CHE,2017,70031.9
+Switzerland,CHE,2018,71630.5
+Switzerland,CHE,2019,71858.7
+Chile,CHL,1960,5456.11
+Chile,CHL,1961,5171.57
+Chile,CHL,1962,6260.36
+Chile,CHL,1963,6476.71
+Chile,CHL,1964,6483.82
+Chile,CHL,1965,6388.62
+Chile,CHL,1966,6913.38
+Chile,CHL,1967,7116.11
+Chile,CHL,1968,7318.68
+Chile,CHL,1969,7703.54
+Chile,CHL,1970,7573.22
+Chile,CHL,1971,8242.11
+Chile,CHL,1972,8041.91
+Chile,CHL,1973,7681.16
+Chile,CHL,1974,7387.39
+Chile,CHL,1975,5838.94
+Chile,CHL,1976,6139.43
+Chile,CHL,1977,6416.15
+Chile,CHL,1978,6769.46
+Chile,CHL,1979,7342.59
+Chile,CHL,1980,7620.62
+Chile,CHL,1981,7826.45
+Chile,CHL,1982,6676.91
+Chile,CHL,1983,6458.69
+Chile,CHL,1984,6480.56
+Chile,CHL,1985,6476.71
+Chile,CHL,1986,6683.69
+Chile,CHL,1987,7022.22
+Chile,CHL,1988,7707.75
+Chile,CHL,1989,8231.83
+Chile,CHL,1990,8196.87
+Chile,CHL,1991,8699.05
+Chile,CHL,1992,9430.1
+Chile,CHL,1993,9815.67
+Chile,CHL,1994,10615.9
+Chile,CHL,1995,12034.2
+Chile,CHL,1996,12321.7
+Chile,CHL,1997,12469.5
+Chile,CHL,1998,12205.8
+Chile,CHL,1999,11720.5
+Chile,CHL,2000,11897.3
+Chile,CHL,2001,11725.3
+Chile,CHL,2002,11732.5
+Chile,CHL,2003,12111.9
+Chile,CHL,2004,13482.4
+Chile,CHL,2005,14523.1
+Chile,CHL,2006,16963.3
+Chile,CHL,2007,18274.8
+Chile,CHL,2008,17730.2
+Chile,CHL,2009,18030.3
+Chile,CHL,2010,20661.5
+Chile,CHL,2011,22434.6
+Chile,CHL,2012,22896.1
+Chile,CHL,2013,23700.2
+Chile,CHL,2014,23641.4
+Chile,CHL,2015,23375.9
+Chile,CHL,2016,22911.3
+Chile,CHL,2017,23199.5
+Chile,CHL,2018,23662.7
+Chile,CHL,2019,23582.8
+China,CHN,1960,1050.35
+China,CHN,1961,916.628
+China,CHN,1962,995.951
+China,CHN,1963,1082.99
+China,CHN,1964,1185.94
+China,CHN,1965,1270.17
+China,CHN,1966,1271.63
+China,CHN,1967,1281.72
+China,CHN,1968,1214.72
+China,CHN,1969,1300.62
+China,CHN,1970,1410.5
+China,CHN,1971,1476.28
+China,CHN,1972,1451.44
+China,CHN,1973,1531.18
+China,CHN,1974,1530.77
+China,CHN,1975,1576.86
+China,CHN,1976,1502.92
+China,CHN,1977,1564.6
+China,CHN,1978,1739.37
+China,CHN,1979,1809.3
+China,CHN,1980,1837.64
+China,CHN,1981,1830.92
+China,CHN,1982,1959.77
+China,CHN,1983,2064.12
+China,CHN,1984,2281.63
+China,CHN,1985,2449.53
+China,CHN,1986,2517.87
+China,CHN,1987,2645.5
+China,CHN,1988,2722.29
+China,CHN,1989,2656.61
+China,CHN,1990,2650.76
+China,CHN,1991,2768.78
+China,CHN,1992,2953.27
+China,CHN,1993,3189.4
+China,CHN,1994,3440.5
+China,CHN,1995,3721.35
+China,CHN,1996,3989.59
+China,CHN,1997,4110.18
+China,CHN,1998,4170.42
+China,CHN,1999,4389.45
+China,CHN,2000,4691.35
+China,CHN,2001,5059.94
+China,CHN,2002,5504.72
+China,CHN,2003,5884.89
+China,CHN,2004,6484.39
+China,CHN,2005,7309.98
+China,CHN,2006,7865.54
+China,CHN,2007,8387.51
+China,CHN,2008,8631.54
+China,CHN,2009,9139.08
+China,CHN,2010,10201.5
+China,CHN,2011,10759.6
+China,CHN,2012,11045.5
+China,CHN,2013,11353.3
+China,CHN,2014,11545.8
+China,CHN,2015,11572.8
+China,CHN,2016,11565.6
+China,CHN,2017,11660
+China,CHN,2018,12037.1
+China,CHN,2019,12332.1
+Côte d'Ivoire,CIV,1960,2023.05
+Côte d'Ivoire,CIV,1961,1981.79
+Côte d'Ivoire,CIV,1962,2013.26
+Côte d'Ivoire,CIV,1963,2271.08
+Côte d'Ivoire,CIV,1964,2608.86
+Côte d'Ivoire,CIV,1965,2244.59
+Côte d'Ivoire,CIV,1966,2409.36
+Côte d'Ivoire,CIV,1967,2420.39
+Côte d'Ivoire,CIV,1968,2658.54
+Côte d'Ivoire,CIV,1969,2857.65
+Côte d'Ivoire,CIV,1970,3026
+Côte d'Ivoire,CIV,1971,2881.91
+Côte d'Ivoire,CIV,1972,2872.84
+Côte d'Ivoire,CIV,1973,2994.97
+Côte d'Ivoire,CIV,1974,3169.07
+Côte d'Ivoire,CIV,1975,2979.22
+Côte d'Ivoire,CIV,1976,3385.81
+Côte d'Ivoire,CIV,1977,3671.72
+Côte d'Ivoire,CIV,1978,3691.52
+Côte d'Ivoire,CIV,1979,3499.98
+Côte d'Ivoire,CIV,1980,2675.49
+Côte d'Ivoire,CIV,1981,2638.35
+Côte d'Ivoire,CIV,1982,2581.29
+Côte d'Ivoire,CIV,1983,2564.22
+Côte d'Ivoire,CIV,1984,2766.57
+Côte d'Ivoire,CIV,1985,3015.6
+Côte d'Ivoire,CIV,1986,2962.83
+Côte d'Ivoire,CIV,1987,2729.72
+Côte d'Ivoire,CIV,1988,2677.8
+Côte d'Ivoire,CIV,1989,2840.52
+Côte d'Ivoire,CIV,1990,2531.32
+Côte d'Ivoire,CIV,1991,2488.68
+Côte d'Ivoire,CIV,1992,2512.07
+Côte d'Ivoire,CIV,1993,2438.94
+Côte d'Ivoire,CIV,1994,2485.94
+Côte d'Ivoire,CIV,1995,2620.16
+Côte d'Ivoire,CIV,1996,2778.1
+Côte d'Ivoire,CIV,1997,2697.44
+Côte d'Ivoire,CIV,1998,2660.64
+Côte d'Ivoire,CIV,1999,2569.88
+Côte d'Ivoire,CIV,2000,2427.7
+Côte d'Ivoire,CIV,2001,2396.19
+Côte d'Ivoire,CIV,2002,2371.44
+Côte d'Ivoire,CIV,2003,2503.7
+Côte d'Ivoire,CIV,2004,2317.64
+Côte d'Ivoire,CIV,2005,2203.03
+Côte d'Ivoire,CIV,2006,2273.43
+Côte d'Ivoire,CIV,2007,2319.89
+Côte d'Ivoire,CIV,2008,2441.86
+Côte d'Ivoire,CIV,2009,2610.95
+Côte d'Ivoire,CIV,2010,2898.37
+Côte d'Ivoire,CIV,2011,3019.47
+Côte d'Ivoire,CIV,2012,3358.39
+Côte d'Ivoire,CIV,2013,3667.38
+Côte d'Ivoire,CIV,2014,4129.18
+Côte d'Ivoire,CIV,2015,4639.04
+Côte d'Ivoire,CIV,2016,4636.11
+Côte d'Ivoire,CIV,2017,4659.45
+Côte d'Ivoire,CIV,2018,4881.12
+Côte d'Ivoire,CIV,2019,5109.13
+Cameroon,CMR,1960,1555.47
+Cameroon,CMR,1961,1585.46
+Cameroon,CMR,1962,1547.14
+Cameroon,CMR,1963,1630.06
+Cameroon,CMR,1964,1662.86
+Cameroon,CMR,1965,1708.36
+Cameroon,CMR,1966,1757.83
+Cameroon,CMR,1967,1552.06
+Cameroon,CMR,1968,1614.88
+Cameroon,CMR,1969,1705.74
+Cameroon,CMR,1970,1723.1
+Cameroon,CMR,1971,1681.03
+Cameroon,CMR,1972,1724.05
+Cameroon,CMR,1973,1777.29
+Cameroon,CMR,1974,1734.68
+Cameroon,CMR,1975,1726.6
+Cameroon,CMR,1976,1615.08
+Cameroon,CMR,1977,1809.15
+Cameroon,CMR,1978,2134.12
+Cameroon,CMR,1979,2280.75
+Cameroon,CMR,1980,2471.63
+Cameroon,CMR,1981,2686.4
+Cameroon,CMR,1982,2901.34
+Cameroon,CMR,1983,3188.57
+Cameroon,CMR,1984,3484.61
+Cameroon,CMR,1985,3551.28
+Cameroon,CMR,1986,3270.85
+Cameroon,CMR,1987,3123.8
+Cameroon,CMR,1988,3004.39
+Cameroon,CMR,1989,2822.76
+Cameroon,CMR,1990,2600.7
+Cameroon,CMR,1991,2454.51
+Cameroon,CMR,1992,2343.5
+Cameroon,CMR,1993,2395.26
+Cameroon,CMR,1994,2404.68
+Cameroon,CMR,1995,2475.27
+Cameroon,CMR,1996,2575.1
+Cameroon,CMR,1997,2606.84
+Cameroon,CMR,1998,2669.58
+Cameroon,CMR,1999,2715.97
+Cameroon,CMR,2000,2730.21
+Cameroon,CMR,2001,2676.12
+Cameroon,CMR,2002,2691.47
+Cameroon,CMR,2003,2781.25
+Cameroon,CMR,2004,2776.74
+Cameroon,CMR,2005,2741.73
+Cameroon,CMR,2006,2789.33
+Cameroon,CMR,2007,2855.79
+Cameroon,CMR,2008,2889.63
+Cameroon,CMR,2009,2863.2
+Cameroon,CMR,2010,2901.3
+Cameroon,CMR,2011,2974.75
+Cameroon,CMR,2012,3069.44
+Cameroon,CMR,2013,3138.29
+Cameroon,CMR,2014,3248.42
+Cameroon,CMR,2015,3304.88
+Cameroon,CMR,2016,3403.75
+Cameroon,CMR,2017,3479.58
+Cameroon,CMR,2018,3550.66
+Cameroon,CMR,2019,3579.4
+Democratic Republic of the Congo,COD,1960,2782.41
+Democratic Republic of the Congo,COD,1961,2383.57
+Democratic Republic of the Congo,COD,1962,2863.3
+Democratic Republic of the Congo,COD,1963,2798.45
+Democratic Republic of the Congo,COD,1964,2569.79
+Democratic Republic of the Congo,COD,1965,2707.61
+Democratic Republic of the Congo,COD,1966,3018.2
+Democratic Republic of the Congo,COD,1967,2716.85
+Democratic Republic of the Congo,COD,1968,2821.81
+Democratic Republic of the Congo,COD,1969,3053.84
+Democratic Republic of the Congo,COD,1970,2936.37
+Democratic Republic of the Congo,COD,1971,2757.44
+Democratic Republic of the Congo,COD,1972,2537.38
+Democratic Republic of the Congo,COD,1973,2808.67
+Democratic Republic of the Congo,COD,1974,2932.74
+Democratic Republic of the Congo,COD,1975,2201.63
+Democratic Republic of the Congo,COD,1976,1936.76
+Democratic Republic of the Congo,COD,1977,1987.5
+Democratic Republic of the Congo,COD,1978,1882.27
+Democratic Republic of the Congo,COD,1979,2171.42
+Democratic Republic of the Congo,COD,1980,2206.43
+Democratic Republic of the Congo,COD,1981,2064.62
+Democratic Republic of the Congo,COD,1982,2048.13
+Democratic Republic of the Congo,COD,1983,2051.42
+Democratic Republic of the Congo,COD,1984,2482.05
+Democratic Republic of the Congo,COD,1985,2203.33
+Democratic Republic of the Congo,COD,1986,1989.27
+Democratic Republic of the Congo,COD,1987,1942.24
+Democratic Republic of the Congo,COD,1988,2044.43
+Democratic Republic of the Congo,COD,1989,1989.87
+Democratic Republic of the Congo,COD,1990,1501.1
+Democratic Republic of the Congo,COD,1991,1195.61
+Democratic Republic of the Congo,COD,1992,1484.23
+Democratic Republic of the Congo,COD,1993,1107.47
+Democratic Republic of the Congo,COD,1994,812.185
+Democratic Republic of the Congo,COD,1995,822.433
+Democratic Republic of the Congo,COD,1996,711.512
+Democratic Republic of the Congo,COD,1997,709.941
+Democratic Republic of the Congo,COD,1998,612.091
+Democratic Republic of the Congo,COD,1999,624.708
+Democratic Republic of the Congo,COD,2000,552.946
+Democratic Republic of the Congo,COD,2001,532.607
+Democratic Republic of the Congo,COD,2002,539.189
+Democratic Republic of the Congo,COD,2003,563.301
+Democratic Republic of the Congo,COD,2004,598.939
+Democratic Republic of the Congo,COD,2005,623.586
+Democratic Republic of the Congo,COD,2006,639.809
+Democratic Republic of the Congo,COD,2007,679.123
+Democratic Republic of the Congo,COD,2008,655.247
+Democratic Republic of the Congo,COD,2009,649.539
+Democratic Republic of the Congo,COD,2010,719.509
+Democratic Republic of the Congo,COD,2011,746.603
+Democratic Republic of the Congo,COD,2012,770.733
+Democratic Republic of the Congo,COD,2013,818.715
+Democratic Republic of the Congo,COD,2014,884.722
+Democratic Republic of the Congo,COD,2015,949.301
+Democratic Republic of the Congo,COD,2016,1063.91
+Democratic Republic of the Congo,COD,2017,1022.19
+Democratic Republic of the Congo,COD,2018,1025.07
+Democratic Republic of the Congo,COD,2019,1025.71
+Colombia,COL,1960,3763.12
+Colombia,COL,1961,3875.35
+Colombia,COL,1962,3943.94
+Colombia,COL,1963,3940.23
+Colombia,COL,1964,4174.73
+Colombia,COL,1965,4045.52
+Colombia,COL,1966,4120.02
+Colombia,COL,1967,4169.53
+Colombia,COL,1968,4302.19
+Colombia,COL,1969,4481.87
+Colombia,COL,1970,4736.79
+Colombia,COL,1971,5093.89
+Colombia,COL,1972,5524.92
+Colombia,COL,1973,6027.24
+Colombia,COL,1974,6307.84
+Colombia,COL,1975,6554.91
+Colombia,COL,1976,6912.52
+Colombia,COL,1977,7177.33
+Colombia,COL,1978,7496.19
+Colombia,COL,1979,7543.49
+Colombia,COL,1980,7695.6
+Colombia,COL,1981,7487.07
+Colombia,COL,1982,7386.47
+Colombia,COL,1983,7202.05
+Colombia,COL,1984,7236.53
+Colombia,COL,1985,7112.02
+Colombia,COL,1986,7524.22
+Colombia,COL,1987,7380.93
+Colombia,COL,1988,7423.35
+Colombia,COL,1989,7476.37
+Colombia,COL,1990,7590.23
+Colombia,COL,1991,7565.87
+Colombia,COL,1992,7651.59
+Colombia,COL,1993,7862.57
+Colombia,COL,1994,8183.12
+Colombia,COL,1995,8401.71
+Colombia,COL,1996,8318.99
+Colombia,COL,1997,8391.1
+Colombia,COL,1998,8071.9
+Colombia,COL,1999,7581.98
+Colombia,COL,2000,7723.49
+Colombia,COL,2001,7560.38
+Colombia,COL,2002,7579.58
+Colombia,COL,2003,7715.53
+Colombia,COL,2004,8042.26
+Colombia,COL,2005,8360.29
+Colombia,COL,2006,9048.89
+Colombia,COL,2007,9852.64
+Colombia,COL,2008,10571.3
+Colombia,COL,2009,10762
+Colombia,COL,2010,11598.6
+Colombia,COL,2011,12769.3
+Colombia,COL,2012,13136.6
+Colombia,COL,2013,13390.7
+Colombia,COL,2014,13588.8
+Colombia,COL,2015,13450.2
+Colombia,COL,2016,13286.6
+Colombia,COL,2017,13280.7
+Colombia,COL,2018,13591.7
+Colombia,COL,2019,13809.4
+Costa Rica,CRI,1960,5115.92
+Costa Rica,CRI,1961,4865.61
+Costa Rica,CRI,1962,5012.2
+Costa Rica,CRI,1963,5134.57
+Costa Rica,CRI,1964,5281.86
+Costa Rica,CRI,1965,5505.71
+Costa Rica,CRI,1966,5690.96
+Costa Rica,CRI,1967,5768.38
+Costa Rica,CRI,1968,5931.37
+Costa Rica,CRI,1969,6087.37
+Costa Rica,CRI,1970,6460.79
+Costa Rica,CRI,1971,6481.49
+Costa Rica,CRI,1972,6786.52
+Costa Rica,CRI,1973,7086.93
+Costa Rica,CRI,1974,6758.4
+Costa Rica,CRI,1975,7020.93
+Costa Rica,CRI,1976,7623.1
+Costa Rica,CRI,1977,8532.39
+Costa Rica,CRI,1978,8612.76
+Costa Rica,CRI,1979,8611.54
+Costa Rica,CRI,1980,8405.97
+Costa Rica,CRI,1981,7660.38
+Costa Rica,CRI,1982,7198.07
+Costa Rica,CRI,1983,7145.98
+Costa Rica,CRI,1984,7535.03
+Costa Rica,CRI,1985,7583.39
+Costa Rica,CRI,1986,8189.63
+Costa Rica,CRI,1987,7871.61
+Costa Rica,CRI,1988,7909.01
+Costa Rica,CRI,1989,8056.49
+Costa Rica,CRI,1990,7985.17
+Costa Rica,CRI,1991,8006.46
+Costa Rica,CRI,1992,8605.93
+Costa Rica,CRI,1993,9070.56
+Costa Rica,CRI,1994,9372.61
+Costa Rica,CRI,1995,9636.59
+Costa Rica,CRI,1996,9443.68
+Costa Rica,CRI,1997,9838.14
+Costa Rica,CRI,1998,10414.5
+Costa Rica,CRI,1999,10508.3
+Costa Rica,CRI,2000,10540.6
+Costa Rica,CRI,2001,10773.1
+Costa Rica,CRI,2002,10837
+Costa Rica,CRI,2003,11129.3
+Costa Rica,CRI,2004,11376
+Costa Rica,CRI,2005,11570.5
+Costa Rica,CRI,2006,11984.2
+Costa Rica,CRI,2007,12692.5
+Costa Rica,CRI,2008,12977.9
+Costa Rica,CRI,2009,13757.8
+Costa Rica,CRI,2010,14140.8
+Costa Rica,CRI,2011,14585.5
+Costa Rica,CRI,2012,15519.2
+Costa Rica,CRI,2013,15523.9
+Costa Rica,CRI,2014,16105.4
+Costa Rica,CRI,2015,17135.9
+Costa Rica,CRI,2016,18105.4
+Costa Rica,CRI,2017,18807.5
+Costa Rica,CRI,2018,18893
+Costa Rica,CRI,2019,19227.8
+Germany,DEU,1960,11121.7
+Germany,DEU,1961,11506.3
+Germany,DEU,1962,11875.7
+Germany,DEU,1963,12024.8
+Germany,DEU,1964,12815.3
+Germany,DEU,1965,13348.4
+Germany,DEU,1966,13645
+Germany,DEU,1967,13483.1
+Germany,DEU,1968,14175.2
+Germany,DEU,1969,15213.1
+Germany,DEU,1970,16163.7
+Germany,DEU,1971,16721.8
+Germany,DEU,1972,17533.7
+Germany,DEU,1973,18421.4
+Germany,DEU,1974,18460.5
+Germany,DEU,1975,18589
+Germany,DEU,1976,19572.7
+Germany,DEU,1977,20332.3
+Germany,DEU,1978,21228.7
+Germany,DEU,1979,22113.5
+Germany,DEU,1980,22162.9
+Germany,DEU,1981,21451.2
+Germany,DEU,1982,21088.3
+Germany,DEU,1983,21228.3
+Germany,DEU,1984,21382.8
+Germany,DEU,1985,21518.4
+Germany,DEU,1986,22978.6
+Germany,DEU,1987,23781.9
+Germany,DEU,1988,24961
+Germany,DEU,1989,26109.7
+Germany,DEU,1990,27870.7
+Germany,DEU,1991,29443.4
+Germany,DEU,1992,30422.1
+Germany,DEU,1993,30422.4
+Germany,DEU,1994,31506.1
+Germany,DEU,1995,32435.5
+Germany,DEU,1996,31957.7
+Germany,DEU,1997,34029.7
+Germany,DEU,1998,35569.2
+Germany,DEU,1999,36983
+Germany,DEU,2000,37189.2
+Germany,DEU,2001,37572.6
+Germany,DEU,2002,37214.3
+Germany,DEU,2003,37325.1
+Germany,DEU,2004,38082.6
+Germany,DEU,2005,38403.5
+Germany,DEU,2006,40187.5
+Germany,DEU,2007,42256
+Germany,DEU,2008,43154.4
+Germany,DEU,2009,41436
+Germany,DEU,2010,43668.5
+Germany,DEU,2011,45672.9
+Germany,DEU,2012,45974.9
+Germany,DEU,2013,45677.7
+Germany,DEU,2014,46772
+Germany,DEU,2015,47834.6
+Germany,DEU,2016,49102.5
+Germany,DEU,2017,51224.9
+Germany,DEU,2018,52907.5
+Germany,DEU,2019,53060.4
+Denmark,DNK,1960,13843.3
+Denmark,DNK,1961,14605.1
+Denmark,DNK,1962,15317.6
+Denmark,DNK,1963,15506.7
+Denmark,DNK,1964,16746.6
+Denmark,DNK,1965,17412.6
+Denmark,DNK,1966,17828.8
+Denmark,DNK,1967,18687.6
+Denmark,DNK,1968,19616.4
+Denmark,DNK,1969,21008.1
+Denmark,DNK,1970,21244.7
+Denmark,DNK,1971,21615
+Denmark,DNK,1972,22453.3
+Denmark,DNK,1973,23503.7
+Denmark,DNK,1974,22401.7
+Denmark,DNK,1975,22094.9
+Denmark,DNK,1976,23571.6
+Denmark,DNK,1977,24051.4
+Denmark,DNK,1978,24870.1
+Denmark,DNK,1979,25600.3
+Denmark,DNK,1980,25068.2
+Denmark,DNK,1981,24005.8
+Denmark,DNK,1982,24281.1
+Denmark,DNK,1983,24505.6
+Denmark,DNK,1984,25167.5
+Denmark,DNK,1985,25799.5
+Denmark,DNK,1986,27493.6
+Denmark,DNK,1987,27549.4
+Denmark,DNK,1988,27367.4
+Denmark,DNK,1989,27623.9
+Denmark,DNK,1990,28022.1
+Denmark,DNK,1991,28152.9
+Denmark,DNK,1992,28817.8
+Denmark,DNK,1993,28369.2
+Denmark,DNK,1994,29814.8
+Denmark,DNK,1995,30775.2
+Denmark,DNK,1996,35076
+Denmark,DNK,1997,34061.7
+Denmark,DNK,1998,35648.9
+Denmark,DNK,1999,36474.8
+Denmark,DNK,2000,37991
+Denmark,DNK,2001,37710.6
+Denmark,DNK,2002,37764.8
+Denmark,DNK,2003,37180
+Denmark,DNK,2004,39100.1
+Denmark,DNK,2005,41946.5
+Denmark,DNK,2006,43177.1
+Denmark,DNK,2007,44872.7
+Denmark,DNK,2008,46461.9
+Denmark,DNK,2009,44665.9
+Denmark,DNK,2010,46929.5
+Denmark,DNK,2011,47091.1
+Denmark,DNK,2012,47394
+Denmark,DNK,2013,47113.1
+Denmark,DNK,2014,47148
+Denmark,DNK,2015,48834.1
+Denmark,DNK,2016,50628.7
+Denmark,DNK,2017,53691.4
+Denmark,DNK,2018,54459.5
+Denmark,DNK,2019,55859.1
+Dominican Republic,DOM,1960,2580.05
+Dominican Republic,DOM,1961,2442.24
+Dominican Republic,DOM,1962,2939.54
+Dominican Republic,DOM,1963,3047.44
+Dominican Republic,DOM,1964,3101.51
+Dominican Republic,DOM,1965,2641.01
+Dominican Republic,DOM,1966,2773.17
+Dominican Republic,DOM,1967,2749.25
+Dominican Republic,DOM,1968,2668.62
+Dominican Republic,DOM,1969,2863.57
+Dominican Republic,DOM,1970,3262.2
+Dominican Republic,DOM,1971,3464.61
+Dominican Republic,DOM,1972,3719.49
+Dominican Republic,DOM,1973,4012.74
+Dominican Republic,DOM,1974,4316.18
+Dominican Republic,DOM,1975,4639.48
+Dominican Republic,DOM,1976,4427.9
+Dominican Republic,DOM,1977,4532.11
+Dominican Republic,DOM,1978,4369.41
+Dominican Republic,DOM,1979,4463.52
+Dominican Republic,DOM,1980,4934.56
+Dominican Republic,DOM,1981,5152.29
+Dominican Republic,DOM,1982,5073.89
+Dominican Republic,DOM,1983,5233.91
+Dominican Republic,DOM,1984,5003.35
+Dominican Republic,DOM,1985,4913.25
+Dominican Republic,DOM,1986,5089.4
+Dominican Republic,DOM,1987,5231.14
+Dominican Republic,DOM,1988,5534.71
+Dominican Republic,DOM,1989,5425.13
+Dominican Republic,DOM,1990,4958.1
+Dominican Republic,DOM,1991,4987.36
+Dominican Republic,DOM,1992,5466.96
+Dominican Republic,DOM,1993,5885.38
+Dominican Republic,DOM,1994,6101.6
+Dominican Republic,DOM,1995,6285.26
+Dominican Republic,DOM,1996,6613.05
+Dominican Republic,DOM,1997,7212.88
+Dominican Republic,DOM,1998,7935.7
+Dominican Republic,DOM,1999,8251.94
+Dominican Republic,DOM,2000,8510.84
+Dominican Republic,DOM,2001,8735.39
+Dominican Republic,DOM,2002,9082.57
+Dominican Republic,DOM,2003,8523.24
+Dominican Republic,DOM,2004,8724.84
+Dominican Republic,DOM,2005,9351.09
+Dominican Republic,DOM,2006,10341.4
+Dominican Republic,DOM,2007,11179.9
+Dominican Republic,DOM,2008,11212.8
+Dominican Republic,DOM,2009,11697.9
+Dominican Republic,DOM,2010,12469
+Dominican Republic,DOM,2011,12577.2
+Dominican Republic,DOM,2012,12797.9
+Dominican Republic,DOM,2013,13019.3
+Dominican Republic,DOM,2014,13726.3
+Dominican Republic,DOM,2015,14962.5
+Dominican Republic,DOM,2016,15987.8
+Dominican Republic,DOM,2017,16248.5
+Dominican Republic,DOM,2018,16898.2
+Dominican Republic,DOM,2019,17765.9
+Egypt,EGY,1960,737.61
+Egypt,EGY,1961,750.694
+Egypt,EGY,1962,773.298
+Egypt,EGY,1963,820.519
+Egypt,EGY,1964,906.638
+Egypt,EGY,1965,918.579
+Egypt,EGY,1966,927.69
+Egypt,EGY,1967,939.094
+Egypt,EGY,1968,1014.33
+Egypt,EGY,1969,1067.48
+Egypt,EGY,1970,1188.79
+Egypt,EGY,1971,1184.86
+Egypt,EGY,1972,1233.33
+Egypt,EGY,1973,1217.32
+Egypt,EGY,1974,1314.86
+Egypt,EGY,1975,1337.95
+Egypt,EGY,1976,1347.63
+Egypt,EGY,1977,1395.26
+Egypt,EGY,1978,1430.59
+Egypt,EGY,1979,1388.29
+Egypt,EGY,1980,1393.79
+Egypt,EGY,1981,1557.44
+Egypt,EGY,1982,1527.86
+Egypt,EGY,1983,1716.76
+Egypt,EGY,1984,1894.66
+Egypt,EGY,1985,1976.29
+Egypt,EGY,1986,1944.28
+Egypt,EGY,1987,1951.3
+Egypt,EGY,1988,1878.54
+Egypt,EGY,1989,2037.14
+Egypt,EGY,1990,2229.26
+Egypt,EGY,1991,2528.21
+Egypt,EGY,1992,2742.24
+Egypt,EGY,1993,3150.54
+Egypt,EGY,1994,3523.85
+Egypt,EGY,1995,4054.99
+Egypt,EGY,1996,4780.98
+Egypt,EGY,1997,4908.57
+Egypt,EGY,1998,4865.18
+Egypt,EGY,1999,5038.54
+Egypt,EGY,2000,5180.09
+Egypt,EGY,2001,5330.46
+Egypt,EGY,2002,5382.04
+Egypt,EGY,2003,5502.92
+Egypt,EGY,2004,5650.54
+Egypt,EGY,2005,5740.94
+Egypt,EGY,2006,6237.6
+Egypt,EGY,2007,7018.94
+Egypt,EGY,2008,7834.13
+Egypt,EGY,2009,8712
+Egypt,EGY,2010,9650.37
+Egypt,EGY,2011,10513.9
+Egypt,EGY,2012,11939.2
+Egypt,EGY,2013,11662.9
+Egypt,EGY,2014,11327.5
+Egypt,EGY,2015,11572.3
+Egypt,EGY,2016,10955.1
+Egypt,EGY,2017,10425.1
+Egypt,EGY,2018,10738.5
+Egypt,EGY,2019,10984.8
+Spain,ESP,1960,6254.77
+Spain,ESP,1961,6902.26
+Spain,ESP,1962,7513.47
+Spain,ESP,1963,8166
+Spain,ESP,1964,8512.87
+Spain,ESP,1965,8905.79
+Spain,ESP,1966,9541.64
+Spain,ESP,1967,9971.49
+Spain,ESP,1968,10546.7
+Spain,ESP,1969,11438.4
+Spain,ESP,1970,11820
+Spain,ESP,1971,12301
+Spain,ESP,1972,13212.7
+Spain,ESP,1973,14047
+Spain,ESP,1974,14228
+Spain,ESP,1975,14264.7
+Spain,ESP,1976,14794.8
+Spain,ESP,1977,15264.7
+Spain,ESP,1978,15745.4
+Spain,ESP,1979,15894.1
+Spain,ESP,1980,15991.7
+Spain,ESP,1981,14894.6
+Spain,ESP,1982,14388.7
+Spain,ESP,1983,13936
+Spain,ESP,1984,13708.7
+Spain,ESP,1985,13568.9
+Spain,ESP,1986,14480
+Spain,ESP,1987,15541
+Spain,ESP,1988,16679.1
+Spain,ESP,1989,17833.9
+Spain,ESP,1990,18961.5
+Spain,ESP,1991,19872.9
+Spain,ESP,1992,20415.9
+Spain,ESP,1993,20338.5
+Spain,ESP,1994,21159.4
+Spain,ESP,1995,22282.9
+Spain,ESP,1996,22402.7
+Spain,ESP,1997,24642.1
+Spain,ESP,1998,26562.2
+Spain,ESP,1999,27479.9
+Spain,ESP,2000,28613.2
+Spain,ESP,2001,29245.3
+Spain,ESP,2002,29952.4
+Spain,ESP,2003,30183.6
+Spain,ESP,2004,31196.5
+Spain,ESP,2005,33552.9
+Spain,ESP,2006,35555.2
+Spain,ESP,2007,37614.9
+Spain,ESP,2008,37676
+Spain,ESP,2009,36030.3
+Spain,ESP,2010,35352.7
+Spain,ESP,2011,34986.6
+Spain,ESP,2012,34546.5
+Spain,ESP,2013,34208.1
+Spain,ESP,2014,34384.9
+Spain,ESP,2015,36504.3
+Spain,ESP,2016,38131
+Spain,ESP,2017,39699
+Spain,ESP,2018,40643.6
+Spain,ESP,2019,41330.9
+Ethiopia,ETH,1960,514.496
+Ethiopia,ETH,1961,525.02
+Ethiopia,ETH,1962,532.297
+Ethiopia,ETH,1963,537.556
+Ethiopia,ETH,1964,565.489
+Ethiopia,ETH,1965,592.579
+Ethiopia,ETH,1966,598.376
+Ethiopia,ETH,1967,592.303
+Ethiopia,ETH,1968,606.323
+Ethiopia,ETH,1969,641.834
+Ethiopia,ETH,1970,624.021
+Ethiopia,ETH,1971,633.337
+Ethiopia,ETH,1972,646.687
+Ethiopia,ETH,1973,645.282
+Ethiopia,ETH,1974,639.165
+Ethiopia,ETH,1975,645.433
+Ethiopia,ETH,1976,657.422
+Ethiopia,ETH,1977,658.02
+Ethiopia,ETH,1978,659.485
+Ethiopia,ETH,1979,668.698
+Ethiopia,ETH,1980,692.211
+Ethiopia,ETH,1981,750.606
+Ethiopia,ETH,1982,797.165
+Ethiopia,ETH,1983,894.486
+Ethiopia,ETH,1984,878.539
+Ethiopia,ETH,1985,912.029
+Ethiopia,ETH,1986,864.324
+Ethiopia,ETH,1987,824.571
+Ethiopia,ETH,1988,786.259
+Ethiopia,ETH,1989,712.039
+Ethiopia,ETH,1990,776.556
+Ethiopia,ETH,1991,697.843
+Ethiopia,ETH,1992,603.34
+Ethiopia,ETH,1993,625.701
+Ethiopia,ETH,1994,564.158
+Ethiopia,ETH,1995,604.725
+Ethiopia,ETH,1996,600.826
+Ethiopia,ETH,1997,645.732
+Ethiopia,ETH,1998,569.303
+Ethiopia,ETH,1999,565.738
+Ethiopia,ETH,2000,554.139
+Ethiopia,ETH,2001,598.37
+Ethiopia,ETH,2002,528.511
+Ethiopia,ETH,2003,514.493
+Ethiopia,ETH,2004,600.217
+Ethiopia,ETH,2005,678.484
+Ethiopia,ETH,2006,685.514
+Ethiopia,ETH,2007,809.068
+Ethiopia,ETH,2008,847.597
+Ethiopia,ETH,2009,914.703
+Ethiopia,ETH,2010,1010.31
+Ethiopia,ETH,2011,1120.58
+Ethiopia,ETH,2012,1205.7
+Ethiopia,ETH,2013,1254.45
+Ethiopia,ETH,2014,1439.43
+Ethiopia,ETH,2015,1592.46
+Ethiopia,ETH,2016,1813.04
+Ethiopia,ETH,2017,1895.58
+Ethiopia,ETH,2018,2095.86
+Ethiopia,ETH,2019,2550.14
+Finland,FIN,1960,9997.68
+Finland,FIN,1961,10943.5
+Finland,FIN,1962,11058.7
+Finland,FIN,1963,11226.9
+Finland,FIN,1964,11737.9
+Finland,FIN,1965,12504
+Finland,FIN,1966,12796.5
+Finland,FIN,1967,13005.4
+Finland,FIN,1968,13490.2
+Finland,FIN,1969,14942.8
+Finland,FIN,1970,16257.9
+Finland,FIN,1971,16456
+Finland,FIN,1972,17423.6
+Finland,FIN,1973,18640.4
+Finland,FIN,1974,19105
+Finland,FIN,1975,18912.5
+Finland,FIN,1976,18851.5
+Finland,FIN,1977,18588.8
+Finland,FIN,1978,18907
+Finland,FIN,1979,20497.2
+Finland,FIN,1980,21270.3
+Finland,FIN,1981,21157.5
+Finland,FIN,1982,21382.1
+Finland,FIN,1983,21545.6
+Finland,FIN,1984,22026.6
+Finland,FIN,1985,22217.5
+Finland,FIN,1986,23087.3
+Finland,FIN,1987,24062.1
+Finland,FIN,1988,25942
+Finland,FIN,1989,27497.2
+Finland,FIN,1990,27282.4
+Finland,FIN,1991,24695.3
+Finland,FIN,1992,23593.3
+Finland,FIN,1993,23205.6
+Finland,FIN,1994,24616.7
+Finland,FIN,1995,26818.3
+Finland,FIN,1996,28588.3
+Finland,FIN,1997,29887.6
+Finland,FIN,1998,32754
+Finland,FIN,1999,34221.3
+Finland,FIN,2000,35838.6
+Finland,FIN,2001,35927.3
+Finland,FIN,2002,35517.7
+Finland,FIN,2003,35519.4
+Finland,FIN,2004,37249.5
+Finland,FIN,2005,39365.8
+Finland,FIN,2006,40017.2
+Finland,FIN,2007,43552.6
+Finland,FIN,2008,45362.5
+Finland,FIN,2009,42701.5
+Finland,FIN,2010,43691.5
+Finland,FIN,2011,45115.4
+Finland,FIN,2012,44381.1
+Finland,FIN,2013,43334.8
+Finland,FIN,2014,42495.9
+Finland,FIN,2015,43270.1
+Finland,FIN,2016,44582.6
+Finland,FIN,2017,45980.2
+Finland,FIN,2018,46731.1
+Finland,FIN,2019,47123.7
+France,FRA,1960,11319.6
+France,FRA,1961,11740.9
+France,FRA,1962,12264.8
+France,FRA,1963,12859
+France,FRA,1964,13592
+France,FRA,1965,14108.2
+France,FRA,1966,14731
+France,FRA,1967,15355.9
+France,FRA,1968,15905.9
+France,FRA,1969,16916.1
+France,FRA,1970,17754.1
+France,FRA,1971,18674.4
+France,FRA,1972,19578.6
+France,FRA,1973,20881.4
+France,FRA,1974,21203.7
+France,FRA,1975,21160.3
+France,FRA,1976,22090
+France,FRA,1977,22817.8
+France,FRA,1978,23960.3
+France,FRA,1979,24835.7
+France,FRA,1980,24943.6
+France,FRA,1981,24072.3
+France,FRA,1982,23945.8
+France,FRA,1983,23584.3
+France,FRA,1984,23148
+France,FRA,1985,22878.9
+France,FRA,1986,23797.5
+France,FRA,1987,24301.9
+France,FRA,1988,25503.2
+France,FRA,1989,26460.4
+France,FRA,1990,27152
+France,FRA,1991,27202.3
+France,FRA,1992,27505.8
+France,FRA,1993,27144.3
+France,FRA,1994,27712.5
+France,FRA,1995,28167.2
+France,FRA,1996,29489.4
+France,FRA,1997,30211.5
+France,FRA,1998,32214.5
+France,FRA,1999,33505.8
+France,FRA,2000,35036.8
+France,FRA,2001,35833.3
+France,FRA,2002,35816.5
+France,FRA,2003,34442.8
+France,FRA,2004,35036.9
+France,FRA,2005,36981.8
+France,FRA,2006,37972.5
+France,FRA,2007,39684.3
+France,FRA,2008,39942.7
+France,FRA,2009,38967.2
+France,FRA,2010,40207.4
+France,FRA,2011,41004.3
+France,FRA,2012,41331.7
+France,FRA,2013,40964.9
+France,FRA,2014,40691
+France,FRA,2015,41591.6
+France,FRA,2016,42149.6
+France,FRA,2017,43556.9
+France,FRA,2018,44096
+France,FRA,2019,44784.1
+United Kingdom,GBR,1960,12854.4
+United Kingdom,GBR,1961,13097.5
+United Kingdom,GBR,1962,13180.7
+United Kingdom,GBR,1963,13584.9
+United Kingdom,GBR,1964,14301.7
+United Kingdom,GBR,1965,14611.5
+United Kingdom,GBR,1966,14879.5
+United Kingdom,GBR,1967,15160
+United Kingdom,GBR,1968,15634.3
+United Kingdom,GBR,1969,15890.6
+United Kingdom,GBR,1970,16294.7
+United Kingdom,GBR,1971,16546.1
+United Kingdom,GBR,1972,17074.3
+United Kingdom,GBR,1973,17881.9
+United Kingdom,GBR,1974,16734.5
+United Kingdom,GBR,1975,16687.1
+United Kingdom,GBR,1976,17434.1
+United Kingdom,GBR,1977,18301.6
+United Kingdom,GBR,1978,19720.9
+United Kingdom,GBR,1979,20923
+United Kingdom,GBR,1980,21381.6
+United Kingdom,GBR,1981,20949.2
+United Kingdom,GBR,1982,20977.3
+United Kingdom,GBR,1983,21473.3
+United Kingdom,GBR,1984,21666
+United Kingdom,GBR,1985,22248.9
+United Kingdom,GBR,1986,22530.1
+United Kingdom,GBR,1987,23434.8
+United Kingdom,GBR,1988,24536.2
+United Kingdom,GBR,1989,25021.9
+United Kingdom,GBR,1990,25177.1
+United Kingdom,GBR,1991,24470.8
+United Kingdom,GBR,1992,24391.8
+United Kingdom,GBR,1993,24953
+United Kingdom,GBR,1994,25654.5
+United Kingdom,GBR,1995,28066.4
+United Kingdom,GBR,1996,33996.5
+United Kingdom,GBR,1997,31438.1
+United Kingdom,GBR,1998,32764.1
+United Kingdom,GBR,1999,33958.8
+United Kingdom,GBR,2000,35626.6
+United Kingdom,GBR,2001,36280.3
+United Kingdom,GBR,2002,36573.8
+United Kingdom,GBR,2003,37447.7
+United Kingdom,GBR,2004,38712
+United Kingdom,GBR,2005,43691.2
+United Kingdom,GBR,2006,40541
+United Kingdom,GBR,2007,41101.4
+United Kingdom,GBR,2008,41027.4
+United Kingdom,GBR,2009,38563.5
+United Kingdom,GBR,2010,40101
+United Kingdom,GBR,2011,39991.8
+United Kingdom,GBR,2012,40924.6
+United Kingdom,GBR,2013,41605.2
+United Kingdom,GBR,2014,42231
+United Kingdom,GBR,2015,44197.9
+United Kingdom,GBR,2016,44844.2
+United Kingdom,GBR,2017,45492.2
+United Kingdom,GBR,2018,45845.9
+United Kingdom,GBR,2019,46149.7
+Ghana,GHA,1960,4399.71
+Ghana,GHA,1961,4104.29
+Ghana,GHA,1962,4061.94
+Ghana,GHA,1963,4303.32
+Ghana,GHA,1964,4542.5
+Ghana,GHA,1965,4260.82
+Ghana,GHA,1966,4144.69
+Ghana,GHA,1967,3783.25
+Ghana,GHA,1968,3767.37
+Ghana,GHA,1969,3956.89
+Ghana,GHA,1970,4495.14
+Ghana,GHA,1971,4472.11
+Ghana,GHA,1972,3753.37
+Ghana,GHA,1973,4142.02
+Ghana,GHA,1974,4471.48
+Ghana,GHA,1975,3919.41
+Ghana,GHA,1976,3452.53
+Ghana,GHA,1977,3942.81
+Ghana,GHA,1978,3871.07
+Ghana,GHA,1979,3570.85
+Ghana,GHA,1980,3519.9
+Ghana,GHA,1981,3223.13
+Ghana,GHA,1982,2657.37
+Ghana,GHA,1983,2564.47
+Ghana,GHA,1984,2708.71
+Ghana,GHA,1985,2837.44
+Ghana,GHA,1986,2826.61
+Ghana,GHA,1987,2812.36
+Ghana,GHA,1988,3000.65
+Ghana,GHA,1989,2901.29
+Ghana,GHA,1990,2930.55
+Ghana,GHA,1991,3111.25
+Ghana,GHA,1992,2870.43
+Ghana,GHA,1993,2677.51
+Ghana,GHA,1994,2765.35
+Ghana,GHA,1995,2789.73
+Ghana,GHA,1996,2797.76
+Ghana,GHA,1997,2865.17
+Ghana,GHA,1998,2829.51
+Ghana,GHA,1999,2909.72
+Ghana,GHA,2000,3228.48
+Ghana,GHA,2001,2942.23
+Ghana,GHA,2002,2949.06
+Ghana,GHA,2003,3129.63
+Ghana,GHA,2004,3231.56
+Ghana,GHA,2005,3216.79
+Ghana,GHA,2006,3307.8
+Ghana,GHA,2007,3816.05
+Ghana,GHA,2008,4095.8
+Ghana,GHA,2009,3957.52
+Ghana,GHA,2010,4269.72
+Ghana,GHA,2011,4948.51
+Ghana,GHA,2012,5343
+Ghana,GHA,2013,5594.95
+Ghana,GHA,2014,5656.96
+Ghana,GHA,2015,5319.91
+Ghana,GHA,2016,5053.56
+Ghana,GHA,2017,5149.99
+Ghana,GHA,2018,5263.44
+Ghana,GHA,2019,5549.85
+Guinea,GIN,1960,3165.47
+Guinea,GIN,1961,3233.81
+Guinea,GIN,1962,3264.08
+Guinea,GIN,1963,3540.84
+Guinea,GIN,1964,3182.64
+Guinea,GIN,1965,3249.11
+Guinea,GIN,1966,3182.47
+Guinea,GIN,1967,3129.12
+Guinea,GIN,1968,3095.07
+Guinea,GIN,1969,2984.11
+Guinea,GIN,1970,2819.43
+Guinea,GIN,1971,2924.43
+Guinea,GIN,1972,2946.43
+Guinea,GIN,1973,2948.15
+Guinea,GIN,1974,3053.75
+Guinea,GIN,1975,3105.75
+Guinea,GIN,1976,3295.68
+Guinea,GIN,1977,3131.38
+Guinea,GIN,1978,3287.88
+Guinea,GIN,1979,3190.92
+Guinea,GIN,1980,3282.17
+Guinea,GIN,1981,3147.19
+Guinea,GIN,1982,3137.8
+Guinea,GIN,1983,3099.51
+Guinea,GIN,1984,3076.7
+Guinea,GIN,1985,3147.86
+Guinea,GIN,1986,3121.51
+Guinea,GIN,1987,3121.01
+Guinea,GIN,1988,3203.78
+Guinea,GIN,1989,3230.45
+Guinea,GIN,1990,3179.77
+Guinea,GIN,1991,3214.59
+Guinea,GIN,1992,3104.64
+Guinea,GIN,1993,3166.86
+Guinea,GIN,1994,3260.35
+Guinea,GIN,1995,3347.41
+Guinea,GIN,1996,3582.8
+Guinea,GIN,1997,3207.98
+Guinea,GIN,1998,3121.53
+Guinea,GIN,1999,2860.48
+Guinea,GIN,2000,2620.32
+Guinea,GIN,2001,2395.1
+Guinea,GIN,2002,2227.25
+Guinea,GIN,2003,1964.59
+Guinea,GIN,2004,1865.99
+Guinea,GIN,2005,1784.97
+Guinea,GIN,2006,1780.85
+Guinea,GIN,2007,1783
+Guinea,GIN,2008,1800.57
+Guinea,GIN,2009,1690.99
+Guinea,GIN,2010,1887.09
+Guinea,GIN,2011,1890.1
+Guinea,GIN,2012,1960.89
+Guinea,GIN,2013,1944.34
+Guinea,GIN,2014,1902.66
+Guinea,GIN,2015,1921.43
+Guinea,GIN,2016,1944.35
+Guinea,GIN,2017,2389.07
+Guinea,GIN,2018,2203.94
+Guinea,GIN,2019,2298.37
+Greece,GRC,1960,5307.27
+Greece,GRC,1961,5998.14
+Greece,GRC,1962,5879.88
+Greece,GRC,1963,6625.23
+Greece,GRC,1964,7085.7
+Greece,GRC,1965,7818.52
+Greece,GRC,1966,8403.28
+Greece,GRC,1967,8775.2
+Greece,GRC,1968,9310.54
+Greece,GRC,1969,10359.8
+Greece,GRC,1970,11268.1
+Greece,GRC,1971,12058.9
+Greece,GRC,1972,13162.2
+Greece,GRC,1973,14063.9
+Greece,GRC,1974,12907.5
+Greece,GRC,1975,13376.6
+Greece,GRC,1976,14092.9
+Greece,GRC,1977,14319
+Greece,GRC,1978,15148.1
+Greece,GRC,1979,15294.3
+Greece,GRC,1980,15195.9
+Greece,GRC,1981,15199.2
+Greece,GRC,1982,14644
+Greece,GRC,1983,14482.4
+Greece,GRC,1984,14637.3
+Greece,GRC,1985,15054
+Greece,GRC,1986,15690.8
+Greece,GRC,1987,15585.8
+Greece,GRC,1988,16731.2
+Greece,GRC,1989,17442
+Greece,GRC,1990,17751.7
+Greece,GRC,1991,18778.5
+Greece,GRC,1992,19116.8
+Greece,GRC,1993,19158.3
+Greece,GRC,1994,20010.2
+Greece,GRC,1995,20809.3
+Greece,GRC,1996,20620.7
+Greece,GRC,1997,23116.4
+Greece,GRC,1998,24528
+Greece,GRC,1999,24871.9
+Greece,GRC,2000,25355.4
+Greece,GRC,2001,26345.3
+Greece,GRC,2002,27532.3
+Greece,GRC,2003,28455.1
+Greece,GRC,2004,30288.4
+Greece,GRC,2005,31011.5
+Greece,GRC,2006,32987.7
+Greece,GRC,2007,34146.6
+Greece,GRC,2008,35353.1
+Greece,GRC,2009,34710
+Greece,GRC,2010,31906.1
+Greece,GRC,2011,29031.9
+Greece,GRC,2012,27751.7
+Greece,GRC,2013,27443.3
+Greece,GRC,2014,27454.4
+Greece,GRC,2015,27626.9
+Greece,GRC,2016,27330.9
+Greece,GRC,2017,27960.3
+Greece,GRC,2018,28282.5
+Greece,GRC,2019,28832.6
+Guatemala,GTM,1960,2479.42
+Guatemala,GTM,1961,2487.77
+Guatemala,GTM,1962,2504.05
+Guatemala,GTM,1963,2608.56
+Guatemala,GTM,1964,2650.87
+Guatemala,GTM,1965,2680.07
+Guatemala,GTM,1966,2762.46
+Guatemala,GTM,1967,2785.49
+Guatemala,GTM,1968,2943.62
+Guatemala,GTM,1969,3044.84
+Guatemala,GTM,1970,3213.78
+Guatemala,GTM,1971,3221.87
+Guatemala,GTM,1972,3336.42
+Guatemala,GTM,1973,3461.94
+Guatemala,GTM,1974,3445.73
+Guatemala,GTM,1975,3450.5
+Guatemala,GTM,1976,3558.01
+Guatemala,GTM,1977,3921.78
+Guatemala,GTM,1978,3888.64
+Guatemala,GTM,1979,3930.34
+Guatemala,GTM,1980,3982.62
+Guatemala,GTM,1981,3904.37
+Guatemala,GTM,1982,3764.55
+Guatemala,GTM,1983,3702.24
+Guatemala,GTM,1984,3680.98
+Guatemala,GTM,1985,3564.85
+Guatemala,GTM,1986,3669.81
+Guatemala,GTM,1987,3544.03
+Guatemala,GTM,1988,3643.13
+Guatemala,GTM,1989,3719.62
+Guatemala,GTM,1990,3802.97
+Guatemala,GTM,1991,3967.35
+Guatemala,GTM,1992,3963
+Guatemala,GTM,1993,4112.78
+Guatemala,GTM,1994,4293.96
+Guatemala,GTM,1995,4478.18
+Guatemala,GTM,1996,4550.23
+Guatemala,GTM,1997,4717.98
+Guatemala,GTM,1998,4909.89
+Guatemala,GTM,1999,4996.52
+Guatemala,GTM,2000,5114.03
+Guatemala,GTM,2001,5214.15
+Guatemala,GTM,2002,5350.24
+Guatemala,GTM,2003,5404.49
+Guatemala,GTM,2004,5489.81
+Guatemala,GTM,2005,5588.76
+Guatemala,GTM,2006,5837.2
+Guatemala,GTM,2007,6176.84
+Guatemala,GTM,2008,6341.4
+Guatemala,GTM,2009,6548.16
+Guatemala,GTM,2010,6720
+Guatemala,GTM,2011,7048.23
+Guatemala,GTM,2012,7411.16
+Guatemala,GTM,2013,7353.65
+Guatemala,GTM,2014,7355.22
+Guatemala,GTM,2015,7736.43
+Guatemala,GTM,2016,7678.99
+Guatemala,GTM,2017,7623.99
+Guatemala,GTM,2018,7672.45
+Guatemala,GTM,2019,7921.36
+Hong Kong,HKG,1960,4152.81
+Hong Kong,HKG,1961,4272.99
+Hong Kong,HKG,1962,4698.63
+Hong Kong,HKG,1963,5329.54
+Hong Kong,HKG,1964,5677.14
+Hong Kong,HKG,1965,6464.56
+Hong Kong,HKG,1966,6695.2
+Hong Kong,HKG,1967,6897.22
+Hong Kong,HKG,1968,7201.68
+Hong Kong,HKG,1969,7921.81
+Hong Kong,HKG,1970,8444.51
+Hong Kong,HKG,1971,9141.9
+Hong Kong,HKG,1972,10103.7
+Hong Kong,HKG,1973,11048.3
+Hong Kong,HKG,1974,10622
+Hong Kong,HKG,1975,10868.4
+Hong Kong,HKG,1976,12413.6
+Hong Kong,HKG,1977,13397.3
+Hong Kong,HKG,1978,14140.9
+Hong Kong,HKG,1979,15266.4
+Hong Kong,HKG,1980,16556.3
+Hong Kong,HKG,1981,17075.2
+Hong Kong,HKG,1982,17437.3
+Hong Kong,HKG,1983,17896.2
+Hong Kong,HKG,1984,19551
+Hong Kong,HKG,1985,19983.3
+Hong Kong,HKG,1986,21090.9
+Hong Kong,HKG,1987,23412.3
+Hong Kong,HKG,1988,24793.4
+Hong Kong,HKG,1989,25681.1
+Hong Kong,HKG,1990,26402.2
+Hong Kong,HKG,1991,28044.2
+Hong Kong,HKG,1992,30050.6
+Hong Kong,HKG,1993,32178.4
+Hong Kong,HKG,1994,33804.1
+Hong Kong,HKG,1995,34099.9
+Hong Kong,HKG,1996,36407.2
+Hong Kong,HKG,1997,38490.3
+Hong Kong,HKG,1998,36483.4
+Hong Kong,HKG,1999,36293.5
+Hong Kong,HKG,2000,38876.2
+Hong Kong,HKG,2001,39368.2
+Hong Kong,HKG,2002,40965.8
+Hong Kong,HKG,2003,41919.6
+Hong Kong,HKG,2004,44409.7
+Hong Kong,HKG,2005,47737.3
+Hong Kong,HKG,2006,49482.7
+Hong Kong,HKG,2007,52500.2
+Hong Kong,HKG,2008,52450.3
+Hong Kong,HKG,2009,50942
+Hong Kong,HKG,2010,53032.9
+Hong Kong,HKG,2011,54878.3
+Hong Kong,HKG,2012,56314.6
+Hong Kong,HKG,2013,56700.5
+Hong Kong,HKG,2014,56861
+Hong Kong,HKG,2015,57236.4
+Hong Kong,HKG,2016,57271
+Hong Kong,HKG,2017,59514.3
+Hong Kong,HKG,2018,60834.5
+Hong Kong,HKG,2019,59188
+Honduras,HND,1960,2219.44
+Honduras,HND,1961,2266.37
+Honduras,HND,1962,2318.51
+Honduras,HND,1963,2308.31
+Honduras,HND,1964,2391.93
+Honduras,HND,1965,2486.07
+Honduras,HND,1966,2458.89
+Honduras,HND,1967,2481.27
+Honduras,HND,1968,2570.41
+Honduras,HND,1969,2468.48
+Honduras,HND,1970,2435.1
+Honduras,HND,1971,2387.11
+Honduras,HND,1972,2475.86
+Honduras,HND,1973,2600.76
+Honduras,HND,1974,2396.3
+Honduras,HND,1975,2367.37
+Honduras,HND,1976,2744.83
+Honduras,HND,1977,3084.16
+Honduras,HND,1978,3184.93
+Honduras,HND,1979,3115.49
+Honduras,HND,1980,3074.34
+Honduras,HND,1981,2954.52
+Honduras,HND,1982,2881.56
+Honduras,HND,1983,2735.54
+Honduras,HND,1984,2815.33
+Honduras,HND,1985,2832.64
+Honduras,HND,1986,2928.19
+Honduras,HND,1987,2971.49
+Honduras,HND,1988,3094.94
+Honduras,HND,1989,3105.72
+Honduras,HND,1990,3028.08
+Honduras,HND,1991,3109.8
+Honduras,HND,1992,3158.8
+Honduras,HND,1993,3185.67
+Honduras,HND,1994,3149.27
+Honduras,HND,1995,3295.39
+Honduras,HND,1996,3298.77
+Honduras,HND,1997,3343.44
+Honduras,HND,1998,3364.2
+Honduras,HND,1999,3150.7
+Honduras,HND,2000,3279.92
+Honduras,HND,2001,3294.08
+Honduras,HND,2002,3331.07
+Honduras,HND,2003,3377.28
+Honduras,HND,2004,3469.71
+Honduras,HND,2005,3583.42
+Honduras,HND,2006,3740.26
+Honduras,HND,2007,3873.53
+Honduras,HND,2008,3852.6
+Honduras,HND,2009,3854.17
+Honduras,HND,2010,3978.5
+Honduras,HND,2011,4142.56
+Honduras,HND,2012,4339.82
+Honduras,HND,2013,4258.92
+Honduras,HND,2014,4515.52
+Honduras,HND,2015,4885.52
+Honduras,HND,2016,5148.44
+Honduras,HND,2017,5316.1
+Honduras,HND,2018,5276.52
+Honduras,HND,2019,5289.18
+Haiti,HTI,1960,1340.63
+Haiti,HTI,1961,1215.06
+Haiti,HTI,1962,1304.24
+Haiti,HTI,1963,1276.5
+Haiti,HTI,1964,1265.13
+Haiti,HTI,1965,1236.47
+Haiti,HTI,1966,1223.09
+Haiti,HTI,1967,1187.17
+Haiti,HTI,1968,1195.7
+Haiti,HTI,1969,1210.61
+Haiti,HTI,1970,1250.26
+Haiti,HTI,1971,1249.87
+Haiti,HTI,1972,1240.11
+Haiti,HTI,1973,1298.62
+Haiti,HTI,1974,1375.87
+Haiti,HTI,1975,1371.58
+Haiti,HTI,1976,1589.32
+Haiti,HTI,1977,1581.86
+Haiti,HTI,1978,1593.7
+Haiti,HTI,1979,1644.24
+Haiti,HTI,1980,1717.16
+Haiti,HTI,1981,1570.5
+Haiti,HTI,1982,1493.22
+Haiti,HTI,1983,1505.41
+Haiti,HTI,1984,1532.16
+Haiti,HTI,1985,1538.85
+Haiti,HTI,1986,1541.83
+Haiti,HTI,1987,1503.3
+Haiti,HTI,1988,1482
+Haiti,HTI,1989,1369.43
+Haiti,HTI,1990,1344.54
+Haiti,HTI,1991,1327.05
+Haiti,HTI,1992,1255.78
+Haiti,HTI,1993,1155.52
+Haiti,HTI,1994,1044.75
+Haiti,HTI,1995,1327.21
+Haiti,HTI,1996,1512.91
+Haiti,HTI,1997,1572.75
+Haiti,HTI,1998,1568.23
+Haiti,HTI,1999,1717.31
+Haiti,HTI,2000,1944.95
+Haiti,HTI,2001,1829.89
+Haiti,HTI,2002,1779.74
+Haiti,HTI,2003,1690.87
+Haiti,HTI,2004,1636.48
+Haiti,HTI,2005,1616.13
+Haiti,HTI,2006,1593.13
+Haiti,HTI,2007,1775.36
+Haiti,HTI,2008,1644.47
+Haiti,HTI,2009,1718.39
+Haiti,HTI,2010,1578.95
+Haiti,HTI,2011,1629.06
+Haiti,HTI,2012,1647.56
+Haiti,HTI,2013,1668.86
+Haiti,HTI,2014,1697.22
+Haiti,HTI,2015,1811.48
+Haiti,HTI,2016,1720.66
+Haiti,HTI,2017,1589.57
+Haiti,HTI,2018,1550.91
+Haiti,HTI,2019,1531.96
+Indonesia,IDN,1960,1023.16
+Indonesia,IDN,1961,1019.44
+Indonesia,IDN,1962,1093.2
+Indonesia,IDN,1963,1038.83
+Indonesia,IDN,1964,1024.73
+Indonesia,IDN,1965,994.699
+Indonesia,IDN,1966,925.704
+Indonesia,IDN,1967,957.924
+Indonesia,IDN,1968,1021.48
+Indonesia,IDN,1969,983.684
+Indonesia,IDN,1970,1068.55
+Indonesia,IDN,1971,1113.33
+Indonesia,IDN,1972,1196.08
+Indonesia,IDN,1973,1341.61
+Indonesia,IDN,1974,1555.85
+Indonesia,IDN,1975,1550.5
+Indonesia,IDN,1976,1625.71
+Indonesia,IDN,1977,1768.52
+Indonesia,IDN,1978,1855.97
+Indonesia,IDN,1979,2141.47
+Indonesia,IDN,1980,2423.2
+Indonesia,IDN,1981,2569.95
+Indonesia,IDN,1982,2557.83
+Indonesia,IDN,1983,2678.93
+Indonesia,IDN,1984,2797.36
+Indonesia,IDN,1985,2821.19
+Indonesia,IDN,1986,2773.14
+Indonesia,IDN,1987,2844.38
+Indonesia,IDN,1988,2909.38
+Indonesia,IDN,1989,3134.92
+Indonesia,IDN,1990,3446.03
+Indonesia,IDN,1991,3671.21
+Indonesia,IDN,1992,3899.37
+Indonesia,IDN,1993,4097.48
+Indonesia,IDN,1994,4318.46
+Indonesia,IDN,1995,4611.08
+Indonesia,IDN,1996,4948.56
+Indonesia,IDN,1997,5038.3
+Indonesia,IDN,1998,4589.43
+Indonesia,IDN,1999,4340.26
+Indonesia,IDN,2000,4119.66
+Indonesia,IDN,2001,4146.22
+Indonesia,IDN,2002,4060.94
+Indonesia,IDN,2003,4011.02
+Indonesia,IDN,2004,4295.52
+Indonesia,IDN,2005,4598.56
+Indonesia,IDN,2006,5042.84
+Indonesia,IDN,2007,5543.4
+Indonesia,IDN,2008,6347.86
+Indonesia,IDN,2009,7021.2
+Indonesia,IDN,2010,8171.1
+Indonesia,IDN,2011,9733.86
+Indonesia,IDN,2012,10141.9
+Indonesia,IDN,2013,10282.7
+Indonesia,IDN,2014,10284.2
+Indonesia,IDN,2015,10290.8
+Indonesia,IDN,2016,10358.7
+Indonesia,IDN,2017,10648.9
+Indonesia,IDN,2018,11137.6
+Indonesia,IDN,2019,11465.4
+India,IND,1960,1147.14
+India,IND,1961,1166.04
+India,IND,1962,1188.59
+India,IND,1963,1244.85
+India,IND,1964,1307.37
+India,IND,1965,1256.18
+India,IND,1966,1222.84
+India,IND,1967,1288.88
+India,IND,1968,1321.33
+India,IND,1969,1434.99
+India,IND,1970,1428.04
+India,IND,1971,1454.58
+India,IND,1972,1476.89
+India,IND,1973,1521.58
+India,IND,1974,1461.71
+India,IND,1975,1570.16
+India,IND,1976,1525.17
+India,IND,1977,1486.46
+India,IND,1978,1416.26
+India,IND,1979,1284.07
+India,IND,1980,1270.65
+India,IND,1981,1237.85
+India,IND,1982,1193.41
+India,IND,1983,1204
+India,IND,1984,1174.39
+India,IND,1985,1165.13
+India,IND,1986,1189.89
+India,IND,1987,1226.33
+India,IND,1988,1296.11
+India,IND,1989,1358.06
+India,IND,1990,1407.78
+India,IND,1991,1433.37
+India,IND,1992,1474.04
+India,IND,1993,1532.93
+India,IND,1994,1589.78
+India,IND,1995,1681.95
+India,IND,1996,1784.8
+India,IND,1997,1832.76
+India,IND,1998,1949.76
+India,IND,1999,2042.27
+India,IND,2000,2111.67
+India,IND,2001,2197.62
+India,IND,2002,2278.32
+India,IND,2003,2430.23
+India,IND,2004,2603.35
+India,IND,2005,2871.35
+India,IND,2006,3149.29
+India,IND,2007,3489.46
+India,IND,2008,3540.12
+India,IND,2009,3863.11
+India,IND,2010,4372.89
+India,IND,2011,4660.03
+India,IND,2012,4914.6
+India,IND,2013,5035.51
+India,IND,2014,5164.25
+India,IND,2015,5463.6
+India,IND,2016,5770.23
+India,IND,2017,6027.55
+India,IND,2018,6364.33
+India,IND,2019,6542.37
+Ireland,IRL,1960,7071.41
+Ireland,IRL,1961,7456.29
+Ireland,IRL,1962,7647.12
+Ireland,IRL,1963,7945.26
+Ireland,IRL,1964,8285.76
+Ireland,IRL,1965,8370.29
+Ireland,IRL,1966,8562.73
+Ireland,IRL,1967,9093.18
+Ireland,IRL,1968,9684.98
+Ireland,IRL,1969,10191.9
+Ireland,IRL,1970,10265.2
+Ireland,IRL,1971,10595.5
+Ireland,IRL,1972,11444.7
+Ireland,IRL,1973,12121.9
+Ireland,IRL,1974,11316.9
+Ireland,IRL,1975,11563.4
+Ireland,IRL,1976,12016.3
+Ireland,IRL,1977,12898.6
+Ireland,IRL,1978,14039.5
+Ireland,IRL,1979,14362.3
+Ireland,IRL,1980,14392.2
+Ireland,IRL,1981,14384.5
+Ireland,IRL,1982,14633.1
+Ireland,IRL,1983,14537.8
+Ireland,IRL,1984,14767.3
+Ireland,IRL,1985,14948.2
+Ireland,IRL,1986,15344.4
+Ireland,IRL,1987,15986.3
+Ireland,IRL,1988,16896.5
+Ireland,IRL,1989,18337.6
+Ireland,IRL,1990,19652.6
+Ireland,IRL,1991,19916.7
+Ireland,IRL,1992,20504.9
+Ireland,IRL,1993,21530.3
+Ireland,IRL,1994,22879.4
+Ireland,IRL,1995,25652.9
+Ireland,IRL,1996,26568.8
+Ireland,IRL,1997,30794.7
+Ireland,IRL,1998,34468.6
+Ireland,IRL,1999,36898.3
+Ireland,IRL,2000,39685.2
+Ireland,IRL,2001,41200.2
+Ireland,IRL,2002,42848.1
+Ireland,IRL,2003,43231.7
+Ireland,IRL,2004,44641.8
+Ireland,IRL,2005,46713
+Ireland,IRL,2006,51220
+Ireland,IRL,2007,54751.9
+Ireland,IRL,2008,50464.6
+Ireland,IRL,2009,46435.2
+Ireland,IRL,2010,47602
+Ireland,IRL,2011,48726.8
+Ireland,IRL,2012,50866
+Ireland,IRL,2013,50597.8
+Ireland,IRL,2014,54307.2
+Ireland,IRL,2015,75513.1
+Ireland,IRL,2016,81115
+Ireland,IRL,2017,86148.9
+Ireland,IRL,2018,90413.4
+Ireland,IRL,2019,102938
+Israel,ISR,1960,9454.05
+Israel,ISR,1961,10370.8
+Israel,ISR,1962,10438.2
+Israel,ISR,1963,11144
+Israel,ISR,1964,11801.9
+Israel,ISR,1965,11650.5
+Israel,ISR,1966,12533
+Israel,ISR,1967,11975.9
+Israel,ISR,1968,12186.1
+Israel,ISR,1969,13675.4
+Israel,ISR,1970,14816
+Israel,ISR,1971,15997.8
+Israel,ISR,1972,17159
+Israel,ISR,1973,17930.8
+Israel,ISR,1974,18142.4
+Israel,ISR,1975,18037.6
+Israel,ISR,1976,17756
+Israel,ISR,1977,17411.9
+Israel,ISR,1978,17518.1
+Israel,ISR,1979,17881.1
+Israel,ISR,1980,17702.4
+Israel,ISR,1981,18395.9
+Israel,ISR,1982,18901.3
+Israel,ISR,1983,19680.1
+Israel,ISR,1984,19336.4
+Israel,ISR,1985,19479.6
+Israel,ISR,1986,20332.5
+Israel,ISR,1987,21572.6
+Israel,ISR,1988,22278.1
+Israel,ISR,1989,21560.5
+Israel,ISR,1990,22977.3
+Israel,ISR,1991,24775
+Israel,ISR,1992,25939
+Israel,ISR,1993,26266.7
+Israel,ISR,1994,27372.5
+Israel,ISR,1995,28911.7
+Israel,ISR,1996,30186.3
+Israel,ISR,1997,32052.1
+Israel,ISR,1998,33099.9
+Israel,ISR,1999,34202.2
+Israel,ISR,2000,36573
+Israel,ISR,2001,36351.6
+Israel,ISR,2002,35914.1
+Israel,ISR,2003,33819.2
+Israel,ISR,2004,33101.2
+Israel,ISR,2005,33148.6
+Israel,ISR,2006,32566.6
+Israel,ISR,2007,32719.8
+Israel,ISR,2008,31950.2
+Israel,ISR,2009,32444.5
+Israel,ISR,2010,33534.1
+Israel,ISR,2011,34991.8
+Israel,ISR,2012,36177.4
+Israel,ISR,2013,37631.8
+Israel,ISR,2014,37426.9
+Israel,ISR,2015,38388.4
+Israel,ISR,2016,40732.8
+Israel,ISR,2017,40935.5
+Israel,ISR,2018,41419.4
+Israel,ISR,2019,42680.7
+Italy,ITA,1960,7814.9
+Italy,ITA,1961,8448.48
+Italy,ITA,1962,8896.7
+Italy,ITA,1963,9302.94
+Italy,ITA,1964,9486.55
+Italy,ITA,1965,9680.86
+Italy,ITA,1966,10155.9
+Italy,ITA,1967,10834.8
+Italy,ITA,1968,11459.9
+Italy,ITA,1969,12123.5
+Italy,ITA,1970,13741.3
+Italy,ITA,1971,13978.2
+Italy,ITA,1972,14617.1
+Italy,ITA,1973,15499.3
+Italy,ITA,1974,16068.8
+Italy,ITA,1975,15865.7
+Italy,ITA,1976,17221.2
+Italy,ITA,1977,18110.4
+Italy,ITA,1978,19166.7
+Italy,ITA,1979,20771.9
+Italy,ITA,1980,21919.8
+Italy,ITA,1981,21393.9
+Italy,ITA,1982,21200.1
+Italy,ITA,1983,21028.4
+Italy,ITA,1984,21292.9
+Italy,ITA,1985,21497.6
+Italy,ITA,1986,22865.1
+Italy,ITA,1987,23954.6
+Italy,ITA,1988,25160.4
+Italy,ITA,1989,26306.9
+Italy,ITA,1990,27362.5
+Italy,ITA,1991,28295.3
+Italy,ITA,1992,28739
+Italy,ITA,1993,28432.7
+Italy,ITA,1994,29474.7
+Italy,ITA,1995,30881.9
+Italy,ITA,1996,30755.2
+Italy,ITA,1997,33037
+Italy,ITA,1998,34963
+Italy,ITA,1999,35928.1
+Italy,ITA,2000,36687.1
+Italy,ITA,2001,36601.4
+Italy,ITA,2002,35976.9
+Italy,ITA,2003,35803.3
+Italy,ITA,2004,35783
+Italy,ITA,2005,36211.9
+Italy,ITA,2006,37819.7
+Italy,ITA,2007,39389
+Italy,ITA,2008,40193.2
+Italy,ITA,2009,39068.3
+Italy,ITA,2010,39354.8
+Italy,ITA,2011,39871
+Italy,ITA,2012,38782.9
+Italy,ITA,2013,37731.3
+Italy,ITA,2014,37085
+Italy,ITA,2015,37889.4
+Italy,ITA,2016,39711.9
+Italy,ITA,2017,40754.1
+Italy,ITA,2018,41199.9
+Italy,ITA,2019,41401.2
+Jamaica,JAM,1960,5584.94
+Jamaica,JAM,1961,5787.02
+Jamaica,JAM,1962,5690.63
+Jamaica,JAM,1963,6226.09
+Jamaica,JAM,1964,6242.01
+Jamaica,JAM,1965,6205.17
+Jamaica,JAM,1966,6372.54
+Jamaica,JAM,1967,6280.34
+Jamaica,JAM,1968,6103.86
+Jamaica,JAM,1969,6273.5
+Jamaica,JAM,1970,7107.29
+Jamaica,JAM,1971,7218.93
+Jamaica,JAM,1972,7806.81
+Jamaica,JAM,1973,7771.55
+Jamaica,JAM,1974,7413.94
+Jamaica,JAM,1975,7503.07
+Jamaica,JAM,1976,6890.67
+Jamaica,JAM,1977,6512.3
+Jamaica,JAM,1978,6245.63
+Jamaica,JAM,1979,5493.74
+Jamaica,JAM,1980,4822.89
+Jamaica,JAM,1981,4477.45
+Jamaica,JAM,1982,4393.78
+Jamaica,JAM,1983,4434.91
+Jamaica,JAM,1984,4466.53
+Jamaica,JAM,1985,4106.91
+Jamaica,JAM,1986,4412.89
+Jamaica,JAM,1987,4738.5
+Jamaica,JAM,1988,4955.25
+Jamaica,JAM,1989,4970.13
+Jamaica,JAM,1990,5204.75
+Jamaica,JAM,1991,5220
+Jamaica,JAM,1992,5596.67
+Jamaica,JAM,1993,5731
+Jamaica,JAM,1994,5740.9
+Jamaica,JAM,1995,5785.48
+Jamaica,JAM,1996,5874.75
+Jamaica,JAM,1997,5916.37
+Jamaica,JAM,1998,5985.19
+Jamaica,JAM,1999,6063.05
+Jamaica,JAM,2000,6138.64
+Jamaica,JAM,2001,6273.26
+Jamaica,JAM,2002,6404.87
+Jamaica,JAM,2003,6747.25
+Jamaica,JAM,2004,6922.86
+Jamaica,JAM,2005,7142.01
+Jamaica,JAM,2006,7515.91
+Jamaica,JAM,2007,7868.07
+Jamaica,JAM,2008,7633.2
+Jamaica,JAM,2009,7642.45
+Jamaica,JAM,2010,7765
+Jamaica,JAM,2011,8005.87
+Jamaica,JAM,2012,8195.14
+Jamaica,JAM,2013,8135.02
+Jamaica,JAM,2014,8043.77
+Jamaica,JAM,2015,8389.92
+Jamaica,JAM,2016,8649.26
+Jamaica,JAM,2017,8779.87
+Jamaica,JAM,2018,8955.58
+Jamaica,JAM,2019,8944.67
+Japan,JPN,1960,5795.61
+Japan,JPN,1961,6369.95
+Japan,JPN,1962,6928.99
+Japan,JPN,1963,7440.6
+Japan,JPN,1964,8215.91
+Japan,JPN,1965,8662.69
+Japan,JPN,1966,9455.75
+Japan,JPN,1967,10345
+Japan,JPN,1968,11521.8
+Japan,JPN,1969,12766.7
+Japan,JPN,1970,13971.3
+Japan,JPN,1971,14685.9
+Japan,JPN,1972,15813.1
+Japan,JPN,1973,16802.4
+Japan,JPN,1974,16109.1
+Japan,JPN,1975,16488.9
+Japan,JPN,1976,17335.6
+Japan,JPN,1977,18301
+Japan,JPN,1978,19651.4
+Japan,JPN,1979,20539.6
+Japan,JPN,1980,20911.3
+Japan,JPN,1981,20734.8
+Japan,JPN,1982,20237.1
+Japan,JPN,1983,19718
+Japan,JPN,1984,19637.8
+Japan,JPN,1985,19974.7
+Japan,JPN,1986,21190.6
+Japan,JPN,1987,22404.5
+Japan,JPN,1988,24500.6
+Japan,JPN,1989,26292.2
+Japan,JPN,1990,28150.5
+Japan,JPN,1991,29716
+Japan,JPN,1992,30568.2
+Japan,JPN,1993,31234.8
+Japan,JPN,1994,32217.8
+Japan,JPN,1995,33961.3
+Japan,JPN,1996,35906.8
+Japan,JPN,1997,36802.6
+Japan,JPN,1998,36368.1
+Japan,JPN,1999,36041.3
+Japan,JPN,2000,36790.6
+Japan,JPN,2001,36849
+Japan,JPN,2002,36721.3
+Japan,JPN,2003,37233
+Japan,JPN,2004,37964.3
+Japan,JPN,2005,38139
+Japan,JPN,2006,38951.2
+Japan,JPN,2007,39727
+Japan,JPN,2008,39010
+Japan,JPN,2009,37528.9
+Japan,JPN,2010,38980.7
+Japan,JPN,2011,38168.1
+Japan,JPN,2012,38651.5
+Japan,JPN,2013,39269.4
+Japan,JPN,2014,38689.5
+Japan,JPN,2015,39768.4
+Japan,JPN,2016,38962.6
+Japan,JPN,2017,39204.6
+Japan,JPN,2018,39140
+Japan,JPN,2019,39602.5
+Kenya,KEN,1960,1869.6
+Kenya,KEN,1961,1826.56
+Kenya,KEN,1962,1886.88
+Kenya,KEN,1963,1875.79
+Kenya,KEN,1964,1971.25
+Kenya,KEN,1965,1983.83
+Kenya,KEN,1966,2120.9
+Kenya,KEN,1967,2131.92
+Kenya,KEN,1968,2057.37
+Kenya,KEN,1969,2115.98
+Kenya,KEN,1970,1962.47
+Kenya,KEN,1971,2035.62
+Kenya,KEN,1972,2127.5
+Kenya,KEN,1973,2095.63
+Kenya,KEN,1974,2188.6
+Kenya,KEN,1975,2071.14
+Kenya,KEN,1976,2075.78
+Kenya,KEN,1977,2332.27
+Kenya,KEN,1978,2332.05
+Kenya,KEN,1979,2223.66
+Kenya,KEN,1980,2197.08
+Kenya,KEN,1981,2113.51
+Kenya,KEN,1982,2099.32
+Kenya,KEN,1983,2127.47
+Kenya,KEN,1984,2212.84
+Kenya,KEN,1985,2187.53
+Kenya,KEN,1986,2282.27
+Kenya,KEN,1987,2207.63
+Kenya,KEN,1988,2247.06
+Kenya,KEN,1989,2214.11
+Kenya,KEN,1990,2201.16
+Kenya,KEN,1991,2220.45
+Kenya,KEN,1992,2118.84
+Kenya,KEN,1993,2163.89
+Kenya,KEN,1994,2397.65
+Kenya,KEN,1995,2227.29
+Kenya,KEN,1996,2278.28
+Kenya,KEN,1997,2225.75
+Kenya,KEN,1998,2200.3
+Kenya,KEN,1999,2162.07
+Kenya,KEN,2000,2056.06
+Kenya,KEN,2001,2015.9
+Kenya,KEN,2002,1968.08
+Kenya,KEN,2003,1933.76
+Kenya,KEN,2004,1924.3
+Kenya,KEN,2005,1970.85
+Kenya,KEN,2006,2108.03
+Kenya,KEN,2007,2203.68
+Kenya,KEN,2008,2209.79
+Kenya,KEN,2009,2328.62
+Kenya,KEN,2010,2467.04
+Kenya,KEN,2011,2555.82
+Kenya,KEN,2012,2705.87
+Kenya,KEN,2013,2843.74
+Kenya,KEN,2014,3015.04
+Kenya,KEN,2015,3353.96
+Kenya,KEN,2016,3584.28
+Kenya,KEN,2017,3899.58
+Kenya,KEN,2018,4027.03
+Kenya,KEN,2019,4136.98
+South Korea,KOR,1960,1224.79
+South Korea,KOR,1961,1244.78
+South Korea,KOR,1962,1221.32
+South Korea,KOR,1963,1344.33
+South Korea,KOR,1964,1417.85
+South Korea,KOR,1965,1450.62
+South Korea,KOR,1966,1597.58
+South Korea,KOR,1967,1653.89
+South Korea,KOR,1968,1805.61
+South Korea,KOR,1969,2027.44
+South Korea,KOR,1970,2170.13
+South Korea,KOR,1971,2490.02
+South Korea,KOR,1972,2787.86
+South Korea,KOR,1973,3336.07
+South Korea,KOR,1974,3711.76
+South Korea,KOR,1975,4196.37
+South Korea,KOR,1976,4680.93
+South Korea,KOR,1977,5085.63
+South Korea,KOR,1978,5497.32
+South Korea,KOR,1979,5675.23
+South Korea,KOR,1980,5091.16
+South Korea,KOR,1981,5296.75
+South Korea,KOR,1982,5670.19
+South Korea,KOR,1983,6352.72
+South Korea,KOR,1984,6926.41
+South Korea,KOR,1985,7322.47
+South Korea,KOR,1986,8355.85
+South Korea,KOR,1987,9562.75
+South Korea,KOR,1988,10852.8
+South Korea,KOR,1989,11862.9
+South Korea,KOR,1990,13144.9
+South Korea,KOR,1991,14830.6
+South Korea,KOR,1992,15952.8
+South Korea,KOR,1993,17392.6
+South Korea,KOR,1994,19538.1
+South Korea,KOR,1995,21771.4
+South Korea,KOR,1996,23963.1
+South Korea,KOR,1997,23497.1
+South Korea,KOR,1998,21379.3
+South Korea,KOR,1999,23084.6
+South Korea,KOR,2000,24263.5
+South Korea,KOR,2001,25064.1
+South Korea,KOR,2002,26984.4
+South Korea,KOR,2003,28021.6
+South Korea,KOR,2004,29600.8
+South Korea,KOR,2005,30316.9
+South Korea,KOR,2006,31849.9
+South Korea,KOR,2007,33723.1
+South Korea,KOR,2008,33789
+South Korea,KOR,2009,34069.3
+South Korea,KOR,2010,36232.1
+South Korea,KOR,2011,35128.7
+South Korea,KOR,2012,35388.2
+South Korea,KOR,2013,34568.2
+South Korea,KOR,2014,35494.9
+South Korea,KOR,2015,37905.1
+South Korea,KOR,2016,39189.9
+South Korea,KOR,2017,40495
+South Korea,KOR,2018,41046.2
+South Korea,KOR,2019,40772.6
+Sri Lanka,LKA,1960,3028.77
+Sri Lanka,LKA,1961,2920
+Sri Lanka,LKA,1962,3047.64
+Sri Lanka,LKA,1963,2862.89
+Sri Lanka,LKA,1964,2903.52
+Sri Lanka,LKA,1965,2916.5
+Sri Lanka,LKA,1966,2929.44
+Sri Lanka,LKA,1967,2920.79
+Sri Lanka,LKA,1968,3112.19
+Sri Lanka,LKA,1969,3180.68
+Sri Lanka,LKA,1970,3277.16
+Sri Lanka,LKA,1971,3225.43
+Sri Lanka,LKA,1972,3247.79
+Sri Lanka,LKA,1973,3414.12
+Sri Lanka,LKA,1974,3411.67
+Sri Lanka,LKA,1975,3231.16
+Sri Lanka,LKA,1976,3066.91
+Sri Lanka,LKA,1977,2981.54
+Sri Lanka,LKA,1978,2880
+Sri Lanka,LKA,1979,2396.42
+Sri Lanka,LKA,1980,2212.3
+Sri Lanka,LKA,1981,2444.78
+Sri Lanka,LKA,1982,2406.13
+Sri Lanka,LKA,1983,2456.71
+Sri Lanka,LKA,1984,2589.78
+Sri Lanka,LKA,1985,2747.03
+Sri Lanka,LKA,1986,2882.28
+Sri Lanka,LKA,1987,2961.24
+Sri Lanka,LKA,1988,3003.04
+Sri Lanka,LKA,1989,3110.04
+Sri Lanka,LKA,1990,3185.3
+Sri Lanka,LKA,1991,3181
+Sri Lanka,LKA,1992,3426.2
+Sri Lanka,LKA,1993,3707.26
+Sri Lanka,LKA,1994,3923.68
+Sri Lanka,LKA,1995,4124.58
+Sri Lanka,LKA,1996,4388.35
+Sri Lanka,LKA,1997,4584.29
+Sri Lanka,LKA,1998,4927.37
+Sri Lanka,LKA,1999,4785.08
+Sri Lanka,LKA,2000,4811.43
+Sri Lanka,LKA,2001,4800.04
+Sri Lanka,LKA,2002,5014.8
+Sri Lanka,LKA,2003,5355.86
+Sri Lanka,LKA,2004,5438.54
+Sri Lanka,LKA,2005,5590.25
+Sri Lanka,LKA,2006,6151.22
+Sri Lanka,LKA,2007,6692.19
+Sri Lanka,LKA,2008,7150.76
+Sri Lanka,LKA,2009,8199.35
+Sri Lanka,LKA,2010,8941.31
+Sri Lanka,LKA,2011,9634.23
+Sri Lanka,LKA,2012,10664.5
+Sri Lanka,LKA,2013,10988.1
+Sri Lanka,LKA,2014,11194.7
+Sri Lanka,LKA,2015,11572.2
+Sri Lanka,LKA,2016,12090
+Sri Lanka,LKA,2017,12264.8
+Sri Lanka,LKA,2018,12469.9
+Sri Lanka,LKA,2019,12696.2
+Morocco,MAR,1960,1495.18
+Morocco,MAR,1961,1823.96
+Morocco,MAR,1962,2016.06
+Morocco,MAR,1963,2296.83
+Morocco,MAR,1964,2395.27
+Morocco,MAR,1965,2301.74
+Morocco,MAR,1966,2172.69
+Morocco,MAR,1967,2185.46
+Morocco,MAR,1968,2274.86
+Morocco,MAR,1969,2470.97
+Morocco,MAR,1970,2279.41
+Morocco,MAR,1971,2366.39
+Morocco,MAR,1972,2378.18
+Morocco,MAR,1973,2405.65
+Morocco,MAR,1974,2600.53
+Morocco,MAR,1975,2626.58
+Morocco,MAR,1976,2761.13
+Morocco,MAR,1977,2757.21
+Morocco,MAR,1978,2846.55
+Morocco,MAR,1979,2959.11
+Morocco,MAR,1980,2887.04
+Morocco,MAR,1981,2802.74
+Morocco,MAR,1982,3025.74
+Morocco,MAR,1983,3194.54
+Morocco,MAR,1984,3327.08
+Morocco,MAR,1985,3583.28
+Morocco,MAR,1986,3960.01
+Morocco,MAR,1987,3982.76
+Morocco,MAR,1988,4401.45
+Morocco,MAR,1989,4339.96
+Morocco,MAR,1990,4328.96
+Morocco,MAR,1991,4781.38
+Morocco,MAR,1992,4686.34
+Morocco,MAR,1993,4667.23
+Morocco,MAR,1994,5160.33
+Morocco,MAR,1995,5017.25
+Morocco,MAR,1996,5834.39
+Morocco,MAR,1997,5352.47
+Morocco,MAR,1998,5380.21
+Morocco,MAR,1999,5073.89
+Morocco,MAR,2000,4762.9
+Morocco,MAR,2001,4830.27
+Morocco,MAR,2002,4764.46
+Morocco,MAR,2003,4920.79
+Morocco,MAR,2004,4865.65
+Morocco,MAR,2005,4665.46
+Morocco,MAR,2006,5039.21
+Morocco,MAR,2007,5247.9
+Morocco,MAR,2008,5700.31
+Morocco,MAR,2009,6291.22
+Morocco,MAR,2010,6524.23
+Morocco,MAR,2011,7032.6
+Morocco,MAR,2012,7024.12
+Morocco,MAR,2013,7127.93
+Morocco,MAR,2014,6959.59
+Morocco,MAR,2015,7323.38
+Morocco,MAR,2016,7234.9
+Morocco,MAR,2017,7294.43
+Morocco,MAR,2018,7491.9
+Morocco,MAR,2019,7714.81
+Madagascar,MDG,1960,1647.53
+Madagascar,MDG,1961,1679.11
+Madagascar,MDG,1962,1725.59
+Madagascar,MDG,1963,1704.74
+Madagascar,MDG,1964,1699.47
+Madagascar,MDG,1965,1632.01
+Madagascar,MDG,1966,1676.97
+Madagascar,MDG,1967,1714.24
+Madagascar,MDG,1968,1821.82
+Madagascar,MDG,1969,1850.66
+Madagascar,MDG,1970,1948.56
+Madagascar,MDG,1971,1961.06
+Madagascar,MDG,1972,1871.9
+Madagascar,MDG,1973,1762.87
+Madagascar,MDG,1974,1680.95
+Madagascar,MDG,1975,1622.83
+Madagascar,MDG,1976,1606.48
+Madagascar,MDG,1977,1585.24
+Madagascar,MDG,1978,1495.36
+Madagascar,MDG,1979,1519.57
+Madagascar,MDG,1980,1492.81
+Madagascar,MDG,1981,1405.43
+Madagascar,MDG,1982,1402.96
+Madagascar,MDG,1983,1435.04
+Madagascar,MDG,1984,1442.3
+Madagascar,MDG,1985,1458.49
+Madagascar,MDG,1986,1726.04
+Madagascar,MDG,1987,1588.47
+Madagascar,MDG,1988,1496.67
+Madagascar,MDG,1989,1420.67
+Madagascar,MDG,1990,1357.59
+Madagascar,MDG,1991,1265.11
+Madagascar,MDG,1992,1197.95
+Madagascar,MDG,1993,1178.99
+Madagascar,MDG,1994,1155.39
+Madagascar,MDG,1995,1145.69
+Madagascar,MDG,1996,1162.49
+Madagascar,MDG,1997,1167.29
+Madagascar,MDG,1998,1196.52
+Madagascar,MDG,1999,1224.16
+Madagascar,MDG,2000,1260.75
+Madagascar,MDG,2001,1320.76
+Madagascar,MDG,2002,1181.49
+Madagascar,MDG,2003,1262.42
+Madagascar,MDG,2004,1262.28
+Madagascar,MDG,2005,1283.12
+Madagascar,MDG,2006,1343.64
+Madagascar,MDG,2007,1378.81
+Madagascar,MDG,2008,1462.85
+Madagascar,MDG,2009,1418.24
+Madagascar,MDG,2010,1540.41
+Madagascar,MDG,2011,1653.81
+Madagascar,MDG,2012,1655.28
+Madagascar,MDG,2013,1626.83
+Madagascar,MDG,2014,1621.55
+Madagascar,MDG,2015,1610.41
+Madagascar,MDG,2016,1654.15
+Madagascar,MDG,2017,1608.09
+Madagascar,MDG,2018,1526.09
+Madagascar,MDG,2019,1497.94
+Mexico,MEX,1960,6430.45
+Mexico,MEX,1961,6408.91
+Mexico,MEX,1962,6458.77
+Mexico,MEX,1963,6854.72
+Mexico,MEX,1964,7528.52
+Mexico,MEX,1965,7700.05
+Mexico,MEX,1966,7939.73
+Mexico,MEX,1967,8095.49
+Mexico,MEX,1968,8501.8
+Mexico,MEX,1969,8580.83
+Mexico,MEX,1970,8847.39
+Mexico,MEX,1971,8983.02
+Mexico,MEX,1972,9453.44
+Mexico,MEX,1973,9937.22
+Mexico,MEX,1974,10273.9
+Mexico,MEX,1975,10566
+Mexico,MEX,1976,10876
+Mexico,MEX,1977,10992.1
+Mexico,MEX,1978,11722.4
+Mexico,MEX,1979,12675
+Mexico,MEX,1980,13851
+Mexico,MEX,1981,14546.6
+Mexico,MEX,1982,14054.8
+Mexico,MEX,1983,12934.3
+Mexico,MEX,1984,12772.3
+Mexico,MEX,1985,12530.1
+Mexico,MEX,1986,11390.8
+Mexico,MEX,1987,11354.8
+Mexico,MEX,1988,10835.5
+Mexico,MEX,1989,10965.9
+Mexico,MEX,1990,11289.7
+Mexico,MEX,1991,11423
+Mexico,MEX,1992,11569.7
+Mexico,MEX,1993,11544.1
+Mexico,MEX,1994,11925.1
+Mexico,MEX,1995,11180.6
+Mexico,MEX,1996,11507.8
+Mexico,MEX,1997,13323.2
+Mexico,MEX,1998,13903.5
+Mexico,MEX,1999,14436.6
+Mexico,MEX,2000,14843.8
+Mexico,MEX,2001,14635.6
+Mexico,MEX,2002,14356.8
+Mexico,MEX,2003,14374.4
+Mexico,MEX,2004,15028.8
+Mexico,MEX,2005,15287.1
+Mexico,MEX,2006,15902.7
+Mexico,MEX,2007,16175.7
+Mexico,MEX,2008,16168.5
+Mexico,MEX,2009,15568.4
+Mexico,MEX,2010,16583.9
+Mexico,MEX,2011,17974.1
+Mexico,MEX,2012,18820.7
+Mexico,MEX,2013,18437.9
+Mexico,MEX,2014,18617.3
+Mexico,MEX,2015,18894
+Mexico,MEX,2016,19299
+Mexico,MEX,2017,19266.5
+Mexico,MEX,2018,19568.5
+Mexico,MEX,2019,19290.8
+Mali,MLI,1960,640.645
+Mali,MLI,1961,622.442
+Mali,MLI,1962,606.169
+Mali,MLI,1963,629.546
+Mali,MLI,1964,518.087
+Mali,MLI,1965,544.104
+Mali,MLI,1966,543.125
+Mali,MLI,1967,551.631
+Mali,MLI,1968,611.749
+Mali,MLI,1969,614.766
+Mali,MLI,1970,646.727
+Mali,MLI,1971,648.494
+Mali,MLI,1972,557.103
+Mali,MLI,1973,559.798
+Mali,MLI,1974,523.096
+Mali,MLI,1975,565.315
+Mali,MLI,1976,642.856
+Mali,MLI,1977,665.183
+Mali,MLI,1978,640.101
+Mali,MLI,1979,703.892
+Mali,MLI,1980,662.632
+Mali,MLI,1981,740.643
+Mali,MLI,1982,793.099
+Mali,MLI,1983,758.878
+Mali,MLI,1984,749.039
+Mali,MLI,1985,939.033
+Mali,MLI,1986,954.639
+Mali,MLI,1987,849.29
+Mali,MLI,1988,731.33
+Mali,MLI,1989,751.097
+Mali,MLI,1990,720.906
+Mali,MLI,1991,797.732
+Mali,MLI,1992,721.697
+Mali,MLI,1993,744.626
+Mali,MLI,1994,728.063
+Mali,MLI,1995,955.342
+Mali,MLI,1996,1146.6
+Mali,MLI,1997,1188.97
+Mali,MLI,1998,1246.31
+Mali,MLI,1999,1321.97
+Mali,MLI,2000,1319.49
+Mali,MLI,2001,1436.16
+Mali,MLI,2002,1469.47
+Mali,MLI,2003,1555.59
+Mali,MLI,2004,1410.05
+Mali,MLI,2005,1438.09
+Mali,MLI,2006,1613.08
+Mali,MLI,2007,1572.12
+Mali,MLI,2008,1628.53
+Mali,MLI,2009,1843.04
+Mali,MLI,2010,1850.31
+Mali,MLI,2011,1953.09
+Mali,MLI,2012,1890.07
+Mali,MLI,2013,1864.72
+Mali,MLI,2014,1933.03
+Mali,MLI,2015,2036.02
+Mali,MLI,2016,2161.38
+Mali,MLI,2017,2161.5
+Mali,MLI,2018,2282.39
+Mali,MLI,2019,2413.18
+Mozambique,MOZ,1960,626.901
+Mozambique,MOZ,1961,624.349
+Mozambique,MOZ,1962,663.058
+Mozambique,MOZ,1963,669.25
+Mozambique,MOZ,1964,683.074
+Mozambique,MOZ,1965,678.629
+Mozambique,MOZ,1966,682.982
+Mozambique,MOZ,1967,734.459
+Mozambique,MOZ,1968,766.462
+Mozambique,MOZ,1969,795.422
+Mozambique,MOZ,1970,773.1
+Mozambique,MOZ,1971,812.223
+Mozambique,MOZ,1972,833.11
+Mozambique,MOZ,1973,852.624
+Mozambique,MOZ,1974,882.463
+Mozambique,MOZ,1975,878.889
+Mozambique,MOZ,1976,905.692
+Mozambique,MOZ,1977,872.664
+Mozambique,MOZ,1978,864.993
+Mozambique,MOZ,1979,872.972
+Mozambique,MOZ,1980,855.612
+Mozambique,MOZ,1981,893.04
+Mozambique,MOZ,1982,837.845
+Mozambique,MOZ,1983,716.745
+Mozambique,MOZ,1984,756.458
+Mozambique,MOZ,1985,696.943
+Mozambique,MOZ,1986,721.618
+Mozambique,MOZ,1987,633.22
+Mozambique,MOZ,1988,610.626
+Mozambique,MOZ,1989,657.342
+Mozambique,MOZ,1990,646.127
+Mozambique,MOZ,1991,645.92
+Mozambique,MOZ,1992,546.027
+Mozambique,MOZ,1993,569.285
+Mozambique,MOZ,1994,589.883
+Mozambique,MOZ,1995,575.166
+Mozambique,MOZ,1996,653.689
+Mozambique,MOZ,1997,717.909
+Mozambique,MOZ,1998,771.293
+Mozambique,MOZ,1999,808.842
+Mozambique,MOZ,2000,789.282
+Mozambique,MOZ,2001,849.724
+Mozambique,MOZ,2002,919.901
+Mozambique,MOZ,2003,976.589
+Mozambique,MOZ,2004,1028
+Mozambique,MOZ,2005,1087.55
+Mozambique,MOZ,2006,1123.67
+Mozambique,MOZ,2007,1151.18
+Mozambique,MOZ,2008,1167.58
+Mozambique,MOZ,2009,1158.82
+Mozambique,MOZ,2010,1120.11
+Mozambique,MOZ,2011,1108.9
+Mozambique,MOZ,2012,1143.55
+Mozambique,MOZ,2013,1149.22
+Mozambique,MOZ,2014,1170.24
+Mozambique,MOZ,2015,1269.44
+Mozambique,MOZ,2016,1228.45
+Mozambique,MOZ,2017,1171.36
+Mozambique,MOZ,2018,1127.86
+Mozambique,MOZ,2019,1168.88
+Malawi,MWI,1960,898.085
+Malawi,MWI,1961,897.467
+Malawi,MWI,1962,893.87
+Malawi,MWI,1963,887.159
+Malawi,MWI,1964,863.891
+Malawi,MWI,1965,975.856
+Malawi,MWI,1966,1076.89
+Malawi,MWI,1967,1073.79
+Malawi,MWI,1968,1071.14
+Malawi,MWI,1969,1125.41
+Malawi,MWI,1970,1147.53
+Malawi,MWI,1971,1267.74
+Malawi,MWI,1972,1355.34
+Malawi,MWI,1973,1275.38
+Malawi,MWI,1974,1315.03
+Malawi,MWI,1975,1330.17
+Malawi,MWI,1976,1331.51
+Malawi,MWI,1977,1308.42
+Malawi,MWI,1978,1301.56
+Malawi,MWI,1979,1206.38
+Malawi,MWI,1980,1211.77
+Malawi,MWI,1981,1251.93
+Malawi,MWI,1982,1286.87
+Malawi,MWI,1983,1346.56
+Malawi,MWI,1984,1424.8
+Malawi,MWI,1985,1519.35
+Malawi,MWI,1986,1344.54
+Malawi,MWI,1987,1206.46
+Malawi,MWI,1988,1073.91
+Malawi,MWI,1989,1091.33
+Malawi,MWI,1990,1026.54
+Malawi,MWI,1991,1087.92
+Malawi,MWI,1992,968.505
+Malawi,MWI,1993,1039.74
+Malawi,MWI,1994,1132.15
+Malawi,MWI,1995,1132.99
+Malawi,MWI,1996,1109.79
+Malawi,MWI,1997,1193.75
+Malawi,MWI,1998,999.942
+Malawi,MWI,1999,968.774
+Malawi,MWI,2000,933.747
+Malawi,MWI,2001,844.629
+Malawi,MWI,2002,975.367
+Malawi,MWI,2003,978.982
+Malawi,MWI,2004,1077.77
+Malawi,MWI,2005,1088.41
+Malawi,MWI,2006,1136.13
+Malawi,MWI,2007,1341.57
+Malawi,MWI,2008,1410.9
+Malawi,MWI,2009,1164.58
+Malawi,MWI,2010,1126.05
+Malawi,MWI,2011,1160.36
+Malawi,MWI,2012,1031.94
+Malawi,MWI,2013,1043.94
+Malawi,MWI,2014,1046
+Malawi,MWI,2015,1052.5
+Malawi,MWI,2016,992.745
+Malawi,MWI,2017,1041.67
+Malawi,MWI,2018,1055.02
+Malawi,MWI,2019,1093.79
+Malaysia,MYS,1960,2926.47
+Malaysia,MYS,1961,2839.75
+Malaysia,MYS,1962,2884.79
+Malaysia,MYS,1963,2915.7
+Malaysia,MYS,1964,3010.91
+Malaysia,MYS,1965,3206.69
+Malaysia,MYS,1966,3281.19
+Malaysia,MYS,1967,3213.09
+Malaysia,MYS,1968,3221.18
+Malaysia,MYS,1969,3454.83
+Malaysia,MYS,1970,3547.76
+Malaysia,MYS,1971,4099.02
+Malaysia,MYS,1972,4181.27
+Malaysia,MYS,1973,4903.63
+Malaysia,MYS,1974,5226.46
+Malaysia,MYS,1975,4791.14
+Malaysia,MYS,1976,5607.27
+Malaysia,MYS,1977,5948.03
+Malaysia,MYS,1978,6141.49
+Malaysia,MYS,1979,6787.74
+Malaysia,MYS,1980,7192.18
+Malaysia,MYS,1981,7081.01
+Malaysia,MYS,1982,7264.46
+Malaysia,MYS,1983,7689.82
+Malaysia,MYS,1984,8321.35
+Malaysia,MYS,1985,7774.4
+Malaysia,MYS,1986,6925.55
+Malaysia,MYS,1987,7349.36
+Malaysia,MYS,1988,7886.93
+Malaysia,MYS,1989,8286.5
+Malaysia,MYS,1990,8761.55
+Malaysia,MYS,1991,9342.38
+Malaysia,MYS,1992,9957.82
+Malaysia,MYS,1993,10758.7
+Malaysia,MYS,1994,11612.3
+Malaysia,MYS,1995,12647.4
+Malaysia,MYS,1996,13706.2
+Malaysia,MYS,1997,14264.1
+Malaysia,MYS,1998,13298
+Malaysia,MYS,1999,13873.4
+Malaysia,MYS,2000,14577.9
+Malaysia,MYS,2001,14035
+Malaysia,MYS,2002,14621.9
+Malaysia,MYS,2003,15477
+Malaysia,MYS,2004,16562.7
+Malaysia,MYS,2005,17440.3
+Malaysia,MYS,2006,18377.7
+Malaysia,MYS,2007,19458.9
+Malaysia,MYS,2008,21321.1
+Malaysia,MYS,2009,20461.6
+Malaysia,MYS,2010,21576.6
+Malaysia,MYS,2011,23255.3
+Malaysia,MYS,2012,24315.5
+Malaysia,MYS,2013,24146.9
+Malaysia,MYS,2014,24779.7
+Malaysia,MYS,2015,25171
+Malaysia,MYS,2016,25427.8
+Malaysia,MYS,2017,26185.2
+Malaysia,MYS,2018,27002.4
+Malaysia,MYS,2019,27911.4
+Niger,NER,1960,1955.25
+Niger,NER,1961,2038.92
+Niger,NER,1962,2193.85
+Niger,NER,1963,2350.17
+Niger,NER,1964,2253.09
+Niger,NER,1965,2291.49
+Niger,NER,1966,2202.39
+Niger,NER,1967,2180.98
+Niger,NER,1968,2176.08
+Niger,NER,1969,1941.6
+Niger,NER,1970,1980.12
+Niger,NER,1971,2012.01
+Niger,NER,1972,1894.35
+Niger,NER,1973,1558.05
+Niger,NER,1974,1718.19
+Niger,NER,1975,1475.28
+Niger,NER,1976,1544.99
+Niger,NER,1977,1667.57
+Niger,NER,1978,1646.1
+Niger,NER,1979,1914.64
+Niger,NER,1980,1904.21
+Niger,NER,1981,1737.44
+Niger,NER,1982,1739.19
+Niger,NER,1983,1693.34
+Niger,NER,1984,1276.9
+Niger,NER,1985,1344.77
+Niger,NER,1986,1304.36
+Niger,NER,1987,1266.39
+Niger,NER,1988,1240.37
+Niger,NER,1989,1184.71
+Niger,NER,1990,1199.38
+Niger,NER,1991,1164.5
+Niger,NER,1992,1119.58
+Niger,NER,1993,1076.89
+Niger,NER,1994,1054.26
+Niger,NER,1995,1093.11
+Niger,NER,1996,1070.54
+Niger,NER,1997,1038.97
+Niger,NER,1998,1107.81
+Niger,NER,1999,1076.73
+Niger,NER,2000,1008.27
+Niger,NER,2001,1049.79
+Niger,NER,2002,1062.72
+Niger,NER,2003,1061.71
+Niger,NER,2004,999.9
+Niger,NER,2005,1011.12
+Niger,NER,2006,1026.14
+Niger,NER,2007,1020.54
+Niger,NER,2008,1071.04
+Niger,NER,2009,1036.48
+Niger,NER,2010,1080.02
+Niger,NER,2011,1091.7
+Niger,NER,2012,1186.71
+Niger,NER,2013,1154.21
+Niger,NER,2014,1158.01
+Niger,NER,2015,1135.04
+Niger,NER,2016,1127.57
+Niger,NER,2017,1132.5
+Niger,NER,2018,1167.8
+Niger,NER,2019,1175.51
+Nicaragua,NIC,1960,4790.01
+Nicaragua,NIC,1961,5008.72
+Nicaragua,NIC,1962,5470.02
+Nicaragua,NIC,1963,5783.15
+Nicaragua,NIC,1964,6311.69
+Nicaragua,NIC,1965,6895.78
+Nicaragua,NIC,1966,6639.9
+Nicaragua,NIC,1967,6866.9
+Nicaragua,NIC,1968,6879.57
+Nicaragua,NIC,1969,7000.49
+Nicaragua,NIC,1970,6945.19
+Nicaragua,NIC,1971,6994.38
+Nicaragua,NIC,1972,6879.79
+Nicaragua,NIC,1973,7229.63
+Nicaragua,NIC,1974,7910.99
+Nicaragua,NIC,1975,6993.65
+Nicaragua,NIC,1976,7789.07
+Nicaragua,NIC,1977,8660.5
+Nicaragua,NIC,1978,7151.91
+Nicaragua,NIC,1979,4417.65
+Nicaragua,NIC,1980,5393.18
+Nicaragua,NIC,1981,5411.83
+Nicaragua,NIC,1982,5160.98
+Nicaragua,NIC,1983,5415.94
+Nicaragua,NIC,1984,5294.92
+Nicaragua,NIC,1985,5389.69
+Nicaragua,NIC,1986,5019.03
+Nicaragua,NIC,1987,5237.14
+Nicaragua,NIC,1988,3485.11
+Nicaragua,NIC,1989,3212.34
+Nicaragua,NIC,1990,3315.09
+Nicaragua,NIC,1991,3286.9
+Nicaragua,NIC,1992,3191.67
+Nicaragua,NIC,1993,3140.8
+Nicaragua,NIC,1994,3216
+Nicaragua,NIC,1995,3363.53
+Nicaragua,NIC,1996,3419.1
+Nicaragua,NIC,1997,3464.39
+Nicaragua,NIC,1998,3601.89
+Nicaragua,NIC,1999,3667.42
+Nicaragua,NIC,2000,3731.26
+Nicaragua,NIC,2001,3765.52
+Nicaragua,NIC,2002,3736.18
+Nicaragua,NIC,2003,3727.49
+Nicaragua,NIC,2004,3802.78
+Nicaragua,NIC,2005,3862.33
+Nicaragua,NIC,2006,3901.88
+Nicaragua,NIC,2007,4032.23
+Nicaragua,NIC,2008,4146.02
+Nicaragua,NIC,2009,4162.9
+Nicaragua,NIC,2010,4255.99
+Nicaragua,NIC,2011,4397.7
+Nicaragua,NIC,2012,4590.17
+Nicaragua,NIC,2013,4625.91
+Nicaragua,NIC,2014,4875.55
+Nicaragua,NIC,2015,5198.28
+Nicaragua,NIC,2016,5481.55
+Nicaragua,NIC,2017,5588.28
+Nicaragua,NIC,2018,5267.74
+Nicaragua,NIC,2019,5088.13
+Netherlands,NLD,1960,12492.4
+Netherlands,NLD,1961,12753.5
+Netherlands,NLD,1962,13285.8
+Netherlands,NLD,1963,13700.4
+Netherlands,NLD,1964,14550.7
+Netherlands,NLD,1965,15457.3
+Netherlands,NLD,1966,15836.7
+Netherlands,NLD,1967,16657.6
+Netherlands,NLD,1968,17882.8
+Netherlands,NLD,1969,18570.9
+Netherlands,NLD,1970,19428.4
+Netherlands,NLD,1971,20233.8
+Netherlands,NLD,1972,20933.4
+Netherlands,NLD,1973,22297
+Netherlands,NLD,1974,23013.4
+Netherlands,NLD,1975,23176.8
+Netherlands,NLD,1976,24178.5
+Netherlands,NLD,1977,24567.2
+Netherlands,NLD,1978,25130.3
+Netherlands,NLD,1979,25239.9
+Netherlands,NLD,1980,25860.8
+Netherlands,NLD,1981,25100.7
+Netherlands,NLD,1982,24332.9
+Netherlands,NLD,1983,24192.1
+Netherlands,NLD,1984,24660.8
+Netherlands,NLD,1985,24610.9
+Netherlands,NLD,1986,25257.2
+Netherlands,NLD,1987,25197.8
+Netherlands,NLD,1988,26117.4
+Netherlands,NLD,1989,27344.9
+Netherlands,NLD,1990,28517
+Netherlands,NLD,1991,29257.5
+Netherlands,NLD,1992,29653.5
+Netherlands,NLD,1993,29878.5
+Netherlands,NLD,1994,30859.5
+Netherlands,NLD,1995,31969
+Netherlands,NLD,1996,33854.1
+Netherlands,NLD,1997,35853.8
+Netherlands,NLD,1998,38628.8
+Netherlands,NLD,1999,41020.9
+Netherlands,NLD,2000,43394.4
+Netherlands,NLD,2001,43718
+Netherlands,NLD,2002,43674.7
+Netherlands,NLD,2003,42098.5
+Netherlands,NLD,2004,42804.4
+Netherlands,NLD,2005,45373.6
+Netherlands,NLD,2006,47085.8
+Netherlands,NLD,2007,49987.5
+Netherlands,NLD,2008,51769.9
+Netherlands,NLD,2009,49077.4
+Netherlands,NLD,2010,49470
+Netherlands,NLD,2011,50490.2
+Netherlands,NLD,2012,50681.5
+Netherlands,NLD,2013,50409.9
+Netherlands,NLD,2014,48916.8
+Netherlands,NLD,2015,51465
+Netherlands,NLD,2016,51559.7
+Netherlands,NLD,2017,53918.1
+Netherlands,NLD,2018,55058.5
+Netherlands,NLD,2019,56024.9
+Norway,NOR,1960,12204.9
+Norway,NOR,1961,12891.3
+Norway,NOR,1962,13156.3
+Norway,NOR,1963,13480.9
+Norway,NOR,1964,14300.1
+Norway,NOR,1965,15037.7
+Norway,NOR,1966,15507.4
+Norway,NOR,1967,16529.6
+Norway,NOR,1968,17068.7
+Norway,NOR,1969,17440.8
+Norway,NOR,1970,18012.5
+Norway,NOR,1971,18882.2
+Norway,NOR,1972,19426.2
+Norway,NOR,1973,20454
+Norway,NOR,1974,20937
+Norway,NOR,1975,21235.3
+Norway,NOR,1976,21977.8
+Norway,NOR,1977,22553.3
+Norway,NOR,1978,23193.8
+Norway,NOR,1979,24494.3
+Norway,NOR,1980,26391.6
+Norway,NOR,1981,26675.6
+Norway,NOR,1982,26256.3
+Norway,NOR,1983,26553.9
+Norway,NOR,1984,27961.2
+Norway,NOR,1985,28723.8
+Norway,NOR,1986,27963.8
+Norway,NOR,1987,27898.6
+Norway,NOR,1988,27406.6
+Norway,NOR,1989,27891.6
+Norway,NOR,1990,28415.4
+Norway,NOR,1991,28920.1
+Norway,NOR,1992,29118.7
+Norway,NOR,1993,29971.7
+Norway,NOR,1994,31085
+Norway,NOR,1995,32538.7
+Norway,NOR,1996,36819.5
+Norway,NOR,1997,38282.4
+Norway,NOR,1998,38499.2
+Norway,NOR,1999,40834.1
+Norway,NOR,2000,46486.4
+Norway,NOR,2001,45814.6
+Norway,NOR,2002,44591.8
+Norway,NOR,2003,44652
+Norway,NOR,2004,48710.6
+Norway,NOR,2005,56968.4
+Norway,NOR,2006,59733.2
+Norway,NOR,2007,61898.4
+Norway,NOR,2008,66161.1
+Norway,NOR,2009,60271.4
+Norway,NOR,2010,62773.8
+Norway,NOR,2011,64702.9
+Norway,NOR,2012,67688.3
+Norway,NOR,2013,67460.2
+Norway,NOR,2014,65574.3
+Norway,NOR,2015,61720.3
+Norway,NOR,2016,59334.1
+Norway,NOR,2017,61690.4
+Norway,NOR,2018,64050.8
+Norway,NOR,2019,62505
+Nepal,NPL,1960,745.481
+Nepal,NPL,1961,733.199
+Nepal,NPL,1962,741.607
+Nepal,NPL,1963,736.291
+Nepal,NPL,1964,792.694
+Nepal,NPL,1965,768.396
+Nepal,NPL,1966,806.953
+Nepal,NPL,1967,776.412
+Nepal,NPL,1968,763.349
+Nepal,NPL,1969,788.612
+Nepal,NPL,1970,816.178
+Nepal,NPL,1971,784.708
+Nepal,NPL,1972,793.529
+Nepal,NPL,1973,768.224
+Nepal,NPL,1974,800.959
+Nepal,NPL,1975,783.28
+Nepal,NPL,1976,797.942
+Nepal,NPL,1977,801.098
+Nepal,NPL,1978,816.385
+Nepal,NPL,1979,840.795
+Nepal,NPL,1980,762.869
+Nepal,NPL,1981,815.278
+Nepal,NPL,1982,855.394
+Nepal,NPL,1983,832.454
+Nepal,NPL,1984,880.424
+Nepal,NPL,1985,912.474
+Nepal,NPL,1986,936.635
+Nepal,NPL,1987,939.343
+Nepal,NPL,1988,993.304
+Nepal,NPL,1989,1047.16
+Nepal,NPL,1990,1051.53
+Nepal,NPL,1991,1105.16
+Nepal,NPL,1992,1102.4
+Nepal,NPL,1993,1163.48
+Nepal,NPL,1994,1286.89
+Nepal,NPL,1995,1303.1
+Nepal,NPL,1996,1381.6
+Nepal,NPL,1997,1343.18
+Nepal,NPL,1998,1326.52
+Nepal,NPL,1999,1325.79
+Nepal,NPL,2000,1340.35
+Nepal,NPL,2001,1390.1
+Nepal,NPL,2002,1338.41
+Nepal,NPL,2003,1328.23
+Nepal,NPL,2004,1352.62
+Nepal,NPL,2005,1351.39
+Nepal,NPL,2006,1395.15
+Nepal,NPL,2007,1460.01
+Nepal,NPL,2008,1574.29
+Nepal,NPL,2009,1696.83
+Nepal,NPL,2010,1895.99
+Nepal,NPL,2011,2033.69
+Nepal,NPL,2012,2153.1
+Nepal,NPL,2013,2238.92
+Nepal,NPL,2014,2371.74
+Nepal,NPL,2015,2501.83
+Nepal,NPL,2016,2457.19
+Nepal,NPL,2017,2840.88
+Nepal,NPL,2018,2955.55
+Nepal,NPL,2019,3101.42
+New Zealand,NZL,1960,14651.1
+New Zealand,NZL,1961,15061.2
+New Zealand,NZL,1962,15253.3
+New Zealand,NZL,1963,16211.6
+New Zealand,NZL,1964,16725.7
+New Zealand,NZL,1965,17336.2
+New Zealand,NZL,1966,18070.3
+New Zealand,NZL,1967,16648.7
+New Zealand,NZL,1968,16321.7
+New Zealand,NZL,1969,17888.3
+New Zealand,NZL,1970,17039.6
+New Zealand,NZL,1971,17827.4
+New Zealand,NZL,1972,19006.6
+New Zealand,NZL,1973,20428.5
+New Zealand,NZL,1974,19621.9
+New Zealand,NZL,1975,18357.9
+New Zealand,NZL,1976,18800.6
+New Zealand,NZL,1977,18174.9
+New Zealand,NZL,1978,18319
+New Zealand,NZL,1979,18210
+New Zealand,NZL,1980,17943.6
+New Zealand,NZL,1981,18498
+New Zealand,NZL,1982,18567
+New Zealand,NZL,1983,19407.3
+New Zealand,NZL,1984,20054.9
+New Zealand,NZL,1985,19987.4
+New Zealand,NZL,1986,20887.9
+New Zealand,NZL,1987,21428
+New Zealand,NZL,1988,22129.7
+New Zealand,NZL,1989,22407.8
+New Zealand,NZL,1990,22022.8
+New Zealand,NZL,1991,21294.4
+New Zealand,NZL,1992,21397.6
+New Zealand,NZL,1993,22726.2
+New Zealand,NZL,1994,23836.9
+New Zealand,NZL,1995,24734.5
+New Zealand,NZL,1996,25532
+New Zealand,NZL,1997,27798.1
+New Zealand,NZL,1998,28109.9
+New Zealand,NZL,1999,29673.5
+New Zealand,NZL,2000,29739.3
+New Zealand,NZL,2001,30315
+New Zealand,NZL,2002,30709.7
+New Zealand,NZL,2003,31433.1
+New Zealand,NZL,2004,31649.5
+New Zealand,NZL,2005,31039
+New Zealand,NZL,2006,32042.3
+New Zealand,NZL,2007,33977.6
+New Zealand,NZL,2008,33266.3
+New Zealand,NZL,2009,33162.5
+New Zealand,NZL,2010,33942
+New Zealand,NZL,2011,35316.7
+New Zealand,NZL,2012,35697.9
+New Zealand,NZL,2013,36706.8
+New Zealand,NZL,2014,37064.7
+New Zealand,NZL,2015,37809.6
+New Zealand,NZL,2016,39535.1
+New Zealand,NZL,2017,40785.3
+New Zealand,NZL,2018,41243.4
+New Zealand,NZL,2019,41894
+Pakistan,PAK,1960,1286.35
+Pakistan,PAK,1961,1305.69
+Pakistan,PAK,1962,1344.76
+Pakistan,PAK,1963,1394.2
+Pakistan,PAK,1964,1459.34
+Pakistan,PAK,1965,1551
+Pakistan,PAK,1966,1696.02
+Pakistan,PAK,1967,1678.16
+Pakistan,PAK,1968,1730.49
+Pakistan,PAK,1969,1822.14
+Pakistan,PAK,1970,1940.68
+Pakistan,PAK,1971,1931.64
+Pakistan,PAK,1972,1937.76
+Pakistan,PAK,1973,1988.77
+Pakistan,PAK,1974,1980.37
+Pakistan,PAK,1975,1953.2
+Pakistan,PAK,1976,2021.95
+Pakistan,PAK,1977,2024.24
+Pakistan,PAK,1978,2091.37
+Pakistan,PAK,1979,2121.9
+Pakistan,PAK,1980,2184.27
+Pakistan,PAK,1981,2228.75
+Pakistan,PAK,1982,2241.25
+Pakistan,PAK,1983,2306.96
+Pakistan,PAK,1984,2372.23
+Pakistan,PAK,1985,2443.39
+Pakistan,PAK,1986,2467.62
+Pakistan,PAK,1987,2562.53
+Pakistan,PAK,1988,2659.68
+Pakistan,PAK,1989,2688.33
+Pakistan,PAK,1990,2675.52
+Pakistan,PAK,1991,2658.14
+Pakistan,PAK,1992,2738.2
+Pakistan,PAK,1993,2714.04
+Pakistan,PAK,1994,2715.57
+Pakistan,PAK,1995,2798.5
+Pakistan,PAK,1996,2862.42
+Pakistan,PAK,1997,2780.78
+Pakistan,PAK,1998,2873.19
+Pakistan,PAK,1999,2853.8
+Pakistan,PAK,2000,2856.33
+Pakistan,PAK,2001,2813.81
+Pakistan,PAK,2002,2876.52
+Pakistan,PAK,2003,2916.13
+Pakistan,PAK,2004,3090.04
+Pakistan,PAK,2005,3253.98
+Pakistan,PAK,2006,3445.21
+Pakistan,PAK,2007,3641.57
+Pakistan,PAK,2008,3673.14
+Pakistan,PAK,2009,3892.85
+Pakistan,PAK,2010,4072.36
+Pakistan,PAK,2011,4338.47
+Pakistan,PAK,2012,4324.69
+Pakistan,PAK,2013,4276
+Pakistan,PAK,2014,4332.15
+Pakistan,PAK,2015,4512.69
+Pakistan,PAK,2016,4455.9
+Pakistan,PAK,2017,4546.39
+Pakistan,PAK,2018,4698.12
+Pakistan,PAK,2019,4787.46
+Panama,PAN,1960,2963.01
+Panama,PAN,1961,3214.4
+Panama,PAN,1962,3408.78
+Panama,PAN,1963,3601.21
+Panama,PAN,1964,3687.91
+Panama,PAN,1965,3932.02
+Panama,PAN,1966,4102.17
+Panama,PAN,1967,4374.22
+Panama,PAN,1968,4550.07
+Panama,PAN,1969,4834.12
+Panama,PAN,1970,5476.65
+Panama,PAN,1971,5945.05
+Panama,PAN,1972,6138.39
+Panama,PAN,1973,6218.69
+Panama,PAN,1974,6008.2
+Panama,PAN,1975,5899.69
+Panama,PAN,1976,5806.06
+Panama,PAN,1977,5604.51
+Panama,PAN,1978,6095.45
+Panama,PAN,1979,6030.84
+Panama,PAN,1980,6666.63
+Panama,PAN,1981,6928.8
+Panama,PAN,1982,6896.45
+Panama,PAN,1983,6990.69
+Panama,PAN,1984,6824.11
+Panama,PAN,1985,6859.37
+Panama,PAN,1986,7208.41
+Panama,PAN,1987,7460.36
+Panama,PAN,1988,6597.77
+Panama,PAN,1989,6443.12
+Panama,PAN,1990,6607.09
+Panama,PAN,1991,7192.12
+Panama,PAN,1992,7705.96
+Panama,PAN,1993,8000.89
+Panama,PAN,1994,8031.37
+Panama,PAN,1995,7804.42
+Panama,PAN,1996,8064.16
+Panama,PAN,1997,8768.57
+Panama,PAN,1998,9350.84
+Panama,PAN,1999,9522.33
+Panama,PAN,2000,9692.09
+Panama,PAN,2001,9855.73
+Panama,PAN,2002,10164.7
+Panama,PAN,2003,11064.4
+Panama,PAN,2004,11470.8
+Panama,PAN,2005,12664.7
+Panama,PAN,2006,13577.6
+Panama,PAN,2007,12767.7
+Panama,PAN,2008,13864.1
+Panama,PAN,2009,14915.6
+Panama,PAN,2010,15701
+Panama,PAN,2011,17540.8
+Panama,PAN,2012,19183.8
+Panama,PAN,2013,20923.6
+Panama,PAN,2014,22606
+Panama,PAN,2015,25080.1
+Panama,PAN,2016,27155.4
+Panama,PAN,2017,29021.3
+Panama,PAN,2018,29395.1
+Panama,PAN,2019,29540.9
+Peru,PER,1960,2820.55
+Peru,PER,1961,2901.89
+Peru,PER,1962,3071.13
+Peru,PER,1963,3165.33
+Peru,PER,1964,3369.72
+Peru,PER,1965,3423.62
+Peru,PER,1966,3610.05
+Peru,PER,1967,3679.05
+Peru,PER,1968,3656.13
+Peru,PER,1969,3757.49
+Peru,PER,1970,3916.82
+Peru,PER,1971,3937.93
+Peru,PER,1972,3904.51
+Peru,PER,1973,4188.4
+Peru,PER,1974,4390.32
+Peru,PER,1975,4279.77
+Peru,PER,1976,4260.16
+Peru,PER,1977,4154.34
+Peru,PER,1978,3997.17
+Peru,PER,1979,4275.82
+Peru,PER,1980,4361.05
+Peru,PER,1981,4420.46
+Peru,PER,1982,4355.14
+Peru,PER,1983,3972.17
+Peru,PER,1984,4135.51
+Peru,PER,1985,4165.7
+Peru,PER,1986,4452.11
+Peru,PER,1987,4899.1
+Peru,PER,1988,4544.44
+Peru,PER,1989,3729.98
+Peru,PER,1990,3696.32
+Peru,PER,1991,3780.71
+Peru,PER,1992,3777.47
+Peru,PER,1993,3967.93
+Peru,PER,1994,4557.04
+Peru,PER,1995,5026.69
+Peru,PER,1996,5192.28
+Peru,PER,1997,5467.17
+Peru,PER,1998,5273.3
+Peru,PER,1999,5195.78
+Peru,PER,2000,5266.83
+Peru,PER,2001,5225.69
+Peru,PER,2002,5525.72
+Peru,PER,2003,5814.33
+Peru,PER,2004,6263.84
+Peru,PER,2005,6828.58
+Peru,PER,2006,7824.99
+Peru,PER,2007,8553.24
+Peru,PER,2008,9033.48
+Peru,PER,2009,9116.37
+Peru,PER,2010,10235.3
+Peru,PER,2011,11144.4
+Peru,PER,2012,11545.7
+Peru,PER,2013,11725.7
+Peru,PER,2014,11682.8
+Peru,PER,2015,11725.5
+Peru,PER,2016,11910.2
+Peru,PER,2017,12146.5
+Peru,PER,2018,12376
+Peru,PER,2019,12404.6
+Philippines,PHL,1960,2033.26
+Philippines,PHL,1961,2038.41
+Philippines,PHL,1962,2109.1
+Philippines,PHL,1963,2176.61
+Philippines,PHL,1964,2138.25
+Philippines,PHL,1965,2177.71
+Philippines,PHL,1966,2219.54
+Philippines,PHL,1967,2218.9
+Philippines,PHL,1968,2304.31
+Philippines,PHL,1969,2374.95
+Philippines,PHL,1970,2468.56
+Philippines,PHL,1971,2533.39
+Philippines,PHL,1972,2577.43
+Philippines,PHL,1973,2804.38
+Philippines,PHL,1974,2804.55
+Philippines,PHL,1975,2878.86
+Philippines,PHL,1976,2991.18
+Philippines,PHL,1977,3061.53
+Philippines,PHL,1978,3155.52
+Philippines,PHL,1979,3179.58
+Philippines,PHL,1980,3363.28
+Philippines,PHL,1981,3413.27
+Philippines,PHL,1982,3436.34
+Philippines,PHL,1983,3373.7
+Philippines,PHL,1984,3135.95
+Philippines,PHL,1985,2920.45
+Philippines,PHL,1986,3016.7
+Philippines,PHL,1987,3204.49
+Philippines,PHL,1988,3448.88
+Philippines,PHL,1989,3611.95
+Philippines,PHL,1990,3769.97
+Philippines,PHL,1991,3830.01
+Philippines,PHL,1992,3914.57
+Philippines,PHL,1993,4017.11
+Philippines,PHL,1994,4359.26
+Philippines,PHL,1995,4723.57
+Philippines,PHL,1996,5049.1
+Philippines,PHL,1997,4930.08
+Philippines,PHL,1998,4720.47
+Philippines,PHL,1999,4648.45
+Philippines,PHL,2000,4630.95
+Philippines,PHL,2001,4451.23
+Philippines,PHL,2002,4380.46
+Philippines,PHL,2003,4385.66
+Philippines,PHL,2004,4418.47
+Philippines,PHL,2005,4366.89
+Philippines,PHL,2006,4602.69
+Philippines,PHL,2007,4895.77
+Philippines,PHL,2008,5125.86
+Philippines,PHL,2009,5323.36
+Philippines,PHL,2010,5788.98
+Philippines,PHL,2011,6066.38
+Philippines,PHL,2012,6483.89
+Philippines,PHL,2013,6645.91
+Philippines,PHL,2014,6851.91
+Philippines,PHL,2015,7082
+Philippines,PHL,2016,7432.28
+Philippines,PHL,2017,7662.8
+Philippines,PHL,2018,7937.25
+Philippines,PHL,2019,8202.26
+Portugal,PRT,1960,4544.76
+Portugal,PRT,1961,4810.81
+Portugal,PRT,1962,5184.84
+Portugal,PRT,1963,5481.59
+Portugal,PRT,1964,5611.02
+Portugal,PRT,1965,5969.83
+Portugal,PRT,1966,6125.74
+Portugal,PRT,1967,6547.97
+Portugal,PRT,1968,7638.8
+Portugal,PRT,1969,7982.67
+Portugal,PRT,1970,8473.74
+Portugal,PRT,1971,9094.42
+Portugal,PRT,1972,9774.06
+Portugal,PRT,1973,10684.7
+Portugal,PRT,1974,10430.2
+Portugal,PRT,1975,9675.6
+Portugal,PRT,1976,10074.9
+Portugal,PRT,1977,10466
+Portugal,PRT,1978,10646.1
+Portugal,PRT,1979,10964.4
+Portugal,PRT,1980,11107.8
+Portugal,PRT,1981,10750.9
+Portugal,PRT,1982,10797.9
+Portugal,PRT,1983,10602
+Portugal,PRT,1984,10222.8
+Portugal,PRT,1985,10568.6
+Portugal,PRT,1986,11689.9
+Portugal,PRT,1987,12590.5
+Portugal,PRT,1988,13721.6
+Portugal,PRT,1989,14721.1
+Portugal,PRT,1990,15921.2
+Portugal,PRT,1991,16706.9
+Portugal,PRT,1992,17531.3
+Portugal,PRT,1993,17576.4
+Portugal,PRT,1994,18702.4
+Portugal,PRT,1995,19612.4
+Portugal,PRT,1996,20575.1
+Portugal,PRT,1997,21647.8
+Portugal,PRT,1998,23111.6
+Portugal,PRT,1999,24450.3
+Portugal,PRT,2000,25158.8
+Portugal,PRT,2001,25231.5
+Portugal,PRT,2002,25416.2
+Portugal,PRT,2003,25502.5
+Portugal,PRT,2004,26022.5
+Portugal,PRT,2005,25324.8
+Portugal,PRT,2006,28593.3
+Portugal,PRT,2007,29533.8
+Portugal,PRT,2008,29821.9
+Portugal,PRT,2009,29607.9
+Portugal,PRT,2010,30483.3
+Portugal,PRT,2011,29652.1
+Portugal,PRT,2012,29187.5
+Portugal,PRT,2013,28979.2
+Portugal,PRT,2014,29031.4
+Portugal,PRT,2015,30264.8
+Portugal,PRT,2016,31281.1
+Portugal,PRT,2017,32248.9
+Portugal,PRT,2018,33281.3
+Portugal,PRT,2019,34252.6
+Paraguay,PRY,1960,2066.4
+Paraguay,PRY,1961,2126.61
+Paraguay,PRY,1962,2141.26
+Paraguay,PRY,1963,2206.95
+Paraguay,PRY,1964,2237.73
+Paraguay,PRY,1965,2319.72
+Paraguay,PRY,1966,2304.01
+Paraguay,PRY,1967,2407.17
+Paraguay,PRY,1968,2445.36
+Paraguay,PRY,1969,2516.73
+Paraguay,PRY,1970,2652.82
+Paraguay,PRY,1971,2750.69
+Paraguay,PRY,1972,2887.41
+Paraguay,PRY,1973,3028.13
+Paraguay,PRY,1974,3107.26
+Paraguay,PRY,1975,3076.35
+Paraguay,PRY,1976,3338.76
+Paraguay,PRY,1977,3717.18
+Paraguay,PRY,1978,3961.84
+Paraguay,PRY,1979,3878.3
+Paraguay,PRY,1980,4404.08
+Paraguay,PRY,1981,4845.61
+Paraguay,PRY,1982,4678.41
+Paraguay,PRY,1983,4448.75
+Paraguay,PRY,1984,4424.59
+Paraguay,PRY,1985,4473.43
+Paraguay,PRY,1986,4279.99
+Paraguay,PRY,1987,4340.1
+Paraguay,PRY,1988,4593.16
+Paraguay,PRY,1989,4802.02
+Paraguay,PRY,1990,4887.58
+Paraguay,PRY,1991,4900.39
+Paraguay,PRY,1992,4951.33
+Paraguay,PRY,1993,5065.55
+Paraguay,PRY,1994,5229.09
+Paraguay,PRY,1995,5380.5
+Paraguay,PRY,1996,5457.71
+Paraguay,PRY,1997,5514.92
+Paraguay,PRY,1998,5528.8
+Paraguay,PRY,1999,5267.31
+Paraguay,PRY,2000,4915.02
+Paraguay,PRY,2001,5041.01
+Paraguay,PRY,2002,6400.72
+Paraguay,PRY,2003,6669.4
+Paraguay,PRY,2004,6774.63
+Paraguay,PRY,2005,6604.21
+Paraguay,PRY,2006,6930.21
+Paraguay,PRY,2007,7595.55
+Paraguay,PRY,2008,8250.27
+Paraguay,PRY,2009,8709.54
+Paraguay,PRY,2010,10180.3
+Paraguay,PRY,2011,11186.2
+Paraguay,PRY,2012,10792.7
+Paraguay,PRY,2013,11619.4
+Paraguay,PRY,2014,11764.4
+Paraguay,PRY,2015,11662.5
+Paraguay,PRY,2016,11959.3
+Paraguay,PRY,2017,12209.1
+Paraguay,PRY,2018,12335.4
+Paraguay,PRY,2019,12131.5
+Romania,ROU,1960,1534.65
+Romania,ROU,1961,1673.78
+Romania,ROU,1962,1822.64
+Romania,ROU,1963,1959.55
+Romania,ROU,1964,2067.56
+Romania,ROU,1965,2259.63
+Romania,ROU,1966,2366.32
+Romania,ROU,1967,2608.29
+Romania,ROU,1968,2730.23
+Romania,ROU,1969,2879.83
+Romania,ROU,1970,3034.74
+Romania,ROU,1971,3393.89
+Romania,ROU,1972,3724.91
+Romania,ROU,1973,4047.76
+Romania,ROU,1974,4462
+Romania,ROU,1975,4845.95
+Romania,ROU,1976,5489.07
+Romania,ROU,1977,5824.5
+Romania,ROU,1978,6220.33
+Romania,ROU,1979,6716.03
+Romania,ROU,1980,6820.56
+Romania,ROU,1981,6773.03
+Romania,ROU,1982,7099.77
+Romania,ROU,1983,7376.75
+Romania,ROU,1984,7711.56
+Romania,ROU,1985,7871.73
+Romania,ROU,1986,8079.37
+Romania,ROU,1987,8193.44
+Romania,ROU,1988,8427.74
+Romania,ROU,1989,8018.49
+Romania,ROU,1990,7750.79
+Romania,ROU,1991,7206.84
+Romania,ROU,1992,6624.79
+Romania,ROU,1993,7029.6
+Romania,ROU,1994,7608.48
+Romania,ROU,1995,8044.01
+Romania,ROU,1996,8392.53
+Romania,ROU,1997,8058.57
+Romania,ROU,1998,7936.81
+Romania,ROU,1999,8046.94
+Romania,ROU,2000,8181.64
+Romania,ROU,2001,8782.88
+Romania,ROU,2002,9240.11
+Romania,ROU,2003,9707.32
+Romania,ROU,2004,10880.9
+Romania,ROU,2005,10548.2
+Romania,ROU,2006,13084.2
+Romania,ROU,2007,15294.8
+Romania,ROU,2008,18146.8
+Romania,ROU,2009,18118.5
+Romania,ROU,2010,18511.7
+Romania,ROU,2011,18657.2
+Romania,ROU,2012,19589.1
+Romania,ROU,2013,20127.3
+Romania,ROU,2014,20680.4
+Romania,ROU,2015,22043.7
+Romania,ROU,2016,23421.3
+Romania,ROU,2017,25911.5
+Romania,ROU,2018,27299.7
+Romania,ROU,2019,28800.6
+Rwanda,RWA,1960,1027.12
+Rwanda,RWA,1961,977.345
+Rwanda,RWA,1962,1073.64
+Rwanda,RWA,1963,938.561
+Rwanda,RWA,1964,817.227
+Rwanda,RWA,1965,843.218
+Rwanda,RWA,1966,876.09
+Rwanda,RWA,1967,917.51
+Rwanda,RWA,1968,949.736
+Rwanda,RWA,1969,1023.15
+Rwanda,RWA,1970,1060.53
+Rwanda,RWA,1971,1038.9
+Rwanda,RWA,1972,1048.03
+Rwanda,RWA,1973,1059.88
+Rwanda,RWA,1974,1047.9
+Rwanda,RWA,1975,1029.24
+Rwanda,RWA,1976,1170.93
+Rwanda,RWA,1977,1208.78
+Rwanda,RWA,1978,1171.64
+Rwanda,RWA,1979,1294.57
+Rwanda,RWA,1980,1225.05
+Rwanda,RWA,1981,1359.22
+Rwanda,RWA,1982,1281.71
+Rwanda,RWA,1983,1319.17
+Rwanda,RWA,1984,1235.51
+Rwanda,RWA,1985,1247.07
+Rwanda,RWA,1986,1250.33
+Rwanda,RWA,1987,1138.1
+Rwanda,RWA,1988,1103.47
+Rwanda,RWA,1989,1155.42
+Rwanda,RWA,1990,1112.16
+Rwanda,RWA,1991,1005.55
+Rwanda,RWA,1992,1113.17
+Rwanda,RWA,1993,1088.21
+Rwanda,RWA,1994,529.181
+Rwanda,RWA,1995,658.669
+Rwanda,RWA,1996,759.57
+Rwanda,RWA,1997,882.17
+Rwanda,RWA,1998,914.646
+Rwanda,RWA,1999,906.129
+Rwanda,RWA,2000,948.162
+Rwanda,RWA,2001,980.262
+Rwanda,RWA,2002,1080.9
+Rwanda,RWA,2003,1075.89
+Rwanda,RWA,2004,1158.01
+Rwanda,RWA,2005,1246.55
+Rwanda,RWA,2006,1323.06
+Rwanda,RWA,2007,1367.92
+Rwanda,RWA,2008,1381.44
+Rwanda,RWA,2009,1454.26
+Rwanda,RWA,2010,1514.93
+Rwanda,RWA,2011,1635.6
+Rwanda,RWA,2012,1699.52
+Rwanda,RWA,2013,1688.18
+Rwanda,RWA,2014,1795.88
+Rwanda,RWA,2015,1885.84
+Rwanda,RWA,2016,1912.55
+Rwanda,RWA,2017,1956.13
+Rwanda,RWA,2018,2046.66
+Rwanda,RWA,2019,2137.27
+Senegal,SEN,1960,2989.61
+Senegal,SEN,1961,2992.35
+Senegal,SEN,1962,2903.15
+Senegal,SEN,1963,2891.57
+Senegal,SEN,1964,2898.1
+Senegal,SEN,1965,2793.29
+Senegal,SEN,1966,2804.75
+Senegal,SEN,1967,2713.34
+Senegal,SEN,1968,2559.08
+Senegal,SEN,1969,2213.99
+Senegal,SEN,1970,2390.49
+Senegal,SEN,1971,2314.05
+Senegal,SEN,1972,2328.78
+Senegal,SEN,1973,2128.35
+Senegal,SEN,1974,2283.4
+Senegal,SEN,1975,2324.44
+Senegal,SEN,1976,2408.36
+Senegal,SEN,1977,2382.24
+Senegal,SEN,1978,2277.32
+Senegal,SEN,1979,2376.62
+Senegal,SEN,1980,2195.54
+Senegal,SEN,1981,2172.22
+Senegal,SEN,1982,2460.14
+Senegal,SEN,1983,2545.53
+Senegal,SEN,1984,2632.35
+Senegal,SEN,1985,2835.22
+Senegal,SEN,1986,2916.17
+Senegal,SEN,1987,2890.78
+Senegal,SEN,1988,2896.95
+Senegal,SEN,1989,2785.7
+Senegal,SEN,1990,2763.69
+Senegal,SEN,1991,2662.15
+Senegal,SEN,1992,2623.27
+Senegal,SEN,1993,2482.69
+Senegal,SEN,1994,2451.44
+Senegal,SEN,1995,2409.61
+Senegal,SEN,1996,2495.05
+Senegal,SEN,1997,2484.81
+Senegal,SEN,1998,2545.77
+Senegal,SEN,1999,2711.02
+Senegal,SEN,2000,2594.12
+Senegal,SEN,2001,2643.63
+Senegal,SEN,2002,2567.11
+Senegal,SEN,2003,2641.45
+Senegal,SEN,2004,2657.46
+Senegal,SEN,2005,2726.07
+Senegal,SEN,2006,2730.4
+Senegal,SEN,2007,2825.74
+Senegal,SEN,2008,2770.54
+Senegal,SEN,2009,2953.12
+Senegal,SEN,2010,2979.57
+Senegal,SEN,2011,2954.86
+Senegal,SEN,2012,2990.28
+Senegal,SEN,2013,2860.94
+Senegal,SEN,2014,2858.27
+Senegal,SEN,2015,2951.44
+Senegal,SEN,2016,3026.79
+Senegal,SEN,2017,3059.29
+Senegal,SEN,2018,3126.18
+Senegal,SEN,2019,3189.72
+Singapore,SGP,1960,2752.83
+Singapore,SGP,1961,2856.94
+Singapore,SGP,1962,3029.35
+Singapore,SGP,1963,3291.85
+Singapore,SGP,1964,3122.74
+Singapore,SGP,1965,3321.73
+Singapore,SGP,1966,3657.31
+Singapore,SGP,1967,4066.96
+Singapore,SGP,1968,4587.61
+Singapore,SGP,1969,5183.39
+Singapore,SGP,1970,5758.59
+Singapore,SGP,1971,6492.56
+Singapore,SGP,1972,7312.88
+Singapore,SGP,1973,7902.44
+Singapore,SGP,1974,8256.12
+Singapore,SGP,1975,8565.93
+Singapore,SGP,1976,9037.16
+Singapore,SGP,1977,9618.43
+Singapore,SGP,1978,10632.1
+Singapore,SGP,1979,11578.4
+Singapore,SGP,1980,12827.1
+Singapore,SGP,1981,13817.1
+Singapore,SGP,1982,14928.3
+Singapore,SGP,1983,16171.1
+Singapore,SGP,1984,17046.7
+Singapore,SGP,1985,16173.6
+Singapore,SGP,1986,15788.3
+Singapore,SGP,1987,16911
+Singapore,SGP,1988,18304.2
+Singapore,SGP,1989,19803.8
+Singapore,SGP,1990,21533.5
+Singapore,SGP,1991,22989
+Singapore,SGP,1992,23658.1
+Singapore,SGP,1993,25468.6
+Singapore,SGP,1994,27400.7
+Singapore,SGP,1995,29475.4
+Singapore,SGP,1996,31272.1
+Singapore,SGP,1997,34127
+Singapore,SGP,1998,33760.9
+Singapore,SGP,1999,35308.4
+Singapore,SGP,2000,41253.4
+Singapore,SGP,2001,41887.2
+Singapore,SGP,2002,44746.9
+Singapore,SGP,2003,48767.7
+Singapore,SGP,2004,56570.5
+Singapore,SGP,2005,64066.4
+Singapore,SGP,2006,67874.2
+Singapore,SGP,2007,72140.7
+Singapore,SGP,2008,68639.9
+Singapore,SGP,2009,67793.5
+Singapore,SGP,2010,77771
+Singapore,SGP,2011,81130.5
+Singapore,SGP,2012,81548
+Singapore,SGP,2013,79885.3
+Singapore,SGP,2014,78935.7
+Singapore,SGP,2015,80678.9
+Singapore,SGP,2016,81666.9
+Singapore,SGP,2017,85490.8
+Singapore,SGP,2018,89403.9
+Singapore,SGP,2019,88681.1
+El Salvador,SLV,1960,806.769
+El Salvador,SLV,1961,803.521
+El Salvador,SLV,1962,858.825
+El Salvador,SLV,1963,859.333
+El Salvador,SLV,1964,905.243
+El Salvador,SLV,1965,941.069
+El Salvador,SLV,1966,966.395
+El Salvador,SLV,1967,986.558
+El Salvador,SLV,1968,957.034
+El Salvador,SLV,1969,954.048
+El Salvador,SLV,1970,1005.96
+El Salvador,SLV,1971,989.641
+El Salvador,SLV,1972,1029.17
+El Salvador,SLV,1973,1076.73
+El Salvador,SLV,1974,1038.31
+El Salvador,SLV,1975,1054.43
+El Salvador,SLV,1976,1196.58
+El Salvador,SLV,1977,1376.57
+El Salvador,SLV,1978,1267.48
+El Salvador,SLV,1979,1247.37
+El Salvador,SLV,1980,1112.36
+El Salvador,SLV,1981,979.594
+El Salvador,SLV,1982,933.249
+El Salvador,SLV,1983,946.863
+El Salvador,SLV,1984,985.691
+El Salvador,SLV,1985,1029.11
+El Salvador,SLV,1986,1101.07
+El Salvador,SLV,1987,1100.33
+El Salvador,SLV,1988,1157.58
+El Salvador,SLV,1989,1176.5
+El Salvador,SLV,1990,1160.25
+El Salvador,SLV,1991,1226.44
+El Salvador,SLV,1992,1322.6
+El Salvador,SLV,1993,1472.27
+El Salvador,SLV,1994,1620.84
+El Salvador,SLV,1995,1815.04
+El Salvador,SLV,1996,1915.53
+El Salvador,SLV,1997,2075.14
+El Salvador,SLV,1998,2234.93
+El Salvador,SLV,1999,2381.26
+El Salvador,SLV,2000,2508.14
+El Salvador,SLV,2001,2706.86
+El Salvador,SLV,2002,2902.55
+El Salvador,SLV,2003,3100.19
+El Salvador,SLV,2004,3312.67
+El Salvador,SLV,2005,3652.08
+El Salvador,SLV,2006,4057.22
+El Salvador,SLV,2007,4438.44
+El Salvador,SLV,2008,4852.04
+El Salvador,SLV,2009,5254.26
+El Salvador,SLV,2010,5928.68
+El Salvador,SLV,2011,6912.42
+El Salvador,SLV,2012,7058.76
+El Salvador,SLV,2013,7148.1
+El Salvador,SLV,2014,7303.1
+El Salvador,SLV,2015,7659.9
+El Salvador,SLV,2016,7889.09
+El Salvador,SLV,2017,8039.7
+El Salvador,SLV,2018,8109.86
+El Salvador,SLV,2019,8330.07
+Sweden,SWE,1960,14597.8
+Sweden,SWE,1961,15338
+Sweden,SWE,1962,15809.2
+Sweden,SWE,1963,16497.3
+Sweden,SWE,1964,17472.6
+Sweden,SWE,1965,18003
+Sweden,SWE,1966,18186.5
+Sweden,SWE,1967,18668.6
+Sweden,SWE,1968,19239.7
+Sweden,SWE,1969,20094.6
+Sweden,SWE,1970,21338.2
+Sweden,SWE,1971,21333.5
+Sweden,SWE,1972,21692.4
+Sweden,SWE,1973,22433.1
+Sweden,SWE,1974,22639.1
+Sweden,SWE,1975,23628.5
+Sweden,SWE,1976,23756
+Sweden,SWE,1977,22863.1
+Sweden,SWE,1978,22810.6
+Sweden,SWE,1979,23600.6
+Sweden,SWE,1980,23641.3
+Sweden,SWE,1981,23601.8
+Sweden,SWE,1982,23671
+Sweden,SWE,1983,24055.6
+Sweden,SWE,1984,25300.8
+Sweden,SWE,1985,25873.7
+Sweden,SWE,1986,27060.7
+Sweden,SWE,1987,27964.9
+Sweden,SWE,1988,28864.2
+Sweden,SWE,1989,29859.9
+Sweden,SWE,1990,30075
+Sweden,SWE,1991,29738
+Sweden,SWE,1992,29373.5
+Sweden,SWE,1993,28105.6
+Sweden,SWE,1994,29716.6
+Sweden,SWE,1995,31591.8
+Sweden,SWE,1996,32294.2
+Sweden,SWE,1997,33756
+Sweden,SWE,1998,35732
+Sweden,SWE,1999,37948.9
+Sweden,SWE,2000,39806.5
+Sweden,SWE,2001,39020.2
+Sweden,SWE,2002,38625.3
+Sweden,SWE,2003,38923.1
+Sweden,SWE,2004,40156.1
+Sweden,SWE,2005,40804
+Sweden,SWE,2006,43348.1
+Sweden,SWE,2007,46785.2
+Sweden,SWE,2008,47173.4
+Sweden,SWE,2009,44725.2
+Sweden,SWE,2010,46664.6
+Sweden,SWE,2011,49100.8
+Sweden,SWE,2012,49099.2
+Sweden,SWE,2013,49311
+Sweden,SWE,2014,49601.5
+Sweden,SWE,2015,52365.2
+Sweden,SWE,2016,53249.8
+Sweden,SWE,2017,54910.6
+Sweden,SWE,2018,55324.7
+Sweden,SWE,2019,55820
+Syria,SYR,1960,2196.4
+Syria,SYR,1961,2315.36
+Syria,SYR,1962,2786.68
+Syria,SYR,1963,2183.31
+Syria,SYR,1964,3014.78
+Syria,SYR,1965,2944.83
+Syria,SYR,1966,2558.02
+Syria,SYR,1967,2846.42
+Syria,SYR,1968,2878.79
+Syria,SYR,1969,3412.26
+Syria,SYR,1970,3561.97
+Syria,SYR,1971,3821.77
+Syria,SYR,1972,4558.91
+Syria,SYR,1973,4018.46
+Syria,SYR,1974,4971.3
+Syria,SYR,1975,5534.41
+Syria,SYR,1976,4734.01
+Syria,SYR,1977,3925.94
+Syria,SYR,1978,3623.29
+Syria,SYR,1979,3254.19
+Syria,SYR,1980,3087.96
+Syria,SYR,1981,2881.75
+Syria,SYR,1982,2665.03
+Syria,SYR,1983,2356.35
+Syria,SYR,1984,2111.56
+Syria,SYR,1985,2041.11
+Syria,SYR,1986,1775.67
+Syria,SYR,1987,1610.01
+Syria,SYR,1988,1648.28
+Syria,SYR,1989,1470.6
+Syria,SYR,1990,1351.08
+Syria,SYR,1991,1210.36
+Syria,SYR,1992,1214.47
+Syria,SYR,1993,1128.2
+Syria,SYR,1994,1057.6
+Syria,SYR,1995,1099.17
+Syria,SYR,1996,1075.73
+Syria,SYR,1997,1199.03
+Syria,SYR,1998,1352.72
+Syria,SYR,1999,1418.28
+Syria,SYR,2000,1713.67
+Syria,SYR,2001,1932.48
+Syria,SYR,2002,2373.23
+Syria,SYR,2003,2881.85
+Syria,SYR,2004,3958.49
+Syria,SYR,2005,5857.06
+Syria,SYR,2006,5513.02
+Syria,SYR,2007,5640.59
+Syria,SYR,2008,5739.06
+Syria,SYR,2009,5732.93
+Syria,SYR,2010,6188.99
+Syria,SYR,2011,6205.18
+Syria,SYR,2012,5299.05
+Syria,SYR,2013,4521.51
+Syria,SYR,2014,4763.02
+Syria,SYR,2015,4864.49
+Syria,SYR,2016,4988.44
+Syria,SYR,2017,5136.67
+Syria,SYR,2018,5378.46
+Syria,SYR,2019,5661.26
+Togo,TGO,1960,1143.14
+Togo,TGO,1961,1209.47
+Togo,TGO,1962,1204.2
+Togo,TGO,1963,1263.63
+Togo,TGO,1964,1418.93
+Togo,TGO,1965,1564.17
+Togo,TGO,1966,1713.58
+Togo,TGO,1967,1747.94
+Togo,TGO,1968,1790.12
+Togo,TGO,1969,1918.92
+Togo,TGO,1970,1815.86
+Togo,TGO,1971,1853.63
+Togo,TGO,1972,1831.73
+Togo,TGO,1973,1762.78
+Togo,TGO,1974,2243.92
+Togo,TGO,1975,1835.51
+Togo,TGO,1976,1769.7
+Togo,TGO,1977,2083.54
+Togo,TGO,1978,2221.06
+Togo,TGO,1979,2207.27
+Togo,TGO,1980,2096.19
+Togo,TGO,1981,1790.97
+Togo,TGO,1982,1747.23
+Togo,TGO,1983,1594.61
+Togo,TGO,1984,1571.12
+Togo,TGO,1985,1547.53
+Togo,TGO,1986,1554.44
+Togo,TGO,1987,1480.29
+Togo,TGO,1988,1638.68
+Togo,TGO,1989,1610.39
+Togo,TGO,1990,1757.24
+Togo,TGO,1991,1623.68
+Togo,TGO,1992,1567.07
+Togo,TGO,1993,1281.76
+Togo,TGO,1994,1416.04
+Togo,TGO,1995,1391.13
+Togo,TGO,1996,1582.73
+Togo,TGO,1997,1664.02
+Togo,TGO,1998,1431.85
+Togo,TGO,1999,1510.85
+Togo,TGO,2000,1404.06
+Togo,TGO,2001,1372.84
+Togo,TGO,2002,1397.18
+Togo,TGO,2003,1441.15
+Togo,TGO,2004,1364.03
+Togo,TGO,2005,1256.31
+Togo,TGO,2006,1236.03
+Togo,TGO,2007,1194.07
+Togo,TGO,2008,1206.75
+Togo,TGO,2009,1226.94
+Togo,TGO,2010,1258.71
+Togo,TGO,2011,1356.25
+Togo,TGO,2012,1453.32
+Togo,TGO,2013,1544.07
+Togo,TGO,2014,1667.2
+Togo,TGO,2015,1822.79
+Togo,TGO,2016,1979.96
+Togo,TGO,2017,2008.63
+Togo,TGO,2018,2089.05
+Togo,TGO,2019,2178.21
+Thailand,THA,1960,1212.4
+Thailand,THA,1961,1256.3
+Thailand,THA,1962,1272.16
+Thailand,THA,1963,1313.16
+Thailand,THA,1964,1389.97
+Thailand,THA,1965,1495.11
+Thailand,THA,1966,1653.45
+Thailand,THA,1967,1669.03
+Thailand,THA,1968,1727.66
+Thailand,THA,1969,1848.2
+Thailand,THA,1970,2434.06
+Thailand,THA,1971,2455.79
+Thailand,THA,1972,2519.63
+Thailand,THA,1973,2731.37
+Thailand,THA,1974,2703.92
+Thailand,THA,1975,2720.34
+Thailand,THA,1976,2929.78
+Thailand,THA,1977,3129.83
+Thailand,THA,1978,3373.49
+Thailand,THA,1979,3474.23
+Thailand,THA,1980,3499.45
+Thailand,THA,1981,3602.07
+Thailand,THA,1982,3701.16
+Thailand,THA,1983,3799.15
+Thailand,THA,1984,3998.59
+Thailand,THA,1985,4102.14
+Thailand,THA,1986,4169.91
+Thailand,THA,1987,4392.15
+Thailand,THA,1988,4747.53
+Thailand,THA,1989,5094.23
+Thailand,THA,1990,5445.99
+Thailand,THA,1991,5833.82
+Thailand,THA,1992,6485.44
+Thailand,THA,1993,7042.52
+Thailand,THA,1994,7731.16
+Thailand,THA,1995,8607.29
+Thailand,THA,1996,9392.03
+Thailand,THA,1997,8756.06
+Thailand,THA,1998,7859.84
+Thailand,THA,1999,7871.36
+Thailand,THA,2000,8014.04
+Thailand,THA,2001,8074.22
+Thailand,THA,2002,8635.35
+Thailand,THA,2003,9269.72
+Thailand,THA,2004,9877.92
+Thailand,THA,2005,10290.6
+Thailand,THA,2006,11089.7
+Thailand,THA,2007,12012.3
+Thailand,THA,2008,12359.5
+Thailand,THA,2009,12866
+Thailand,THA,2010,14228.6
+Thailand,THA,2011,14634.5
+Thailand,THA,2012,15808.7
+Thailand,THA,2013,15855.2
+Thailand,THA,2014,15677
+Thailand,THA,2015,16112.8
+Thailand,THA,2016,16546.7
+Thailand,THA,2017,16919.3
+Thailand,THA,2018,17214
+Thailand,THA,2019,17540.3
+Tunisia,TUN,1960,1725.9
+Tunisia,TUN,1961,1841.23
+Tunisia,TUN,1962,1833.99
+Tunisia,TUN,1963,1972.42
+Tunisia,TUN,1964,1952.29
+Tunisia,TUN,1965,1981.3
+Tunisia,TUN,1966,2021.6
+Tunisia,TUN,1967,1983.52
+Tunisia,TUN,1968,2115.75
+Tunisia,TUN,1969,2146.54
+Tunisia,TUN,1970,2752.78
+Tunisia,TUN,1971,2925.93
+Tunisia,TUN,1972,3371.2
+Tunisia,TUN,1973,3326.02
+Tunisia,TUN,1974,3663.73
+Tunisia,TUN,1975,3755.31
+Tunisia,TUN,1976,3822.75
+Tunisia,TUN,1977,3925.72
+Tunisia,TUN,1978,4091.1
+Tunisia,TUN,1979,4341.83
+Tunisia,TUN,1980,4661.34
+Tunisia,TUN,1981,4832.27
+Tunisia,TUN,1982,4804.33
+Tunisia,TUN,1983,4983.5
+Tunisia,TUN,1984,5082.26
+Tunisia,TUN,1985,5303.91
+Tunisia,TUN,1986,5100.59
+Tunisia,TUN,1987,5330.45
+Tunisia,TUN,1988,5451.46
+Tunisia,TUN,1989,5522.44
+Tunisia,TUN,1990,5800.94
+Tunisia,TUN,1991,6081.7
+Tunisia,TUN,1992,6559.98
+Tunisia,TUN,1993,6861.82
+Tunisia,TUN,1994,7424.65
+Tunisia,TUN,1995,7910.26
+Tunisia,TUN,1996,9022.22
+Tunisia,TUN,1997,8919.11
+Tunisia,TUN,1998,8772.06
+Tunisia,TUN,1999,8698.17
+Tunisia,TUN,2000,8752.03
+Tunisia,TUN,2001,8876.54
+Tunisia,TUN,2002,8816.87
+Tunisia,TUN,2003,8896.52
+Tunisia,TUN,2004,9073.39
+Tunisia,TUN,2005,9341.1
+Tunisia,TUN,2006,9724.74
+Tunisia,TUN,2007,10285.7
+Tunisia,TUN,2008,10635.5
+Tunisia,TUN,2009,11147.7
+Tunisia,TUN,2010,11541.2
+Tunisia,TUN,2011,11194.1
+Tunisia,TUN,2012,11089.1
+Tunisia,TUN,2013,10816
+Tunisia,TUN,2014,10794.4
+Tunisia,TUN,2015,10605.6
+Tunisia,TUN,2016,10642.3
+Tunisia,TUN,2017,10546.5
+Tunisia,TUN,2018,10543.1
+Tunisia,TUN,2019,10737.5
+Türkiye,TUR,1960,5023.31
+Türkiye,TUR,1961,4971.15
+Türkiye,TUR,1962,5137.36
+Türkiye,TUR,1963,5491.15
+Türkiye,TUR,1964,5599.42
+Türkiye,TUR,1965,5608.47
+Türkiye,TUR,1966,6237.82
+Türkiye,TUR,1967,6356.35
+Türkiye,TUR,1968,6643.31
+Türkiye,TUR,1969,6824.18
+Türkiye,TUR,1970,7121.34
+Türkiye,TUR,1971,7105.21
+Türkiye,TUR,1972,7553.94
+Türkiye,TUR,1973,7742.13
+Türkiye,TUR,1974,8416.04
+Türkiye,TUR,1975,8781.34
+Türkiye,TUR,1976,9587.8
+Türkiye,TUR,1977,9240.77
+Türkiye,TUR,1978,8808.57
+Türkiye,TUR,1979,8484.83
+Türkiye,TUR,1980,8168.89
+Türkiye,TUR,1981,8934.18
+Türkiye,TUR,1982,8666.11
+Türkiye,TUR,1983,8882.95
+Türkiye,TUR,1984,9162.1
+Türkiye,TUR,1985,9533.49
+Türkiye,TUR,1986,9878.95
+Türkiye,TUR,1987,10702.2
+Türkiye,TUR,1988,10610.2
+Türkiye,TUR,1989,10329.6
+Türkiye,TUR,1990,10854.8
+Türkiye,TUR,1991,10197.9
+Türkiye,TUR,1992,10458.5
+Türkiye,TUR,1993,11237.3
+Türkiye,TUR,1994,10054.2
+Türkiye,TUR,1995,10769.2
+Türkiye,TUR,1996,11504.3
+Türkiye,TUR,1997,12841.4
+Türkiye,TUR,1998,12752.1
+Türkiye,TUR,1999,12053
+Türkiye,TUR,2000,12640
+Türkiye,TUR,2001,12239.4
+Türkiye,TUR,2002,11981.8
+Türkiye,TUR,2003,11698.6
+Türkiye,TUR,2004,12899.9
+Türkiye,TUR,2005,13362.3
+Türkiye,TUR,2006,15763.1
+Türkiye,TUR,2007,17100.5
+Türkiye,TUR,2008,17888.1
+Türkiye,TUR,2009,17272
+Türkiye,TUR,2010,19370.4
+Türkiye,TUR,2011,20974
+Türkiye,TUR,2012,21907.6
+Türkiye,TUR,2013,23097.7
+Türkiye,TUR,2014,23801.2
+Türkiye,TUR,2015,25275.8
+Türkiye,TUR,2016,24984.8
+Türkiye,TUR,2017,25948.6
+Türkiye,TUR,2018,26832.9
+Türkiye,TUR,2019,26644.6
+Taiwan,TWN,1960,2550.57
+Taiwan,TWN,1961,2694.72
+Taiwan,TWN,1962,2839.36
+Taiwan,TWN,1963,3104.64
+Taiwan,TWN,1964,3445.3
+Taiwan,TWN,1965,3669.64
+Taiwan,TWN,1966,3909.99
+Taiwan,TWN,1967,4284.09
+Taiwan,TWN,1968,4650.61
+Taiwan,TWN,1969,5001.42
+Taiwan,TWN,1970,5506.85
+Taiwan,TWN,1971,6166.55
+Taiwan,TWN,1972,6999.31
+Taiwan,TWN,1973,7747.15
+Taiwan,TWN,1974,7441.08
+Taiwan,TWN,1975,7528.59
+Taiwan,TWN,1976,8750.75
+Taiwan,TWN,1977,9425.86
+Taiwan,TWN,1978,10488.7
+Taiwan,TWN,1979,11065.7
+Taiwan,TWN,1980,11425.7
+Taiwan,TWN,1981,11991.2
+Taiwan,TWN,1982,12352.1
+Taiwan,TWN,1983,13203.9
+Taiwan,TWN,1984,14181.1
+Taiwan,TWN,1985,14595.7
+Taiwan,TWN,1986,16421.4
+Taiwan,TWN,1987,18007.4
+Taiwan,TWN,1988,18842.7
+Taiwan,TWN,1989,20333.5
+Taiwan,TWN,1990,21225.7
+Taiwan,TWN,1991,22771
+Taiwan,TWN,1992,24111.7
+Taiwan,TWN,1993,25478.1
+Taiwan,TWN,1994,26990.5
+Taiwan,TWN,1995,28222.1
+Taiwan,TWN,1996,30050.3
+Taiwan,TWN,1997,31796.2
+Taiwan,TWN,1998,33270.8
+Taiwan,TWN,1999,34399.4
+Taiwan,TWN,2000,35584.8
+Taiwan,TWN,2001,34846.5
+Taiwan,TWN,2002,36242.4
+Taiwan,TWN,2003,36869
+Taiwan,TWN,2004,38017.2
+Taiwan,TWN,2005,39033.2
+Taiwan,TWN,2006,40186.4
+Taiwan,TWN,2007,42047.4
+Taiwan,TWN,2008,40135
+Taiwan,TWN,2009,40148.6
+Taiwan,TWN,2010,43490.9
+Taiwan,TWN,2011,44034.4
+Taiwan,TWN,2012,45124.6
+Taiwan,TWN,2013,45380.3
+Taiwan,TWN,2014,46568.7
+Taiwan,TWN,2015,47956.3
+Taiwan,TWN,2016,47445
+Taiwan,TWN,2017,47731.2
+Taiwan,TWN,2018,48063.8
+Taiwan,TWN,2019,48880.8
+Tanzania,TZA,1960,1178.36
+Tanzania,TZA,1961,1160.76
+Tanzania,TZA,1962,1242.26
+Tanzania,TZA,1963,1307.84
+Tanzania,TZA,1964,1457.73
+Tanzania,TZA,1965,1408.23
+Tanzania,TZA,1966,1466.92
+Tanzania,TZA,1967,1497.02
+Tanzania,TZA,1968,1556.98
+Tanzania,TZA,1969,1578.2
+Tanzania,TZA,1970,1658.43
+Tanzania,TZA,1971,1683.45
+Tanzania,TZA,1972,1722.59
+Tanzania,TZA,1973,1787.29
+Tanzania,TZA,1974,1788.53
+Tanzania,TZA,1975,1858.85
+Tanzania,TZA,1976,1975.81
+Tanzania,TZA,1977,1863.16
+Tanzania,TZA,1978,1854.02
+Tanzania,TZA,1979,1841.79
+Tanzania,TZA,1980,1708.2
+Tanzania,TZA,1981,1470.37
+Tanzania,TZA,1982,1429.15
+Tanzania,TZA,1983,1461.32
+Tanzania,TZA,1984,1485.22
+Tanzania,TZA,1985,1653.76
+Tanzania,TZA,1986,1085.9
+Tanzania,TZA,1987,874.727
+Tanzania,TZA,1988,1089.82
+Tanzania,TZA,1989,1025.78
+Tanzania,TZA,1990,1035.3
+Tanzania,TZA,1991,1021.7
+Tanzania,TZA,1992,925.822
+Tanzania,TZA,1993,863.333
+Tanzania,TZA,1994,833.516
+Tanzania,TZA,1995,850.728
+Tanzania,TZA,1996,921.853
+Tanzania,TZA,1997,996.858
+Tanzania,TZA,1998,1057.66
+Tanzania,TZA,1999,1102.49
+Tanzania,TZA,2000,1146.89
+Tanzania,TZA,2001,1209.16
+Tanzania,TZA,2002,1301.91
+Tanzania,TZA,2003,1349.11
+Tanzania,TZA,2004,1399.14
+Tanzania,TZA,2005,1506.96
+Tanzania,TZA,2006,1598.89
+Tanzania,TZA,2007,1691.89
+Tanzania,TZA,2008,1812.19
+Tanzania,TZA,2009,1948.71
+Tanzania,TZA,2010,2156.88
+Tanzania,TZA,2011,2371.91
+Tanzania,TZA,2012,2228.92
+Tanzania,TZA,2013,2257.19
+Tanzania,TZA,2014,2237.77
+Tanzania,TZA,2015,2318.25
+Tanzania,TZA,2016,2373.26
+Tanzania,TZA,2017,2270.78
+Tanzania,TZA,2018,2289.84
+Tanzania,TZA,2019,2332.39
+Uganda,UGA,1960,882.232
+Uganda,UGA,1961,869.385
+Uganda,UGA,1962,864.545
+Uganda,UGA,1963,873.873
+Uganda,UGA,1964,973.68
+Uganda,UGA,1965,944.608
+Uganda,UGA,1966,978.105
+Uganda,UGA,1967,931.246
+Uganda,UGA,1968,944.981
+Uganda,UGA,1969,983.836
+Uganda,UGA,1970,1135.36
+Uganda,UGA,1971,1040.41
+Uganda,UGA,1972,1178.78
+Uganda,UGA,1973,1203.16
+Uganda,UGA,1974,1090.37
+Uganda,UGA,1975,1095.67
+Uganda,UGA,1976,1147.09
+Uganda,UGA,1977,1147.29
+Uganda,UGA,1978,1058.22
+Uganda,UGA,1979,886.057
+Uganda,UGA,1980,811.07
+Uganda,UGA,1981,791.129
+Uganda,UGA,1982,894.063
+Uganda,UGA,1983,965.68
+Uganda,UGA,1984,920.135
+Uganda,UGA,1985,871.017
+Uganda,UGA,1986,845.131
+Uganda,UGA,1987,872.761
+Uganda,UGA,1988,891.228
+Uganda,UGA,1989,887.866
+Uganda,UGA,1990,880.516
+Uganda,UGA,1991,862.868
+Uganda,UGA,1992,874.002
+Uganda,UGA,1993,884.042
+Uganda,UGA,1994,1146.65
+Uganda,UGA,1995,1115.65
+Uganda,UGA,1996,1103.16
+Uganda,UGA,1997,1120.69
+Uganda,UGA,1998,1184.88
+Uganda,UGA,1999,1203.33
+Uganda,UGA,2000,1221.31
+Uganda,UGA,2001,1267.21
+Uganda,UGA,2002,1299.24
+Uganda,UGA,2003,1307.56
+Uganda,UGA,2004,1340.6
+Uganda,UGA,2005,1430.04
+Uganda,UGA,2006,1498.7
+Uganda,UGA,2007,1559.76
+Uganda,UGA,2008,1615.7
+Uganda,UGA,2009,1754.09
+Uganda,UGA,2010,1838.82
+Uganda,UGA,2011,1922.89
+Uganda,UGA,2012,1832.05
+Uganda,UGA,2013,1829.88
+Uganda,UGA,2014,1867.66
+Uganda,UGA,2015,1911.17
+Uganda,UGA,2016,1841.94
+Uganda,UGA,2017,1890.84
+Uganda,UGA,2018,1932.35
+Uganda,UGA,2019,2019.76
+Uruguay,URY,1960,7694.39
+Uruguay,URY,1961,7703.07
+Uruguay,URY,1962,7762.43
+Uruguay,URY,1963,7452.23
+Uruguay,URY,1964,7695.74
+Uruguay,URY,1965,7531.42
+Uruguay,URY,1966,7802.2
+Uruguay,URY,1967,7427.56
+Uruguay,URY,1968,7469.32
+Uruguay,URY,1969,7923.32
+Uruguay,URY,1970,8464.48
+Uruguay,URY,1971,8498.74
+Uruguay,URY,1972,8291.04
+Uruguay,URY,1973,8612.66
+Uruguay,URY,1974,8402.04
+Uruguay,URY,1975,8599.93
+Uruguay,URY,1976,8736.69
+Uruguay,URY,1977,8534.81
+Uruguay,URY,1978,8981.74
+Uruguay,URY,1979,9668.91
+Uruguay,URY,1980,10198.2
+Uruguay,URY,1981,10338.2
+Uruguay,URY,1982,9243.51
+Uruguay,URY,1983,8314.44
+Uruguay,URY,1984,8135.46
+Uruguay,URY,1985,8082.23
+Uruguay,URY,1986,9081.94
+Uruguay,URY,1987,9904.17
+Uruguay,URY,1988,9862.45
+Uruguay,URY,1989,9891.5
+Uruguay,URY,1990,9661.2
+Uruguay,URY,1991,10047
+Uruguay,URY,1992,11160.7
+Uruguay,URY,1993,11568.7
+Uruguay,URY,1994,12549.2
+Uruguay,URY,1995,12382
+Uruguay,URY,1996,13077
+Uruguay,URY,1997,13228.1
+Uruguay,URY,1998,13460.9
+Uruguay,URY,1999,12698.7
+Uruguay,URY,2000,11990.4
+Uruguay,URY,2001,11373.4
+Uruguay,URY,2002,10370.5
+Uruguay,URY,2003,10295.1
+Uruguay,URY,2004,10668.3
+Uruguay,URY,2005,11084.9
+Uruguay,URY,2006,11821.2
+Uruguay,URY,2007,13060.2
+Uruguay,URY,2008,14594.4
+Uruguay,URY,2009,15846
+Uruguay,URY,2010,18038.6
+Uruguay,URY,2011,19800.7
+Uruguay,URY,2012,20192.7
+Uruguay,URY,2013,20653.4
+Uruguay,URY,2014,21126.5
+Uruguay,URY,2015,21121.1
+Uruguay,URY,2016,20986.7
+Uruguay,URY,2017,21034.1
+Uruguay,URY,2018,21200.3
+Uruguay,URY,2019,21206.5
+United States,USA,1960,18902.8
+United States,USA,1961,19070.3
+United States,USA,1962,19932.3
+United States,USA,1963,20498.6
+United States,USA,1964,21403.2
+United States,USA,1965,22558
+United States,USA,1966,23768.5
+United States,USA,1967,24130.9
+United States,USA,1968,25071.9
+United States,USA,1969,25630.5
+United States,USA,1970,25358.1
+United States,USA,1971,25971.2
+United States,USA,1972,27133.7
+United States,USA,1973,28449.7
+United States,USA,1974,27680.4
+United States,USA,1975,27306.1
+United States,USA,1976,28643.4
+United States,USA,1977,29662.5
+United States,USA,1978,31061.3
+United States,USA,1979,31633.9
+United States,USA,1980,30789.9
+United States,USA,1981,31353.8
+United States,USA,1982,30499.4
+United States,USA,1983,31762
+United States,USA,1984,33991
+United States,USA,1985,35113.6
+United States,USA,1986,35917.2
+United States,USA,1987,36696.6
+United States,USA,1988,37854.4
+United States,USA,1989,38850.3
+United States,USA,1990,39049.6
+United States,USA,1991,38611
+United States,USA,1992,39637.7
+United States,USA,1993,40472.6
+United States,USA,1994,41815.3
+United States,USA,1995,42500.1
+United States,USA,1996,43722.8
+United States,USA,1997,45311
+United States,USA,1998,47053.6
+United States,USA,1999,48717.2
+United States,USA,2000,50090.3
+United States,USA,2001,50101.3
+United States,USA,2002,50485.9
+United States,USA,2003,51434.4
+United States,USA,2004,52965.2
+United States,USA,2005,54208.5
+United States,USA,2006,55239.3
+United States,USA,2007,55704.9
+United States,USA,2008,54414.5
+United States,USA,2009,52792.3
+United States,USA,2010,53653.4
+United States,USA,2011,53989.4
+United States,USA,2012,54998.5
+United States,USA,2013,55892.5
+United States,USA,2014,57102.7
+United States,USA,2015,58902.1
+United States,USA,2016,59688.9
+United States,USA,2017,60753.5
+United States,USA,2018,62262.3
+United States,USA,2019,63381.1
+South Africa,ZAF,1960,6507
+South Africa,ZAF,1961,6589.09
+South Africa,ZAF,1962,6674.42
+South Africa,ZAF,1963,6949.14
+South Africa,ZAF,1964,7253.91
+South Africa,ZAF,1965,7408.1
+South Africa,ZAF,1966,7567.17
+South Africa,ZAF,1967,7941.3
+South Africa,ZAF,1968,8091.6
+South Africa,ZAF,1969,8456.59
+South Africa,ZAF,1970,8638.8
+South Africa,ZAF,1971,8542.19
+South Africa,ZAF,1972,8700.38
+South Africa,ZAF,1973,9711.65
+South Africa,ZAF,1974,10047
+South Africa,ZAF,1975,9684.51
+South Africa,ZAF,1976,9366.49
+South Africa,ZAF,1977,9130.59
+South Africa,ZAF,1978,9345.82
+South Africa,ZAF,1979,9633.69
+South Africa,ZAF,1980,10719.3
+South Africa,ZAF,1981,10367.3
+South Africa,ZAF,1982,10113.8
+South Africa,ZAF,1983,10065.4
+South Africa,ZAF,1984,10074.2
+South Africa,ZAF,1985,9822.69
+South Africa,ZAF,1986,9400.17
+South Africa,ZAF,1987,9560.49
+South Africa,ZAF,1988,9568.03
+South Africa,ZAF,1989,9533.83
+South Africa,ZAF,1990,9261.39
+South Africa,ZAF,1991,9015.77
+South Africa,ZAF,1992,8726.3
+South Africa,ZAF,1993,8787.39
+South Africa,ZAF,1994,8890.58
+South Africa,ZAF,1995,9141.97
+South Africa,ZAF,1996,9342.55
+South Africa,ZAF,1997,9399.14
+South Africa,ZAF,1998,9343.91
+South Africa,ZAF,1999,9418.15
+South Africa,ZAF,2000,9750.86
+South Africa,ZAF,2001,9980.87
+South Africa,ZAF,2002,10280
+South Africa,ZAF,2003,10457.8
+South Africa,ZAF,2004,10820.6
+South Africa,ZAF,2005,11299.1
+South Africa,ZAF,2006,12061.7
+South Africa,ZAF,2007,12645.4
+South Africa,ZAF,2008,12706.4
+South Africa,ZAF,2009,12427.3
+South Africa,ZAF,2010,12831.1
+South Africa,ZAF,2011,13303.2
+South Africa,ZAF,2012,13155
+South Africa,ZAF,2013,13088.4
+South Africa,ZAF,2014,12921.5
+South Africa,ZAF,2015,12935.4
+South Africa,ZAF,2016,12851.1
+South Africa,ZAF,2017,12935.4
+South Africa,ZAF,2018,12850.1
+South Africa,ZAF,2019,12776.1
+Zambia,ZMB,1960,2845.21
+Zambia,ZMB,1961,2700.08
+Zambia,ZMB,1962,2569.53
+Zambia,ZMB,1963,2648.96
+Zambia,ZMB,1964,3017.02
+Zambia,ZMB,1965,3154.72
+Zambia,ZMB,1966,3854.1
+Zambia,ZMB,1967,4139.32
+Zambia,ZMB,1968,4228.66
+Zambia,ZMB,1969,4761.54
+Zambia,ZMB,1970,3823.17
+Zambia,ZMB,1971,3000.68
+Zambia,ZMB,1972,3151.81
+Zambia,ZMB,1973,3386.69
+Zambia,ZMB,1974,3135.83
+Zambia,ZMB,1975,2584.08
+Zambia,ZMB,1976,2703.84
+Zambia,ZMB,1977,2142.67
+Zambia,ZMB,1978,1859.31
+Zambia,ZMB,1979,1944.27
+Zambia,ZMB,1980,1706.61
+Zambia,ZMB,1981,1776.14
+Zambia,ZMB,1982,1705.3
+Zambia,ZMB,1983,1726.24
+Zambia,ZMB,1984,1994.49
+Zambia,ZMB,1985,2157.63
+Zambia,ZMB,1986,1786.83
+Zambia,ZMB,1987,1872.21
+Zambia,ZMB,1988,1850.15
+Zambia,ZMB,1989,1451.99
+Zambia,ZMB,1990,1412.6
+Zambia,ZMB,1991,1418.64
+Zambia,ZMB,1992,1185.16
+Zambia,ZMB,1993,1100.29
+Zambia,ZMB,1994,1034.73
+Zambia,ZMB,1995,1030.72
+Zambia,ZMB,1996,1117.84
+Zambia,ZMB,1997,1171.61
+Zambia,ZMB,1998,1105.25
+Zambia,ZMB,1999,1109.02
+Zambia,ZMB,2000,1296.64
+Zambia,ZMB,2001,1335.07
+Zambia,ZMB,2002,1378.25
+Zambia,ZMB,2003,1452.89
+Zambia,ZMB,2004,1562.05
+Zambia,ZMB,2005,1709.31
+Zambia,ZMB,2006,2006.91
+Zambia,ZMB,2007,2692.63
+Zambia,ZMB,2008,2754.25
+Zambia,ZMB,2009,3056.6
+Zambia,ZMB,2010,3451.22
+Zambia,ZMB,2011,3793.35
+Zambia,ZMB,2012,3541.07
+Zambia,ZMB,2013,3461.71
+Zambia,ZMB,2014,3489.8
+Zambia,ZMB,2015,3254.69
+Zambia,ZMB,2016,3341.31
+Zambia,ZMB,2017,3235.1
+Zambia,ZMB,2018,3264.08
+Zambia,ZMB,2019,3240.37
+Zimbabwe,ZWE,1960,2461.9
+Zimbabwe,ZWE,1961,2523.7
+Zimbabwe,ZWE,1962,2429.36
+Zimbabwe,ZWE,1963,2410.98
+Zimbabwe,ZWE,1964,2275.12
+Zimbabwe,ZWE,1965,2428.08
+Zimbabwe,ZWE,1966,2254.07
+Zimbabwe,ZWE,1967,2224.41
+Zimbabwe,ZWE,1968,2014.87
+Zimbabwe,ZWE,1969,2454.62
+Zimbabwe,ZWE,1970,2905.56
+Zimbabwe,ZWE,1971,3062.77
+Zimbabwe,ZWE,1972,3318.08
+Zimbabwe,ZWE,1973,3352.31
+Zimbabwe,ZWE,1974,3555.53
+Zimbabwe,ZWE,1975,3345.31
+Zimbabwe,ZWE,1976,3254.6
+Zimbabwe,ZWE,1977,2830.8
+Zimbabwe,ZWE,1978,3037.8
+Zimbabwe,ZWE,1979,3088.25
+Zimbabwe,ZWE,1980,3156.47
+Zimbabwe,ZWE,1981,3711.33
+Zimbabwe,ZWE,1982,3782.39
+Zimbabwe,ZWE,1983,4267.93
+Zimbabwe,ZWE,1984,3929.72
+Zimbabwe,ZWE,1985,4157.64
+Zimbabwe,ZWE,1986,4172.24
+Zimbabwe,ZWE,1987,4052.61
+Zimbabwe,ZWE,1988,4613.82
+Zimbabwe,ZWE,1989,5057.24
+Zimbabwe,ZWE,1990,5250.38
+Zimbabwe,ZWE,1991,6009.4
+Zimbabwe,ZWE,1992,5247.71
+Zimbabwe,ZWE,1993,5398.56
+Zimbabwe,ZWE,1994,5929.67
+Zimbabwe,ZWE,1995,5596.39
+Zimbabwe,ZWE,1996,6335.57
+Zimbabwe,ZWE,1997,5417.18
+Zimbabwe,ZWE,1998,4766.44
+Zimbabwe,ZWE,1999,4384.52
+Zimbabwe,ZWE,2000,3609.97
+Zimbabwe,ZWE,2001,3719.72
+Zimbabwe,ZWE,2002,3291.92
+Zimbabwe,ZWE,2003,2351.51
+Zimbabwe,ZWE,2004,2140.97
+Zimbabwe,ZWE,2005,1789.6
+Zimbabwe,ZWE,2006,1483.79
+Zimbabwe,ZWE,2007,1543.5
+Zimbabwe,ZWE,2008,1132.91
+Zimbabwe,ZWE,2009,2033.65
+Zimbabwe,ZWE,2010,2203.03
+Zimbabwe,ZWE,2011,2286.46
+Zimbabwe,ZWE,2012,2659.89
+Zimbabwe,ZWE,2013,2786.86
+Zimbabwe,ZWE,2014,2785.67
+Zimbabwe,ZWE,2015,2904.8
+Zimbabwe,ZWE,2016,2983.69
+Zimbabwe,ZWE,2017,3136.37
+Zimbabwe,ZWE,2018,3069.1
+Zimbabwe,ZWE,2019,2887.55

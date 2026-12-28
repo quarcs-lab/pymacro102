@@ -15,10 +15,11 @@ class World(Model):
     """A cloud of countries. `me` is the number of the country with a name, and it has no slider."""
 
     speak = "level"
-    meaning = {"me": "the country with a name", "d": "depreciation rate"}
-    reach = {"d": (0.02, 0.2)}
-    parts = ("d",)
-    positive = ("d",)
+    meaning = {"me": "the country with a name", "d": "depreciation rate", "α": "share of capital in income"}
+    arguments = {"α": "alpha"}
+    reach = {"d": (0.02, 0.2), "α": (0.2, 0.5)}
+    parts = ("d", "α")
+    positive = ("d", "α")
 
 
 def cloud(me: str, countries: list[str], numbers: dict[str, float], year: int | None) -> tuple[Drawing, dict]:

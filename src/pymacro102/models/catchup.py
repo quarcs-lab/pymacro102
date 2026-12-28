@@ -1,0 +1,352 @@
+"""How fast do countries converge? The speed of convergence, Appendix E, and the Solow model with human capital, Appendix F."""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from pymacro102._data import PENN10, data, find_country
+from pymacro102._draw import Drawing
+from pymacro102._live import CLOCK, NAME, THE_NAME, Graph, calc, if_positive, level, pick, when, words
+from pymacro102._look import BLUE, GAP, GRAY, INK, SHIFT, axis
+from pymacro102._say import percent, tenth
+from pymacro102._steps import instead
+from pymacro102.models._make import Book, bar
+from pymacro102.models.diagram import path_steps
+from pymacro102.models.realdata import cloud, named_points
+
+PER_WORKER = "output per effective worker"
+FASTER = {
+    "n": ("The population grows faster, so capital is spread over more workers", "The population grows more slowly, so capital is spread over fewer workers"),
+    "g": ("Technology grows faster, so capital is spread over more effective workers", "Technology grows more slowly, so capital is spread over fewer effective workers"),
+    "d": ("A larger share of capital wears out each year", "A smaller share of capital wears out each year"),
+}  # fmt: skip
+RATES = {"n": bar("n"), "g": bar("g"), "d": bar("d"), "α": (r"\alpha", "α")}
+
+
+class Convergence(Book):
+    """The way of an economy to its steady state: how fast does the gap close?"""
+
+    keywords = ("α", "n", "g", "d", "y")
+    arguments = {"α": "alpha", "y": "start"}
+    also = {"start": "y"}
+    example = "β = (1 − α) (n + g + d)"
+    positive = ("y", "d")
+    limits = {
+        "α": (0.05, 0.95, "It is the share of capital in income, so it is between zero and one."),
+        "n": (-0.02, 0.1, "It is the growth rate of the population as a fraction, so 1 percent is n=0.01."),
+        "g": (0, 0.1, "It is the growth rate of technology as a fraction, so 2 percent is g=0.02."),
+        "d": (0.005, 0.3, "It is the share of capital that wears out in one year, so 5 percent is d=0.05."),
+        "y": (0.02, 3, "It compares output with its steady state, so start=0.75 is three quarters of the steady state."),
+    }
+    meaning = {
+        "α": "share of capital in income",
+        "n": "population growth rate",
+        "g": "growth rate of technology",
+        "d": "depreciation rate",
+        "y": "output per effective worker (steady state = 1)",
+        "Δy": "change in one year",
+        "β": "speed of convergence",
+        "half_life": "half-life near the steady state (years)",
+        "exact_half_life": "half-life from this start (years)",
+    }
+    shown = RATES | {"y": (r"\frac{\hat{y}_t}{\hat{y}^*}", "ŷ<sub>t</sub>/ŷ*"), "Δy": (r"\Delta \frac{\hat{y}}{\hat{y}^*}", "Δ(ŷ/ŷ*)"), "β": (r"\beta", "β"), "half_life": (r"t_{1/2}", "t<sub>1/2</sub>"), "exact_half_life": (r"t_{1/2}^{\text{exact}}", "t<sub>1/2</sub><sup>exact</sup>")}  # fmt: skip
+    starts = {"y": (r"\frac{\hat{y}_0}{\hat{y}^*}", "ŷ<sub>0</sub>/ŷ*")}
+    rows = [
+        "β = (1 − α) (n + g + d)",
+        "half_life = ln(2) / β",
+        "exact_half_life = ln(1 + y^((1 − α) / (2 α))) / β",
+        "Δy = (1 − (1 − y^((1 − α) / α)) exp(0 − β))^(α / (1 − α)) − y",
+    ]
+    axes = (("α", "β"), ("α", "half_life"), ("n", "β"), ("g", "β"), ("d", "β"), ("n", "half_life"), ("d", "half_life"), ("y", "exact_half_life"))
+    reach = {"α": (0.2, 0.9), "n": (0.0, 0.04), "g": (0.0, 0.04), "d": (0.01, 0.12), "y": (0.1, 1.5)}
+    graphs = {"path": "_draw_path", "speed": "_draw_speed", "countries": "_draw_world"}
+    worlds = ("countries",)
+    path_graph = "path"
+    main = "y"
+    years = 60
+    when = 60
+
+    def _draw_path(self) -> Graph:
+        """The gap to the steady state over the years, exact and with the approximation of the book: Figure E.1."""
+        d = Drawing(self)
+        n = self.years
+        near = [d.now(f"y^(exp(0 − {t} β))", year=0) for t in range(n + 1)]
+        d.line(list(range(n + 1)), near, GAP, "year %{x}<br>approximation: %{y:.3~g}", width=1.6, dash="dot")
+        half = d.now("exact_half_life", year=0)
+        speed, life = tenth(percent(d.now("β"))), tenth(d.now("half_life"))
+        same = "The steady state is the same, because every number here is compared with it. "
+        path_steps(d, "y", n, PER_WORKER, [
+            ("y", "The economy starts closer to its steady state, or above it", "The economy starts farther below its steady state", "The speed near the steady state is the same. An economy far below it grows faster than the approximation says, because its capital is scarce."),
+            ("α", "Capital has a larger share, so diminishing returns are weaker", "Capital has a smaller share, so diminishing returns are stronger", same + "With weaker diminishing returns, convergence is slower."),
+            *((i, *FASTER[i], same + "The more capital must be replaced each year, the faster the economy converges.") for i in "ngd"),
+        ], 1, 1)  # fmt: skip
+        gap = calc("size", calc("-", 1, d.now("y", year=0)))
+        first = words("Each year, about ", speed, " percent of the gap to the steady state closes, so near the steady state half of it is gone after ", life, " years. ",
+                      if_positive(calc("-", gap, 0.005), words("From this start, it takes ", tenth(half), " years."), "This economy starts in its steady state."))  # fmt: skip
+        made = d.path("y", n, rest=1, first=first, title=words("The way of ", d.place(), " to its steady state"), label="Output per effective worker, ŷ/ŷ*",
+                      still="Raise alpha, the share of capital. Does the gap close faster, or more slowly?",
+                      tell=[instead("the half-life near the steady state", tenth(d.start("half_life")), life, " years")])  # fmt: skip
+        d.dot(half, d.now("y^(1 / 2)", year=0), color=INK, hover=words("half of the gap is closed<br>year ", tenth(half)))
+        d.note(half, d.now("y^(1 / 2)", year=0), words("half of the gap: year ", tenth(half)), INK, xanchor="left", yanchor="top", xshift=8, yshift=-4)
+        made._picture.story["outcomes"] = []
+        made._picture.legend = [*made._picture.legend, {"mark": "dots", "text": "approximation near the steady state", "color": GAP, "show": True}]
+        made._picture.equations = [*d.equation("β"), *d.equation("half_life")]
+        return made
+
+    def _draw_speed(self) -> Graph:
+        """The speed of convergence for every share of capital. The data show about 2 percent a year."""
+        d = Drawing(self)
+        d.line([0.05, 0.95], [0.02, 0.02], INK, "usual estimate<br>2 percent a year", width=1.4, dash="dot")
+        d.note(0.06, 0.02, "usual estimate: 2 percent a year", INK, xanchor="left", yanchor="top", yshift=-2)
+        return d.curve("α", "β", ends=(0.05, 0.95), title=words("The speed of convergence in ", d.place()), still="Which share of capital gives a speed of 2 percent a year?",
+                       reasons={"α": ("Capital has a larger share, so diminishing returns are weaker", "Capital has a smaller share, so diminishing returns are stronger", "Weak diminishing returns mean slow convergence."), **{i: (*FASTER[i], "The more capital must be replaced each year, the faster the economy converges.") for i in "ngd"}})  # fmt: skip
+
+    def _draw_world(self, country: str = "Bolivia") -> Graph:
+        """Do poor countries grow faster? 84 countries, with every starting year."""
+        return catching_up(country)
+
+
+def catching_up(country: str) -> Graph:
+    """Growth until 2019 against income in the starting year, and the regression of Appendix E."""
+    first_year, last_start, end = 1960, 2009, 2019
+    gdp = data("catching up").pivot(index="year", columns="country", values="gdp_per_person")
+    names = list(gdp.columns)
+    me = find_country(country, names, "catching up", f" from {first_year} to {end}")
+    d, places = cloud(me, names, {}, 0)
+    starts = gdp.loc[first_year:last_start]
+    logs = np.log(starts.to_numpy())
+    goal = np.log(gdp.loc[end].to_numpy())
+    long = (end - starts.index.to_numpy())[:, None]
+    growth = 100 * (goal - logs) / long
+    fits = []
+    for x, y, years in zip(logs, growth / 100, long[:, 0], strict=True):
+        X = np.column_stack([np.ones(len(x)), x])
+        inverse = np.linalg.inv(X.T @ X)
+        a, b = inverse @ X.T @ y
+        left = y - X @ [a, b]
+        n = len(x)
+        error = math.sqrt((inverse @ (X.T * left**2) @ X @ inverse * n / (n - 2))[1, 1])  # robust, HC1
+        speed = -math.log(1 + b * years) / years if 1 + b * years > 0 else math.nan
+        fits.append((a, b, b / error, speed))
+    a, b, t, speed = (np.array(i) for i in zip(*fits, strict=True))
+    xs = pick(CLOCK, d.table("start", [[round(float(v), 3) for v in r] for r in logs / math.log(2)]))
+    ys = pick(CLOCK, d.table("growth", [[round(float(v), 2) for v in r] for r in growth]))
+    levels = pick(CLOCK, d.table("gdp", [[round(float(v)) for v in r] for r in starts.to_numpy()]))
+    lines = {}
+    ends = [8.5, 16.5]
+    for k, place in enumerate(ends):
+        lines[k] = pick(CLOCK, d.table(f"line{k}", [round(float(100 * (p + q * place * math.log(2))), 3) for p, q in zip(a, b, strict=True)]))
+    d.line(ends, [lines[0], lines[1]], SHIFT, "")
+    year = pick(CLOCK, [str(i) for i in starts.index])
+    mine = [pick(d.now("me"), i) for i in (levels, ys)]
+    named_points(d, xs, ys, names, levels, "GDP per person: %{customdata:,} dollars<br>growth: %{y:.1f} percent a year", words("<b>", NAME, "</b><br>GDP per person: ", mine[0], " dollars<br>growth: ", tenth(mine[1]), " percent a year"))
+    d.legend = [{"mark": "line", "text": f"regression line of {len(names)} countries", "color": SHIFT, "show": True}]
+    d.layout["xaxis"] = axis("GDP per person in the first year (dollars, ratio scale)", range=ends, tickvals=[math.log2(v) for v in (1000, 3000, 10000, 30000, 90000)], ticktext=["1,000", "3,000", "10,000", "30,000", "90,000"], zeroline=False)
+    d.layout["yaxis"] = axis(f"Growth until {end} (percent a year)", range=[-7, 11])
+    d.layout["margin"] |= {"r": 24}
+    ratio, rate = pick(CLOCK, d.table("t", [round(float(v), 2) for v in t])), pick(CLOCK, d.table("speed", [round(100 * float(v), 2) if math.isfinite(v) else 0 for v in speed]))
+    told = words("From ", year, f" to {end}, GDP per person of ", THE_NAME, " grew by ", tenth(mine[1]), " percent a year. ",
+                 if_positive(calc("-", -1.96, ratio), words("The line falls, and the slope is statistically significant: poorer countries grew faster. The speed of convergence is ", rate, " percent a year."),
+                             if_positive(calc("-", ratio, 1.96), "The line rises, and the slope is statistically significant: richer countries grew faster.", "The slope is not statistically different from zero: poorer countries did not grow faster.")))  # fmt: skip
+    d.source = f"The countries have complete data from 1960. A slope is significant when its robust t statistic is above 1.96. Data: {PENN10}"
+    return d.finish(f"Do poor countries grow faster? {len(names)} countries", d.story([], [], "", [], words(told, if_positive(CLOCK, "", " Press Play for later starting years."))), [], [], "growth = a + λ ln(GDP per person in the first year)",
+                    places=places, clock={"last": last_start - first_year, "zero": first_year, "unit": "from", "pace": 300}, height=500)  # fmt: skip
+
+
+def convergence(alpha: float = 1 / 3, n: float = 0.01, g: float = 0.02, d: float = 0.05, start: float = 0.75, name: str = "Islandia") -> Convergence:
+    """The speed of convergence, Appendix E: how fast an economy closes the gap to its steady state.
+
+    pm.convergence().plot()                                the gap over the years, and its half-life
+    pm.convergence().change(alpha=0.75).plot()             a larger share of capital means slower convergence
+    pm.convergence(start=0.25).plot()                      an economy far below its steady state
+    pm.convergence().plot("speed")                         which share of capital gives the speed in the data?
+    pm.convergence().plot("countries", country="Japan")    do poor countries grow faster? Press Play.
+
+    alpha: share of capital in income
+    n: population growth rate
+    g: growth rate of technology
+    d: depreciation rate
+    start: output per effective worker in year 0, compared with its steady state. 0.75 is three quarters of it.
+    name: the name of the economy
+
+    The graphs are "path", "speed", and "countries".
+    """
+    return Convergence.make(name, α=alpha, n=n, g=g, d=d, y=start)
+
+
+# Human capital --------------------------------------------------------------------------------------
+
+
+SAVE = {
+    "s_K": ("The economy invests a larger share of output in physical capital", "The economy invests a smaller share of output in physical capital"),
+    "s_H": ("The economy invests a larger share of output in human capital", "The economy invests a smaller share of output in human capital"),
+    "α": ("Physical capital has a larger share in income", "Physical capital has a smaller share in income"),
+    "β": ("Human capital has a larger share in income", "Human capital has a smaller share in income"),
+    "k": ("The economy starts with more physical capital", "The economy starts with less physical capital"),
+    "h": ("The economy starts with more human capital", "The economy starts with less human capital"),
+}  # fmt: skip
+
+
+class AugmentedSolow(Book):
+    """The Solow model with physical and human capital, of Mankiw, Romer, and Weil."""
+
+    keywords = ("s_K", "s_H", "n", "g", "d", "α", "β", "k", "h")
+    arguments = {"α": "alpha", "β": "beta", "k": "k0", "h": "h0"}
+    also = {"k0": "k", "h0": "h", "k_0": "k", "h_0": "h"}
+    example = "Δk = s_K y − (n + g + d) k"
+    positive = ("s_K", "s_H", "d", "k", "h", "α")
+    parts = ("s_K", "s_H", "d")
+    limits = {
+        "α": (0.05, 0.6, "It is the share of physical capital in income. Together with beta it must stay below one."),
+        "β": (0.0, 0.39, "It is the share of human capital in income. Together with alpha it must stay below one."),
+        "n": (-0.02, 0.1, "It is the growth rate of the population as a fraction, so 1 percent is n=0.01."),
+        "g": (0, 0.1, "It is the growth rate of technology as a fraction, so 2 percent is g=0.02."),
+    }
+    meaning = {
+        "s_K": "investment rate in physical capital",
+        "s_H": "investment rate in human capital",
+        "n": "population growth rate",
+        "g": "growth rate of technology",
+        "d": "depreciation rate",
+        "α": "share of physical capital in income",
+        "β": "share of human capital in income",
+        "k": "physical capital per effective worker",
+        "h": "human capital per effective worker",
+        "y": "output per effective worker",
+        "Δk": "change in physical capital",
+        "Δh": "change in human capital",
+        "k*": "steady state of physical capital",
+        "h*": "steady state of human capital",
+        "y*": "steady state of output per effective worker",
+        "λ": "speed of convergence",
+        "λ_S": "speed of convergence without human capital",
+        "half_life": "half-life (years)",
+    }
+    shown = RATES | {
+        "s_K": bar("s", "K"), "s_H": bar("s", "H"), "β": (r"\beta", "β"), "k": (r"\hat{k}_t", "k̂<sub>t</sub>"), "h": (r"\hat{h}_t", "ĥ<sub>t</sub>"), "y": (r"\hat{y}_t", "ŷ<sub>t</sub>"),
+        "Δk": (r"\Delta \hat{k}_{t+1}", "Δk̂<sub>t+1</sub>"), "Δh": (r"\Delta \hat{h}_{t+1}", "Δĥ<sub>t+1</sub>"), "k*": (r"\hat{k}^*", "k̂*"), "h*": (r"\hat{h}^*", "ĥ*"), "y*": (r"\hat{y}^*", "ŷ*"),
+        "λ": (r"\lambda", "λ"), "λ_S": (r"\lambda_S", "λ<sub>S</sub>"), "half_life": (r"t_{1/2}", "t<sub>1/2</sub>"),
+    }  # fmt: skip
+    starts = {"k": (r"\hat{k}_0", "k̂<sub>0</sub>"), "h": (r"\hat{h}_0", "ĥ<sub>0</sub>")}
+    rows = [
+        "y = k^α h^β",
+        "Δk = s_K y − (n + g + d) k",
+        "Δh = s_H y − (n + g + d) h",
+        "k* = (s_K^(1 − β) s_H^β / (n + g + d))^(1 / (1 − α − β))",
+        "h* = (s_K^α s_H^(1 − α) / (n + g + d))^(1 / (1 − α − β))",
+        "y* = (k*)^α × (h*)^β",
+        "λ = (1 − α − β) (n + g + d)",
+        "λ_S = (1 − α) (n + g + d)",
+        "half_life = ln(2) / λ",
+    ]
+    axes = (("s_K", "y*"), ("s_H", "y*"), ("n", "y*"), ("s_K", "k*"), ("s_H", "h*"), ("s_K", "h*"), ("β", "λ"), ("α", "λ"), ("n", "λ"), ("d", "λ"), ("k", "y"), ("h", "y"))
+    reach = {"s_K": (0.05, 0.4), "s_H": (0.02, 0.25), "n": (0.0, 0.04), "g": (0.0, 0.04), "d": (0.01, 0.08), "α": (0.2, 0.45), "β": (0.0, 0.39), "k": 3.0, "h": 3.0}
+    graphs = {"path": "_draw_path", "investment rate": "_draw_rate", "speed": "_draw_speed"}
+    path_graph = "path"
+    main = "y"
+    years = 150
+    when = 150
+
+    def _draw_path(self) -> Graph:
+        """Output per effective worker over the years, after a change."""
+        d = Drawing(self)
+        n = self.years
+        rest, was = d.now("y*"), d.start("y*")
+        both = "More output means more investment in both kinds of capital, so physical and human capital move together, year by year."
+        later = {
+            "s_K": both, "s_H": both, "α": "The steady state is another one now, and capital adjusts year by year.", "β": "The steady state is another one now, and capital adjusts year by year.",
+            "k": "The start does not change the steady state, so both paths come together.", "h": "The start does not change the steady state, so both paths come together.",
+        }  # fmt: skip
+        path_steps(d, "y", n, PER_WORKER, [(i, *(SAVE | FASTER)[i], later.get(i, "The steady state is another one now, and capital adjusts year by year.")) for i in self.keywords], rest, was)
+        made = d.path("y", n, rest=rest, title=words("The transition of ", d.place()), first=words("Output per effective worker is ", d.now("y", year=0), " in year 0, and its steady state is ", rest, ". Near it, ", tenth(percent(d.now("λ"))), " percent of the gap closes each year, so the half-life is ", tenth(d.now("half_life")), " years."),
+                      still="Raise s_K, the investment rate in physical capital. How much of the way is left after 50 years?",
+                      tell=[instead(f"{PER_WORKER} after {n} years", d.start("y", year=n), d.now("y", year=n))])  # fmt: skip
+        made._picture.story["outcomes"] = []
+        made._picture.equations = [row for i in ("Δk", "Δh", "y*") for row in d.equation(i)]
+        return made
+
+    def _draw_rate(self) -> Graph:
+        """The effect of the investment rate on the steady state, with and without human capital."""
+        d = Drawing(self)
+        low, high = 0.05, 0.4
+        here = d.start("s_K")
+        xs = d.sweep("s_K", low, high, "s_K")
+        base = d.start("y*")
+        old = d.sweep("s_K", low, high, "y*", start=True)
+        new = d.sweep("s_K", low, high, "y*")
+        power = d.sweep("s_K", low, high, "s_K^(α / (1 − α))")
+        scale = calc("/", d.now("y*", at={"s_K": here}), d.now("s_K^(α / (1 − α))", at={"s_K": here}))
+        plain = calc("*", power, scale)
+        d.line(xs, plain, GRAY, "without human capital<br>s_K = %{x:.3~g}<br>ŷ* = %{y:.3~g}", width=2, dash="dash")
+        d.old(xs, old, new, BLUE, "before<br>s_K = %{x:.3~g}<br>ŷ* = %{y:.3~g}")
+        d.line(xs, new, BLUE, "with human capital<br>s_K = %{x:.3~g}<br>ŷ* = %{y:.3~g}")
+        less = calc("*", d.now("s_K^(α / (1 − α))"), scale)
+        d.dot(d.now("s_K"), less, "", color=GRAY, hover=words("without human capital<br>ŷ* = ", less))
+        d.old_dot(here, base, (d.now("s_K"), d.now("y*")))
+        d.dot(d.now("s_K"), d.now("y*"), "", color=BLUE, hover=words("s_K = ", d.now("s_K"), "<br>ŷ* = ", d.now("y*")))
+        e, e0 = d.now("α / (1 − α − β)"), d.now("α / (1 − α)")
+        d.legend = [{"mark": "line", "text": "with human capital", "color": BLUE, "show": True}, {"mark": "line", "text": "without human capital", "color": GRAY, "show": True}]
+        top = level(1.15 * d.value_of(d.start("y*", at={"s_K": high})), calc("*", calc("max", new), 1.05))
+        d.layout["xaxis"] = axis("Investment rate in physical capital, s_K", range=[0, high])
+        d.layout["yaxis"] = axis("Steady state of output, ŷ*", range=[0, top])
+        d.layout["margin"] |= {"r": 24}
+        first = words("One percent more investment raises the steady state of output by ", e, " percent with human capital, and by only ", e0, " percent without it. More physical capital raises output, and a part of this output becomes human capital. ", when(["s_K"], words("The two curves start at the same point. Without human capital, the steady state is now ", less, ", and not ", d.now("y*"), ". "), ""))
+        letters = ["s_K", "s_H", "n", "g", "d", "α", "β"]
+        return d.finish(words("Investment and income in ", d.place()), d.story([d.outcome("y*")], letters, "Lower beta to zero. What happens to the two curves?", [], first), d.sliders(letters, ("s_K",)), [*d.equation("y*")])
+
+    def _draw_speed(self) -> Graph:
+        """How long convergence takes, with and without human capital: an economy at 80 percent of its steady state."""
+        d = Drawing(self)
+        n = 100
+        years = list(range(n + 1))
+
+        def path(of: str, letter: str) -> list:
+            return [getattr(d, of)(f"0.8^(exp(0 − {t} {letter}))", year=0) for t in years]
+
+        plain, now = path("now", "λ_S"), path("now", "λ")
+        d.line([0, n], [1, 1], INK, "steady state", width=1.3, dash="dot")
+        d.note(n, 1, "steady state", INK, xanchor="right", yanchor="bottom", yshift=2)
+        d.line(years, plain, GRAY, "without human capital<br>year %{x}: %{y:.3~g}", width=2, dash="dash")
+        d.old(years, path("start", "λ"), now, BLUE, "before<br>year %{x}: %{y:.3~g}")
+        d.line(years, now, BLUE, "with human capital<br>year %{x}: %{y:.3~g}")
+        life = {k: calc("/", math.log(2), d.now(i)) for k, i in (("with", "λ"), ("without", "λ_S"))}
+        half = 0.8**0.5
+        for k, color in (("without", GRAY), ("with", BLUE)):
+            d.dot(life[k], half, color=color, hover=words(f"{k} human capital<br>half of the gap is closed<br>year ", tenth(life[k])))
+            d.note(life[k], half, words("half-life ", tenth(life[k])), color, xanchor="left" if k == "with" else "right", yanchor="top" if k == "with" else "bottom", xshift=8 if k == "with" else -8, yshift=-2 if k == "with" else 2)
+        d.legend = [{"mark": "line", "text": "with human capital", "color": BLUE, "show": True}, {"mark": "line", "text": "without human capital", "color": GRAY, "show": True}]
+        d.layout["xaxis"] = axis("Year", range=[0, n])
+        d.layout["yaxis"] = axis("Output, compared with its steady state", range=[0.78, 1.02])
+        d.layout["margin"] |= {"r": 24}
+        first = words("With human capital, ", tenth(percent(d.now("λ"))), " percent of the gap closes each year, and half of it is gone after ", tenth(life["with"]), " years. Without human capital, it is ", tenth(percent(d.now("λ_S"))), " percent, and ", tenth(life["without"]), " years.")
+        letters = ["α", "β", "n", "g", "d"]
+        return d.finish(words("How fast does ", d.place(), " converge?"), d.story([], letters, "The usual estimate in the data is 2 percent a year. Which of the two models is closer to it?", [], first), d.sliders(letters), [*d.equation("λ"), *d.equation("λ_S")])
+
+
+def augmented_solow(s_K: float = 0.2, s_H: float = 0.1, n: float = 0.01, g: float = 0.02, d: float = 0.03, alpha: float = 1 / 3, beta: float = 1 / 3, k0: float | None = None, h0: float | None = None, name: str = "Islandia") -> AugmentedSolow:
+    """The Solow model with human capital, Appendix F: the economy invests in machines and in people.
+
+    pm.augmented_solow().change(s_K=0.3).plot()         the transition after a rise in the investment rate
+    pm.augmented_solow().change(s_H=0.15).plot()        more investment in human capital
+    pm.augmented_solow().plot("investment rate")        why the investment rate matters more with human capital
+    pm.augmented_solow().plot("speed")                  why convergence is slower with human capital
+
+    s_K: investment rate in physical capital
+    s_H: investment rate in human capital
+    n: population growth rate
+    g: growth rate of technology
+    d: depreciation rate
+    alpha: share of physical capital in income
+    beta: share of human capital in income
+    k0, h0: physical and human capital per effective worker in year 0. Without them, the economy starts in its steady state.
+    name: the name of the economy
+
+    The graphs are "path", "investment rate", and "speed".
+    """
+    first = AugmentedSolow.make(name, s_K=s_K, s_H=s_H, n=n, g=g, d=d, α=alpha, β=beta, k=1, h=1)
+    return AugmentedSolow.make(name, s_K=s_K, s_H=s_H, n=n, g=g, d=d, α=alpha, β=beta, k=first["k*"] if k0 is None else k0, h=first["h*"] if h0 is None else h0)
+
+
+__all__ = ["AugmentedSolow", "Convergence", "augmented_solow", "convergence"]
