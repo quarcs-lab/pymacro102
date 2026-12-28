@@ -13,6 +13,7 @@ website:
   description: "Models of intermediate macroeconomics, in Python. The companion library of the book Data Science and Macroeconomic Models."
   site-url: https://quarcs-lab.github.io/pymacro102/
   favicon: images/favicon.png
+  image: images/social-card.jpg
   repo-url: https://github.com/quarcs-lab/pymacro102
   repo-actions: [issue]
   open-graph: true

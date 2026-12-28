@@ -7,9 +7,17 @@ body-classes: pm-home
 page-layout: full
 ---
 
-# pymacro102 {.unlisted .unnumbered}
+::: {.pm-hero}
+[![](images/hero.webp){fig-alt="A laptop on a desk shows the Solow diagram. A pointer moves the slider of the investment rate, s, from 0.4 to 0.6. The investment curve shifts up, and the steady state moves from 8 to 14.7 units of capital per person. Around the laptop stand small homes, a factory, a harbor, a central bank, and a server, joined by lines of light, with a globe behind them. The picture leads to the model itself."}](#try-it-now){.pm-hero__link}
 
-Models of intermediate macroeconomics, in Python. This library is the companion of the book [Data Science and Macroeconomic Models](https://quarcs-lab.github.io/macro102-site/) (Macro 102), by Carlos Mendez.
+::: {.pm-hero__words}
+# ![](images/logo-navbar.svg) [pymacro102]{.pm-hero__name} {.unlisted .unnumbered}
+
+Move a model, and trace what happens.
+
+31 models and real data, in Python.
+:::
+:::
 
 ::: {.hero-cta}
 [All chapters](chapters/index.qmd){.pm-btn .pm-btn--primary}
@@ -17,6 +25,8 @@ Models of intermediate macroeconomics, in Python. This library is the companion 
 [All functions](reference/index.qmd){.pm-btn .pm-btn--app}
 [Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch05-the-solow-growth-model.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="ch05-the-solow-growth-model" target="_blank" rel="noopener"}
 :::
+
+**pymacro102** holds the models of intermediate macroeconomics. Every graph has a slider for each parameter. You move one, and trace the economy from the old equilibrium to the new one. It is the companion library of the book [Data Science and Macroeconomic Models](https://quarcs-lab.github.io/macro102-site/) (Macro 102), by Carlos Mendez.
 
 ## Try it now
 

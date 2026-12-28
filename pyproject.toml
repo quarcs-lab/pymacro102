@@ -36,7 +36,7 @@ Issues = "https://github.com/quarcs-lab/pymacro102/issues"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6", "build", "twine", "nbformat", "nbclient", "ipykernel", "scipy>=1.11"]
-browser = ["playwright>=1.50"]
+browser = ["pillow>=11", "playwright>=1.50"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pymacro102"]

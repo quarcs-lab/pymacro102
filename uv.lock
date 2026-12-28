@@ -1551,7 +1551,7 @@ wheels = [
 
 [[package]]
 name = "pymacro102"
-version = "0.1.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "great-tables" },
@@ -1569,6 +1569,7 @@ print = [
 
 [package.dev-dependencies]
 browser = [
+    { name = "pillow" },
     { name = "playwright" },
 ]
 dev = [
@@ -1595,7 +1596,10 @@ requires-dist = [
 provides-extras = ["print"]
 
 [package.metadata.requires-dev]
-browser = [{ name = "playwright", specifier = ">=1.50" }]
+browser = [
+    { name = "pillow", specifier = ">=11" },
+    { name = "playwright", specifier = ">=1.50" },
+]
 dev = [
     { name = "build" },
     { name = "ipykernel" },
