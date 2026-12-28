@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use pymacro102, please cite it as below."
+title: "pymacro102: models of intermediate macroeconomics"
+type: software
+version: 0.1.0
+date-released: 2026-12-28
+license: MIT
+repository-code: "https://github.com/quarcs-lab/pymacro102"
+authors:
+  - family-names: Mendez
+    given-names: Carlos

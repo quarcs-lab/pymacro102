@@ -1,0 +1,39 @@
+country,code,joined,in_figure
+Austria,AUT,1961,True
+Belgium,BEL,1961,True
+Canada,CAN,1961,True
+Denmark,DNK,1961,True
+France,FRA,1961,True
+Germany,DEU,1961,True
+Greece,GRC,1961,True
+Iceland,ISL,1961,True
+Ireland,IRL,1961,True
+Luxembourg,LUX,1961,True
+Netherlands,NLD,1961,True
+Norway,NOR,1961,True
+Portugal,PRT,1961,True
+Spain,ESP,1961,True
+Sweden,SWE,1961,True
+Switzerland,CHE,1961,True
+Türkiye,TUR,1961,True
+United Kingdom,GBR,1961,True
+United States,USA,1961,True
+Italy,ITA,1962,True
+Japan,JPN,1964,True
+Finland,FIN,1969,True
+Australia,AUS,1971,True
+New Zealand,NZL,1973,True
+Mexico,MEX,1994,False
+Czechia,CZE,1995,False
+Hungary,HUN,1996,False
+Poland,POL,1996,False
+South Korea,KOR,1996,False
+Slovakia,SVK,2000,False
+Chile,CHL,2010,False
+Slovenia,SVN,2010,False
+Israel,ISR,2010,False
+Estonia,EST,2010,False
+Latvia,LVA,2016,False
+Lithuania,LTU,2018,False
+Colombia,COL,2020,False
+Costa Rica,CRI,2021,False

@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pymacro102"
+version = "0.1.0"
+description = "Models of intermediate macroeconomics, the companion library of the book Data Science and Macroeconomic Models: type the equations to learn, or simulate in one line."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "src/pymacro102/datasets/README.md"]
+requires-python = ">=3.11"
+authors = [{ name = "Carlos Mendez" }]
+keywords = ["macroeconomics", "economic growth", "Solow model", "economics", "education", "simulation", "plotly"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Topic :: Education",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "great-tables>=1.0",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "plotly>=5.24",
+]
+
+[project.optional-dependencies]
+print = ["kaleido>=1.0", "cairosvg>=2.7"]
+
+[project.urls]
+Repository = "https://github.com/quarcs-lab/pymacro102"
+Book = "https://quarcs-lab.github.io/macro102-site/"
+Issues = "https://github.com/quarcs-lab/pymacro102/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "build", "twine", "nbformat", "nbclient", "ipykernel", "scipy>=1.11"]
+browser = ["playwright>=1.50"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pymacro102"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/pymacro102", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["B905", "E501"]
+per-file-ignores = { "notebooks/*" = ["B007"] }  # a student reads `for year in range(80)`
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

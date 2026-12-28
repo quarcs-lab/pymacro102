@@ -1,0 +1,105 @@
+"""Real data of the book, ready to use with one command."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from functools import lru_cache
+from importlib.resources import files
+
+import pandas as pd
+
+PENN = "Penn World Table 11.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0"
+OECD = "OECD, Members and partners"
+LEFT_OUT = {"Venezuela": "hyperinflation broke its price data in 2023"}
+SHORT = {
+    "usa": "united states",
+    "us": "united states",
+    "uk": "united kingdom",
+    "korea": "south korea",
+    "turkey": "türkiye",
+    "turkiye": "türkiye",
+}
+
+
+@lru_cache
+def _file(name: str) -> pd.DataFrame:
+    with (files("pymacro102") / "datasets" / name).open(encoding="utf-8") as file:
+        return pd.read_csv(file)
+
+
+def _growth() -> pd.DataFrame:
+    return _file("growth.csv").sort_values(["country", "year"], ignore_index=True)
+
+
+def _capital_output() -> pd.DataFrame:
+    return _file("capital_output.csv").sort_values("country", ignore_index=True)
+
+
+def _oecd() -> pd.DataFrame:
+    return _file("oecd.csv").sort_values(["joined", "country"], ignore_index=True)
+
+
+TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
+    "growth": (
+        "GDP per person and the investment rate in 185 countries, by year, 1950 to 2023 (Chapter 5)",
+        PENN,
+        _growth,
+    ),
+    "capital output": (
+        "the average investment rate from 1990 to 2023 and the capital-output ratio in 2023, in 110 countries (Chapter 5)",
+        f"{PENN}. Capital is an estimate of the book, by perpetual inventory with 5 percent depreciation",
+        _capital_output,
+    ),
+    "oecd": (
+        "the 38 members of the OECD, the year in which each one joined, and the 24 members of Figure 5.8",
+        OECD,
+        _oecd,
+    ),
+}
+COLUMNS: dict[str, dict[str, str]] = {  # what stands in each column
+    "growth": {"gdp_per_person": "US dollars of 2021", "investment_rate": "percent of GDP"},
+    "capital output": {"investment_rate": "percent of GDP, average since 1990", "capital_output": "capital in years of GDP"},
+    "oecd": {"joined": "year", "in_figure": "True for the 24 countries of Figure 5.8"},
+}
+
+
+def data(name: str | None = None) -> pd.DataFrame:
+    """Load a table of real data.
+
+    pm.data()                   the list of tables
+    pm.data("growth")           GDP per person and investment, one row for each country and year
+    pm.data("capital output")   investment and the capital-output ratio, one row for each country
+    pm.data("oecd")             the members of the OECD
+
+    The source of a table is in `.attrs["source"]`.
+    """
+    if name is None:
+        what = [words for words, _, _ in TABLES.values()]
+        return pd.DataFrame({"table": TABLES.keys(), "what it holds": what}).set_index("table")
+    from pymacro102._words import suggest
+
+    if name not in TABLES:
+        raise ValueError(f"There is no table {name!r}.{suggest(name, list(TABLES))} You can load: {', '.join(TABLES)}.")
+    words, source, load = TABLES[name]
+    table = load().copy()
+    table.attrs |= {"title": words, "columns": COLUMNS.get(name, {})}
+    table.attrs["source"] = source
+    return table
+
+
+def find_country(name: object, names: list[str], table: str, why: str = "") -> str:
+    """The name of a country as the graph writes it, from a name or from a code such as JPN."""
+    from pymacro102._words import suggest, the
+
+    every = data(table).drop_duplicates("country")
+    word = str(name).strip()
+    lower = SHORT.get(word.lower(), word.lower())
+    found = every.country[(every.country.str.lower() == lower) | (every.code == word.upper())]
+    if len(found) == 0:
+        raise ValueError(f'There is no country {name!r} in this table.{suggest(word, list(every.country))} pm.data("{table}") lists all of them.')  # fmt: skip
+    one = str(found.iloc[0])
+    if one in LEFT_OUT:
+        raise ValueError(f"{one} is left out, because {LEFT_OUT[one]}.")
+    if one not in names:
+        raise ValueError(f"The table has no complete data for {the(one)}{why}, so this graph leaves it out.")
+    return one
