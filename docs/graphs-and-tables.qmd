@@ -345,8 +345,8 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 | `"diagram"` | Okun's law in Islandia | steps |
 | `"growth"` | Growth and unemployment in Islandia | steps |
 | `"cycle"` | A business cycle in Islandia |  |
-| `"united states"` | Okun's law in the United States, 1960 to 2025 |  |
-| `"actual and potential"` | Actual and potential GDP in the United States, 1929 to 2025 |  |
+| `"united states"` | Okun's law in the United States, 1960 to 2025 | year |
+| `"actual and potential"` | Actual and potential GDP in the United States, 1929 to 2025 | year |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -358,7 +358,7 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 |:---|:---|:---|
 | `"diagram"` | The Phillips curve in Islandia | steps |
 | `"path"` | Inflation and short-run output in Islandia | steps |
-| `"united states"` | The Phillips curve in the United States, 1961 to 2025 |  |
+| `"united states"` | The Phillips curve in the United States, 1961 to 2025 | year |
 
 : {tbl-colwidths="[20,60,20]"}
 

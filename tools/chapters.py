@@ -130,7 +130,7 @@ The supply of capital and the supply of labor are fixed, so they are vertical li
 
 **Predict:** in the next graph, a country on the dotted line is exactly as rich as the model says. Where do the poor countries lie: on the line, above it, or below it?""",
          'pm.production().plot("predicted income", country="Bolivia")',
-         "Far above it. The model predicts that poor countries are much richer than they are. For the typical country, the prediction is 2.8 times the actual income. With alpha = 1, the poor countries fall below the line, but capital does not earn all of the income in any country. So another exponent is not the answer."),
+         "Far above it. The model predicts that poor countries are much richer than they are. For the typical country, the prediction is 2.8 times the actual income. With alpha = 1, most poor countries fall below the line, and most rich ones stay above it. And capital earns about one third of income in the data, and not all of it. So another exponent is not the answer."),
         ("", r"""The missing piece is productivity. We cannot see it, but we can calculate it. Choose the $\bar{A}$ that makes the model fit exactly:
 
 $$\bar{A} = \frac{y^*}{\bar{k}^{1/3}}$$

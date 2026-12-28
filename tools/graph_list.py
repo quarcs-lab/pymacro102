@@ -50,8 +50,8 @@ FORMS = {
 }
 
 
-def graphs_of(call: str) -> list[tuple[str, str, bool, bool, bool]]:
-    """The name, the title, and whether it has steps, a guide, and a country to choose."""
+def graphs_of(call: str) -> list[tuple[str, str, bool, bool, str]]:
+    """The name, the title, whether it has steps and a guide, and what a student can choose: a country or a year."""
     model, found = eval(call, {"pm": pm}), []  # noqa: S307 (only the calls above)
     for name in model.graphs:
         try:
@@ -59,18 +59,14 @@ def graphs_of(call: str) -> list[tuple[str, str, bool, bool, bool]]:
         except ValueError:  # this form has no letters or no data for it
             continue
         title = html.unescape(re.sub("<[^>]+>", "", graph.title))
-        found.append((name, title, graph.has_steps, graph._picture.guide is not None, _named(model, name)))
+        found.append((name, title, graph.has_steps, graph._picture.guide is not None, _named(model, name, graph)))
     return found
 
 
-def _named(model: object, name: str) -> bool:
-    if name not in model.worlds:
-        return False
-    try:
-        model.plot(name, country="Japan")
-    except (ValueError, TypeError):
-        return False
-    return True
+def _named(model: object, name: str, graph: object) -> str:
+    if name not in model.worlds or not graph._picture.places:
+        return ""
+    return "year" if "year" in graph._picture.places["label"] else "country"
 
 
 def written() -> str:
@@ -79,8 +75,8 @@ def written() -> str:
         out.append(f"\n### `pm.{name}()` {{#graphs-{name}}}\n")
         for call in calls:
             out.append(f"\n`{call}`\n\n| Name | What it shows | |\n|:---|:---|:---|\n")
-            for graph, title, steps, guide, country in graphs_of(call):
-                more = [w for w, yes in (("steps", steps), ("guide", guide), ("country", country)) if yes]
+            for graph, title, steps, guide, chosen in graphs_of(call):
+                more = [w for w, yes in (("steps", steps), ("guide", guide), (chosen, chosen)) if yes]
                 out.append(f'| `"{graph}"` | {title} | {", ".join(more)} |\n')
             out.append('\n: {tbl-colwidths="[20,60,20]"}\n')
     return "".join(out) + "\n"

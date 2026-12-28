@@ -44,13 +44,14 @@ def test_the_table_of_a_printed_book(tmp_path):
 
 
 def test_real_data():
-    assert set(pm.data().index) == {"growth", "capital output", "oecd", "accounting", "catching up"}
+    assert set(pm.data().index) == {"production", "growth", "capital output", "oecd", "money growth", "united states", "accounting", "catching up"}
     growth = pm.data("growth")
     assert growth.country.nunique() == 185 and (growth.year.min(), growth.year.max()) == (1950, 2023)
     assert "The first 12 of" in repr(growth.table()) and "Penn World Table" in growth.attrs["source"]
     some = growth[growth.country.isin(["Japan", "Bolivia"])]
     assert len(some.plot("gdp_per_person").figure.data) == 2
     assert pm.data("oecd").in_figure.sum() == 24 and len(pm.data("oecd")) == 38
+    assert len(pm.data("united states").plot("inflation").figure.data) == 1 and len(pm.data("money growth").head(5).plot("money_growth", "inflation").figure.data) == 2
     with pytest.raises(ValueError, match="Did you mean 'growth'"):
         pm.data("grwth")
 
