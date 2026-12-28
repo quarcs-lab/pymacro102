@@ -233,7 +233,10 @@ class Seigniorage(Book):
         sigma, V = max(self["σ"], old["σ"]), max(self["V"], old["V"])
         most = max(6.0, sigma)
         fast = max(V, min(16.0, 0.2 * int(5 * 96 / most)))
-        self.reach = type(self).reach | {"σ": (0.5, max(sigma, min(most, 0.1 * int(10 * 96 / fast)))), "V": (4.0, fast)}
+        large = max(sigma, min(most, 0.1 * int(10 * 96 / fast)))
+        why = "With a larger number, new money cannot pay for the deficit: seigniorage stays below 100 / V percent of GDP."
+        self.reach = type(self).reach | {"σ": (0.5, large), "V": (4.0, fast)}
+        self.limits = type(self).limits | {"σ": (0.1, large, why), "V": (1, fast, why)}
         return d
 
     def _draw_diagram(self) -> Graph:
