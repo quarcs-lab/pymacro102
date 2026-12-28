@@ -86,7 +86,7 @@ def cross(
         ends = (low, high) if line.turned else (left, right)
         hover = f"{line.name}<br>{readable(across)} = %{{x:.3~g}}<br>{readable(up)} = %{{y:.3~g}}"
         pivot = d.now(y, **at) if line.turned else d.now(x, **at)
-        pairs.append(d.pair(panel, line.of, line.of, up if line.turned else across, ends, span[line.turned], line.color, line.name, hover, line.turned, pivot, line.straight, at=at, even=line.straight))  # fmt: skip
+        pairs.append(d.pair(panel, line.of, line.of, up if line.turned else across, ends, span[line.turned], line.color, line.name, hover, line.turned, pivot, line.straight, at=at, even=line.straight, ways=_ways(line)))  # fmt: skip
     if labels:
         with d.part("tags"):
             for line, pair in zip(lines, pairs, strict=True):
@@ -110,6 +110,13 @@ def cross(
     if steps:
         cross_steps(d, x, y, lines, pairs, box, names, unit, start, end, panel, whole)
     return pairs
+
+
+def _ways(line: Line) -> tuple:
+    """A rise of a falling curve is a shift to the right, and a rise of a rising one is a shift to the left."""
+    if line.way != "side" or line.turned:
+        return ()
+    return ("to the right", "to the left") if line.falls else ("to the left", "to the right")
 
 
 def name_lines(d: Drawing, line: Line, pair: Pair, across: tuple, up: tuple) -> None:
@@ -240,6 +247,14 @@ def path_steps(d, y: str, years: int, what: str, rounds: list[tuple], rest: obje
         s.round([], whole=True)
         s.step("end", "All changes together", words(compared(f"After {years} {time}s, {what}", d.start(y, year=years), d.now(y, year=years), unit), ". The dashed line shows the path without the changes."), one_or_more(d, letters, -1, 1))  # fmt: skip
     s.finish()
+
+
+def before_and_after(*moves_: tuple) -> dict:
+    """The first sentence of a graph after a change: employment falls from 1 to 0.92, and the real wage falls from 0.67 to 0.62."""
+    told = []
+    for k, (name, old, new, unit) in enumerate(moves_):
+        told += [", and " if k else "", goes(name if k else capital_(name), old, new, unit)]
+    return if_positive(when("any", 1, -1), words(*told, ". "), "")
 
 
 def capital_(text: str) -> str:

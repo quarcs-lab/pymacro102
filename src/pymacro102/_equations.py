@@ -523,10 +523,15 @@ def calculate(tree: object, values: dict[str, float]) -> float:
     return left**right
 
 
+NEED_NOT_EXIST = ("b*", "f*")  # a debt ratio has no steady state when the interest rate is equal to growth
+
+
 def _side(line: Line, tree: object, values: dict[str, float]) -> float:
     try:
         return calculate(tree, values)
     except ZeroDivisionError:
+        if line.name in NEED_NOT_EXIST:
+            return float("nan")
         problem = "it divides by zero"
     except OverflowError:
         problem = "the result is too large"

@@ -482,6 +482,8 @@ class Drawing:
             return {}
         words_ = self.meaning.get(i) or i
         if i not in eq.moves(self.lines):  # another name for a number that stays, such as tau for τ
+            if i.startswith("past "):  # inflation of last year, before year 1
+                return {"shown": name, "words": words_.replace("of last year", f"in {self.model.time} 0")}
             return {"shown": name}
         return {"shown": name, "words": words_ if f"{self.model.time} 0" in words_ else f"{words_} in {self.model.time} 0"}
 
@@ -953,6 +955,7 @@ class Drawing:
     def pair(
         self, panel: str, now: str, old: str, letter: str, ends: tuple, span: object, color: str, name: str, hover: str = "",
         turned: bool = False, pivot: object = 0, straight: bool = True, tilts: dict | None = None, at: dict | None = None, even: bool = True, rides: bool = True,
+        ways: tuple[str, str] = (),
     ) -> Pair:  # fmt: skip
         """One line of the model twice: now, and in the same year without the change.
 
@@ -974,7 +977,7 @@ class Drawing:
                 **({"start": True} if key == "old" else {}),
             }
         made = Pair(trees, free, ends, span, name, color, panel, turned)
-        made.straight = straight
+        made.straight, made.ways = straight, ways
         low, high = ends
         for key, style in (("old", {"width": 2, "dash": "dash", "visible": if_positive(made.moved, True, False)}), ("now", {"width": 2.4})):  # fmt: skip
             steps = {"$": "sweep", "x": free, "from": low, "to": high, "n": 40 if even else 100, "even": even}
@@ -1210,7 +1213,7 @@ class Pair:
         self, trees: dict, free: str, ends: tuple, span: object, name: str, color: str, panel: str, turned: bool
     ):
         self.trees, self.ends, self.name, self.color, self.panel, self.turned = trees, ends, name, color, panel, turned
-        self.free = free
+        self.free, self.ways = free, ()
         self.small = calc("*", span, 0.008)
         self.moved = calc("-", calc("most", *(calc("size", self.gap(i)) for i in ends)), self.small)
         self.hidden = calc("-", calc("most", *(calc("size", self.gap(i)) for i in ends)), 0.05)  # it moved, but a long axis can hide it
@@ -1261,7 +1264,7 @@ class Pair:
                 more = calc("*", more, -1)
             names = {"steep": "becomes steeper", "flat": "becomes flatter", "none": "stands upright" if self.turned else "lies flat"} | tilts  # fmt: skip
             turns = if_positive(flat, names["none"], if_positive(more, names["steep"], names["flat"]))
-            goes = words("shifts ", if_positive(jump, "to the right" if self.turned else "up", "to the left" if self.turned else "down"))  # fmt: skip
+            goes = words("shifts ", if_positive(jump, *(self.ways or (("to the right", "to the left") if self.turned else ("up", "down")))))  # fmt: skip
             both = if_positive(jumps, words(goes, if_positive(tilt, words(" and ", turns), ", and its slope stays the same")), turns)  # fmt: skip
             moves = words("the line ", if_positive(self.moved, both, still), ".")
             why = {k: ":" + x.split(":", 1)[1] if ":" in x else "" for k, x in names.items()}  # "the bank answers less"
@@ -1272,7 +1275,7 @@ class Pair:
             lies = if_positive(self.moved, words("the line ", lies, "."), there)
         else:
             tilt = -1
-            moves = if_positive(self.moved, if_positive(jump, "the whole curve shifts up.", "the whole curve shifts down."), words("the curve ", still, "."))  # fmt: skip
+            moves = if_positive(self.moved, if_positive(jump, *(f"the whole curve shifts {i}." for i in self.ways or ("up", "down"))), words("the curve ", still, "."))  # fmt: skip
             lies = if_positive(self.moved, if_positive(jump, "the whole curve lies higher than without the change.", "the whole curve lies lower than without the change."), there)  # fmt: skip
         if first is None:
             return moves

@@ -41,7 +41,7 @@ class Book(Model):
     give the same results as the book, also with other numbers, and any other model gets the graph of its own equation.
     """
 
-    optional: dict[str, float] = {}  # parameters that a model can leave out, and the value at which they change nothing
+    optional: dict[str, object] = {}  # parameters that a model can leave out, and the value at which they change nothing
 
     @classmethod
     def rows_of(cls, letters: set[str]) -> list[str]:
@@ -62,13 +62,15 @@ class Book(Model):
 
     def _with(self, letters: set[str]):
         """The same economy with more parameters, at the values at which they change nothing."""
-        new = {i: v for i, v in self.optional.items() if i in letters and i not in self._numbers}
+        new = {i: v(self) if callable(v) else v for i, v in self.optional.items() if i in letters and i not in self._numbers}
         if not new or not self._as_taught():
             return self
         numbers = self._numbers | new
         order = [i for i in (*self.keywords, *numbers) if i in numbers]
         made = type(self).make(self.name, **{i: numbers[i] for i in dict.fromkeys(order)})
         made.place, made.years = self.place, self.years
+        if self._before is not None:
+            made._before = self._before._with(letters)
         return made
 
     def change(self, *lines: str, name: str | None = None, **new):

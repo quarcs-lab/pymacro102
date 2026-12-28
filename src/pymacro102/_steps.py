@@ -190,7 +190,7 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
     if len(y) > 2 and y.isalpha() and y.islower() and name:  # a letter that is a word comes first: search, the average number of months until ..., is 5
         what = with_article(name) if y in name.split() else f"{y}, {with_article(name)},"
     else:
-        what = name if " " in y and name else f"{with_article(name)} {shown}" if name and name != y else shown
+        what = with_article(name) if " " in y and name else f"{with_article(name)} {shown}" if name and name != y and not name.endswith(f" {y}") else name or shown
     what = reasons.get("said", what)
     near = calc("+", low, calc("*", calc("-", high, low), 0.05))
     dust = tiny_move(d.start(y))
@@ -299,6 +299,8 @@ def neither(test: object) -> dict:
 
 def change(d, letter: str) -> dict:
     """e goes from 0 to 3"""
+    if letter not in d.now_numbers:
+        return words("")
     return words(f"{d.model.arguments.get(letter, letter)} goes from ", d.start(letter), " to ", d.now(letter))
 
 
