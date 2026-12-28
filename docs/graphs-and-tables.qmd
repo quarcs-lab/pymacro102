@@ -297,6 +297,17 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.seigniorage()` {#graphs-seigniorage}
+
+`pm.seigniorage()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Seigniorage in Islandia | steps |
+| `"inflation"` | The deficit and inflation in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.fisher()` {#graphs-fisher}
 
 `pm.fisher()`
@@ -316,6 +327,7 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 |:---|:---|:---|
 | `"diagram"` | Okun's law in Islandia | steps |
 | `"growth"` | Growth and unemployment in Islandia | steps |
+| `"cycle"` | A business cycle in Islandia |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -465,6 +477,17 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.currency_peg()` {#graphs-currency_peg}
+
+`pm.currency_peg()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"interest rate"` | The interest rate that defends the peg of Islandia | steps |
+| `"price level"` | Prices with a fixed exchange rate in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.open_economy()` {#graphs-open_economy}
 
 `pm.open_economy()`
@@ -511,6 +534,7 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 | `"path"` | The way of Islandia to its steady state | steps |
 | `"speed"` | The speed of convergence in Islandia | steps |
 | `"countries"` | Do poor countries grow faster? 84 countries | country |
+| `"dispersion"` | Are incomes becoming more equal? 84 countries |  |
 
 : {tbl-colwidths="[20,60,20]"}
 

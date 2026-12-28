@@ -16,7 +16,7 @@ Every model comes in two forms that give the same numbers and the same graphs:
 - **Learn:** type the equations in normal mathematics, and see each step.
 - **Simulate:** get the results in one line, with just a few arguments.
 
-The library has 29 models, from Chapter 3 to Chapter 20 and from Appendices D to G of the book. Names can still change.
+The library has 31 models, from Chapter 3 to Chapter 20 and from Appendices D to G of the book. Names can still change.
 
 The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/pymacro102/), with a live graph for every model.
 
@@ -87,6 +87,7 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 **Chapter 8: Inflation**
 
 - [`pm.quantity_theory()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/quantity_theory.ipynb): the quantity theory of money
+- [`pm.seigniorage()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/seigniorage.ipynb): seigniorage and the inflation tax
 - [`pm.fisher()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/fisher.ipynb): the Fisher equation
 
 **Chapter 9: An introduction to the short run**
@@ -135,6 +136,7 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 **Chapter 20: Exchange rates and international finance**
 
 - [`pm.exchange_rate()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/exchange_rate.ipynb): the exchange rate
+- [`pm.currency_peg()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/currency_peg.ipynb): a fixed exchange rate
 - [`pm.open_economy()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/open_economy.ipynb): the open economy in the short run
 
 **Appendix D: Growth and development accounting**

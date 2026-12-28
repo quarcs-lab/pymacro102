@@ -248,8 +248,8 @@ LESSONS.append(Lesson(
     "Chapter 8",
     "Inflation",
     "What makes prices rise year after year, and who pays for it?",
-    "The quantity theory of money, the Fisher equation, and the costs of a surprise.",
-    ["quantity_theory", "fisher"],
+    "The quantity theory of money, seigniorage, the Fisher equation, and the costs of a surprise.",
+    ["quantity_theory", "seigniorage", "fisher"],
     "Prices can double in 30 years or in 30 days. In this notebook you use the quantity theory to connect inflation with money. Then you use the Fisher equation to see who gains and who loses when inflation is a surprise.",
     [
         ("The quantity theory of money", r"""All spending in an economy is money times the number of times that it changes hands:
@@ -273,6 +273,15 @@ $$\pi^* = \bar{g}_M - \bar{g}_Y$$
         ("", """**Predict:** the central bank lets the money supply grow by 10 percent a year, and not by 5 percent. How does the path of the price level change? Is there a jump in year 0?""",
          'pm.quantity_theory().change(g_M=10).plot("price level", steps=True)',
          "Inflation rises from 2 to ⟦pm.quantity_theory(g_M=10)['π*']⟧ percent a year. Nothing jumps in year 0. The two paths move apart, and the distance grows every year."),
+        ("Paying for a deficit with new money", r"""A government cannot raise taxes, and nobody gives it a loan. So its central bank prints money for a deficit of $\sigma$ percent of GDP. The revenue from new money is called **seigniorage**. As a share of GDP it is
+
+$$\frac{\Delta M_t}{P_t Y_t} = \frac{\bar{g}_M}{(1+\bar{g}_M)\,\bar{V}}$$
+
+Here $\bar{V} = 12$ is the velocity of currency.
+
+**Predict:** the deficit rises from 3 to 5 percent of GDP. Does inflation rise by two thirds too?""",
+         "pm.seigniorage().change(sigma=5).plot(steps=True)",
+         "It rises much more, from ⟦pm.seigniorage()['π'] : 0⟧ to ⟦pm.seigniorage(sigma=5)['π'] : 0⟧ percent a year. The curve becomes flatter, because people lose more and more of the value of their money. The revenue has a ceiling of 1/12 of GDP, about 8 percent. Very high inflation begins in the budget of the government."),
         ("The real interest rate", r"""A bank pays a **nominal** interest rate $i$. What counts for a saver is the **real** rate, in goods. The Fisher equation connects them:
 
 $$R = i - \pi$$
@@ -318,6 +327,11 @@ $$u_t - \bar{u} = -\frac{1}{2}\,\tilde{Y}_t$$
         ("", """**Predict:** the economy goes from this recession into a boom, with output 2 percent above potential. Is unemployment zero?""",
          "pm.okun_law(Y_tilde=-2).change(Y_tilde=2).plot(steps=True)",
          "No. It is ⟦pm.okun_law(Y_tilde=2)['u']⟧ percent, one point below the natural rate. Even in a boom, people change jobs, and some of them are between two jobs."),
+        ("A business cycle", """The next graph shows eight years: first a recession, then a boom. On the left you see actual and potential output, and on the right unemployment.
+
+**Predict:** in which year is unemployment highest: when output is lowest, or when it is farthest below potential?""",
+         'pm.okun_law().change(Y_tilde=-3).plot("cycle")',
+         "When output is farthest below potential, in year 2. Output itself is lowest in year 1, but potential output grows every year, so the distance still becomes larger."),
         ("Growth and unemployment", """The law of Okun also has a form with growth rates. Potential output grows by 2 percent a year.
 
 **Predict:** output does not grow at all this year. Does unemployment stay the same?""",
@@ -774,8 +788,8 @@ LESSONS.append(Lesson(
     "Chapter 20",
     "Exchange rates and international finance",
     "What sets the price of a currency, and what does it do to output at home?",
-    "The exchange rate in the long run and in the short run, and the short-run model of an open economy.",
-    ["exchange_rate", "open_economy"],
+    "The exchange rate in the long run and in the short run, a fixed exchange rate, and the short-run model of an open economy.",
+    ["exchange_rate", "currency_peg", "open_economy"],
     "Islandia and Mainland have their own currencies. In this notebook you find out what decides the exchange rate over many years and over some weeks. Then you put net exports into the short-run model and trace what happens at home when the interest rate abroad rises.",
     [
         ("The exchange rate in the long run", r"""The exchange rate $E_t$ is the foreign money that one unit of the own currency buys. When $E$ rises, the own currency **appreciates**.
@@ -795,6 +809,13 @@ $$E_t\,P_t = P_t^w \qquad\text{so}\qquad \bar{E} = \frac{P^w}{P}$$
 **Predict:** does the own currency become stronger or weaker? When is the change largest?""",
          'pm.exchange_rate(n=5).change(i=0.06).plot("path", steps=False)',
          "It becomes stronger at once, from 0.92 to ⟦pm.exchange_rate(n=5, i=0.06)['E'] : 3⟧. Everybody wants the currency that pays more. After that, it loses value year by year, until it is back at 0.92. This loss takes away the additional interest, so both currencies give the same return."),
+        ("A fixed exchange rate", r"""The central bank can promise that the exchange rate never changes. Investors who trust this **peg** want the same interest in both countries. When they expect a fall of the currency, the interest rate has to pay for it:
+
+$$1 + i_t = (1 + i^w)\,\frac{E_{fix}}{E^e_{t+1}}$$
+
+**Predict:** the interest rate abroad is 5 percent, and investors begin to expect a fall of 10 percent. Which interest rate defends the peg?""",
+         "pm.currency_peg().change(fall=0.1).plot(steps=True)",
+         "It has to rise from 5 to ⟦100 * pm.currency_peg(fall=0.1)['i'] : 1⟧ percent, also in a recession. If the central bank does not pay so much, investors take its foreign reserves, and at the end the peg breaks. This is the **policy trilemma**: a country can have only two of three things, a fixed exchange rate, free flows of capital, and its own monetary policy."),
         ("Net exports in the IS curve", r"""A stronger currency makes the goods of Islandia expensive abroad, and net exports fall. So the interest rate now works in two ways, through investment and through net exports:
 
 $$\tilde{Y}_t = \bar{a} - \bar{b}_i\,(R_t - \bar{r}) + \bar{b}_{nx}\,(\bar{R}^w - R_t)$$
@@ -902,6 +923,11 @@ $$\beta = (1-\alpha)\,(\bar{n} + \bar{g} + \bar{d})$$
 **Predict:** did poorer countries grow faster since 1960? **Try this:** press **Play**, and stop at 2000.""",
          'pm.convergence().plot("countries", country="Bolivia")',
          "Since 1960, they did not: the line is almost flat, and its slope is not statistically different from zero. Since 2000, they did: the line falls, and the slope is significant. The model does not say that all countries converge to the same income. Each one converges to its **own** steady state."),
+        ("Are incomes becoming more equal?", r"""Poor countries can grow faster and incomes can still move apart, because each country also has its own good and bad years. We measure the spread with the variance of log GDP per person.
+
+**Predict:** did the spread become smaller since 1960? And since 2000? **Try this:** press **Play**, and stop at 2000.""",
+         'pm.convergence().plot("dispersion")',
+         "Since 1960, it became much larger: the variance almost doubled, from 0.92 to 1.76. Since 2000, it fell a little, from 1.89 to 1.76. Catching up alone would have brought it to 1.65, but new shocks in each country added 0.11. So faster growth of poor countries is necessary for more equal incomes, and it is not sufficient."),
     ],
     ("The regression in plain Python. The slope gives the speed of convergence:", "import numpy as np\n\ntable = pm.data(\"catching up\").pivot(index=\"country\", columns=\"year\", values=\"gdp_per_person\")\n\nfor start in (1960, 2000):\n    years = 2019 - start\n    growth = np.log(table[2019] / table[start]) / years\n    slope, constant = np.polyfit(np.log(table[start]), growth, 1)\n    print(start, \" slope:\", round(slope, 5), \" speed:\", round(-100 * np.log(1 + slope * years) / years, 2), \"percent a year\")"),
     [

@@ -9,7 +9,7 @@ from pymacro102._look import BLUE, GAP, INK, axis
 from pymacro102._say import tenth
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.asad import ASAD
-from pymacro102.models.shortrun import GAP_NAME, ZERO
+from pymacro102.models.shortrun import GAP_NAME, ZERO, level_low
 
 # The exchange rate ---------------------------------------------------------------------------------
 
@@ -175,6 +175,82 @@ def exchange_rate(P: float = 100, P_w: float = 92, i: float = 0.05, i_w: float =
     The graphs are "interest rate", "path", and "long run".
     """
     return ExchangeRate.make(name, P=P, P_w=P_w, i=i, i_w=i_w, n=n, π=pi, π_w=pi_w)
+
+
+# A fixed exchange rate -----------------------------------------------------------------------------
+
+
+class CurrencyPeg(Book):
+    """The interest rate and the price level that a fixed exchange rate allows."""
+
+    keywords = ("i_w", "fall", "P_w", "E_fix")
+    example = "i = (1 + i_w) / (1 − fall) − 1"
+    positive = ("P_w", "E_fix")
+    limits = {
+        "i_w": (-0.05, 1, "It is a fraction, so 5 percent is i_w=0.05."),
+        "fall": (0, 0.9, "It is the fall of the currency that investors expect, as a fraction: 10 percent is fall=0.1."),
+    }
+    meaning = {
+        "i_w": "interest rate abroad",
+        "fall": "fall of the currency that investors expect",
+        "P_w": "price level abroad",
+        "E_fix": "fixed exchange rate",
+        "E_e": "exchange rate that investors expect",
+        "i": "interest rate that defends the peg",
+        "P": "price level in the long run",
+    }
+    shown = {"i_w": ("i^w", "i<sup>w</sup>"), "fall": (r"\text{fall}", "fall"), "P_w": (r"\bar{P}^w", "P\u0304<sup>w</sup>"), "E_fix": (r"E_{\text{fix}}", "E<sub>fix</sub>"), "E_e": (r"E^e_{t+1}", "E<sup>e</sup><sub>t+1</sub>"), "i": dated("i"), "P": bar("P")}
+    rows = ["E_e = E_fix (1 − fall)", "i = (1 + i_w) / (1 − fall) − 1", "P = P_w / E_fix"]
+    axes = (("fall", "i"), ("i_w", "i"), ("P_w", "P"), ("E_fix", "P"))
+    reach = {"i_w": (0.0, 0.12), "fall": (0.0, 0.3), "P_w": (50.0, 150.0), "E_fix": (0.5, 1.5)}
+    graphs = {"interest rate": "_draw_interest", "price level": "_draw_prices"}
+    main = "i"
+    WHY = {
+        "i_w": ("The interest rate abroad rises", "The interest rate abroad falls", "With a fixed exchange rate, both currencies must pay the same. So the central bank has to follow, also when its own economy needs something else.", "With a fixed exchange rate, both currencies must pay the same. So the central bank has to follow, also when its own economy needs something else."),
+        "fall": ("Investors expect a larger fall of the currency", "Investors expect a smaller fall of the currency", "They hold the currency only when its interest rate pays for the fall. If the central bank does not pay so much, it loses its foreign reserves, and at the end the peg breaks.", "They hold the currency for a lower interest rate."),
+        "P_w": ("Prices abroad are higher", "Prices abroad are lower", "With a fixed exchange rate, a basket of goods costs the same in both countries only when prices in this country follow.", "With a fixed exchange rate, a basket of goods costs the same in both countries only when prices in this country follow."),
+        "E_fix": ("The central bank fixes a stronger currency", "The central bank fixes a weaker currency", "Each unit of the currency buys more foreign goods, so prices in this country have to be lower in the long run.", "Each unit of the currency buys fewer foreign goods, so prices in this country have to be higher in the long run."),
+    }  # fmt: skip
+
+    def _draw_interest(self) -> Graph:
+        """The interest rate that defends the peg, for every fall that investors expect."""
+        d = Drawing(self)
+        d.line([0, 0.3], [d.now("i_w")] * 2, INK, "interest rate abroad: %{y:.3~g}", width=1.4, dash="dot")
+        d.note(0.3, d.now("i_w"), "interest rate abroad", INK, xanchor="right", yanchor="top", yshift=-2)
+        made = d.curve("fall", "i", ends=(0, 0.3), height=[level_low(d.now("i_w")), level(0.6, calc("*", d.now("i", at={"fall": 0.3}), 1.1))], title=words("The interest rate that defends the peg of ", d.place()), still="Investors trust the peg. Move fall to 0.1. Which interest rate keeps them?", reasons=self.WHY)  # fmt: skip
+        high = calc("*", calc("-", d.now("i"), d.now("i_w")), 100)
+        told = if_positive(calc("-", high, 5e-3), words("The central bank must pay ", tenth(high), " points more than abroad, or it loses its foreign reserves."), "Investors trust the peg, so the interest rate is the one abroad. The central bank has no monetary policy of its own.")
+        story = made._picture.story
+        story["notes"] = [*story["notes"], {"moved": [i for i in ("i_w", "fall") if i in d.now_numbers], "text": told}]
+        if self._before is None:
+            story["first"] = told
+        return made
+
+    def _draw_prices(self) -> Graph:
+        """The price level of the long run follows the one abroad."""
+        d = Drawing(self)
+        return d.curve("P_w", "P", ends=(0, 160), height=[0, level(180, calc("*", d.now("P", at={"P_w": 160}), 1.05))], title=words("Prices with a fixed exchange rate in ", d.place()), still="Prices abroad rise by 10 percent: move P_w from 92 to 101.2. What happens at home in the long run?", reasons=self.WHY)  # fmt: skip
+
+
+def currency_peg(i_w: float = 0.05, fall: float = 0, P_w: float = 92, E_fix: float = 0.92, name: str = "Islandia") -> CurrencyPeg:
+    """A fixed exchange rate, Chapter 20: which interest rate and which price level it allows.
+
+    pm.currency_peg().plot()                       a peg that investors trust
+    pm.currency_peg().change(fall=0.1).plot()      investors expect a fall of 10 percent
+    pm.currency_peg().change(i_w=0.06).plot()      the interest rate abroad rises
+    pm.currency_peg().plot("price level")          prices follow the prices abroad
+
+    Rates are fractions: 0.05 is 5 percent. Money moves freely between the two countries.
+
+    i_w: interest rate abroad
+    fall: the fall of the currency that investors expect. Zero means that they trust the peg.
+    P_w: price level abroad
+    E_fix: the exchange rate that the central bank promises
+    name: the name of the economy
+
+    The graphs are "interest rate" and "price level".
+    """
+    return CurrencyPeg.make(name, i_w=i_w, fall=fall, P_w=P_w, E_fix=E_fix)
 
 
 # The open economy ----------------------------------------------------------------------------------

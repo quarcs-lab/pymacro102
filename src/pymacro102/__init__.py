@@ -23,7 +23,7 @@ Begin with .plot(), the graph with sliders. .table() shows the exact numbers.
 from pymacro102 import learn
 from pymacro102._look import save
 from pymacro102._table import data, table
-from pymacro102.models.abroad import exchange_rate, open_economy
+from pymacro102.models.abroad import currency_peg, exchange_rate, open_economy
 from pymacro102.models.accounts import development_accounting, growth_accounting
 from pymacro102.models.asad import as_ad, deflationary_spiral
 from pymacro102.models.catchup import augmented_solow, convergence
@@ -33,14 +33,14 @@ from pymacro102.models.ideas import romer, solow_romer
 from pymacro102.models.institutions import institutions
 from pymacro102.models.labor import bathtub, labor_market
 from pymacro102.models.micro import consumption, investment, stock_price
-from pymacro102.models.money import fisher, growth, quantity_theory
+from pymacro102.models.money import fisher, growth, quantity_theory, seigniorage
 from pymacro102.models.production import production
 from pymacro102.models.shortrun import is_curve, is_mp, okun_law, phillips_curve
 from pymacro102.models.solow import solow
 from pymacro102.models.trade import trade
 
-__version__ = "0.2.0"
-__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "data", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "learn", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "save", "solow", "solow_romer", "stock_price", "table", "trade"]
+__version__ = "0.3.0"
+__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "currency_peg", "data", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "learn", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "save", "seigniorage", "solow", "solow_romer", "stock_price", "table", "trade"]
 
 
 def __getattr__(word: str):

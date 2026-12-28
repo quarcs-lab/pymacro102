@@ -41,7 +41,7 @@ from pymacro102.models import solow as _solow
 from pymacro102.models import trade as _trade
 from pymacro102.models._make import own_letters
 
-__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "model", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "solow", "solow_romer", "stock_price", "trade"]
+__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "currency_peg", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "model", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "seigniorage", "solow", "solow_romer", "stock_price", "trade"]
 
 
 def __dir__() -> list[str]:
@@ -198,6 +198,19 @@ def quantity_theory(text: str, name: str = "Islandia") -> Model:
     `.check()` compares each line with pm.quantity_theory. With growth rates in percent: g_M = 5, g_Y = 3, g_V = 0, and pi* = g_M + g_V - g_Y
     """
     return _typed(_money.QuantityTheory, text, name, _money.quantity_theory)
+
+
+def seigniorage(text: str, name: str = "Islandia") -> Model:
+    """Seigniorage of Chapter 8, from equations that you type.
+
+    pm.learn.seigniorage('''
+        sigma = 3, V = 12, g_Y = 3
+        g_M = 100 sigma V / (100 - sigma V)
+    ''').plot()
+
+    `.check()` compares each line with pm.seigniorage. The deficit sigma and all rates are in percent.
+    """
+    return _typed(_money.Seigniorage, text, name, _money.seigniorage)
 
 
 def fisher(text: str, name: str = "Islandia") -> Model:
@@ -395,6 +408,20 @@ def exchange_rate(text: str, name: str = "Islandia") -> Model:
     `.check()` compares each line with pm.exchange_rate.
     """
     return _typed(_abroad.ExchangeRate, text, name, _abroad.exchange_rate)
+
+
+def currency_peg(text: str, name: str = "Islandia") -> Model:
+    """A fixed exchange rate of Chapter 20, from equations that you type.
+
+    pm.learn.currency_peg('''
+        i_w = 0.05, fall = 0.1, P_w = 92, E_fix = 0.92
+        E_e = E_fix (1 - fall)
+        i = (1 + i_w) E_fix / E_e - 1
+    ''').plot()
+
+    `.check()` compares each line with pm.currency_peg.
+    """
+    return _typed(_abroad.CurrencyPeg, text, name, _abroad.currency_peg)
 
 
 def open_economy(text: str, name: str = "Islandia") -> Model:

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pymacro102"
-version = "0.2.0"
+version = "0.3.0"
 description = "Models of intermediate macroeconomics, the companion library of the book Data Science and Macroeconomic Models: type the equations to learn, or simulate in one line."
 readme = "README.md"
 license = "MIT"

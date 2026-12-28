@@ -1,5 +1,14 @@
 # Changes
 
+## 0.3.0
+
+The last graphs of the plan.
+
+- **`pm.seigniorage()`** (Chapter 8): how much inflation a government needs to pay for a deficit with new money, and why this revenue has a ceiling.
+- **`pm.currency_peg()`** (Chapter 20): the interest rate and the price level that a fixed exchange rate allows, also when investors do not trust it.
+- **`pm.okun_law().plot("cycle")`** (Chapter 9): actual and potential output, and unemployment, over a business cycle.
+- **`pm.convergence().plot("dispersion")`** (Appendix E): the spread of incomes across 84 countries since 1960, and what catching up alone would do.
+
 ## 0.2.0
 
 All chapters of the book with a model, from Chapter 3 to Chapter 20, and Appendices D to G.

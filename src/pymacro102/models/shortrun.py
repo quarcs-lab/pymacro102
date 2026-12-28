@@ -5,10 +5,12 @@ Interest rates, inflation, unemployment, and short-run output are in percent.
 
 from __future__ import annotations
 
+import math
+
 from pymacro102._draw import Drawing
 from pymacro102._equations import ALWAYS
 from pymacro102._live import Graph, calc, if_positive, level, words
-from pymacro102._look import BLUE, GAP, INK, axis
+from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import tenth
 from pymacro102._steps import Steps, change, differ, instead, moves
 from pymacro102.models._make import Book, bar, dated
@@ -415,7 +417,7 @@ class OkunLaw(Book):
     rows = ["u = u_bar − slope × Y_tilde", "change of u = −slope × (g − g_bar)"]
     axes = (("Y_tilde", "u"), ("g", "change of u"))
     reach = {"Y_tilde": (-8.0, 6.0), "u_bar": (2.0, 10.0), "slope": (0.0, 1.0), "g": (-6.0, 8.0), "g_bar": (0.0, 5.0)}
-    graphs = {"diagram": "_draw_diagram", "growth": "_draw_growth"}
+    graphs = {"diagram": "_draw_diagram", "growth": "_draw_growth", "cycle": "_draw_cycle"}
     main = "u"
 
     def _draw_diagram(self) -> Graph:
@@ -438,6 +440,42 @@ class OkunLaw(Book):
                 "slope": ("Unemployment reacts more strongly to output", "Unemployment reacts less strongly to output", "The line turns around the point where output grows as fast as potential output."),
             })  # fmt: skip
 
+    def _draw_cycle(self) -> Graph:
+        """Actual and potential output, and unemployment, over eight years: Figure 9.1, with the size of the recession."""
+        d = Drawing(self)
+        n = 8
+        years = list(range(n + 1))
+        parts = [round(math.sin(math.pi * t / 4), 4) + 0.0 for t in years]
+
+        def of(f) -> tuple[list, list, list]:
+            potential = [f(f"100 (1 + g_bar / 100)^{t}") for t in years]
+            gaps = [calc("*", f("Y_tilde"), p) for p in parts]
+            return potential, [calc("*", y, calc("+", 1, calc("/", x, 100))) for y, x in zip(potential, gaps, strict=True)], [calc("-", f("u_bar"), calc("*", f("slope"), x)) for x in gaps]
+
+        (potential, actual, jobs), (_, was, was_jobs) = of(d.now), of(d.start)
+        d.timed = True
+        dots = {"mode": "lines+markers", "marker": {"size": 7}}
+        d.line(years, potential, INK, "year %{x}<br>potential output: %{y:.4~g}", width=1.8, dash="dot")
+        d.old(years, was, actual, BLUE, "year %{x}<br>output: %{y:.4~g}")
+        d.line(years, actual, BLUE, "year %{x}<br>output: %{y:.4~g}", **dots)
+        d.line([-0.3, n + 0.3], [d.now("u_bar")] * 2, INK, "natural rate: %{y:.3~g} percent", "2", width=1.4, dash="dot")
+        d.old(years, was_jobs, jobs, SHIFT, "year %{x}<br>unemployment: %{y:.3~g} percent", "2")
+        d.line(years, jobs, SHIFT, "year %{x}<br>unemployment: %{y:.3~g} percent", "2", **dots)
+        d.legend = [{"mark": "dots", "text": "potential output, and the natural rate", "color": INK, "show": True}, {"mark": "line", "text": "output", "color": BLUE, "show": True}, {"mark": "line", "text": "unemployment", "color": SHIFT, "show": True}]
+        least, most = calc("least", calc("min", actual), calc("min", potential)), calc("most", calc("max", actual), calc("max", potential))
+        d.layout["xaxis"] = axis("Year", range=[-0.3, n + 0.3], dtick=2, zeroline=False, anchor="y")
+        d.layout["yaxis"] = axis("Output (potential output in year 0 = 100)", range=[calc("least", 90, calc("-", least, 2)), calc("most", 125, calc("+", most, 2))], anchor="x")
+        d.layout["xaxis2"] = axis("Year", range=[-0.3, n + 0.3], dtick=2, zeroline=False, anchor="y2")
+        d.layout["yaxis2"] = axis("Unemployment, u (percent)", range=[level_low(calc("-", calc("min", jobs), 0.2)), level(10, calc("*", calc("max", jobs), 1.15))], anchor="x2")
+        d.two_panels()
+        d.layout["margin"] |= {"r": 20}
+        letters = [i for i in ("Y_tilde", "u_bar", "slope", "g_bar") if i in d.now_numbers]
+        size_ = tenth(calc("size", d.now("Y_tilde")))
+        falls = calc("-", -1e-9, d.now("Y_tilde"))
+        first = if_positive(calc("-", calc("size", d.now("Y_tilde")), 1e-9), words("In year 2, output is ", size_, if_positive(falls, " percent below potential, and in year 6, it is ", " percent above potential, and in year 6, it is "), size_, if_positive(falls, " percent above. ", " percent below. "), "Unemployment is ", tenth(jobs[2]), " percent in year 2 and ", tenth(jobs[6]), " percent in year 6. Its natural rate is ", d.now("u_bar"), " percent."),
+                            words("Output grows with potential output, and unemployment is at its natural rate of ", d.now("u_bar"), " percent."))  # fmt: skip
+        return d.finish(words("A business cycle in ", d.place()), d.story([], letters, "Move Y_tilde to −3: a recession in year 2 and a boom in year 6. When is unemployment highest?", [], first), d.sliders(letters), d.equation("u"))  # fmt: skip
+
 
 def level_low(need: object) -> dict:
     """The lower end of an axis: zero, or less when a number needs it."""
@@ -450,6 +488,7 @@ def okun_law(Y_tilde: float = 0, u_bar: float = 5, slope: float = 0.5, g: float 
     pm.okun_law().plot()                              unemployment for every short-run output
     pm.okun_law().change(Y_tilde=-2).plot()           a recession
     pm.okun_law().change(g=-1).plot("growth")         a year in which output falls
+    pm.okun_law().change(Y_tilde=-3).plot("cycle")    output and unemployment over a business cycle
 
     All rates and short-run output are in percent: 5 is 5 percent.
 
@@ -460,7 +499,7 @@ def okun_law(Y_tilde: float = 0, u_bar: float = 5, slope: float = 0.5, g: float 
     g_bar: growth rate of potential output
     name: the name of the economy
 
-    The graphs are "diagram" and "growth".
+    The graphs are "diagram", "growth", and "cycle".
     """
     return OkunLaw.make(name, Y_tilde=Y_tilde, u_bar=u_bar, slope=slope, g=g, g_bar=g_bar)
 

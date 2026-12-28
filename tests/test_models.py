@@ -34,6 +34,7 @@ def after(model, letter, year):
     (lambda: pm.labor_market(a_d=80)["L*"], 35), (lambda: pm.labor_market(a_d=80)["w*"], 45), (lambda: 100 * pm.bathtub()["u*"], 4.76),
     # Chapter 8
     (lambda: pm.quantity_theory()["P*"], 1), (lambda: pm.quantity_theory()["π*"], 2), (lambda: pm.fisher()["R"], 2), (lambda: pm.fisher(pi=8)["R"], -4),
+    (lambda: pm.seigniorage(sigma=5)["g_M"], 150), (lambda: pm.seigniorage(sigma=5)["π"], 142.7), (lambda: pm.seigniorage(sigma=2)["g_M"], 31.6), (lambda: pm.seigniorage(sigma=2)["π"], 27.7), (lambda: pm.seigniorage()["ceiling"], 8.3),
     # Chapters 9, 11, and 12
     (lambda: pm.okun_law(Y_tilde=-2)["u"], 6), (lambda: pm.is_curve(R=6)["Y_tilde"], -2), (lambda: pm.is_curve(a=2)["Y_tilde"], 2), (lambda: pm.is_curve(x=1 / 3, R=6)["Y_tilde"], -3),
     (lambda: pm.is_mp(i=8)["R"], 6), (lambda: pm.is_mp(i=8)["Y_tilde"], -2), (lambda: pm.is_mp(a=-2, i=6)["Y_tilde"], 0), (lambda: pm.phillips_curve(o=2)["π"], 4),
@@ -63,6 +64,7 @@ def after(model, letter, year):
     # Chapter 20
     (lambda: pm.exchange_rate()["E_bar"], 0.92), (lambda: pm.exchange_rate(i=0.06)["E"], 0.9288), (lambda: pm.exchange_rate(i=0.06, n=5)["E"], 0.965),
     (lambda: after(pm.open_economy(R_w=7), "Y_tilde", 1), 1), (lambda: after(pm.open_economy(R_w=7), "π", 1), 3), (lambda: after(pm.open_economy(R_w=7), "NX", 1), 1.5), (lambda: after(pm.open_economy(R_w=7), "Y_tilde", 10), -1.0),
+    (lambda: pm.currency_peg()["i"], 0.05), (lambda: pm.currency_peg(fall=0.1)["i"], 0.167), (lambda: pm.currency_peg(i_w=0.03, fall=0.05)["i"], 0.084), (lambda: pm.currency_peg()["P"], 100),
     # Appendices D to G
     (lambda: pm.growth_accounting()["g_A"], 1), (lambda: pm.convergence()["β"], 0.0533), (lambda: pm.convergence()["half_life"], 13.0), (lambda: pm.convergence()["exact_half_life"], 10.5),
     (lambda: pm.convergence(start=0.25)["exact_half_life"], 4.2), (lambda: pm.convergence(alpha=0.75)["half_life"], 34.7), (lambda: pm.augmented_solow()["λ"], 0.02), (lambda: pm.augmented_solow()["λ_S"], 0.04),
@@ -135,6 +137,22 @@ def test_convergence_in_the_data():
     assert "not statistically different from zero" in graph.text and "84 countries" in graph.title
     tables = graph._state.tables
     assert abs(tables["t"][0]) < 1.96 and tables["t"][40] < -1.96
+
+
+def test_the_spread_of_incomes():
+    """Section E.9 and E.10: the variance almost doubled since 1960, and it fell a little since 2000."""
+    tables = pm.convergence().plot("dispersion")._state.tables
+    assert (tables["was"][0], tables["was"][40]) == pytest.approx((0.92, 1.89), abs=0.005)
+    assert (tables["alone"][40], tables["new"][40]) == pytest.approx((1.65, 0.11), abs=0.006)
+    assert all(a + b == pytest.approx(tables["alone"][0] + tables["new"][0], abs=0.002) for a, b in zip(tables["alone"], tables["new"], strict=True))
+
+
+def test_a_deficit_above_the_ceiling():
+    with pytest.raises(ValueError, match="cannot pay"):
+        pm.seigniorage(sigma=10)
+    graph = pm.seigniorage(sigma=7.5).plot()  # both sliders at their ends are still below the ceiling
+    ends = {s["letter"]: s["values"][-1] for s in graph._picture.sliders}
+    assert ends["σ"] * ends["V"] < 100
 
 
 def test_the_simulated_islands_have_the_slopes_of_the_formulas():

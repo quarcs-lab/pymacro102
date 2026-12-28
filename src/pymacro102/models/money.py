@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from pymacro102._draw import Drawing
-from pymacro102._live import Graph, calc, if_positive, words
-from pymacro102._look import GAP
+from pymacro102._live import Graph, calc, if_positive, level, words
+from pymacro102._look import BLUE, GAP, INK
 from pymacro102._say import hundredth, percent, tenth
 from pymacro102._steps import instead
 from pymacro102.models._make import Book, bar, dated
-from pymacro102.models.diagram import path_steps
+from pymacro102.models.diagram import Line, before_and_after, cross, path_steps
 
 # Growth -------------------------------------------------------------------------------------------
 
@@ -187,6 +187,101 @@ def quantity_theory(g_M: float = 5, g_Y: float = 3, g_V: float = 0, M0: float = 
     The graphs are "inflation" and "price level".
     """
     return QuantityTheory.make(name, g_M=g_M, g_Y=g_Y, g_V=g_V, M=M0, V=V0, Y=Y0)
+
+
+# Seigniorage ---------------------------------------------------------------------------------------
+
+
+class Seigniorage(Book):
+    """The revenue from printing money, and the inflation that a deficit needs. Rates and shares are in percent."""
+
+    keywords = ("σ", "V", "g_Y")
+    arguments = {"σ": "sigma"}
+    example = "g_M = 100 σ V / (100 − σ V)"
+    positive = ("σ", "V")
+    meaning = {
+        "σ": "deficit that new money pays (percent of GDP)",
+        "V": "velocity of currency",
+        "g_Y": "growth of real GDP (percent)",
+        "g_M": "growth of the money supply (percent)",
+        "π": "inflation (percent)",
+        "ceiling": "highest possible seigniorage (percent of GDP)",
+    }
+    shown = {"σ": (r"\sigma", "σ"), "V": bar("V"), "g_Y": bar("g", "Y"), "g_M": bar("g", "M"), "π": (r"\pi", "π"), "ceiling": (r"\text{ceiling}", "ceiling")}
+    rows = ["g_M = 100 σ V / (100 − σ V)", "π = 100 ((100 + g_M) / (100 + g_Y) − 1)", "ceiling = 100 / V"]
+    axes = (("σ", "g_M"), ("σ", "π"), ("V", "π"), ("V", "g_M"), ("V", "ceiling"))
+    reach = {"σ": (0.5, 6.0), "V": (4.0, 16.0), "g_Y": (-3.0, 8.0)}
+    graphs = {"diagram": "_draw_diagram", "inflation": "_draw_inflation"}
+    main = "g_M"
+
+    WHY = {
+        "σ": ("The government has to pay a larger deficit with new money", "The government has to pay a smaller deficit with new money"),
+        "V": ("People hold less currency for each unit of GDP, so the inflation tax has a smaller base", "People hold more currency for each unit of GDP, so the inflation tax has a larger base"),
+        "g_Y": ("Real GDP grows faster, so people want more money for their payments", "Real GDP grows more slowly, so people want less additional money for their payments"),
+    }  # fmt: skip
+
+    def _solve(self) -> None:
+        super()._solve()
+        sigma, V = self._numbers.get("σ"), self._numbers.get("V")
+        if sigma and V and sigma * V >= 100:
+            raise ValueError(f"New money cannot pay for this deficit. With V = {V:g}, seigniorage stays below 100 / V = {100 / V:.3g} percent of GDP, however fast money grows. Choose a smaller sigma or a smaller V.")
+
+    def _drawing(self) -> Drawing:
+        """Both sliders together stay below the ceiling."""
+        d = Drawing(self)
+        old = self._before._numbers if self._before is not None else self._numbers
+        sigma, V = max(self["σ"], old["σ"]), max(self["V"], old["V"])
+        most = max(6.0, sigma)
+        fast = max(V, min(16.0, 0.2 * int(5 * 96 / most)))
+        self.reach = type(self).reach | {"σ": (0.5, max(sigma, min(most, 0.1 * int(10 * 96 / fast)))), "V": (4.0, fast)}
+        return d
+
+    def _draw_diagram(self) -> Graph:
+        """Seigniorage for every rate of money growth, equation (10) of Chapter 8, and the deficit."""
+        d = self._drawing()
+        less, more = "The deficit is larger than the revenue from new money. The central bank prints faster, until the revenue is as large as the deficit.", "The revenue from new money is larger than the deficit. The central bank can print more slowly."
+        curve = Line("seigniorage", "100 g_M / ((100 + g_M) V)", BLUE, {"V": self.WHY["V"]}, (less, more), straight=False, inverse="100 level V / (100 − level V)", way="up", falls=False, tag=0.9, by="x", word="seigniorage curve")  # fmt: skip
+        need = Line("deficit", "σ", INK, {"σ": self.WHY["σ"]}, (less, more), way="up", falls=False, by="x", word="deficit line", tag=0.97)
+        right = level(200, calc("*", d.now("g_M"), 1.35))
+        top = level(12, calc("*", d.now("ceiling"), 1.15))
+        d.line([0, right], [d.now("ceiling")] * 2, GAP, "ceiling<br>%{y:.3~g} percent of GDP", width=1.6, dash="dot")
+        d.note(right, d.now("ceiling"), words("ceiling 1/V: ", tenth(d.now("ceiling")), " percent"), GAP, xanchor="right", yanchor="bottom", yshift=2)
+        cross(d, "g_M", "σ", [curve, need], ((0, right), (0, top)), ("money growth", "the deficit"), (" percent", " percent of GDP"), titles=("Money growth (percent a year)", "Seigniorage and deficit (percent of GDP)"),
+              start=words("Seigniorage pays for the deficit when money grows by ", tenth(d.start("g_M")), " percent a year."),
+              end=words("New money pays for the deficit again. ", before_and_after(("money growth", tenth(d.start("g_M")), tenth(d.now("g_M")), " percent"), ("inflation", tenth(d.start("π")), tenth(d.now("π")), " percent"))), whole=words("money growth is now ", tenth(d.now("g_M")), " percent, and inflation is ", tenth(d.now("π")), " percent"))  # fmt: skip
+        letters = [i for i in ("σ", "V", "g_Y") if i in d.now_numbers]
+        told = words(before_and_after(("inflation", tenth(d.start("π")), tenth(d.now("π")), " percent")), "A deficit of ", d.now("σ"), " percent of GDP needs money growth of ", tenth(d.now("g_M")), " percent a year. This gives an inflation of ", tenth(d.now("π")), " percent. However fast money grows, seigniorage stays below ", tenth(d.now("ceiling")), " percent of GDP.")
+        return d.finish(words("Seigniorage in ", d.place()), d.story([], letters, "Double the deficit: move sigma to 6. Does inflation double too?", [], told), d.sliders(letters), [*d.equation("g_M"), *d.equation("π")])  # fmt: skip
+
+    def _draw_inflation(self) -> Graph:
+        """Inflation for every deficit that new money pays: it has no limit near the ceiling."""
+        d = self._drawing()
+        last = d.model.reach["σ"][1]
+        high = level(200, calc("*", d.now("π"), 1.3))
+        return d.curve("σ", "π", ends=(0.4, last), height=[0, high], title=words("The deficit and inflation in ", d.place()), still="Raise sigma step by step. Is each step of inflation as large as the one before?",
+            reasons={"σ": (*self.WHY["σ"], "Each additional percent of GDP needs a larger rise of inflation than the one before, because high inflation makes the tax base small.", "Each percent of GDP less brings inflation down, and the first one helps most."),
+                     "V": (*self.WHY["V"], "The same deficit needs faster money growth.", "The same deficit needs slower money growth."),
+                     "g_Y": (*self.WHY["g_Y"], "A part of the new money then causes no inflation.", "A larger part of the new money then raises prices.")})  # fmt: skip
+
+
+def seigniorage(sigma: float = 3, V: float = 12, g_Y: float = 3, name: str = "Islandia") -> Seigniorage:
+    """Seigniorage, Chapter 8: how much inflation a government needs to pay for a deficit with new money.
+
+    pm.seigniorage().plot()                   seigniorage, the deficit, and the ceiling
+    pm.seigniorage().change(sigma=6).plot()   twice the deficit
+    pm.seigniorage().change(V=16).plot()      people hold less currency
+    pm.seigniorage().plot("inflation")        inflation for every deficit
+
+    All rates and shares are in percent: 3 is 3 percent.
+
+    sigma: the deficit that the government pays with new money, in percent of GDP
+    V: velocity of currency: GDP divided by the currency that people hold. In the United States, it is about 12.
+    g_Y: growth of real GDP
+    name: the name of the economy
+
+    The graphs are "diagram" and "inflation". Seigniorage stays below 1/V of GDP, so a larger deficit has no answer.
+    """
+    return Seigniorage.make(name, σ=sigma, V=V, g_Y=g_Y)
 
 
 # The Fisher equation -------------------------------------------------------------------------------

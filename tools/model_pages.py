@@ -270,6 +270,38 @@ pi* = g_M + g_V - g_Y      # inflation (percent)""",
     ("The price level", "The same theory for the level of prices, and not for its growth.", "M = 100                    # money supply\nV = 2                      # velocity of money\nY = 200                    # real GDP\nP* = M V / Y               # price level"),
 )
 
+PAGES["seigniorage"] = Page(
+    "Seigniorage",
+    "How much inflation does a government need to pay for a deficit with new money?",
+    """A government can pay for its spending with taxes, with loans, or with new money. The revenue from new money is called **seigniorage**. The people who hold money pay for it, because their money buys less every year. So it is also called the **inflation tax**.
+
+Faster money growth brings more revenue, but the revenue has a **ceiling**: it stays below 1/V of GDP, where V is the velocity of currency. With V = 12, this is about 8 percent of GDP. A deficit close to the ceiling needs extremely fast money growth. This is how a hyperinflation begins.""",
+    [
+        ("Seigniorage and the deficit", "The curve shows the revenue for every rate of money growth. The deficit is 3 percent of GDP.", "pm.seigniorage().plot()"),
+        ("A larger deficit", "The deficit rises from 3 to 5 percent of GDP. The economy moves along the curve, and the curve becomes flatter and flatter.", "pm.seigniorage().change(sigma=5).plot(steps=True)"),
+        ("People hold less currency", "In a high inflation, people spend their money faster. The curve shifts down, and the same deficit needs more inflation.", "pm.seigniorage().change(V=16).plot(steps=True)"),
+        ("Inflation for every deficit", "Each additional percent of GDP costs more inflation than the one before.", 'pm.seigniorage().change(sigma=5).plot("inflation")'),
+    ],
+)
+TRIED["seigniorage"] = Try(
+    "sigma=3, V=12, g_Y=3",
+    "sigma=6",
+    "The deficit that new money has to pay doubles from 3 to 6 percent of GDP. Does inflation double too?",
+    "It rises much more, from ⟦old['π'] : 0⟧ to ⟦new['π'] : 0⟧ percent a year. The higher inflation is, the less the money of the people is worth, so each additional percent of GDP needs a larger rise of inflation.",
+)
+LEARNED["seigniorage"] = Learn(
+    """sigma = 3                               # deficit paid with new money (percent of GDP)
+V = 12                                  # velocity of currency
+g_Y = 3                                 # growth of real GDP (percent)
+g_M = 100 sigma V / (100 - sigma V)     # money growth (percent)
+pi = 100 ((100 + g_M) / (100 + g_Y) - 1)   # inflation (percent)""",
+    "sigma = 2",
+    "The deficit falls to 2 percent of GDP. How fast does money have to grow?",
+    "By ⟦new['g_M'] : 1⟧ percent a year, and inflation is ⟦new['π'] : 1⟧ percent.",
+    "g_M = 100 sigma V / (100 + sigma V)",
+    "The new money is a part of all money at the end of the year, so the sign below the line is a minus. With a plus, there would be no ceiling for the deficit.",
+)
+
 PAGES["fisher"] = Page(
     "The Fisher equation",
     "Who gains and who loses when inflation rises?",
@@ -311,9 +343,10 @@ The rule also works with growth rates. When the economy grows as fast as potenti
         ("Short-run output and unemployment", "At a short-run output of zero, unemployment is at its natural rate.", "pm.okun_law().plot()"),
         ("A recession", "Output falls to 2 percent below potential. The economy moves along the line.", "pm.okun_law().change(Y_tilde=-2).plot(steps=True)"),
         ("Growth and unemployment", "The change in unemployment for each growth rate of output.", 'pm.okun_law().change(g=-1).plot("growth")'),
+        ("A business cycle", "Eight years with a recession and a boom. Unemployment is highest when output is farthest below potential.", 'pm.okun_law().change(Y_tilde=-3).plot("cycle")'),
     ],
     [],
-    [("Figure 9.8", "the law of Okun", "pm.okun_law().plot()")],
+    [("Figure 9.1", "economic fluctuations and short-run output", 'pm.okun_law(Y_tilde=3).plot("cycle")'), ("Figure 9.8", "the law of Okun", "pm.okun_law().plot()")],
 )
 TRIED["okun_law"] = Try(
     "Y_tilde=0, u_bar=5, slope=0.5, g=2, g_bar=2",
@@ -815,6 +848,37 @@ E = E_bar ((1 + i) / (1 + i_w))^n   # exchange rate today""",
     "The exchange rate is the foreign money for one unit of the own currency. When prices at home rise, this unit buys less, so P has to stand below the line.",
 )
 
+PAGES["currency_peg"] = Page(
+    "A fixed exchange rate",
+    "What does a central bank give up when it fixes the exchange rate?",
+    """A central bank can promise a **fixed exchange rate**, also called a peg. When money moves freely between the two countries, both currencies must give the same return. If investors trust the peg, the interest rate has to be **equal to the one abroad**. The central bank has no monetary policy of its own.
+
+When investors expect a fall of the currency, they hold it only for a higher interest rate, and this rate has to pay for the whole fall. If the central bank does not pay so much, it loses its foreign reserves, and at the end the peg breaks. In the long run, the price level follows the one abroad too.""",
+    [
+        ("A peg that investors do not trust", "Investors expect that the currency falls by 10 percent. The interest rate has to rise far above the one abroad.", "pm.currency_peg().change(fall=0.1).plot(steps=True)"),
+        ("A higher interest rate abroad", "The central bank has to follow, also when its own economy is in a recession.", "pm.currency_peg().change(i_w=0.06).plot(steps=True)"),
+        ("The price level in the long run", "Prices abroad rise by 10 percent. With a fixed exchange rate, prices in this country rise by 10 percent too.", 'pm.currency_peg().change(P_w=101.2).plot("price level")'),
+    ],
+)
+TRIED["currency_peg"] = Try(
+    "i_w=0.05, fall=0, P_w=92, E_fix=0.92",
+    "fall=0.05",
+    "Investors begin to expect that the currency falls by 5 percent. Which interest rate keeps them?",
+    "The interest rate rises from ⟦old['i']⟧ to ⟦new['i'] : 3⟧. The higher rate pays for the fall that investors expect: 5 percent from abroad, and a little more than 5 percent for the fall.",
+)
+LEARNED["currency_peg"] = Learn(
+    """i_w = 0.05                 # interest rate abroad
+fall = 0                   # fall of the currency that investors expect
+E_fix = 0.92               # fixed exchange rate
+E_e = E_fix (1 - fall)     # exchange rate that investors expect
+i = (1 + i_w) E_fix / E_e - 1   # interest rate that defends the peg""",
+    "fall = 0.1",
+    "Investors expect that the currency falls by 10 percent. What does the peg cost now?",
+    "An interest rate of ⟦new['i'] : 3⟧, and not of ⟦old['i']⟧. Few economies can pay so much for a long time.",
+    "i = (1 + i_w) E_e / E_fix - 1",
+    "A weaker currency next year is a loss for investors, so the interest rate has to rise when E_e falls. E_e has to stand below the line.",
+)
+
 PAGES["open_economy"] = Page(
     "The open economy in the short run",
     "What does a higher interest rate abroad do to output at home?",
@@ -947,6 +1011,7 @@ With a share of capital of one third, the gap closes by about 5 percent a year. 
     ],
     [
         ("Do poor countries grow faster?", "Each point is a country. Press **Play** for later starting years, and watch the regression line.", 'pm.convergence().plot("countries", country="Bolivia")'),
+        ("Are incomes becoming more equal?", "The blue line is the variance of log GDP per person. The dotted line shows what it would be without new shocks in each country. Press **Play** for later starting years.", 'pm.convergence().plot("dispersion")'),
     ],
 )
 TRIED["convergence"] = Try(

@@ -61,8 +61,8 @@ class Convergence(Book):
     ]
     axes = (("α", "β"), ("α", "half_life"), ("n", "β"), ("g", "β"), ("d", "β"), ("n", "half_life"), ("d", "half_life"), ("y", "exact_half_life"))
     reach = {"α": (0.2, 0.9), "n": (0.0, 0.04), "g": (0.0, 0.04), "d": (0.01, 0.12), "y": (0.1, 1.5)}
-    graphs = {"path": "_draw_path", "speed": "_draw_speed", "countries": "_draw_world"}
-    worlds = ("countries",)
+    graphs = {"path": "_draw_path", "speed": "_draw_speed", "countries": "_draw_world", "dispersion": "_draw_spread"}
+    worlds = ("countries", "dispersion")
     path_graph = "path"
     main = "y"
     years = 60
@@ -106,6 +106,10 @@ class Convergence(Book):
     def _draw_world(self, country: str = "Bolivia") -> Graph:
         """Do poor countries grow faster? 84 countries, with every starting year."""
         return catching_up(country)
+
+    def _draw_spread(self) -> Graph:
+        """Are incomes becoming more equal? The variance of log GDP per person of 84 countries."""
+        return spread_of_incomes()
 
 
 def catching_up(country: str) -> Graph:
@@ -155,6 +159,46 @@ def catching_up(country: str) -> Graph:
                     places=places, clock={"last": last_start - first_year, "zero": first_year, "unit": "from", "pace": 300}, height=500)  # fmt: skip
 
 
+CHI2_83 = (59.69175303, 110.09023807)  # the 2.5 and 97.5 percent points of the chi-squared distribution with 83 degrees of freedom
+
+
+def spread_of_incomes() -> Graph:
+    """The variance of log income in every year, and what catching up alone would do from a starting year: Section E.9 and E.10."""
+    first_year, last_start, end = 1960, 2009, 2019
+    gdp = data("catching up").pivot(index="year", columns="country", values="gdp_per_person").loc[first_year:end]
+    logs = np.log(gdp.to_numpy())
+    years, count = [int(i) for i in gdp.index], gdp.shape[1]
+    if count != 84:
+        raise ValueError("The interval of this graph needs the 84 countries of the book.")
+    spread = logs.var(axis=1, ddof=1)
+    low, high = (count - 1) * spread / CHI2_83[1], (count - 1) * spread / CHI2_83[0]
+    pulled, shocks = [], []
+    for k in range(last_start - first_year + 1):  # the variance of the last year has two parts, equation (10)
+        x, y = logs[k], logs[-1]
+        slope = np.cov(x, y)[0, 1] / spread[k]
+        pulled.append(float(slope**2 * spread[k]))
+        shocks.append(float(spread[-1] - pulled[-1]))
+    d, _ = cloud(gdp.columns[0], list(gdp.columns), {}, 0)
+    rounded = [round(float(v), 4) for v in spread]
+    d.data.append({"type": "scatter", "mode": "lines", "x": [*years, *years[::-1]], "y": [round(float(v), 4) for v in [*high, *low[::-1]]], "fill": "toself", "fillcolor": "rgba(21,101,192,0.13)", "line": {"width": 0}, "hoverinfo": "skip"})
+    d.line(years, rounded, BLUE, "year %{x}<br>variance: %{y:.3~f}")
+    year = calc("+", first_year, CLOCK)
+    was, alone, new = (pick(CLOCK, d.table(i, [round(v, 3) for v in t])) for i, t in (("was", [float(v) for v in spread[: last_start - first_year + 1]]), ("alone", pulled), ("new", shocks)))
+    d.line([year, end], [was, alone], SHIFT, "without new shocks", width=1.8, dash="dot")
+    d.dot(year, was, color=BLUE, hover=words("<b>year ", pick(CLOCK, [str(i) for i in years[: last_start - first_year + 1]]), "</b><br>variance: ", was))
+    d.dot(end, alone, color=SHIFT, hover=words("without new shocks: ", alone))
+    d.legend = [{"mark": "line", "text": "variance, with its 95 percent interval", "color": BLUE, "show": True}, {"mark": "dots", "text": f"the way to {end} without new shocks in each country", "color": SHIFT, "show": True}]
+    d.layout["xaxis"] = axis("Year", range=[first_year - 1, end + 2], zeroline=False)
+    d.layout["yaxis"] = axis("Variance of log GDP per person", range=[0, 2.8])
+    d.layout["margin"] |= {"r": 24}
+    start = pick(CLOCK, [str(i) for i in years[: last_start - first_year + 1]])
+    rose = calc("-", round(float(spread[-1]), 3), was)
+    told = words("From ", start, f" to {end}, the variance ", if_positive(rose, "rises", "falls"), " from ", was, f" to {spread[-1]:.3f}: incomes become ", if_positive(rose, "less", "more"), " equal. ", if_positive(calc("-", was, alone), "Catching up alone gives a variance of ", "In this time, richer countries grew faster, and this alone gives a variance of "), alone, ". New shocks in each country add ", new, ".", if_positive(CLOCK, "", " Press Play for later starting years."))  # fmt: skip
+    d.source = f"Convergence of growth rates is necessary for a smaller spread of incomes, and it is not sufficient. {count} countries. Data: {PENN10}"
+    return d.finish(f"Are incomes becoming more equal? {count} countries", d.story([], [], "", [], told), [], [], "variance in the last year = (1 + λT)² × variance in the first year + T² × variance of the shocks",
+                    clock={"last": last_start - first_year, "zero": first_year, "unit": "from", "pace": 300}, height=460)  # fmt: skip
+
+
 def convergence(alpha: float = 1 / 3, n: float = 0.01, g: float = 0.02, d: float = 0.05, start: float = 0.75, name: str = "Islandia") -> Convergence:
     """The speed of convergence, Appendix E: how fast an economy closes the gap to its steady state.
 
@@ -163,6 +207,7 @@ def convergence(alpha: float = 1 / 3, n: float = 0.01, g: float = 0.02, d: float
     pm.convergence(start=0.25).plot()                      an economy far below its steady state
     pm.convergence().plot("speed")                         which share of capital gives the speed in the data?
     pm.convergence().plot("countries", country="Japan")    do poor countries grow faster? Press Play.
+    pm.convergence().plot("dispersion")                    are incomes becoming more equal?
 
     alpha: share of capital in income
     n: population growth rate
@@ -171,7 +216,7 @@ def convergence(alpha: float = 1 / 3, n: float = 0.01, g: float = 0.02, d: float
     start: output per effective worker in year 0, compared with its steady state. 0.75 is three quarters of it.
     name: the name of the economy
 
-    The graphs are "path", "speed", and "countries".
+    The graphs are "path", "speed", "countries", and "dispersion".
     """
     return Convergence.make(name, α=alpha, n=n, g=g, d=d, y=start)
 
