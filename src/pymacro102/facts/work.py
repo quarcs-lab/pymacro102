@@ -340,7 +340,26 @@ def wages_and_education(countries=None, *, country=None, start=None, end=None, y
     pm.facts.wages_and_education(["Bolivia", "Chile", "Japan"], measure="college share")
     pm.facts.wages_and_education("OECD", measure="wage premium", year=2022)
     """
-    return Education("wages_and_education", locals(), WAGES, [US], None, several=list(WAGES), topic="Wages and education", model='labor_market(country="United States")', story="More people have a degree. Did their wage premium fall?")
+    typed = locals()
+
+    def made(call: dict) -> Lines:
+        return Education("wages_and_education", call, WAGES, [US], None, several=list(WAGES), topic="Wages and education", model='labor_market(country="United States")', story="More people have a degree. Did their wage premium fall?")
+
+    try:
+        return made(typed)
+    except ValueError as first:
+        if measure is not None or data is not None or not (country is not None and countries is None or one_name(countries)):
+            raise
+        wrong = first
+    for one, other in (("college share", "wage premium"), ("wage premium", "college share")):  # some countries have only one of them
+        try:
+            f = made(typed | {"measure": one})
+        except ValueError:
+            continue
+        f.typed = typed
+        f.text += f" The data have no {WAGES[other].short} for {the(f.people.names[0])}."
+        return f
+    raise wrong
 
 
 def top_income_share(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, average=None, data=None) -> Lines:

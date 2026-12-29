@@ -113,7 +113,8 @@ class IncomeGroups(Lines):
         s = self.path[i].dropna()
         near = {k: s.iloc[abs(s.index - k).argmin()] for k in (10, 50, 99)}
         name = i if self.lines_of == "periods" or self.by else capital(the(i))
-        return f"{name}: {self._number(near[10])} a year for people with low incomes (percentile 10), {self._number(near[50])} in the middle, and {self._number(near[99])} for people at percentile 99."
+        front = "" if self.lines_of == "periods" and len(self.periods) == 1 and not self.own else f"{name}: "  # the first sentence has the one period already
+        return f"{front}{self._number(near[10])} a year for people with low incomes (percentile 10), {self._number(near[50])} in the middle, and {self._number(near[99])} for people at percentile 99."
 
     def _said(self) -> str:
         names = [self.people.marked] if self.people.marked in self.path and self.lines_of == "countries" else list(self.path)[: 6 if self.by else 3]

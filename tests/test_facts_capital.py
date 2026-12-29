@@ -219,7 +219,8 @@ def test_households_and_firms():
     assert "careful with Ireland" in f.investment_by_type("OECD", year=2020).text and "careful with Ireland" in f.household_debt(["Ireland", "Japan"]).text
     with pytest.raises(ValueError, match="total private investment for Tuvalu. They have .*countries, such as"):
         f.investment_by_type("Tuvalu")
-    with pytest.raises(ValueError, match="changes of stocks in one graph"):
+    with pytest.raises(ValueError, match="choose one of them") as told:
         f.investment_by_type(["Bolivia", "Japan"])
+    assert "changes of stocks together" not in str(told.value)
     with pytest.raises(ValueError, match="first quarter of 2007"):
         f.household_income_and_consumption("OECD", measure="income", year=2023)
