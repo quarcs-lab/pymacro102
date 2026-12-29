@@ -63,11 +63,12 @@ class Lines(Facts):
 
     def __init__(
         self, function: str, typed: dict, what: What | dict[str, What], usual: list[str], start: object = None, end: object = None, *, year: object = None, several: list[str] | None = None, topic: str = "",
-        model: str = "", story: str = "", story_one: str = "", beside: tuple[Beside, ...] = (), shade: bool = True, projected: tuple[int, str] | None = None,
+        model: str = "", story: str = "", story_one: str = "", beside: tuple[Beside, ...] = (), shade: bool = True, projected: tuple[int, str] | None = None, story_year: str = "",
     ):  # fmt: skip
         """usual, start, end, year: what the figure of the book shows. They count only when the student types no countries and no years.
         several: the measures that stand together in one graph of one country, when the student chooses none.
-        projected: the first year that is a projection, and whose projection it is."""
+        projected: the first year that is a projection, and whose projection it is.
+        story_year: the question for the bars of year=. Without it, the bars have a neutral question."""
         self.function, self.typed, self.model, self.story, self.topic = function, typed, model, story, topic
         self.whats = self._measures(what, typed.get("measure"), several, typed)
         self.by, self.average = by_of(typed.get("by")), typed.get("average")

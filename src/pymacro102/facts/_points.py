@@ -62,12 +62,13 @@ class Points(Relationship, Facts):
     def __init__(
         self, function: str, typed: dict, x: What, y: What, *, usual: list[str] | str = "all", usual_country: str | None = None, year: int | None = None, start: int | None = None, end: int | None = None,
         log: str | None = None, logs: str = "both", model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "", no_cause: str = "",
-        forms: tuple[str, ...] = (), topic: str = "", takes_own: bool = False, joined: bool = False,
+        forms: tuple[str, ...] = (), topic: str = "", takes_own: bool = False, joined: bool = False, story_year: str = "",
     ):  # fmt: skip
         """usual, usual_country, year, start, end, log: what the figure of the book shows.
         logs: which numbers get a ratio scale with form="log": "x", "y", or "both". The other one can be a rate.
         equal: the name of the line where both variables are the same.
         no_cause: why the line is no proof of a cause, when the usual sentence does not fit: income of today cannot act on a time before.
+        story_year: the question for countries in one year, when story is about the years of one country.
         joined: a thin line goes from each year to the next one.
         cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y.
         takes_own: cross reads the table of the student too. forms: the forms that cross takes care of."""

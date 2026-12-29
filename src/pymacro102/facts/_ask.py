@@ -50,6 +50,7 @@ class What:
     alone: dict[str, File] = field(default_factory=dict, hash=False)  # a country that has a better file of its own, when it is the only one
     about: dict[str, str] = field(default_factory=dict, hash=False)  # what a reader has to know about one country, when it is in the call
     after: str = ""  # after a number in this unit: " million"
+    note_change: str = ""  # in the place of note with form="change", when note is about levels: a deficit is below zero, and a change below zero is something else
 
     @property
     def short(self) -> str:

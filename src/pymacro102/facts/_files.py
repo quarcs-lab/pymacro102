@@ -40,6 +40,8 @@ class File:
     note: str = ""  # what a reader has to know about these numbers, but not about the ones of the other files of a topic
     unit: str = ""  # when it is another unit than the one of the topic: 2020 = 100
     kind: str = ""  # and then perhaps another kind: index
+    name: str = ""  # when this file measures something else than the name of the topic says: household and firm credit
+    last: str = ""  # what a reader has to know about the last year of this file. It is said only when this year is in the answer
     library: bool = False  # a table that the library already has for its models, and not a file of the book
 
     def names(self) -> list[str]:
@@ -70,6 +72,8 @@ class Library:
     columns: dict[str, str]  # a column of the library, and its name here
     source: str
     note: str = ""
+    name: str = ""
+    last: str = ""
     kept = True
     country = None
     few = ()
@@ -104,6 +108,8 @@ class Joined:
     unit = property(lambda self: self.first.unit)
     kind = property(lambda self: self.first.kind)
     notes = property(lambda self: self.note)
+    name = property(lambda self: self.first.name)
+    last = property(lambda self: self.first.last)
 
     @property
     def kept(self) -> bool:
