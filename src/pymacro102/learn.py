@@ -87,7 +87,7 @@ def _with_data(made: Model, true: Model, name: str) -> Model:
         raise ValueError(f"The data set {letters}, and your model has no such number. Type a line such as {true.arguments.get(next(iter(true.true.facts)), next(iter(true.true.facts)))} = 0.2 first, and the data replace it.")
     made._numbers |= {i: true._numbers[i] for i in facts}
     made._solve()
-    if name == "Islandia":
+    if name in ("Islandia", "Harbor Boatworks"):  # nobody chose this name
         made.name = made.place = true.name
     made.of_data = {i: made._numbers[i] for i in facts}
     made.true = Told(true.true.country, facts, [], {}, "The other numbers are yours.", true.true.real)
@@ -329,7 +329,7 @@ def deflationary_spiral(text: str, name: str = "Islandia") -> Model:
     return _typed(_asad.Spiral, text, name, _asad.deflationary_spiral)
 
 
-def consumption(text: str, name: str = "Islandia") -> Model:
+def consumption(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The model of consumption, typed by you.
 
     pm.learn.consumption('''
@@ -340,11 +340,14 @@ def consumption(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.consumption.
+
+    With country="Japan", the data replace your numbers for y_future and R, for two periods of 10 years. `.plot("data")` shows the growth of income
+    and the saving of households in many countries, and `.sources()` says where each number comes from. start, end, and data work as in pm.consumption.
     """
-    return _typed(_micro.Consumption, text, name, _micro.consumption)
+    return _typed(_micro.Consumption, text, name, _micro.consumption, country=country, start=start, end=end, data=data)
 
 
-def investment(text: str, name: str = "Islandia") -> Model:
+def investment(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The model of investment, typed by you.
 
     pm.learn.investment('''
@@ -354,11 +357,14 @@ def investment(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.investment.
+
+    With country="Japan", the data replace your numbers for R, tau, and g_K, where they exist. `.plot("data")` shows the user cost of each year beside
+    investment, and `.sources()` says where each number comes from. start, end, and data work as in pm.investment.
     """
-    return _typed(_micro.Investment, text, name, _micro.investment)
+    return _typed(_micro.Investment, text, name, _micro.investment, country=country, start=start, end=end, data=data)
 
 
-def stock_price(text: str, name: str = "Harbor Boatworks") -> Model:
+def stock_price(text: str, name: str = "Harbor Boatworks", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The price of a share, typed by you.
 
     pm.learn.stock_price('''
@@ -367,8 +373,11 @@ def stock_price(text: str, name: str = "Harbor Boatworks") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.stock_price.
+
+    With country="Japan", the growth rate of real GDP replaces your number for g. `.plot("data")` compares the price of the model with real share prices,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.stock_price.
     """
-    return _typed(_micro.StockPrice, text, name, _micro.stock_price)
+    return _typed(_micro.StockPrice, text, name, _micro.stock_price, country=country, start=start, end=end, data=data)
 
 
 def government_debt(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
@@ -388,7 +397,7 @@ def government_debt(text: str, name: str = "Islandia", country: str | None = Non
     return _typed(_debt.GovernmentDebt, text, name, _debt.government_debt, country=country, start=start, end=end, data=data)
 
 
-def foreign_debt(text: str, name: str = "Islandia") -> Model:
+def foreign_debt(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """Net foreign assets, typed by you.
 
     pm.learn.foreign_debt('''
@@ -398,8 +407,11 @@ def foreign_debt(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.foreign_debt.
+
+    With country="United States", the data replace your numbers for nx, g, and f0. `.plot("data")` compares the model with the data,
+    and `.sources()` says where each number comes from. Other countries have no data for f0. start, end, and data work as in pm.foreign_debt.
     """
-    return _typed(_debt.ForeignDebt, text, name, _debt.foreign_debt)
+    return _typed(_debt.ForeignDebt, text, name, _debt.foreign_debt, country=country, start=start, end=end, data=data)
 
 
 def trade(text: str, name: str = "Islandia") -> Model:
@@ -419,7 +431,7 @@ def trade(text: str, name: str = "Islandia") -> Model:
     return _typed(_trade.Trade, text, name, _trade.trade)
 
 
-def exchange_rate(text: str, name: str = "Islandia") -> Model:
+def exchange_rate(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The exchange rate, typed by you.
 
     pm.learn.exchange_rate('''
@@ -429,11 +441,15 @@ def exchange_rate(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.exchange_rate.
+
+    With country="Japan", the data replace your numbers for P, i, i_w, pi, and pi_w. The country abroad is the United States, so type P_w = 100: P is what goods
+    for 100 US dollars cost in the other country. `.plot("data")` shows the exchange rate over the years, and `.sources()` says where each number comes from.
+    start, end, and data work as in pm.exchange_rate.
     """
-    return _typed(_abroad.ExchangeRate, text, name, _abroad.exchange_rate)
+    return _typed(_abroad.ExchangeRate, text, name, _abroad.exchange_rate, country=country, start=start, end=end, data=data)
 
 
-def currency_peg(text: str, name: str = "Islandia") -> Model:
+def currency_peg(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """A fixed exchange rate of Chapter 20, from equations that you type.
 
     pm.learn.currency_peg('''
@@ -443,8 +459,11 @@ def currency_peg(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.currency_peg.
+
+    With country="Bolivia", the data replace your numbers for i_w, fall, and E_fix. `.plot("data")` shows both interest rates and the exchange rate over
+    the years, and `.sources()` says where each number comes from. start, end, and data work as in pm.currency_peg.
     """
-    return _typed(_abroad.CurrencyPeg, text, name, _abroad.currency_peg)
+    return _typed(_abroad.CurrencyPeg, text, name, _abroad.currency_peg, country=country, start=start, end=end, data=data)
 
 
 def open_economy(text: str, name: str = "Islandia") -> Model:

@@ -200,6 +200,8 @@ class Book(Model):
         graph = graph.replace("_", " ").replace("-", " ") if isinstance(graph, str) else graph
         if x is None and y is None and graph not in self.worlds and not self._as_taught():
             if (whole := self._library()) is not None:
+                if self.true is not None:
+                    whole = self._with_the_country(whole, graph)
                 return self._also_typed(whole._plot(graph, None, None), whole)
             if graph is not None and graph in self.graphs:
                 raise ValueError(f"The graph {graph!r} belongs to the equations of the book, and this model has other ones. "
@@ -213,6 +215,24 @@ class Book(Model):
         if x is None and y is None and (graph is None or graph in self.graphs):
             return self._key_graph(graph)
         return super()._plot(graph, x, y)
+
+    def _with_the_country(self, whole: Model, graph: str | None) -> Model:
+        """The library form of a typed economy with true data. Its graph "data" takes the numbers that the student did not type from the data too."""
+        if graph != "data" or not self.called:
+            whole.true, whole.of_data = self.true, self.of_data
+            return whole
+        import pymacro102
+
+        real, found = self.true.real, []
+        for m in (self, self._before):
+            if m is not None:
+                one = getattr(pymacro102, self.called)(country=real.country, start=real.start, end=real.end, data=real.given)
+                one._numbers = one._numbers | {i: v for i, v in m._numbers.items() if i in one._numbers}
+                one._solve()
+                one.name, one.place = m.name, m.place
+                found.append(one)
+        found[0]._before = found[1] if len(found) == 2 else None
+        return found[0]
 
     def _also_typed(self, made: Graph, library: Model) -> Graph:
         """A graph of the library says which lines of the student it does not show."""

@@ -429,6 +429,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"budget"` | The choice of a household in Islandia | steps |
 | `"consumption function"` | The consumption function of Islandia | steps |
+| `"data"` | Growth of income and saving of households in 28 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -444,6 +445,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+`pm.investment(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Desired capital in Japan | steps |
+| `"investment rate"` | The investment rate and the corporate tax in Japan | steps |
+| `"tobin q"` | Tobin's q in Japan | steps |
+| `"data"` | Investment and the user cost of capital in Japan, 2000 to 2024 |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.stock_price()` {#graphs-stock_price}
 
 `pm.stock_price()`
@@ -452,6 +464,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"price"` | The price of a share in Harbor Boatworks | steps |
 | `"price earnings"` | The price-earnings ratio in Harbor Boatworks | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.stock_price(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"price"` | The price of a share in Japan | steps |
+| `"price earnings"` | The price-earnings ratio in Japan | steps |
+| `"data"` | Share prices and GDP in Japan, 1990 to 2025 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -485,6 +507,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"consumption"` | Trade between the North and the South | steps |
 | `"price"` | The price of a computer with free trade | steps |
 | `"gains"` | The gains from trade |  |
+| `"data"` | The trade of Bolivia | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -496,6 +519,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"path"` | Net foreign assets of Islandia | steps |
 | `"dynamics"` | The change of net foreign assets of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.foreign_debt(country="United States")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Net foreign assets of the United States | steps |
+| `"dynamics"` | The change of net foreign assets of the United States | steps |
+| `"data"` | The net foreign assets of the United States, 2000 to 2024 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -511,6 +544,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+`pm.exchange_rate(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"interest rate"` | The exchange rate of Japan | steps |
+| `"path"` | The exchange rate of Japan over the years | steps |
+| `"long run"` | The exchange rate of Japan in the long run | steps |
+| `"data"` | The value of the currency of Japan in US dollars, 2000 to 2023 |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.currency_peg()` {#graphs-currency_peg}
 
 `pm.currency_peg()`
@@ -519,6 +563,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"interest rate"` | The interest rate that defends the peg of Islandia | steps |
 | `"price level"` | Prices with a fixed exchange rate in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.currency_peg(country="Bolivia", start=2012)`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"interest rate"` | The interest rate that defends the peg of Bolivia | steps |
+| `"price level"` | Prices with a fixed exchange rate in Bolivia | steps |
+| `"data"` | The interest rate and the exchange rate of Bolivia, 2012 to 2023 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 

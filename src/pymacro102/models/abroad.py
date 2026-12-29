@@ -5,10 +5,19 @@ from __future__ import annotations
 import re
 
 from pymacro102._draw import Drawing
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import Graph, calc, if_positive, level, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, hundredth, is_at, tenth
 from pymacro102.models._make import Book, bar, dated
+from pymacro102.models.abroaddata import (
+    BASKET,
+    currency_beside_data,
+    exchange_numbers,
+    peg_beside_data,
+    peg_note,
+    peg_numbers,
+)
 from pymacro102.models.asad import ASAD
 from pymacro102.models.shortrun import GAP_NAME, ZERO, at_ends, ends_of, level_low, room
 
@@ -62,6 +71,8 @@ class ExchangeRate(Book):
     path_graph = "long run"
     speak = "level"
     main = "E"
+    called = "exchange_rate"
+    real_letters = ("P", "i", "i_w", "π", "π_w")
     WHY = {
         "i": ("The central bank raises the interest rate", "The central bank cuts the interest rate", "Bonds of this country pay more than before, so investors buy its currency, and it appreciates at once.", "Bonds of this country pay less than before, so investors sell its currency, and it depreciates at once."),
         "i_w": ("The interest rate abroad rises", "The interest rate abroad falls", "Foreign bonds pay more than before, so investors sell the currency of this country, and it depreciates at once.", "Foreign bonds pay less than before, so investors buy the currency of this country, and it appreciates at once."),
@@ -106,6 +117,10 @@ class ExchangeRate(Book):
         told = if_positive(calc("-", calc("size", gap), 5e-3), words("The currency is ", about(calc("size", gap)), if_positive(gap, " percent stronger", " percent weaker"), " than in the long run."), if_positive(calc("-", 0.5, d.now("n")), NO_YEARS, "The two interest rates are equal, so the exchange rate is at its value of the long run."))
         made._picture.story["first"] = told
         return made
+
+    def _draw_data(self) -> Graph:
+        """The value of a real currency in dollars, and what the two inflation rates alone would give."""
+        return currency_beside_data(self)
 
     def _why(self, d: Drawing, i: str, told: str, after: bool = False) -> object:
         """Why the exchange rate reacts to this change, for the interest rates of now. With `after`, also what comes next."""
@@ -221,13 +236,23 @@ class ExchangeRate(Book):
         return d.finish(words("The exchange rate of ", d.place(), " in the long run"), d.story([], letters, if_positive(is_at(d.now("π"), 0.04), "Move pi to 0.02. How much foreign money does the currency buy after 25 years?", "Move pi to 0.04. How much foreign money does the currency buy after 25 years?"), [], first), d.sliders(letters), [*d.equation("E_bar"), *d.equation("g_E")])  # fmt: skip
 
 
-def exchange_rate(P: float = 100, P_w: float = 92, i: float = 0.05, i_w: float = 0.05, n: int = 1, pi: float = 0.02, pi_w: float = 0.02, name: str = "Islandia") -> ExchangeRate:
+def exchange_rate(
+    P: float = Usual(100), P_w: float = Usual(92), i: float = Usual(0.05), i_w: float = Usual(0.05), n: int = 1, pi: float = Usual(0.02), pi_w: float = Usual(0.02), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> ExchangeRate:  # fmt: skip
     """The exchange rate of Chapter 20: the foreign money that one unit of the currency of this country buys.
 
     pm.exchange_rate().plot()                               the exchange rate for every interest rate
     pm.exchange_rate(n=5).change(i=0.06).plot("path")       a higher interest rate for five years
     pm.exchange_rate().change(pi=0.04).plot("long run")     more inflation than abroad
     pm.exchange_rate().change(P=120).table()                higher prices, and the exchange rate of the long run
+
+    With true data:
+
+    japan = pm.exchange_rate(country="Japan")               Japan and the United States: prices, interest rates, and inflation
+    japan.plot("data")                                      the value of the yen, and what relative prices alone would give
+    pm.exchange_rate().plot("data", country="Bolivia")      the same graph for another country
+    japan.sources()                                         where each number comes from
 
     Rates are fractions: 0.05 is 5 percent. When E rises, the currency of this country appreciates.
 
@@ -236,10 +261,24 @@ def exchange_rate(P: float = 100, P_w: float = 92, i: float = 0.05, i_w: float =
     n: how many years the difference of the interest rates lasts
     pi, pi_w: inflation of this country and abroad, for the long run
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". The country abroad is then the United States. P_w is 100 dollars, and P is
+        what the same goods cost in the currency of the country in the last year of the data. i and i_w are the short-term
+        interest rates of that year (51 countries; elsewhere both keep the value of the book). pi and pi_w are averages of the years.
+    start, end: the first and the last year of the data. Without them, all years since 2000.
+    data: your own table, with the columns year, exchange_rate (national currency for one US dollar), price_level (United States = 1),
+        inflation, and, if you have it, short_rate (both percent a year)
 
-    The graphs are "interest rate", "path", and "long run".
+    The graphs are "interest rate", "path", "long run", and with a country also "data".
     """
-    return ExchangeRate.make(name, P=P, P_w=P_w, i=i, i_w=i_w, n=n, π=pi, π_w=pi_w)
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, P=P, P_w=P_w, i=i, i_w=i_w, pi=pi, pi_w=pi_w)
+        real = Real(country, start, end, data, since=2000)
+        real.need("exchange_rate", "price_level", "inflation")
+        facts, _ = exchange_numbers(real)
+        found = {"i": i, "i_w": i_w} | {k: v for k, v in facts.items() if v is not None}
+        made = ExchangeRate.make(name or real.country, P=found["P"], P_w=BASKET, i=found["i"], i_w=found["i_w"], n=n, π=found["π"], π_w=found["π_w"])
+        return real.tell(made, facts, "E is in US dollars for one unit of the currency.", {"P_w": "100 US dollars, for the goods with the price P"})
+    return ExchangeRate.make(name or "Islandia", P=P, P_w=P_w, i=i, i_w=i_w, n=n, π=pi, π_w=pi_w)
 
 
 # A fixed exchange rate -----------------------------------------------------------------------------
@@ -270,6 +309,8 @@ class CurrencyPeg(Book):
     reach = {"i_w": (0.0, 0.12), "fall": (0.0, 0.3), "P_w": (50.0, 150.0), "E_fix": (0.5, 1.5)}
     graphs = {"interest rate": "_draw_interest", "price level": "_draw_prices"}
     main = "i"
+    called = "currency_peg"
+    real_letters = ("i_w", "fall", "E_fix")
     WHY = {
         "i_w": ("The interest rate abroad rises", "The interest rate abroad falls", "With a fixed exchange rate and free flows of money, both currencies must give the same expected return. So the central bank has to follow the rate abroad, also when its own economy needs something else.", "With a fixed exchange rate and free flows of money, both currencies must give the same expected return. So the central bank has to follow the rate abroad, also when its own economy needs something else."),
         "fall": ("Investors expect a larger fall of the currency", "Investors expect a smaller fall of the currency", "They hold the currency only when its interest rate pays for the fall. If the central bank does not pay so much, it loses its foreign reserves, and at the end the peg breaks.", "They hold the currency for a lower interest rate."),
@@ -279,6 +320,10 @@ class CurrencyPeg(Book):
 
     def _shown(self, models: list) -> tuple[list, str]:
         return models, QUOTED
+
+    def _draw_data(self) -> Graph:
+        """The interest rates of a real country and of the United States, and the exchange rate."""
+        return peg_beside_data(self)
 
     def _draw_interest(self) -> Graph:
         """The interest rate that defends the peg, for every fall that investors expect."""
@@ -300,13 +345,22 @@ class CurrencyPeg(Book):
         return d.curve("P_w", "P", ends=(0, right), height=[0, level(180, calc("*", d.now("P", at={"P_w": right}), 1.05))], title=words("Prices with a fixed exchange rate in ", d.place()), still=still, reasons=self.WHY)  # fmt: skip
 
 
-def currency_peg(i_w: float = 0.05, fall: float = 0, P_w: float = 92, E_fix: float = 0.92, name: str = "Islandia") -> CurrencyPeg:
+def currency_peg(
+    i_w: float = Usual(0.05), fall: float = Usual(0), P_w: float = Usual(92), E_fix: float = Usual(0.92), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> CurrencyPeg:  # fmt: skip
     """A fixed exchange rate, Chapter 20: which interest rate and which price level it allows.
 
     pm.currency_peg().plot()                       a peg that investors trust
     pm.currency_peg().change(fall=0.1).plot()      investors expect a fall of 10 percent
     pm.currency_peg().change(i_w=0.06).plot()      the interest rate abroad rises
     pm.currency_peg().plot("price level")          prices follow the prices abroad
+
+    With true data:
+
+    bolivia = pm.currency_peg(country="Bolivia", start=2012)    years with a fixed exchange rate to the US dollar
+    bolivia.plot("data")                                        both interest rates and the exchange rate over the years
+    bolivia.sources()                                           where each number comes from
 
     Rates are fractions: 0.05 is 5 percent. Money moves freely between the two countries.
 
@@ -315,10 +369,23 @@ def currency_peg(i_w: float = 0.05, fall: float = 0, P_w: float = 92, E_fix: flo
     P_w: price level abroad
     E_fix: the exchange rate that the central bank promises
     name: the name of the economy
+    country: a real country with a short-term interest rate, such as "Bolivia" or "BOL". The country abroad is then the United States.
+        i_w is its average short-term interest rate, E_fix is the exchange rate of the last year, and P_w is 100 dollars. fall is
+        the number that would explain why the own interest rate is higher. It also holds every other reason for a higher rate,
+        such as risk. When the own rate is lower, fall stays at zero. The library does not check whether the country had a peg.
+    start, end: the first and the last year of the data. Without them, all years since 2000.
+    data: your own table, with the columns year, short_rate (percent a year), and exchange_rate (national currency for one US dollar)
 
-    The graphs are "interest rate" and "price level".
+    The graphs are "interest rate", "price level", and with a country also "data".
     """
-    return CurrencyPeg.make(name, i_w=i_w, fall=fall, P_w=P_w, E_fix=E_fix)
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, i_w=i_w, P_w=P_w, E_fix=E_fix, fall=fall)
+        real = Real(country, start, end, data, since=2000)
+        real.need("short_rate", "exchange_rate")
+        facts, _ = peg_numbers(real)
+        made = CurrencyPeg.make(name or real.country, i_w=facts["i_w"], fall=0.0 if facts["fall"] is None else facts["fall"], P_w=BASKET, E_fix=facts["E_fix"])
+        return real.tell(made, facts, peg_note(real), {"P_w": "100 US dollars, for the goods with the price P"})
+    return CurrencyPeg.make(name or "Islandia", i_w=i_w, fall=fall, P_w=P_w, E_fix=E_fix)
 
 
 # The open economy ----------------------------------------------------------------------------------
