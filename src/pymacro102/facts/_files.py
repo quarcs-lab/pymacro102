@@ -7,6 +7,7 @@ The other files stay in the public data folder of the book, and a function reads
 from __future__ import annotations
 
 import gzip
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from functools import cache
@@ -20,7 +21,7 @@ import pandas as pd
 from pymacro102 import _data
 from pymacro102._facts import world
 
-FOLDER = "https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/data/"
+FOLDER = os.environ.get("PYMACRO102_DATA", "https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/data/")  # a teacher without a connection can name a copy: file:///home/me/data/
 NAMES = {"Korea": "South Korea", "Slovak Republic": "Slovakia", "U.S.": "United States", "S. Korea": "South Korea", "U.K.": "United Kingdom", "Britain": "United Kingdom", "UAE": "United Arab Emirates", "UK": "United Kingdom", "USA": "United States"}
 
 

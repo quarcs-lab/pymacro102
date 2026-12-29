@@ -84,6 +84,7 @@ def door(f: Callable, points: bool) -> Callable:
             raise TypeError(f"Only {first} stands without its name. Write the name of every other argument, such as pm.facts.{name}({args[0]!r}, {'start=1990' if 'start' in known else list(known)[-1] + '=...'}).")
         if gone := next((i for i in more if i not in known), None):
             hint = f" Did you mean {SAME[gone]!r}?" if SAME.get(gone) in known else suggest(gone, known)
+            hint = " This topic has only one measure." if gone == "measure" else hint
             raise TypeError(f"pm.facts.{name}() has no argument {gone!r}.{hint} It has: {', '.join(known)}.")
         if args and first in more:
             raise TypeError(f"Write {first} only once.")
@@ -125,7 +126,7 @@ def no_such_topic(word: str, names: list[str]) -> str:
         near = [i for i in names if plain.rstrip("s") in i.split("_") or plain in i][:3]
     near = near or get_close_matches(plain, names, 1)
     hint = f" Try {', '.join(f'pm.facts.{i}()' for i in near[:-1])}{' or ' if len(near) > 1 else ''}pm.facts.{near[-1]}()." if near else ""
-    return f"There is no topic {word!r} in pm.facts.{hint} dir(pm.facts) lists all of them."
+    return f"There is no topic {word!r} in pm.facts.{hint} This page has all topics: https://quarcs-lab.github.io/pymacro102/facts/"
 
 
 __all__ = ["door", "no_such_topic"]

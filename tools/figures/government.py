@@ -1,6 +1,6 @@
 from figures import Figure
 
-SHARES = "The shares come from the World Bank and begin in 1970. There, investment includes the one of the government, so it is about 4 points higher than in the book, and government is about 4 points lower."
+SHARES = "The shares come from the World Bank and begin in 1970. There, investment includes public investment, so it is about 4 points higher than in the book, and government is about 4 points lower."
 FIGURES = [
     Figure("2.1", 'pm.gdp_expenditure(country="United States").plot("data")', "who buys the GDP of the United States", differs=f"{SHARES} The figure of the book begins in 1929."),
     Figure("2.2", 'pm.gdp_expenditure(country="United States").plot("data")', "who buys the GDP of the United States since 1970", differs=SHARES),

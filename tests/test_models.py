@@ -256,7 +256,7 @@ def test_productivity_is_what_is_left(country, year):
 def test_money_growth_data_come_from_the_world_bank():
     """The averages of six countries, calculated from the yearly numbers of the World Bank as they stood on December 28, 2026."""
     t = pm.data("money growth").set_index("country")
-    read = {"Bolivia": (14.887, 6.346), "Brazil": (215.952, 238.733), "Japan": (2.130, 0.712), "United States": (5.802, 2.698)}
+    read = {"Bolivia": (14.887, 6.346), "Brazil": (215.952, 238.733), "Japan": (2.683, 0.754), "United States": (5.802, 2.698)}
     for country, (money, prices) in read.items():
         assert (t.money_growth[country], t.inflation[country]) == pytest.approx((money, prices), abs=2e-3)
     assert len(t) == 147 and t.years.min() >= 20

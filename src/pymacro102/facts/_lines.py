@@ -49,6 +49,7 @@ PALE = "#c9c9c9"
 LONGEST = 46  # letters that fit beside the vertical axis
 HIDES = 20  # a number so many times larger than almost all others hides them
 OTHER = 0.03  # two files with a larger difference than this have other numbers for one country
+CHANGED = ("In which years did it move the most, and in which direction?", "Where did it move the most, and in which direction?")
 LARGEST = "Which countries have the largest numbers, and what do they have in common?"
 WHEN = "When was the number largest, and how large are the differences between these years?"
 UNITS = {1: "years", 2: "dates", 4: "quarters", 12: "months", 52: "weeks"}
@@ -180,6 +181,8 @@ class Lines(Facts):
             self.story = "Which group has the largest number, and how large are the differences between the groups?" if self.by else story_year or (LARGEST if len(self.levels_of) > 1 else WHEN if len(self.path.columns) > 1 else "Is this number large or small? Compare it with other countries or with other years.")
         elif story_one and self.lines_country:  # a question for one country, and not for a comparison
             self.story = story_one
+        if self.form == "change" and not as_book and not self.story.startswith(CHANGED[0][:17]):
+            self.story = CHANGED[self.years is not None]
         self.story = self._fitting(self.story)
 
     def _fitting(self, story: str) -> str:
@@ -557,7 +560,7 @@ class Lines(Facts):
         points = self.what.unit.startswith("percentage points")
         percent = self.what.unit.startswith("percent") and not points
         size = " points" if points else self.what.after or (f" {self._size[0]}" if self._size else "")
-        return {"growth": " percent", "change": " points" if percent else size, "index": "", "relative": ""}.get(self.form, " percent" if percent else size)
+        return {"growth": " percent", "change": " points" if percent else size, "index": "", "relative": " percent"}.get(self.form, " percent" if percent else size)
 
     @property
     def _size(self) -> tuple[str, str] | None:

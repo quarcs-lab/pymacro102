@@ -5,14 +5,24 @@ description-meta: "How to choose countries, groups of countries, years, periods,
 toc-depth: 2
 ---
 
-The functions of `pm.facts` have the names of their topics, such as `pm.facts.inflation()`. [This list](facts/index.qmd) has all of them. Without an argument, each one draws the figure of the book. This page shows how to change it. The same words work in almost every function, so you need to learn them only once.
+The functions of `pm.facts` have the names of their topics, such as `pm.facts.inflation()`. [This list](facts/index.qmd) has all of them. Without an argument, almost every one draws a figure of the book. This page shows how to change it. The same words work in most functions, so you need to learn them only once. Functions about two variables, and functions about forecasts, have fewer of them. The page of each function lists its words.
 
 You will learn to:
 
 - choose countries, and mark one country in a group
 - choose years, a period, or one year for all countries
 - change the form of the numbers: growth, logarithms, or an index
+- choose what is measured, when a topic has several measures
 - get the table, the source, and the numbers behind a figure
+
+Begin each notebook with one line that loads the library. Then write `.plot()` at the end of a line for the graph. Without it, you get the table.
+
+```python
+import pymacro102 as pm
+
+pm.facts.inflation().plot()    # the graph
+pm.facts.inflation()           # the same numbers as a table
+```
 
 ## Countries {#countries}
 
@@ -20,13 +30,13 @@ The first argument has the countries. It takes one name, a list, a group, or `"a
 
 | You write | You get |
 |:---|:---|
-| `pm.facts.inflation("Bolivia")` | one country |
-| `pm.facts.inflation(["Bolivia", "Peru", "Japan"])` | three countries, one line for each |
-| `pm.facts.inflation("OECD")` | a group of countries |
-| `pm.facts.inflation("South Asia", country="India")` | a group, and one country in color |
-| `pm.facts.inflation("all")` | every country with data |
+| `pm.facts.inflation("Bolivia").plot()` | one country |
+| `pm.facts.inflation(["Bolivia", "Peru", "Japan"], start=1992).plot()` | three countries, one line for each |
+| `pm.facts.inflation("OECD").plot()` | a group of countries |
+| `pm.facts.inflation("South Asia", country="India").plot()` | a group, and one country in color |
+| `pm.facts.investment_rate("all").plot()` | every country with data |
 
-: {tbl-colwidths="[56,44]"}
+: {tbl-colwidths="[62,38]"}
 
 With a long list of countries, the lines are gray. `country=` puts a color on one of them. **Predict:** was inflation in Japan higher or lower than in most members of the OECD?
 
@@ -38,7 +48,7 @@ You can write these groups:
 - **Income levels:** `"high income"`, `"upper middle income"`, `"lower middle income"`, and `"low income"`
 - **Clubs:** `"OECD"`, `"G7"`, `"G20"`, and `"euro area"`
 
-A group has the countries of today, also in the past. This is important for a group such as `"high income"`: its members are there because their incomes grew. This table has the groups of each country:
+A group has the countries of today, also in the past. This is important for a group such as `"high income"`: its members are there because their incomes grew. The regions are the ones of the World Bank, which counts Afghanistan and Pakistan with the Middle East. This table has the groups of each country:
 
 {{< include _live/facts-groups.md >}}
 
@@ -61,6 +71,7 @@ One year can be unusual. Two years in **round** brackets give the average of a p
 | `year=(2003, 2007)` | bars for the average of 2003 to 2007 |
 | `year=[2000, 2020]` | two bars for each country, for 2000 and for 2020 |
 | `start="2020-01"` | a line with months, where the source has months |
+| `average=5` | a smooth line: each number is the average of the five years that end there |
 
 : {tbl-colwidths="[40,60]"}
 
@@ -72,16 +83,24 @@ One year can be unusual. Two years in **round** brackets give the average of a p
 - **`"growth"`:** the growth rate, in percent a year.
 - **`"log"`:** a ratio scale. Equal distances are equal ratios, so a straight line is a constant growth rate.
 - **`"index"`:** the first year is 100. This compares how much something grew, and not how large it is.
-- **`"relative"`:** the numbers compared with the United States, in percent.
+- **`"relative"`:** the numbers in percent of the United States. This is for income and for output per worker.
 - **`"change"`:** the change from one year to the next, in percentage points. It is for rates and shares.
 
-Not every form fits every topic, and the page of each function says which ones it has. **Predict:** on a ratio scale, does the line of South Korea get steeper or flatter over time?
+Not every form fits every topic. Amounts, such as income, have `"growth"`, `"log"`, and `"index"`. Percentages, such as inflation or the debt ratio, have `"change"`. The page of each function says which ones it has. **Predict:** on a ratio scale, does the line of South Korea get steeper or flatter over time?
 
 {{< include _live/facts-log.md >}}
 
 Now the same countries with `form="relative"`. The question is another one: does a country catch up with the United States?
 
 {{< include _live/facts-relative.md >}}
+
+## What is measured {#measures}
+
+Some topics have several measures. Exports and imports are two, and government debt can be net or gross. `measure=` chooses one, or some of them for one country:
+
+{{< include _live/facts-measure.md >}}
+
+With several countries, a graph has room for one measure. When you do not choose one, the library says which ones there are.
 
 ## Groups and decades {#by}
 
@@ -125,7 +144,7 @@ Every figure has the same commands. Give it a name first:
 ## Before you say what a figure means {#care}
 
 1. **What is the unit?** Dollars of one year and dollars of another year are different units. So are national prices and prices that are the same in all countries.
-2. **Which countries are missing?** The text below a graph says how many countries it has. Poor countries and early years often have no data.
+2. **Which countries are missing?** The text with a graph says how many countries it has. Poor countries and early years often have no data.
 3. **Is this a cause?** Two lines that move together do not show that one moves the other. The [models](models/index.qmd) say how one thing could move the other, and the data show if the numbers agree with it.
 
 Some numbers are read from the internet, because their owner does not allow a copy in the library, or does not say so. Then a function needs a connection. If there is none, it says this in one sentence.

@@ -57,7 +57,7 @@ The library also draws the data figures of the book, for the countries and the y
 
 {{< include _live/home-facts.md >}}
 
-- [Gallery of data figures](facts/gallery.qmd): every data figure of the book, with its line of code
+- [Gallery of data figures](facts/gallery.qmd): the data figures of the book, each with its line of code
 - [Figures with real data](facts/index.qmd): 73 functions, from income per person to the Big Mac index
 - [Countries, years, and forms](choose-data.qmd): how to choose what a figure shows
 

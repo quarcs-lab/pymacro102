@@ -24,7 +24,7 @@ There are two kinds of files:
 - **Used in:** `pm.gdp_expenditure()`, `pm.quantity_theory()`, `pm.fisher()`, `pm.phillips_curve()`, `pm.as_ad()`, `pm.labor_market()`, `pm.trade()`, `pm.open_economy()`, `pm.government_debt()`, `pm.foreign_debt()`, and others.
 - **Source:** World Bank, World Development Indicators. https://datacatalog.worldbank.org/search/dataset/0037712 . The employment rate is an estimate of the International Labour Organization in the same database.
 - **License:** CC BY 4.0, as below.
-- **What was calculated:** nothing but the rounding. The yearly money growth is the series of `money.csv`, with the same four values left out. When the deflator of a country jumps because of a new base of its national accounts, the models use consumer prices in that year, and `.sources()` says so. The file keeps the number of the source.
+- **What was calculated:** nothing but the rounding. The yearly money growth is the series of `money.csv`, with the same values left out. When the deflator of a country jumps because of a new base of its national accounts, the models use consumer prices in that year, and `.sources()` says so. The file keeps the number of the source.
 
 ## imf.csv
 
@@ -50,12 +50,6 @@ There are two kinds of files:
 - **Source:** The Economist, Big Mac index. https://github.com/TheEconomist/big-mac-data
 - **License:** CC BY 4.0, as below.
 - **What was calculated:** nothing in the file. The library calculates the index itself. The adjusted index is the one of The Economist.
-
-## groups.csv
-
-- **What it holds:** the region and the income level of each country, and whether it is a member of the OECD, the G7, the G20, and the euro area. `pm.data("groups")` shows it.
-- **Source:** World Bank, list of economies with their regions and income levels, and the member lists of the four clubs, for the year 2026.
-- **License:** CC BY 4.0 for the list of the World Bank, as below.
 
 ## book
 
@@ -172,7 +166,7 @@ These files have no copy here, because we found no permission for one. `pm.facts
 - **Source:** World Bank, World Development Indicators, series FM.LBL.BMNY.ZG and FP.CPI.TOTL.ZG. https://datacatalog.worldbank.org/search/dataset/0037712
 - **License:** CC BY 4.0, as below.
 - **Difference from the book:** the book fills missing inflation rates from the Global Database of Inflation, and it shows 165 countries. That database states no license, so this file uses the World Development Indicators alone. The book also averages each series over all of its own years. Here, both averages of a country use the same years, the ones with a value for money growth and for inflation, and a country needs at least 20 of them. For Angola, the money series begins in 1996, after the very high inflation of the early 1990s, so inflation is 194 percent here and 320 percent with all years. Argentina, Venezuela, and Zimbabwe have fewer than 20 such years.
-- **Yearly money growth:** series `FM.LBL.BMNY.ZG` of the World Bank, read on December 29, 2026, in `tools/data/broad_money_growth.csv`. For 146 of its 150 countries, the average and the number of years agree with the file of the book. The other four changed later at the World Bank. The four new values (Guinea-Bissau 1990, Grenada 2024 and 2025, Liberia 2025) are left out, so the data stay as old as the ones of the book. The two values for Grenada, −91 and +1,169 percent, are a break in the series and no real growth.
+- **Yearly money growth:** series `FM.LBL.BMNY.ZG` of the World Bank, read on December 29, 2026, in `tools/data/broad_money_growth.csv`. For 146 of its 150 countries, the average and the number of years agree with the file of the book. The other four changed later at the World Bank. The four new values (Guinea-Bissau 1990, Grenada 2024 and 2025, Liberia 2025) are left out, so the data stay as old as the ones of the book. Three older values are left out too, because the statistics changed their definition of money in these years: the United Kingdom in 1992, Switzerland in 2000, and Japan in 2001. Japan has −17 percent here in 2001, and +3 percent in the Macrohistory Database. The two values for Grenada, −91 and +1,169 percent, are a break in the series and no real growth.
 
 ## united_states.csv
 
@@ -217,6 +211,7 @@ These files have no copy here, because we found no permission for one. `pm.facts
 
 ## groups.csv
 
+- **Used in:** the names of groups in `pm.facts` and in `pm.relationship()`. `pm.data("groups")` shows the table.
 - **What it holds:** the region and the income level of 217 countries, and True for the members of the OECD, the G7, the G20, and the euro area. The groups are the ones of 2026, also when the data are about earlier years. The European Union and the African Union belong to the G20 too, but they are no countries.
 - **Used in:** the argument `countries=` of `pm.relationship()`, such as `countries="South Asia"` or `countries="low income"`.
 - **Sources:** World Bank, list of economies with their regions and income levels, https://api.worldbank.org/v2/country. The members of the clubs come from their own websites, through the tables of the book.

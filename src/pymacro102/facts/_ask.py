@@ -87,7 +87,8 @@ def who(country: str | None, countries: object, usual: list[str], table: pd.Data
             return Who(list(dict.fromkeys([*names, *([marked] if marked else [])])), text, marked, [marked] if marked else [], marked is not None and marked not in names)
         if countries.lower() not in here and match(countries, world()) is None:
             hint = suggest(countries, [*group_names(), *world().country.unique()])
-            raise ValueError(f"There is no country and no group {countries!r}.{hint or f' The groups are: {listed(group_names())}.'}")
+            known = f' The groups are: {listed(group_names())}. For other countries, write their names in square brackets: ["Peru", "Chile"].'
+            raise ValueError(f"There is no country and no group {countries!r}.{hint or known}")
         countries = [countries]
     try:
         typed = list(countries)
@@ -296,7 +297,8 @@ def years_of(typed: object) -> list[tuple[int, int]]:
         return [(int(typed[0]), int(typed[1]))]
     if isinstance(typed, (list, range, np.ndarray, pd.Series, pd.Index)) and len(typed):
         return [k for v in typed for k in years_of(v)]
-    raise ValueError(f"year is one year, such as year=2019, a list, such as year=[2007, 2019], or a period in round brackets for its average, such as year=(2003, 2007). It is not {typed!r}.")
+    months = f' For months, write start="{typed}".' if isinstance(typed, str) and re.fullmatch(r"\d{4}-\d{1,2}", typed) else ""
+    raise ValueError(f"year is one year, such as year=2019, a list, such as year=[2007, 2019], or a period in round brackets for its average, such as year=(2003, 2007). It is not {typed!r}.{months}")
 
 
 def form_of(typed: object, what: What, allowed: tuple[str, ...] | None = None) -> str:

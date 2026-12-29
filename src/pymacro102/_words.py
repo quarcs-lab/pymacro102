@@ -75,7 +75,7 @@ def suggest(word: object, options: Iterable[str]) -> str:
         return f" Did you mean {PLACES[plain]!r}?"
     if found := REGIONS.get(plain):
         if set(found) <= set(options):
-            return f" Did you mean {found[0]!r}?" if len(found) == 1 else f' For a region, write "{found[0]}" or "{found[1]}".'
+            return f" Did you mean {found[0]!r}?" if len(found) == 1 else f' For a {"group" if "income" in found[0] else "region"}, write "{found[0]}" or "{found[1]}".'
         if "Bolivia" in options:
             return f' It is a region, and not one country. A group goes into countries, such as countries="{found[0]}".'
     if str(word).strip().lower() in ("eu", "european union") and "Euro area" in options:

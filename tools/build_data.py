@@ -79,6 +79,8 @@ def production(ch04: Path) -> None:
 ENOUGH = 20  # years with both rates that a country needs
 # The World Bank added or changed these four values after the file of the book was made. Two of them (Grenada) are a break in the series: −91 and +1,169 percent.
 LATER = {("GNB", 1990), ("GRD", 2024), ("GRD", 2025), ("LBR", 2025)}
+# In these years, the statistics changed their definition of money. The values differ by more than 15 points from the Macrohistory Database: Japan in 2001 has −17 percent here and +3 percent there.
+BREAKS = {("GBR", 1992), ("CHE", 2000), ("JPN", 2001)}
 
 
 def money(ch08: Path) -> None:
@@ -99,6 +101,8 @@ def money(ch08: Path) -> None:
         if (r["iso3"], int(r["year"])) not in LATER:
             growth.setdefault(r["iso3"], {})[int(r["year"])] = float(r["money_growth"])
     check_money(growth, {r["iso3"]: r for r in read(ch08 / "fig8-4.csv")})
+    for code, year in BREAKS:
+        del growth[code][year]
     rows = []
     for code, mine in growth.items():
         years = sorted(set(mine) & set(prices.get(code, {})))
@@ -149,7 +153,7 @@ def countries(data: Path) -> None:
 
     usual = {r["code"]: r["country"] for r in read(HERE / "growth.csv")}
     grown = pd.read_csv(Path(__file__).resolve().parent / "data" / "broad_money_growth.csv")
-    grown = grown[[(c, y) not in LATER for c, y in zip(grown.iso3, grown.year, strict=True)]]
+    grown = grown[[(c, y) not in LATER | BREAKS for c, y in zip(grown.iso3, grown.year, strict=True)]]
 
     def file(path: str) -> pd.DataFrame:
         return pd.read_csv(data / path, low_memory=False)

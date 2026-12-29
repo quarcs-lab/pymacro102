@@ -2,11 +2,11 @@
 
 ## 0.8.0
 
-The library now draws the data figures of the book. `pm.facts` has 73 functions, one for each topic. Without an argument, a function draws the figure of the book. With arguments, it draws your countries and your years.
+The library now draws the data figures of the book. `pm.facts` has 73 functions, one for each topic. Without an argument, almost every function draws a figure of the book. With arguments, it draws your countries and your years.
 
 ```python
 pm.facts.inflation().plot()                                         # the figure of the book
-pm.facts.inflation(["Bolivia", "Peru", "Japan"], start=1990).plot()  # other countries and years
+pm.facts.inflation(["Bolivia", "Peru", "Japan"], start=1992).plot()  # other countries and years
 pm.facts.investment_rate("all", by="region", start=1980).plot()      # the median country of each region
 ```
 
@@ -23,7 +23,7 @@ pm.facts.investment_rate("all", by="region", start=1980).plot()      # the media
 
 **The website**
 
-- [A gallery](https://quarcs-lab.github.io/pymacro102/facts/gallery.html) with every data figure of the book, chapter by chapter, and the line of code for each one.
+- [A gallery](https://quarcs-lab.github.io/pymacro102/facts/gallery.html) of the data figures of the book, chapter by chapter, with the line of code for each one.
 - [Countries, years, and forms](https://quarcs-lab.github.io/pymacro102/choose-data.html), a guide to the arguments that all functions share.
 - A page and a notebook for each function, and a notebook with the data figures of each chapter.
 
@@ -32,6 +32,7 @@ pm.facts.investment_rate("all", by="region", start=1980).plot()      # the media
 - **Two topics have a model with a real country already,** so they have no second function: `pm.gdp_expenditure()` and `pm.taylor_rule()`.
 - **Three figures of the book are not here,** or only in part, because they show results of regressions: Figures F.9 and G.5, and two of the three pictures of Figure F.6.
 - **Some data are read from the internet.** Their owners do not allow a copy, or do not say so. The function then reads the public data folder of the book. It says so when there is no connection.
+- **Money growth of the United Kingdom in 1992, Switzerland in 2000, and Japan in 2001 is left out now,** also in the models. The statistics changed their definition of money in these years. The average growth of money in Japan since 1990 is 2.7 percent, and it was 2.1 percent in version 0.7.0.
 - **`pm.data("groups")`** has the region and the income level of each country, and the clubs that it belongs to.
 
 ## 0.7.0

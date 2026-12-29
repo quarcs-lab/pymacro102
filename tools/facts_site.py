@@ -204,10 +204,10 @@ def index(site) -> str:
     n = len(FACTS)
     out = [
         site.front("Figures with real data", subtitle=f"{n} functions, one for each topic. You choose the countries, the years, and the form of the numbers.", toc=True, **{"toc-depth": 2}),
-        "Each function of `pm.facts` draws one topic: inflation, investment rates, government debt, and many more. Without an argument, it draws the figure of the book. "
+        "Each function of `pm.facts` draws one topic: inflation, investment rates, government debt, and many more. Without an argument, almost every function draws a figure of the book. "
         "With arguments, it draws your countries and your years.\n\n",
-        site.code('import pymacro102 as pm\n\npm.facts.inflation()                                   # the figure of the book\npm.facts.inflation(["Bolivia", "Japan"], start=1990)   # your countries and your years'),
-        "\n[Countries, years, and forms](../choose-data.qmd) shows how to choose. [The gallery](gallery.qmd) has every data figure of the book, chapter by chapter, with its code.\n\n",
+        site.code('import pymacro102 as pm\n\npm.facts.inflation().plot()                                   # the figure of the book\npm.facts.inflation(["Bolivia", "Japan"], start=1990).plot()   # your countries and your years'),
+        "\n[Countries, years, and forms](../choose-data.qmd) shows how to choose. [The gallery](gallery.qmd) has the data figures of the book, chapter by chapter, with its code.\n\n",
     ]
     for topic, names in TOPICS.items():
         rows = "".join(f"- [**{FACTS[x].title}**]({x}.qmd): {FACTS[x].question} [`pm.facts.{x}()`]{{.pm-call}}\n" for x in names)
@@ -243,9 +243,9 @@ def gallery_card(site, f: Figure) -> str:
 def gallery(site) -> str:
     out = [
         site.front("Gallery of data figures", subtitle=f"{len(figures())} figures of the book with real data, and the line of code for each one.", toc=True, **{"toc-depth": 2}),
-        "Copy a line into a notebook, and you have the figure. Then change the countries or the years. The functions have the names of their topics, so a line stays the same when a figure gets another number. "
+        "Write `import pymacro102 as pm` once at the top of a notebook. Then copy a line, and you have the figure. Then change the countries or the years. The functions have the names of their topics, so a line stays the same when a figure gets another number. "
         "[Countries, years, and forms](../choose-data.qmd) shows what you can change.\n\n"
-        "Three figures are not here. Figures F.9 and G.5 show results of regressions, and not data. Figure F.6 has two more pictures that need a regression too, so only its first picture is here.\n\n::: {.pm-no-colab}\n\n",
+        "Two figures of the book are not here: Figures F.9 and G.5 show results of regressions, and not data. Figure F.6 has only its first picture here, because the other two need a regression.\n\n::: {.pm-no-colab}\n\n",
     ]
     chapters = {c.number.split()[1]: c.notebook for c in CHAPTERS}
     for h in HOMES:

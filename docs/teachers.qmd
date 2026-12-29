@@ -66,7 +66,7 @@ A picture needs Google Chrome and two more packages: `pip install "pymacro102[pr
 
 ## Data figures for your slides
 
-[The gallery](facts/gallery.qmd) has every data figure of the book with its line of code. Change the countries, and you have a figure for your own course: `pm.facts.inflation(["Bolivia", "Peru"], start=1990)`. Each chapter has a notebook with all of its data figures.
+[The gallery](facts/gallery.qmd) has the data figures of the book, each with its line of code. Change the countries, and you have a figure for your own course: `pm.facts.inflation(["Bolivia", "Peru"], start=1992)`. Each chapter has a notebook with all of its data figures.
 
 ## Your course keeps its numbers
 
