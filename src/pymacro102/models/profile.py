@@ -10,7 +10,7 @@ from pymacro102._data import LEFT_OUT, OTHER, VARIABLES
 from pymacro102._facts import OWN, Real, find, listed
 from pymacro102._live import THE_NAME, Graph, words
 from pymacro102._look import ALONG, BLUE, GAP, INK, SHIFT
-from pymacro102._study import Study, rounded, said, source_row
+from pymacro102._study import Study, rounded, said, small_numbers, source_row
 from pymacro102._table import Table
 from pymacro102._words import capital, the
 from pymacro102.models.yearlines import Line, lines_over_years
@@ -74,6 +74,9 @@ class CountryProfile(Study):
         t = real.table
         t = t[(t.year >= start) & (t.year <= (t.year.max() if real.end is None else real.end))]
         self._wide = {c: t.pivot(index="year", columns="country", values=c).dropna(axis=0, how="all") for c in {r.column for r in ROWS} | {"real_gdp"}}
+        self.broken = [i for i in (self.country, self.other) if i in LEFT_OUT and not (i in real.mine and "gdp_per_person" in real.own)]
+        if self.broken:  # the dollars of this country say nothing
+            self._wide["gdp_per_person"] = self._wide["gdp_per_person"].drop(columns=self.broken, errors="ignore")
         self.rows = [r for r in ROWS if self._mine(r.column, self.country).size]
         if not self.rows:
             raise ValueError(f"The data have no key numbers of {the(self.country)} since {start}. Choose other years with start= and end=.")
@@ -104,7 +107,8 @@ class CountryProfile(Study):
         if not {"real_gdp", "population"} <= set(self._wide) or not self._mine("real_gdp", self.country).size:
             return None
         gdp, people = self._both("real_gdp"), self._both("population")
-        found = (gdp / people).dropna()
+        found = (gdp / people).dropna(subset=[self.country])
+        found = both if self.other and len(both := found.dropna()) >= 2 else found
         return found if len(found) >= 2 else None
 
     def _said(self) -> str:
@@ -122,7 +126,9 @@ class CountryProfile(Study):
             parts.append(f"In {y}, GDP per person in {me} was ${v.iloc[0]:,.0f}{beside}.")
         if (t := self._per_person()) is not None:
             r = 100 * ((t.iloc[-1] / t.iloc[0]) ** (1 / (t.index[-1] - t.index[0])) - 1)
-            parts.append(f"From {t.index[0]} to {t.index[-1]}, real GDP per person {'grew' if r.iloc[0] >= 0 else 'fell'} by {said(abs(r.iloc[0]))} percent a year{f', and in {you} by {said(r.iloc[1])} percent' if self.other and r.notna().all() else ''}.")
+            moved = [f"{'grew' if v >= 0 else 'fell'} by {said(abs(v))} percent" for v in r.dropna()]
+            again = "it also " if len(moved) == 2 and (r.iloc[0] >= 0) == (r.iloc[1] >= 0) else "it "
+            parts.append(f"From {t.index[0]} to {t.index[-1]}, real GDP per person {moved[0]} a year{f', and in {you} {again}{moved[1]}' if len(moved) == 2 else ''}.")
         for column, form in {
             "growth": "In {y}, real GDP {grew} by {size} percent.", "inflation": "Inflation was {v} percent in {y}.", "unemployment": "Unemployment was {v} percent of the labor force in {y}.",
             "debt": "Government debt was {v} percent of GDP at the end of {y}.", "current_account": "The current account had a {kind} of {size} percent of GDP in {y}.",
@@ -130,7 +136,11 @@ class CountryProfile(Study):
             if column in have:
                 y, v = last(column)
                 parts.append(form.format(y=y, v=said(v), size=said(abs(v)), grew="grew" if v >= 0 else "fell", kind="surplus" if v >= 0 else "deficit"))
-        return " ".join(parts)
+        parts += [f"GDP per person of {the(i)} is left out, because {LEFT_OUT[i]}." for i in self.broken]
+        if self.real.own:
+            t = self.real.table
+            parts.append(small_numbers({c: t[t.country.isin(self.real.mine)][c] for c in self.real.own}))
+        return " ".join(p for p in parts if p)
 
     def _source(self, *columns: str, others: bool = True) -> str:
         """The sources of these columns. A country of the student has its own one, and some countries use other agencies."""
@@ -193,7 +203,9 @@ class CountryProfile(Study):
             holes = int(t.index[-1] - t.index[0]) + 1 - len(t)
             rows.append((r.name, f"{r.unit}, {t.index[0]} to {t.index[-1]}{f' ({len(t)} years)' if holes else ''}", [rounded(float(v), 1) for v in t.mean()]))
             columns.append(r.column)
-        note = "The first two rows are constant yearly rates between the first and the last year, and the other rows are simple averages of the years. One extreme year, such as one with very high inflation, can move an average much."
+        grown = [name for name, *_ in rows if name.startswith("growth of") and name != "growth of real GDP"]
+        first = {0: "The rows are", 1: f"The row {(grown or [''])[0]} is a constant yearly rate between the first and the last year, and the other rows are", 2: "The first two rows are constant yearly rates between the first and the last year, and the other rows are"}[len(grown)]
+        note = f"{first} simple averages of the years. One extreme year, such as one with very high inflation, can move an average much."
         return self._table(rows, f"{self.title}: averages over the years", note, tuple(columns))
 
     # The graphs ---------------------------------------------------------------------------------------------

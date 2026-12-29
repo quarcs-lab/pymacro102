@@ -359,7 +359,12 @@ def capital_word(name: str, head: bool = True) -> str:
     """The name of a column starts with a capital letter. In a row, a name looks as students type it: half_life."""
     if any(_is_letter(w) for w in name.split(" ")):  # change of π
         return capital(name) if head and not _is_letter(name.split(" ")[0]) else name
-    return capital(name.replace("_", " ")) if head else name
+    return capital(column_words(name)) if head else name
+
+
+def column_words(name: str) -> str:
+    """The name of a column as words: GDP per person"""
+    return " ".join("GDP" if w == "gdp" else w for w in name.replace("_", " ").split(" "))
 
 
 def _latex(name: str, head: bool = True) -> str:

@@ -143,6 +143,8 @@ Other models use what your table has, and the rest keeps the value of the book. 
 
 {{< include _live/true-partly.md >}}
 
+The rows of a few countries from `pm.data("countries")` count as your own table too. The model then uses all years in these rows, back to 1950 for many countries, and not only the ones since 1990. Write `start=` and `end=` to choose the years, and look at `.sources()`.
+
 The library also stops when a unit looks wrong:
 
 {{< include _live/true-units.md >}}

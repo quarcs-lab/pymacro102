@@ -133,6 +133,7 @@ STUDIES = [
     'pm.relationship("investment_rate", "gdp_per_person", year=2019, log="y")',
     'pm.relationship("population", "gdp_per_person", log="both")',
     'pm.relationship("money_growth", "inflation", start=2000, end=2023)',
+    'pm.relationship("money_growth", "inflation", start=2000, countries="Latin America and Caribbean", country="Bolivia")',
     'pm.relationship("growth", "change of unemployment", country="United States")',
     'pm.relationship("population", "real_gdp", country="Bolivia", log="both")',
 ]

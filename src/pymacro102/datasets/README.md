@@ -109,6 +109,14 @@ There are two kinds of files:
 - **What it holds:** the 38 members of the OECD, the year in which each one joined, and a mark for the 24 members of Figure 5.8.
 - **Source:** OECD, Members and partners, https://www.oecd.org/en/about/members-partners.html
 
+## groups.csv
+
+- **What it holds:** the region and the income level of 217 countries, and True for the members of the OECD, the G7, the G20, and the euro area. The groups are the ones of 2026, also when the data are about earlier years. The European Union and the African Union belong to the G20 too, but they are no countries.
+- **Used in:** the argument `countries=` of `pm.relationship()`, such as `countries="South Asia"` or `countries="low income"`.
+- **Sources:** World Bank, list of economies with their regions and income levels, https://api.worldbank.org/v2/country. The members of the clubs come from their own websites, through the tables of the book.
+- **License:** CC BY 4.0 for the list of the World Bank, as above.
+- **What was calculated:** nothing. The name "Middle East, North Africa, Afghanistan and Pakistan" is shortened to "Middle East and North Africa", and it still includes Afghanistan and Pakistan.
+
 ## What is left out
 
 - **Global Macro Database:** its terms do not allow a copy inside another product.

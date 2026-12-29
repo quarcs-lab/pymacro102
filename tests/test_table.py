@@ -32,7 +32,7 @@ def test_letters_look_like_the_book():
     assert "Δ<i>k</i>" in _letter("Δk") and "<i>k</i>*" in _letter("k*") and "<i>g</i><sub>k</sub>" in _letter("g_k")
     assert "<i>KY</i>*" in _letter("KY*") and "<i>g</i><sub>Y</sub>*" in _letter("g_Y*")
     assert _latex("Δk") == r"$\Delta k$" and _latex("k*") == "$k^*$" and _latex("g_k") == "$g_{k}$"
-    assert _letter("gdp_per_person") == "Gdp per person" and _latex("KY*") == r"$\mathit{KY}^*$"
+    assert _letter("gdp_per_person") == "GDP per person" and _latex("KY*") == r"$\mathit{KY}^*$"
 
 
 def test_the_table_of_a_printed_book(tmp_path):

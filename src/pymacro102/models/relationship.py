@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,12 +10,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from pymacro102._data import LEFT_OUT, VARIABLES, data, source_of
+from pymacro102._data import LEFT_OUT, VARIABLES, source_of
 from pymacro102._facts import LARGE, OWN, find, fits, listed, match, span, world
+from pymacro102._groups import group_names, members
 from pymacro102._live import NAME, THE_NAME, Graph, calc, if_positive, pick, words
 from pymacro102._look import ALONG, BLUE, GRAY, INK, axis
 from pymacro102._regression import Fit, follows_time, least_squares
-from pymacro102._study import Study, rounded, said
+from pymacro102._study import Study, rounded, said, small_numbers
 from pymacro102._table import Table
 from pymacro102._words import capital, clean, show, suggest, the, with_article
 from pymacro102.models.realdata import named_points
@@ -25,6 +27,8 @@ LEAST = 5  # points for a line
 ENOUGH = 15  # years for a country in the list
 FAR = 2.5  # so many standard errors from the line are far
 COVER = 0.9  # an average needs numbers for at least this share of its years
+NO_COUNTRY = "Euro area"  # its members are points already
+LARGE_TOO = ("Afghanistan", "Cuba", "Eritrea", "Kosovo", "Libya", "North Korea", "Papua New Guinea", "Puerto Rico", "Timor-Leste")  # more than 1 million people, without data in the Penn World Table
 BETWEEN = {  # columns whose level does not compare countries, and what does
     "productivity": "it is an index with 2021 = 1 in every country. productivity_level compares countries",
     "share_prices": "it is an index with 2015 = 100 in every country",
@@ -140,6 +144,8 @@ def _own(table: object, country: str | None) -> pd.DataFrame:
             raise ValueError("The column year of your table needs whole numbers, such as 2023.")
         t["year"] = year.astype(int)
     if "country" in t:
+        if (gone := t.country.isna() | (t.country.astype(str).str.strip() == "")).any():
+            raise ValueError(f"Row {int(np.argmax(gone)) + 1} of your table has no country. Write its name, or leave out the row.")
         t["country"] = t.country.map(lambda i: match(i, world()) or str(i).strip())
     else:
         t["country"] = country or "My data"
@@ -147,6 +153,16 @@ def _own(table: object, country: str | None) -> pd.DataFrame:
     if t.duplicated(keys).any():
         one = t[t.duplicated(keys)].iloc[0]
         raise ValueError(f"Your table has more than one row for {the(one.country)}{f' in {one.year}' if 'year' in t else ''}. Keep one of them.")
+    for c in [i for i in t if i not in ("country", "code", "year")]:
+        if not pd.api.types.is_numeric_dtype(t[c]):
+            as_numbers = pd.to_numeric(t[c], errors="coerce")  # "12" is a number too
+            if as_numbers.notna().sum() == t[c].notna().sum():
+                t[c] = as_numbers
+        elif np.isinf(t[c].to_numpy(dtype=float, na_value=np.nan)).any():
+            raise ValueError(f"The column {c} of your table has a number without an end. Correct it, or leave it empty.")
+        known = VARIABLES.get(c)
+        if known and known.never_small and pd.api.types.is_numeric_dtype(t[c]) and len(v := t[c].dropna()) and v.abs().max() <= 1:
+            raise ValueError(f"The column {c} is in {known.unit.split(',')[0]}, so write 25 for a quarter, and not 0.25.")
     return t
 
 
@@ -175,12 +191,12 @@ class Relationship(Study):
             raise ValueError("Choose one year with year=, or an average of years with start= and end=, and not both.")
         if start is not None and end is not None and start >= end:
             raise ValueError(f"start={start} needs to be earlier than end={end}. For one year, write year={end}.")
-        if country is None and self.own is not None and self.own.country.nunique() == 1:
+        if country is None and countries is None and self.own is not None and self.own.country.nunique() == 1:
             country = self.own.country.iloc[0]  # the years of one country
-        self.over_time = country is not None
+        self.over_time = country is not None and countries is None
+        self.added = self.usual = False  # the marked country is no member of the group, and: the sample is the usual one
+        self.marked = None if self.over_time or country is None else self._one(country)  # one point among the countries
         if self.over_time:
-            if countries is not None:
-                raise ValueError("country= follows the years of one country, and countries= compares many. Choose one of them.")
             if year is not None:
                 raise ValueError("With country=, every year is one point, so choose the years with start= and end=, and not with year=.")
             self._years(country, start, end)
@@ -240,6 +256,10 @@ class Relationship(Study):
         self.worlds = ("points", "misses")
         wide = {i: self._wide(c) for i, c in (("x", self.x), ("y", self.y))}
         chosen, self.group = self._chosen(countries)
+        self.usual = chosen is None
+        if self.marked and chosen is not None and self.marked not in chosen:
+            chosen = [*chosen, self.marked]
+            self.added = self.group != "countries"
         frames = [w for w in wide.values() if isinstance(w, pd.DataFrame)]
         if not frames and (year is not None or start is not None or end is not None):
             raise ValueError("Your table has no column year, so leave out year=, start=, and end=.")
@@ -259,32 +279,54 @@ class Relationship(Study):
                 if end <= start:
                     raise ValueError(f"The last year with data for many countries is {end}, so start needs an earlier year.")
         self.year, self.start, self.end = year, start, end
+        if start is not None and not (self.x.form or self.y.form) and len(frames) == 2:  # both averages take the same years of a country
+            both = wide["x"].notna() & wide["y"].reindex_like(wide["x"]).notna()
+            wide = {i: w.where(both.reindex_like(w).fillna(False).astype(bool)) for i, w in wide.items()}
         values = {i: self._value(c, wide[i]) for i, c in (("x", self.x), ("y", self.y))}
         t = pd.DataFrame(values).replace([np.inf, -np.inf], np.nan)
-        self.unknown = [i for i in chosen or [] if i not in t.index or t.loc[i].isna().any()]
+        mine = set(self.own.country) if self.own is not None and (self.x.own or self.y.own) else set()
+        asked = self.named if chosen is not None else sorted(mine)
+        self.unknown = [i for i in asked if i not in t.index or t.loc[i].isna().any()]
         t = t.dropna()
         if chosen is None:
             people = self._world[self._world.year <= (year or end or 9999)].dropna(subset=["population"]).sort_values("year").groupby("country").population.last()
-            t = t[[not (people.get(i, LARGE) < LARGE or i in LEFT_OUT and not (self.x.own and self.y.own)) for i in t.index]]
+            t = t[[i in mine or i == self.marked or not (people.get(i, LARGE if i in LARGE_TOO else 0.0) < LARGE or i in LEFT_OUT or i == NO_COUNTRY) for i in t.index]]
         else:
             t = t.loc[[i for i in t.index if i in chosen]]
+        if self.marked and self.marked not in t.index:
+            raise ValueError(f"The data have no complete numbers of {the(self.marked)} for {self.x.what} and {self.y.what}{f' ({when})' if (when := self._when()) else ''}. Choose other years, or another country.")
         t.index.name = "country"
         self.points = self._positive(t.sort_index(), "countries")
         self._enough(len(self.points), "countries")
 
+    def _one(self, name: str) -> str:
+        """The name of a country, from the table of the student or from the library."""
+        return name if self.own is not None and name in set(self.own.country) else find(name, self._world)
+
     def _chosen(self, countries: object) -> tuple[list[str] | None, str]:
+        """The countries, and how a sentence names them. self.named has the ones that the student typed one by one."""
+        self.named = [self.marked] if self.marked else []
         if countries is None:
             return None, "countries"
         if isinstance(countries, str):
-            if countries.strip().lower() != "oecd":
-                raise ValueError(f'countries needs a list, such as countries=["Bolivia", "Peru", "Chile"], or the group "OECD", and not {countries!r}. For the years of one country, write country={countries!r}.')
-            return list(data("oecd").country), "members of the OECD"
+            if (found := members(countries)) is None:
+                why = suggest(countries, group_names()) if match(countries, self._world) is None else f" For the years of one country, write country={countries!r}."
+                raise ValueError(f'countries needs a list, such as countries=["Bolivia", "Peru", "Chile"], or a group, and not {countries!r}.{why} The groups are: {", ".join(group_names())}.')
+            return [i for i in found[0] if i not in LEFT_OUT or i == self.marked], found[1]
         try:
-            names = list(countries)
+            typed = list(countries)
         except TypeError:
             raise ValueError(f'countries needs a list, such as countries=["Bolivia", "Peru", "Chile"], and not {countries!r}.') from None
-        mine = set(self.own.country) if self.own is not None else set()
-        return list(dict.fromkeys(i if i in mine else find(i, self._world) for i in names)), "countries"
+        names: list[str] = []
+        for i in typed:
+            inside = members(i) if match(i, self._world) is None and (self.own is None or i not in set(self.own.country)) else None
+            if inside:
+                names += [k for k in inside[0] if k not in LEFT_OUT]
+            else:
+                names.append(self._one(i))
+                self.named.append(names[-1])
+        self.named = list(dict.fromkeys(self.named))
+        return list(dict.fromkeys(names)), "countries"
 
     def _value(self, c: Column, w: pd.DataFrame | pd.Series) -> pd.Series:
         """One number for each country: of one year, an average, or a growth rate."""
@@ -307,7 +349,8 @@ class Relationship(Study):
 
     def _enough(self, n: int, what: str) -> None:
         if n < LEAST:
-            raise ValueError(f"A line needs at least {LEAST} {what} with both variables, and here are {n}. Choose other years or more countries.")
+            lost = f" There are no numbers for {listed([the(i) for i in self.unknown[:5]])}." if what == "countries" and self.unknown else ""
+            raise ValueError(f"A line needs at least {LEAST} {what} with both variables, and here are {n}.{lost} Choose other years or more countries.")
         for i, c in (("x", self.x), ("y", self.y)):
             if self.points[i].nunique() < 2:
                 raise ValueError(f"{capital(c.what)} is the same in every {'year' if self.over_time else 'country'} here, so there is no line.")
@@ -326,8 +369,7 @@ class Relationship(Study):
                 wide[i] = 100 * w.where(w > 0).pct_change(fill_method=None)
             elif c.form == "change":
                 wide[i] = wide[i].reindex(range(wide[i].index.min(), wide[i].index.max() + 1)).diff()
-        mine = set(self.own.country) if self.own is not None else set()
-        self.country = country if country in mine else find(country, self._world)
+        self.country = self._one(country)
         names = sorted(set(wide["x"].columns) & set(wide["y"].columns))
         self.every: dict[str, pd.DataFrame] = {}
         for i in names:
@@ -342,6 +384,8 @@ class Relationship(Study):
         need = min(ENOUGH, len(self.points))
         self.every = {i: t for i, t in self.every.items() if len(t) >= need and t.x.nunique() > 1 and t.y.nunique() > 1 and not (self.x.log and (t.x <= 0).any() or self.y.log and (t.y <= 0).any())}
         self.fits = {i: self._line(t) for i, t in self.every.items()}
+        weak = [i for i, f in self.fits.items() if f.alone is not None and i != self.country]  # one year alone makes their line
+        self.every, self.fits = ({i: v for i, v in one.items() if i not in weak} for one in (self.every, self.fits))
 
     # The line -----------------------------------------------------------------------------------------------
 
@@ -371,7 +415,10 @@ class Relationship(Study):
         by = "1 percent higher" if self.x.log and self.y.log else "twice as large" if self.x.log else f"{by} higher"
         size = f"{short(abs(v))} percent" if self.y.log else self.y.size(abs(v))
         ends = [short(i) if self.y.log else self.y.size(i, unit=False) for i in (low, high)]
-        first = f"{where} {self.x.what} is {by}, {self.y.what} is on average {size} {'higher' if v >= 0 else 'lower'} (95 percent interval: {ends[0]} to {ends[1]})."
+        first = f"{where} {self.x.what} is {by}, {self.y.what} is on average {size} {'higher' if v >= 0 else 'lower'}"
+        if fit.alone is not None:
+            return f"{first}. This rests on one point alone: without it, {self.x.what} is the same everywhere, and there is no line. So these data cannot say how certain the slope is."
+        first += f" (95 percent interval: {ends[0]} to {ends[1]})."
         return first + (" The interval includes zero, so these data do not show a clear slope." if fit.low <= 0 <= fit.high else "")
 
     def _warnings(self, t: pd.DataFrame, fit: Fit) -> list[str]:
@@ -379,8 +426,9 @@ class Relationship(Study):
         with_time = [follows_time(np.log(t[i]) if c.log else t[i], t.index) for i, c in (("x", self.x), ("y", self.y))]
         found = []
         if min(with_time) > 0.5:
-            hint = listed([f'"{"change" if c.percent else "growth"} of {c.column}"' for c in (self.x, self.y) if not c.form])
-            found.append(f"Be careful: both variables move in one direction over the years, and two such series fit a line even when they have nothing to do with each other. Compare {hint} instead.")
+            hint = [f'"{"change" if c.percent else "growth"} of {c.column}"' for c in (self.x, self.y) if not c.form]
+            what = ["Both are growth rates or changes already, so choose other years with start= and end=, and see whether the line stays.", f"Try {hint[0] if hint else ''} in the place of its level.", f"Compare {listed(hint)} instead."][len(hint)]
+            found.append(f"Be careful: both variables move in one direction over the years, and two such series fit a line even when they have nothing to do with each other. {what}")
         elif fit.memory > 0.5:
             found.append("Be careful: when one year lies above the line, the next one usually does too, so the years are not independent, and even this interval can be too narrow.")
         return found
@@ -390,13 +438,13 @@ class Relationship(Study):
         if self.over_time:
             parts = [f"{capital(the(self.country))}, {span((self.start, self.end))}, {n} years."]
         else:
-            parts = [f"{n} {self.group}{f', {self._when()}' if self._when() else ''}."]
+            parts = [f"{self._count()}{f', {self._when()}' if self._when() else ''}."]
         parts.append(self._slope_said(fit, t.x))
-        parts.append(f"The line describes {said(100 * fit.r2, 0) if fit.r2 >= 0.01 else 'less than 1'} percent of the differences between the {'years' if self.over_time else 'countries'}.")
+        parts.append(f"The line describes {self._share(fit)} percent of the differences between the {'years' if self.over_time else 'countries'}.")
         if far := self._far(t, fit):
             parts.append(f"Far from the line: {listed([the(str(i)) for i in far])}.")
         k, moved = self._heaviest(fit)
-        if moved > 0.5:
+        if moved > 0.5 and fit.alone is None:
             parts.append(f"One point has much weight: without {the(str(t.index[k]))}, the slope would be {short(fit.without[k])} and not {short(fit.slope)}.")
         if self.over_time:
             parts += self._warnings(t, fit)
@@ -405,14 +453,39 @@ class Relationship(Study):
         wide = [i for i, c in (("x", self.x), ("y", self.y)) if not c.log and not c.form and (t[i] > 0).all() and t[i].max() / t[i].min() > 30 and (c.money or c.known and not c.percent)]
         if wide:
             parts.append(f'The numbers of {listed([getattr(self, i).what for i in wide])} are very unequal, so a few points can decide the line. Try log="{wide[0] if len(wide) == 1 else "both"}".')
+        if not self.over_time and self.marked:
+            v = self.data.loc[self.marked, "line"]
+            parts.append(f"In {the(self.marked)}, {self._pair(t.x[self.marked], t.y[self.marked])}, and the line says {self.y.number(v)}.")
         if not self.over_time and self.unknown:
-            parts.append(f"Without data: {listed([the(i) for i in self.unknown[:8]])}.")
+            more = f", and {len(self.unknown) - 8} more" if len(self.unknown) > 8 else ""
+            parts.append(f"Without data: {', '.join(the(i) for i in self.unknown[:8]) + more if more else listed([the(i) for i in self.unknown])}.")
+            lost = [i for i in self.unknown if match(i, self._world) is None] if not (self.x.own and self.y.own) else []
+            if lost:
+                near = [k[0] for i in lost if (k := difflib.get_close_matches(i, self._world.country.unique(), 1, 0.8))]
+                parts.append(f"The library does not know {listed([repr(i) for i in lost[:3]])}.{f' Did you mean {listed([repr(i) for i in near[:3]])}?' if near else ''}")
+        broken = [i for i in LEFT_OUT if i in ([self.country] if self.over_time else t.index) and any(not c.own and c.known.source.startswith("Penn") for c in (self.x, self.y))]
+        parts += [f"Be careful with {the(i)}: {LEFT_OUT[i]}." for i in broken]
+        if self.own is not None:
+            parts.append(small_numbers({c.column: self.own[c.column] for c in (self.x, self.y) if c.own}))
         parts.append(NO_CAUSE.format(x=self.x.what, y=self.y.what))
-        return " ".join(parts)
+        return " ".join(p for p in parts if p)
+
+    @staticmethod
+    def _share(fit: Fit) -> str:
+        """The share of the variation that the line describes, in percent. Only a perfect line gets 100."""
+        text = said(100 * fit.r2, 0)
+        return "less than 1" if fit.r2 < 0.01 else "more than 99" if text == "100" and fit.r2 < 1 - 1e-9 else text
+
+    def _count(self) -> str:
+        """79 countries, or 12 countries in South America, and Bolivia"""
+        n = len(self.points)
+        return f"{n - 1} {self.group}, and {the(self.marked)}" if self.added else f"{n} {self.group}"
 
     @staticmethod
     def _heaviest(fit: Fit) -> tuple[int, float]:
         """The point that moves the slope most when it is left out, and by how many standard errors."""
+        if fit.alone is not None:
+            return fit.alone, math.inf
         moves = np.abs(fit.without - fit.slope)
         k = int(np.nanargmax(moves))
         return k, float(moves[k] / fit.error) if fit.error else 0.0
@@ -432,7 +505,7 @@ class Relationship(Study):
 
     @property
     def title(self) -> str:
-        where = f"in {the(self.country)}" if self.over_time else f"in {self.fit.count} {self.group}" if hasattr(self, "fit") else ""
+        where = f"in {the(self.country)}" if self.over_time else f"in {self._count()}" if hasattr(self, "fit") else ""
         return f"{capital(self.y.what.removeprefix('the '))} and {self.x.what.removeprefix('the ')} {where}"
 
     def _source(self, country: str | None = None) -> str:
@@ -456,12 +529,21 @@ class Relationship(Study):
         rows = [
             ("slope", f"of {y}, for 1 more of {x}", fit.slope), ("standard error", how, fit.error), ("lower end", "of the 95 percent interval", fit.low), ("upper end", "of the 95 percent interval", fit.high),
             ("simple error", "the standard error if all points were independent and equally spread", fit.plain), ("constant", "the line at zero", fit.constant), ("R²", "share of the variation that the line describes", fit.r2),
-            ("points", "years" if self.over_time else self.group, float(fit.count)), ("without one", f"the slope without {the(str(self.points.index[k]))}, the point with most weight", float(fit.without[k])),
+            ("points", "years" if self.over_time else self.group if not self.added else "countries", float(fit.count)), ("without one", f"the slope without {the(str(self.points.index[k]))}, the point with most weight", float(fit.without[k])),
         ]  # fmt: skip
         if self.over_time:
             rows.append(("memory", "correlation of the distance from the line with the one of the year before", fit.memory))
+        if fit.alone is not None:  # these numbers do not exist when one point makes the line
+            rows = [r for r in rows if r[0] not in ("standard error", "lower end", "upper end", "simple error", "without one")]
         made = pd.DataFrame({"meaning": [r[1] for r in rows], "value": [r[2] for r in rows]}, index=[r[0] for r in rows])
-        chosen = "" if self.over_time or self.group != "countries" or self.unknown else "Every country counts the same, large or small. Without a list of countries, the ones with fewer than 1 million people and Venezuela are left out. "
+        chosen = "" if self.over_time else "Every country counts the same, large or small. "
+        if self.usual and not (self.x.own and self.y.own):
+            chosen += f"Without a list of countries, the ones with fewer than 1 million people and Venezuela are left out{', but never a country of your table' if self.own is not None else ''}. "
+        elif not self.over_time and self.group != "countries":
+            chosen += "The group has its members of today. "
+        if self.start is not None and not self.over_time and not (self.x.form and self.y.form):
+            n = self.end - self.start + 1
+            chosen += f"An average needs numbers for at least {math.ceil(COVER * n)} of the {n} years{', and both averages of a country use the same years' if not (self.x.form or self.y.form) else ''}. "
         return Table(self.title, made, self.text, note=f"{chosen}Data: {self._source(self.country if self.over_time else None)}")
 
     def _heads(self) -> dict[str, str]:
@@ -516,6 +598,8 @@ class Relationship(Study):
 
     def _here(self, country: str | None) -> str:
         names = [str(i) for i in self.points.index]
+        if country is None and self.marked:
+            return self.marked
         if country is None:
             return "Bolivia" if "Bolivia" in names else names[0]
         if country in names:
@@ -523,6 +607,8 @@ class Relationship(Study):
         return find(country, self._world, names, " for these two variables")
 
     def _subtitle(self) -> str:
+        if self.fit.alone is not None:
+            return "the line of least squares, which rests on one point alone"
         return "the line of least squares, and its 95 percent interval" + (" with robust standard errors" if not self.over_time else " with the standard errors of Newey and West")
 
     def _cloud_of_countries(self, country: str | None) -> Graph:
@@ -530,7 +616,8 @@ class Relationship(Study):
         d, places = paper(self._here(country), names)
         me = d.now("me")
         ends, line, around, area = self._band(t, fit)
-        d.data.append({"type": "scatter", "mode": "lines", "x": around, "y": area, "fill": "toself", "fillcolor": "rgba(29,95,180,0.13)", "line": {"width": 0}, "hoverinfo": "skip"})
+        if fit.alone is None:
+            d.data.append({"type": "scatter", "mode": "lines", "x": around, "y": area, "fill": "toself", "fillcolor": "rgba(29,95,180,0.13)", "line": {"width": 0}, "hoverinfo": "skip"})
         d.line(ends, line, INK, "", width=2)
         px, py = self._at(self.x, t.x), self._at(self.y, t.y)
         xs, ys = d.table("x", numbers(px, 5)), d.table("y", numbers(py, 5))
@@ -547,7 +634,7 @@ class Relationship(Study):
         d.layout["margin"] |= {"r": 24}
         line_ = self.data.line
         each = [f"{capital(the(i))}: {self._pair(t.x[i], t.y[i])}, and the line says {self.y.number(line_[i])}." for i in names]
-        d.source = f"{len(names)} {self.group}{', ' + self._when() if self._when() else ''}. Data: {self._source()}"
+        d.source = f"{self._count()}{', ' + self._when() if self._when() else ''}. Data: {self._source()}"
         first = words(self._slope_said(fit, t.x), f" {_r2(fit)} ", pick(me, d.table("each", each)))
         return d.finish(self.title, d.story([], [], "Which countries lie far from the line? The line is no proof of a cause.", [], first), [], [], self._subtitle(), places=places, height=480)
 
@@ -571,7 +658,7 @@ class Relationship(Study):
         marks = {"tickvals": list(range(-math.floor(top), math.floor(top) + 1))} if self.y.log and top >= 1 else {}
         if marks:
             marks["ticktext"] = [f"{2**k} ×" if k >= 0 else f"1/{2**-k} ×" for k in marks["tickvals"]]
-        name = f"{self.y.axis.split(' (')[0]} compared with the line (ratio scale)" if self.y.log else f"Distance from the line ({'points' if self.y.percent else self.y.unit or 'units of y'})"
+        name = "Compared with the line (ratio scale)" if self.y.log else f"Distance from the line ({'points' if self.y.percent else self.y.unit or 'units of y'})"
         d.layout["yaxis"] = axis(name, range=[-clean(float(f"{top:.5g}")), clean(float(f"{top:.5g}"))], zerolinewidth=1.6, **marks)
         d.layout["margin"] |= {"r": 24}
         d.legend = [{"mark": "point", "text": f"more than {FAR} standard errors away", "color": ALONG, "show": True}] if ALONG in colors else []
@@ -654,6 +741,8 @@ class Relationship(Study):
 
 
 def _r2(fit: Fit) -> str:
+    if fit.r2 < 1 - 1e-9 and said(fit.r2, 2) == "1":
+        return "R² is more than 0.99."
     return f"R² = {said(fit.r2, 2)}." if fit.r2 >= 0.01 else "R² is less than 0.01."
 
 
@@ -676,6 +765,7 @@ def relationship(
     pm.relationship("money_growth", "inflation", start=2000, end=2023)                            averages over the years
     pm.relationship("growth", "change of unemployment", country="United States")                  the years of one country
     pm.relationship("growth of population", "growth of real_gdp", start=1990, end=2019, countries="OECD")
+    pm.relationship("money_growth", "inflation", start=2000, countries="Latin America and Caribbean", country="Bolivia")
 
     The line is the one of least squares. Its interval fits the sample: robust standard errors (HC3) across countries, and the
     ones of Newey and West over the years of one country. A line is no proof of a cause.
@@ -683,12 +773,16 @@ def relationship(
     x, y: the names of two variables of pm.data("variables"), or two columns of your table. "growth of real_gdp" is its
         growth in percent a year, and "change of unemployment" is its change from one year to the next. With start and end,
         the growth is the average rate between the two years, and the change is the one between them.
-    country: follow the years of this country. Without it, every country is one point.
-    countries: a list of countries, or "OECD". Without it, all countries with at least 1 million people, without Venezuela.
+    country: follow the years of this country. Together with countries=, it is the marked point among them.
+    countries: a list of countries, "all", or a group: "OECD", "G7", "G20", "euro area", a region such as "South Asia", or an
+        income level such as "low income". A group has its members of today, and a list can hold groups too. Without
+        countries=, you get all countries with at least 1 million people. Venezuela stands in the graph only when you name it.
     year: compare the countries in this year. Without it, the newest year with data for most countries.
-    start, end: compare the averages of these years, or with country=, choose the years.
+    start, end: compare the averages of these years, or with country= alone, choose the years. An average needs numbers for 90
+        percent of the years, and the averages of x and y take the same years of a country.
     log: "x", "y", or "both" for a logarithm. Good for GDP per person and for population, which differ by large factors.
     data: your own table with a column country, a column year, or both. A variable that it does not have comes from the library.
+        No country of your table is left out because it is small.
 
     Its graphs are .plot("points"), .plot("misses"), and with country= also .plot("over time").
     Its tables are .table("line"), .table("outliers"), .table("points").

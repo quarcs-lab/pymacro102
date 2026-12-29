@@ -128,6 +128,21 @@ def schooling(appF: Path) -> None:
     write("schooling.csv", rows)
 
 
+def groups(data: Path) -> None:
+    """The region and the income level of each country (World Bank), and the members of the OECD, the G7, the G20, and the euro area today."""
+    usual = {r["code"]: r["country"] for n in ("penn.csv", "world_bank.csv", "imf.csv", "rates.csv") for r in read(HERE / n)}
+    euro = {r["iso3"] for r in read(data / "ch20" / "countries.csv") if r["euro_since"]}
+    rows = {r["iso3"]: r for r in read(data / "ch01" / "countries.csv")}
+    for r in read(data / "ch04" / "regions.csv"):  # two small islands that the first file does not have
+        rows.setdefault(r["iso3"], {"region": r["region"], "income": r["income_group"], "oecd": "False", "g7": "False", "g20": "False"})
+    found = [
+        {"country": usual[code], "code": code, "region": r["region"].replace(" & ", " and "), "income": r["income"].lower().removesuffix(" income"),
+         "oecd": r["oecd"], "g7": r["g7"], "g20": r["g20"], "euro": str(code in euro)}
+        for code, r in rows.items() if code in usual and usual[code] != "Euro area"
+    ]  # fmt: skip
+    write("groups.csv", sorted(found, key=lambda r: r["country"]))
+
+
 def countries(data: Path) -> None:
     """The yearly tables of all countries behind `country=`, one file for each source, with five significant digits."""
     from pymacro102 import _sources
@@ -161,3 +176,4 @@ if __name__ == "__main__":
     money(data / "ch08")
     schooling(data / "appF")
     countries(data)
+    groups(data)

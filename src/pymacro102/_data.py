@@ -52,7 +52,6 @@ SHORT = {  # other names of a country, without accents and without "the"
     "east timor": "timor-leste",
     "macau": "macao",
     "naoero": "nauru",
-    "eu": "euro area",
     "eurozone": "euro area",
     "west bank and gaza": "state of palestine",
     "drc": "democratic republic of the congo",
@@ -211,11 +210,14 @@ def countries(latest: bool = False) -> pd.DataFrame:
 
 
 def _variables() -> pd.DataFrame:
+    from pymacro102._words import the
+
     t = countries()
     rows = []
     for i, v in VARIABLES.items():
         one = t.dropna(subset=[i])
-        rows.append({"variable": i, "what it is": v.what, "unit": v.unit, "countries": one.country.nunique(), "first_year": int(one.year.min()), "last_year": int(one.year.max()), "source": v.source})
+        others = "".join(f"; for {the(who)}: {s}" for (who, k), s in OTHER.items() if k == i)
+        rows.append({"variable": i, "what it is": v.what, "unit": v.unit, "countries": one.country.nunique(), "first_year": int(one.year.min()), "last_year": int(one.year.max()), "source": v.source + others})
     return pd.DataFrame(rows)
 
 
@@ -280,7 +282,7 @@ TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
         _schooling,
     ),
     "countries": (
-        f"the table behind country= in the models: {len(VARIABLES)} variables for 217 countries, by year, 1950 to 2025",
+        f"the table behind country= in the models: {len(VARIABLES)} variables for 217 countries and the euro area, by year, 1950 to 2025",
         "one source for each column, in the table of variables",
         countries,
     ),
@@ -290,7 +292,7 @@ TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
         _variables,
     ),
     "country list": (
-        "the names of all countries, and the years for which they have data",
+        "the names of all countries and of the euro area, and the years for which they have data",
         "the table of countries",
         _country_list,
     ),

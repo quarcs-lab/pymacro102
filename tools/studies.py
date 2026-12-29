@@ -79,8 +79,9 @@ STUDIES["relationship"] = Study(
         ("Which countries are far from the line?", "A line describes the usual case. The countries far from it often teach more than the line.", 'income.table("outliers")'),
         ("What the line leaves open", "The same countries, measured from the line. On this scale, 2 × is twice the income that the line says.", 'income.plot("misses")'),
         ("Averages of many years", "In one year, luck counts. An average over many years is closer to the long run, and the quantity theory of money is about the long run.", 'money = pm.relationship("money_growth", "inflation", start=2000, end=2023)\nmoney.plot(country="Bolivia")'),
-        ("A group of countries", "`countries` takes a list of names, or the group `\"OECD\"`. `\"growth of real_gdp\"` is the growth of a variable, in percent a year.", 'pm.relationship("growth of population", "growth of real_gdp", countries="OECD", start=1990, end=2019).plot(country="Ireland")'),
-        ("The years of one country", "With `country`, each point is one year. This is Okun's law without a natural rate: in years of high growth, unemployment falls.", 'okun = pm.relationship("growth", "change of unemployment", country="United States")\nokun.plot()'),
+        ("A group of countries", "`countries` takes a list of names or a group: `\"OECD\"`, `\"G7\"`, `\"G20\"`, `\"euro area\"`, a region such as `\"South Asia\"`, an income level such as `\"low income\"`, or `\"all\"`. A group has its members of today. `\"growth of real_gdp\"` is the growth of a variable, in percent a year.", 'pm.relationship("growth of population", "growth of real_gdp", countries="OECD", start=1990, end=2019).plot(country="Ireland")'),
+        ("One country among others", "With `countries` and `country` together, the country is the marked point of the group. The regions and the income levels are the ones of the World Bank.", 'latin = pm.relationship("money_growth", "inflation", start=2000, countries="Latin America and Caribbean", country="Bolivia")\nlatin.plot()'),
+        ("The years of one country", "With `country` alone, each point is one year. This is Okun's law without a natural rate: in years of high growth, unemployment falls.", 'okun = pm.relationship("growth", "change of unemployment", country="United States")\nokun.plot()'),
         ("One unusual year", "The table has the slope without the point that counts most. Here it is a year with a pandemic.", "okun"),
         ("Two variables that only grow", "Consumption prices in one country and the population of another one can fit a line almost perfectly, because both rise every year. The function warns you when both variables follow time.", 'trap = pm.relationship("population", "real_gdp", country="Bolivia", log="both")\ntrap.plot("over time")'),
         ("The same two variables, as growth rates", "Growth rates have no such trend. **Predict:** does the close fit survive?", 'pm.relationship("growth of population", "growth of real_gdp", country="Bolivia")'),
@@ -91,10 +92,10 @@ STUDIES["relationship"] = Study(
     "trust": [9, 7, 15, 11, 10, 8, 12, 21],        # an invented example: percent of people who trust others
 }
 pm.relationship("trust", "gdp_per_person", data=my_survey, year=2019, log="y")""",
-    own_words="Your table needs a column `country`, a column `year`, or both. Your columns can have any name. A variable that your table does not have, such as `gdp_per_person` here, comes from the library.",
+    own_words="Your table needs a column `country`, a column `year`, or both. Your columns can have any name. A variable that your table does not have, such as `gdp_per_person` here, comes from the library. The function names the countries of your table for which it finds no numbers.",
     care=(
         "**A line is no proof of a cause.** A third variable can be behind both, and y can also act on x. Rich countries can invest more because they are rich.",
-        "**The countries are not a random sample.** They are the ones with data. Poor countries and countries at war are often missing, and the smallest ones are left out here. A line can look different with them.",
+        "**The countries are not a random sample.** They are the ones with data. Poor countries and countries at war are often missing, and the ones with fewer than 1 million people are left out here. A line can look different with them: try `countries=\"all\"`.",
         "**Every country counts the same.** China is one point, and so is Uruguay. The line is about countries and not about people.",
         "**An interval covers only one kind of error.** It says how much the slope could differ by chance. It knows nothing about bad data, about a missing variable, or about a relationship that is not a straight line. Look at the graph first.",
         "**Two series that both rise over the years fit almost any line.** Compare their growth rates or their changes.",

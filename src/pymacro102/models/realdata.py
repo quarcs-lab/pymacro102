@@ -9,6 +9,7 @@ from pymacro102._live import NAME, Graph, calc, if_positive, pick, words
 from pymacro102._look import ALONG, BLUE, GAP, GRAY, GUESS, INK, SHIFT, axis
 from pymacro102._model import Model
 from pymacro102._say import tenth
+from pymacro102._table import column_words
 from pymacro102._words import capital, clean, show, the
 from pymacro102.models._make import bar
 
@@ -66,10 +67,10 @@ LINES = (BLUE, INK, ALONG, SHIFT, GUESS, GAP, GRAY)
 
 def _unit(d: pd.DataFrame, columns: tuple[str, ...]) -> str:
     """The name of the axis: Unemployment (percent of the labor force)."""
-    units = [d.attrs.get("columns", {}).get(c, "") for c in columns]
+    units = [d.attrs.get("columns", {}).get(c, "").split(", ")[0] for c in columns]  # the first words of a long unit fit on the axis
     if len(columns) > 1:
         return "Percent" if all(u.startswith("percent") for u in units) else ""
-    return capital(columns[0].replace("_", " ")) + (f" ({units[0]})" if units[0] else "")
+    return capital(column_words(columns[0])) + (f" ({units[0]})" if units[0] else "")
 
 
 def data_graph(d: pd.DataFrame, columns: tuple[str, ...]) -> Graph:
@@ -83,7 +84,7 @@ def data_graph(d: pd.DataFrame, columns: tuple[str, ...]) -> Graph:
         if c not in numbers:
             raise ValueError(f"The table has no numbers in {c!r}. You can draw: {', '.join(numbers)}.")
     paper = Drawing(Model("one = 1\nsame = one", "the world"))
-    said = [c.replace("_", " ") for c in columns]
+    said = [column_words(c) for c in columns]
     title = capital(" and ".join(said))
     if "year" in d and d.year.nunique() > 1:
         names = list(dict.fromkeys(d.country))
