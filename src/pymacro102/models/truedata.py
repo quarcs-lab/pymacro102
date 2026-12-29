@@ -126,7 +126,7 @@ def path_beside_data(
     d.line(years, data, BLUE, f"%{{x}}<br>the data: %{{y:.3~g}}{unit}", width=3, **({"mode": "lines+markers", "marker": {"size": 6}} if n <= 40 else {}))
     d.legend = [{"mark": mark, "text": name, "color": color, "show": True} for name, color, mark in keys]
     flat = [v for v in data if v is not None]
-    everything = [now, was, *(line for line, *_ in more)]
+    everything = [now, was, *([v for v in line if v is not None] for line, *_ in more)]  # a line of the data can have a gap
     top, bottom = calc("max", now), calc("min", now)
     for one in everything[1:]:
         top, bottom = calc("most", top, calc("max", one)), calc("least", bottom, calc("min", one))
@@ -146,6 +146,16 @@ def path_beside_data(
 
 
 # The years of one country as points ------------------------------------------------------------------------
+
+
+def _far_years(t: pd.DataFrame, marked: int) -> list[str]:
+    """The number of a year beside the points far from the middle, but not beside two points that are close to each other."""
+    x, y = t.x / max(t.x.abs().max(), 1e-9), t.y / max(t.y.abs().max(), 1e-9)
+    chosen: list[int] = []
+    for year in (x**2 + y**2).sort_values(ascending=False).index:
+        if len(chosen) < marked and all(abs(x[year] - x[i]) > 0.25 or abs(y[year] - y[i]) > 0.12 for i in chosen):
+            chosen.append(year)
+    return [f"\u2002{i}" if i in chosen else "" for i in t.index]
 
 
 def points_of_years(
@@ -178,8 +188,7 @@ def points_of_years(
     d.old(line, was, now, INK, "", visible=True)
     d.line(line, now, INK, "")
     d.data.append({"type": "scatter", "mode": "markers", "x": xs, "y": ys, "text": years, "marker": {"color": BLUE, "size": 8, "opacity": 0.75, "line": {"color": "white", "width": 1}}, "hovertemplate": f"<b>%{{text}}</b><br>{hover}<extra></extra>"})
-    far = {i: (of[i].x**2 + of[i].y**2).nlargest(marked).index for i in names}  # the years far from the middle get their number
-    label = row("label", lambda t: [str(i) if i in far[next(k for k in names if of[k] is t)] else "" for i in t.index])
+    label = pick(here, d.table("label", [_far_years(of[i], marked) for i in names]))
     d.data.append({"type": "scatter", "mode": "text", "x": xs, "y": ys, "text": label, "textposition": "middle right", "textfont": {"size": 11, "color": "#6f6f6f"}, "hoverinfo": "skip"})
     d.layout["xaxis"] = axis(axes[0], range=[calc("*", wide, -1), wide], **ZERO)
     d.layout["yaxis"] = axis(axes[1], range=[calc("*", tall, -1), tall], **ZERO)

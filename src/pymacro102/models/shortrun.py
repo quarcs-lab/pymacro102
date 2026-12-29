@@ -11,6 +11,7 @@ import re
 
 from pymacro102._draw import Drawing
 from pymacro102._equations import ALWAYS
+from pymacro102._facts import Real, Usual, refuse, yours
 from pymacro102._live import NAME, START_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, is_at, minus, tenth
@@ -18,6 +19,7 @@ from pymacro102._steps import Steps, both, change, differ, instead, moves, point
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.cycledata import okun_graph, output_graph, phillips_graph
 from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
+from pymacro102.models.yearsdata import okun_numbers, okun_years, phillips_numbers, phillips_years
 
 GAP_NAME = (r"\tilde{Y}_t", "Ỹ<sub>t</sub>")
 ZERO = {"zerolinewidth": 1.6}
@@ -365,8 +367,9 @@ class PhillipsCurve(Lasting):
     rows = ["π = past π + ν Y_tilde + o", "change of π = ν Y_tilde + o", "sacrifice = 1 / ν"]
     axes = (("Y_tilde", "π"), ("Y_tilde", "change of π"), ("ν", "sacrifice"))
     reach = {"Y_tilde": (-6.0, 6.0), "ν": (0.1, 1.5), "o": (-4.0, 4.0), "years of Y_tilde": (1.0, 10.0), "past π": (0.0, 12.0)}
-    graphs = {"diagram": "_draw_diagram", "path": "_draw_path", "united states": "_draw_us"}
-    worlds = ("united states",)
+    graphs = {"diagram": "_draw_diagram", "path": "_draw_path", "data": "_draw_data", "united states": "_draw_us"}
+    real_letters = ("Y_tilde", "past π")
+    worlds = ("data", "united states")
     path_graph = "path"
     main = "π"
     years = 10
@@ -488,8 +491,15 @@ class PhillipsCurve(Lasting):
         """The Phillips curve and the data of the United States, one point for each year."""
         return phillips_graph()
 
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The Phillips curve and the data of a real country, one point for each year."""
+        return phillips_years(country, self.true and self.true.real, self._numbers.get("ν", 0.5))
 
-def phillips_curve(Y_tilde: float = 0, nu: float = 0.5, o: float = 0, years: int = 5, pi_start: float = 2, name: str = "Islandia") -> PhillipsCurve:
+
+def phillips_curve(
+    Y_tilde: float = Usual(0), nu: float = Usual(0.5), o: float = Usual(0), years: int = Usual(5), pi_start: float = Usual(2), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> PhillipsCurve:  # fmt: skip
     """The Phillips curve of Chapters 9 and 12: a boom raises inflation and a slump lowers it, π = past π + ν Ỹ + o.
 
     pm.phillips_curve().plot()                                       the Phillips curve of this year
@@ -507,9 +517,26 @@ def phillips_curve(Y_tilde: float = 0, nu: float = 0.5, o: float = 0, years: int
     pi_start: inflation in year 0. It is the inflation that people expect for year 1.
     name: the name of the economy
 
-    The graphs are "diagram", "path", and "united states".
+    With true data:
+
+    japan = pm.phillips_curve(country="Japan")               the last inflation and the last short-run output of Japan
+    japan.plot("path")                                       inflation if short-run output stays there for five years
+    japan.plot("data")                                       one point for each year, and the line of the model
+    pm.phillips_curve().plot("data", country="Bolivia")      the same graph, for another country
+    japan.sources()                                          where each number comes from, and the slope of least squares
+
+    country: a country of pm.data("country list"). The data set Y_tilde and pi_start. nu stays, because the data of one country do not measure it well.
+    start, end: the years of the data. Y_tilde and pi_start are the ones of the last year. Without them, all years.
+    data: your own table, or a CSV file, with the columns year, inflation (percent), and output_gap (percent) or growth (percent).
+
+    The graphs are "diagram", "path", "data", and "united states".
     """
-    return PhillipsCurve.make(name, **{"Y_tilde": Y_tilde, "ν": nu, "o": o, "years of Y_tilde": years, "past π": pi_start})
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, Y_tilde=Y_tilde, pi_start=pi_start)
+        real = Real(country, start, end, data, since=1950)
+        facts, note = phillips_numbers(real)
+        return real.tell(PhillipsCurve.make(name or real.country, **{"Y_tilde": facts["Y_tilde"], "ν": nu, "o": o, "years of Y_tilde": years, "past π": facts["past π"]}), facts, note, yours(**{"ν": nu, "o": o, "years of Y_tilde": years}))
+    return PhillipsCurve.make(name or "Islandia", **{"Y_tilde": Y_tilde, "ν": nu, "o": o, "years of Y_tilde": years, "past π": pi_start})
 
 
 # Okun's law ----------------------------------------------------------------------------------------
@@ -553,8 +580,9 @@ class OkunLaw(Book):
     rows = ["u = u_bar − slope × Y_tilde", "change of u = −slope × (g − g_bar)"]
     axes = (("Y_tilde", "u"), ("g", "change of u"))
     reach = {"Y_tilde": (-8.0, 6.0), "u_bar": (2.0, 10.0), "slope": (0.0, 1.0), "g": (-6.0, 8.0), "g_bar": (0.0, 5.0)}
-    graphs = {"diagram": "_draw_diagram", "growth": "_draw_growth", "cycle": "_draw_cycle", "united states": "_draw_us", "actual and potential": "_draw_output"}
-    worlds = ("united states", "actual and potential")
+    graphs = {"diagram": "_draw_diagram", "growth": "_draw_growth", "cycle": "_draw_cycle", "data": "_draw_data", "united states": "_draw_us", "actual and potential": "_draw_output"}
+    real_letters = ("Y_tilde", "u_bar", "slope", "g", "g_bar")
+    worlds = ("data", "united states", "actual and potential")
     main = "u"
 
     def _draw_diagram(self) -> Graph:
@@ -659,13 +687,20 @@ class OkunLaw(Book):
         """Actual and potential GDP of the United States since 1929."""
         return output_graph()
 
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """Okun's law and the data of a real country, one point for each year."""
+        return okun_years(country, self.true and self.true.real, self._numbers.get("slope", 0.5))
+
 
 def level_low(need: object) -> dict:
     """The lower end of an axis: zero, or less when a number needs it."""
     return if_positive(need, 0, calc("*", level(1, calc("*", calc("size", need), 1.1)), -1))
 
 
-def okun_law(Y_tilde: float = 0, u_bar: float = 5, slope: float = 0.5, g: float = 2, g_bar: float = 2, name: str = "Islandia") -> OkunLaw:
+def okun_law(
+    Y_tilde: float = Usual(0), u_bar: float = Usual(5), slope: float = Usual(0.5), g: float = Usual(2), g_bar: float = Usual(2), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> OkunLaw:  # fmt: skip
     """The law of Okun, Chapter 9: when output is one percent below potential, unemployment is half a point above its natural rate.
 
     pm.okun_law().plot()                              unemployment for every short-run output
@@ -684,9 +719,29 @@ def okun_law(Y_tilde: float = 0, u_bar: float = 5, slope: float = 0.5, g: float 
     g_bar: growth rate of potential output
     name: the name of the economy
 
-    The graphs are "diagram", "growth", "cycle", "united states", and "actual and potential".
+    With true data:
+
+    bolivia = pm.okun_law(country="Bolivia")           all numbers from the data, and the slope of least squares
+    bolivia.plot()                                     the law with the numbers of Bolivia
+    bolivia.plot("data")                               one point for each year, and the line of the model
+    pm.okun_law().plot("data", country="Japan")        the same graph, for another country
+    bolivia.sources()                                  where each number comes from, and the R² of the slope
+
+    country: one of about 110 countries with unemployment rates. The data set all five numbers: slope from all years, the others from the last year.
+    start, end: the years of the data. Without them, all years.
+    data: your own table, or a CSV file, with the columns year, unemployment (percent), and growth (percent), or output_gap (percent) in its place.
+
+    Short-run output and the natural rate are official estimates where the data have them. Elsewhere, this library compares the data with their own trend.
+
+    The graphs are "diagram", "growth", "cycle", "data", "united states", and "actual and potential".
     """
-    return OkunLaw.make(name, Y_tilde=Y_tilde, u_bar=u_bar, slope=slope, g=g, g_bar=g_bar)
+    if country is not None or data is not None or start is not None or end is not None:
+        real = Real(country, start, end, data, since=1950)
+        facts, note = okun_numbers(real)
+        typed = {"Y_tilde": Y_tilde, "u_bar": u_bar, "slope": slope, "g": g, "g_bar": g_bar}
+        refuse(country, data, **{i: v for i, v in typed.items() if i in facts})
+        return real.tell(OkunLaw.make(name or real.country, **typed | facts), facts, note)
+    return OkunLaw.make(name or "Islandia", Y_tilde=Y_tilde, u_bar=u_bar, slope=slope, g=g, g_bar=g_bar)
 
 
 __all__ = ["ISMP", "ISCurve", "OkunLaw", "PhillipsCurve", "is_curve", "is_mp", "okun_law", "phillips_curve", "standing"]

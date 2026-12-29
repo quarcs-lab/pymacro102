@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import copy
 
 from pymacro102._draw import Drawing
+from pymacro102._facts import Real, Usual, refuse, yours
 from pymacro102._live import START_NAME, THE_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK
 from pymacro102._model import Result
@@ -12,9 +13,10 @@ from pymacro102._say import first_of, hundredth, is_at, percent, tenth
 from pymacro102._say import goes as told_change
 from pymacro102._steps import Steps, change, differ, instead, moves, points, size
 from pymacro102._steps import goes as from_to
+from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import Line, before_and_after, cross, path_steps
-from pymacro102.models.moneydata import money_growth_graph
+from pymacro102.models.moneydata import deficit_graph, interest_graph, money_and_prices, money_growth_graph
 
 # Growth -------------------------------------------------------------------------------------------
 
@@ -216,6 +218,8 @@ class QuantityTheory(Book):
     """Money, velocity, prices, and real GDP. Growth rates are in percent."""
 
     keywords = ("g_M", "g_Y", "g_V", "M", "V", "Y")
+    called = "quantity_theory"
+    real_letters = ("g_M", "g_Y")
     arguments = {"M": "M0", "Y": "Y0", "V": "V0"}
     also = {"M0": "M", "Y0": "Y", "V0": "V"}
     example = "P* = M V / Y"
@@ -291,8 +295,15 @@ class QuantityTheory(Book):
         """Money growth and inflation in 147 real countries since 1990."""
         return money_growth_graph(country)
 
+    def _draw_data(self) -> Graph:
+        """The inflation that the quantity theory predicts, and actual inflation, year by year."""
+        return money_and_prices(self)
 
-def quantity_theory(g_M: float = 5, g_Y: float = 3, g_V: float = 0, M0: float = 100, V0: float = 2, Y0: float = 200, name: str = "Islandia") -> QuantityTheory:
+
+def quantity_theory(
+    g_M: float = Usual(5), g_Y: float = Usual(3), g_V: float = Usual(0), M0: float = Usual(100), V0: float = Usual(2), Y0: float = Usual(200), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> QuantityTheory:  # fmt: skip
     """The quantity theory of money, Chapter 8: M V = P Y, so inflation is money growth minus the growth of real GDP.
 
     pm.quantity_theory().plot()                          inflation for every rate of money growth
@@ -312,9 +323,28 @@ def quantity_theory(g_M: float = 5, g_Y: float = 3, g_V: float = 0, M0: float = 
     Y0: real GDP in year 0
     name: the name of the economy
 
-    The graphs are "inflation", "price level", and "countries".
+    With true data:
+
+    bolivia = pm.quantity_theory(country="Bolivia")     the averages of the data since 1990: g_M and g_Y
+    bolivia.plot("data")                                the inflation that the model predicts, and actual inflation
+    bolivia.sources()                                   where each number comes from
+    pm.quantity_theory(country="Japan", start=2010)     other years
+
+    country: a country of pm.data("country list"). The data set g_M and g_Y, and the other numbers stay as they are.
+    start, end: the years for the averages. Without them, 1990 to the last year. Both averages use the same years.
+    data: your own table, or a CSV file, with the columns year, money_growth, and growth, all in percent. The graph "data" also needs inflation.
+
+    The graphs are "inflation", "price level", and "countries". With a country, also "data".
     """
-    return QuantityTheory.make(name, g_M=g_M, g_Y=g_Y, g_V=g_V, M=M0, V=V0, Y=Y0)
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, g_M=g_M, g_Y=g_Y)
+        real = Real(country, start, end, data, since=1990, together=("money_growth", "growth", "inflation"))
+        facts = {"g_M": real.mean("money_growth"), "g_Y": real.mean("growth")}
+        numbers = {i: v if v is not None else usual for (i, v), usual in zip(facts.items(), (g_M, g_Y), strict=True)}
+        made = QuantityTheory.make(name or real.country, **numbers, g_V=g_V, M=M0, V=V0, Y=Y0)
+        note = "The supply of money is broad money: cash and most bank deposits. Simple averages of the yearly rates, over years with money growth, real growth, and inflation."
+        return real.tell(made, facts, note, yours(g_V=g_V, M=M0, V=V0, Y=Y0))
+    return QuantityTheory.make(name or "Islandia", g_M=g_M, g_Y=g_Y, g_V=g_V, M=M0, V=V0, Y=Y0)
 
 
 # Seigniorage ---------------------------------------------------------------------------------------
@@ -340,7 +370,9 @@ class Seigniorage(Book):
     rows = ["g_M = 100 σ V / (100 − σ V)", "π = 100 ((100 + g_M) / (100 + g_Y) − 1)", "ceiling = 100 / V"]
     axes = (("σ", "g_M"), ("σ", "π"), ("V", "π"), ("V", "g_M"), ("V", "ceiling"))
     reach = {"σ": (0.5, 6.0), "V": (4.0, 16.0), "g_Y": (-3.0, 8.0)}
-    graphs = {"diagram": "_draw_diagram", "inflation": "_draw_inflation"}
+    graphs = {"diagram": "_draw_diagram", "inflation": "_draw_inflation", "data": "_draw_data"}
+    real_letters = ("σ", "V", "g_Y")
+    worlds = ("data",)
     main = "g_M"
 
     WHY = {
@@ -413,7 +445,46 @@ class Seigniorage(Book):
                      "g_Y": (*self._more_goods(d), "The same money growth then causes less inflation.", "The same money growth then causes more inflation.")})  # fmt: skip
 
 
-def seigniorage(sigma: float = 3, V: float = 12, g_Y: float = 3, name: str = "Islandia") -> Seigniorage:
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """Average deficits and average inflation of real countries, beside the inflation that would pay for the whole deficit."""
+        numbers = {i: self._numbers[i] for i in ("V", "g_Y") if i in self._numbers}
+        return deficit_graph(country, self.true and self.true.real, **numbers)
+
+
+CURRENCY = ("Bolivia", "United States")  # the countries whose base money or currency is in the data
+
+
+def money_numbers(real: Real) -> tuple[dict, str]:
+    """The deficit, the velocity of currency, and real growth, as averages over the same years, and what the data could not set."""
+    velocity = real.has("base_money") and (real.country in CURRENCY or real.country in real.mine)
+    known = [i for i in ("budget_balance", "growth", *(["base_money"] if velocity else [])) if real.has(i)]
+    if not known:
+        return {}, ""
+    t = real.values(*known)
+    years = f"{t.index[0]} to {t.index[-1]}" if len(t) > 1 else f"{t.index[0]}"
+    if len(t) > 1 and t.index[-1] - t.index[0] + 1 > len(t):
+        years += f" ({len(t)} years with data)"
+    facts, note = {}, []
+    if "budget_balance" in t:
+        lack = -float(t.budget_balance.mean())
+        if lack >= 0.1:
+            facts["σ"] = real.fact(lack, f"the average budget deficit, {years}", t.index, "budget_balance")
+            note.append("This is a what-if: new money pays the whole deficit. In the data, governments also borrow, so actual inflation can be much lower.")
+        else:
+            note.append(f"The data have no average deficit here: the budget balance is {show(round(-lack, 1))} percent of GDP. So sigma keeps the value of the book.")
+    if velocity and "base_money" in t:
+        what = "currency" if real.country == "United States" else "base money, which is currency and the reserves of banks" if real.country == "Bolivia" else "your money"
+        facts["V"] = real.fact(100 / float(t.base_money.mean()), f"GDP divided by {what}, {years}", t.index, "base_money")
+    elif "σ" in facts:
+        note.append("The data have no currency of this country, so V does not come from it, and inflation depends strongly on V.")
+    if "growth" in t:
+        facts["g_Y"] = real.fact(float(t.growth.mean()), f"the average growth rate of real GDP, {years}", t.index, "growth")
+    return facts, " ".join(note)
+
+
+def seigniorage(
+    sigma: float = Usual(3), V: float = Usual(12), g_Y: float = Usual(3), name: str | None = None, country: str | None = None, start: int | None = None, end: int | None = None, data: object = None
+) -> Seigniorage:
     """Seigniorage, Chapter 8: how much inflation a government needs to pay for a deficit with new money.
 
     pm.seigniorage().plot()                   seigniorage, the deficit, and the ceiling
@@ -428,9 +499,33 @@ def seigniorage(sigma: float = 3, V: float = 12, g_Y: float = 3, name: str = "Is
     g_Y: growth of real GDP
     name: the name of the economy
 
-    The graphs are "diagram" and "inflation". Seigniorage stays below 1/V of GDP, so a larger deficit has no answer.
+    With true data:
+
+    bolivia = pm.seigniorage(country="Bolivia")          what if new money paid the whole deficit of Bolivia?
+    bolivia.plot()                                       the money growth and the inflation that this needs
+    bolivia.plot("data")                                 deficits and inflation in more than 100 countries
+    pm.seigniorage().plot("data", country="Japan")       the same graph, with another country
+    bolivia.sources()                                    where each number comes from
+
+    country: a country of pm.data("country list"). The data set g_Y, sigma when there is an average deficit, and V for Bolivia and the United States.
+    start, end: the years for the averages. Without them, 2000 to the last year.
+    data: your own table, or a CSV file, with the column year and some of budget_balance (percent of GDP, a deficit is below zero), growth (percent), base_money (percent of GDP), and inflation (percent).
+
+    The graphs are "diagram", "inflation", and "data". Seigniorage stays below 1/V of GDP, so a larger deficit has no answer.
     """
-    return Seigniorage.make(name, σ=sigma, V=V, g_Y=g_Y)
+    if country is not None or data is not None or start is not None or end is not None:
+        real = Real(country, start, end, data, since=2000)
+        facts, note = money_numbers(real)
+        typed = {"σ": ("sigma", sigma), "V": ("V", V), "g_Y": ("g_Y", g_Y)}
+        refuse(country, data, **{word: value for i, (word, value) in typed.items() if i in facts})
+        numbers = {i: facts.get(i, value) for i, (_, value) in typed.items()}
+        if numbers["σ"] * numbers["V"] >= 100:
+            raise ValueError(
+                f"New money cannot pay for the average deficit of {the(real.country)}, {show(round(numbers['σ'], 1))} percent of GDP: with V = {show(numbers['V'])}, seigniorage stays below {show(round(100 / numbers['V'], 1))} percent of GDP. "
+                "Choose other years with start= and end=."
+            )
+        return real.tell(Seigniorage.make(name or real.country, **numbers), facts, note, yours(**{i: value for i, (_, value) in typed.items() if i not in facts}))
+    return Seigniorage.make(name or "Islandia", σ=sigma, V=V, g_Y=g_Y)
 
 
 # The Fisher equation -------------------------------------------------------------------------------
@@ -458,7 +553,9 @@ class Fisher(Book):
     shown = {"π": (r"\pi", "π"), "π_e": (r"\pi^e", "π<sup>e</sup>"), "τ": bar("τ"), "R_e": ("R^e", "R<sup>e</sup>"), "R_net": (r"R_{\text{net}}", "R<sub>net</sub>"), "gain": (r"\text{gain}", "gain")}
     axes = (("π", "R"), ("i", "R"), ("π", "R_net"), ("τ", "R_net"), ("π", "gain"))
     reach = {"i": (0.0, 15.0), "π": (-2.0, 15.0), "π_e": (-2.0, 15.0), "τ": (0.0, 0.6)}
-    graphs = {"real rate": "_draw_real", "after tax": "_draw_tax"}
+    graphs = {"real rate": "_draw_real", "after tax": "_draw_tax", "data": "_draw_data"}
+    real_letters = ("i", "π")
+    worlds = ("data",)
     main = "R"
 
     @classmethod
@@ -519,8 +616,14 @@ class Fisher(Book):
         made._picture.equations = [*d.equation("R"), *d.equation("R_net")]
         return made
 
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The nominal rate, inflation, and the real rate of a real country over the years."""
+        return interest_graph(country, self.true and self.true.real)
 
-def fisher(i: float = 4, pi: float = 2, pi_e: float | None = None, tau: float | None = None, name: str = "Islandia") -> Fisher:
+
+def fisher(
+    i: float = Usual(4), pi: float = Usual(2), pi_e: float | None = None, tau: float | None = None, name: str | None = None, country: str | None = None, start: int | None = None, end: int | None = None, data: object = None
+) -> Fisher:
     """The Fisher equation of Chapter 8: the real interest rate is the nominal interest rate minus inflation, R = i − π.
 
     This is an approximation that is good for low rates. Exactly, 1 + R = (1 + i) / (1 + π) with rates as fractions.
@@ -538,9 +641,27 @@ def fisher(i: float = 4, pi: float = 2, pi_e: float | None = None, tau: float | 
     tau: tax rate on interest, such as 0.25 for 25 percent. Without it, there is no tax, and the graph "after tax" uses 25 percent.
     name: the name of the economy
 
-    The graphs are "real rate" and "after tax".
+    With true data:
+
+    bolivia = pm.fisher(country="Bolivia")                     the averages of the data since 1990: i and pi
+    bolivia.plot("data")                                       the nominal rate, inflation, and the real rate over the years
+    pm.fisher(country="United States", start=2021, end=2021)   one year
+    pm.fisher().plot("data", country="Japan")                  the graph alone, for another country
+    bolivia.sources()                                          where each number comes from
+
+    country: one of about 50 countries with a short-term interest rate. The data set i and pi.
+    start, end: the years for the averages. Without them, 1990 to the last year. Both averages use the same years.
+    data: your own table, or a CSV file, with the columns year, short_rate, and inflation, both in percent.
+
+    The graphs are "real rate", "after tax", and "data".
     """
-    return Fisher.make(name, i=i, π=pi, π_e=pi_e, τ=tau)
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, i=i, pi=pi)
+        real = Real(country, start, end, data, since=1990, together=("short_rate", "inflation"))
+        facts = {"i": real.mean("short_rate"), "π": real.mean("inflation")}
+        made = Fisher.make(name or real.country, i=i if facts["i"] is None else facts["i"], π=pi if facts["π"] is None else facts["π"], π_e=pi_e, τ=tau)
+        return real.tell(made, facts, "R is the real rate after the fact, with the inflation that happened.", yours(π_e=pi_e, τ=tau))
+    return Fisher.make(name or "Islandia", i=i, π=pi, π_e=pi_e, τ=tau)
 
 
 __all__ = ["Fisher", "Growth", "QuantityTheory", "Seigniorage", "fisher", "growth", "quantity_theory", "seigniorage"]

@@ -192,7 +192,7 @@ def labor_market(text: str, name: str = "Islandia") -> Model:
     return _typed(_labor.LaborMarket, text, name, _labor.labor_market)
 
 
-def bathtub(text: str, name: str = "Islandia") -> Model:
+def bathtub(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The bathtub model of unemployment, typed by you.
 
     pm.learn.bathtub('''
@@ -202,11 +202,14 @@ def bathtub(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.bathtub.
+
+    With country="Bolivia", the data replace your numbers for u0. `.plot("data")` compares the unemployment rates of the country with the natural rate of your model,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.bathtub.
     """
-    return _typed(_labor.Bathtub, text, name, _labor.bathtub)
+    return _typed(_labor.Bathtub, text, name, _labor.bathtub, country=country, start=start, end=end, data=data)
 
 
-def quantity_theory(text: str, name: str = "Islandia") -> Model:
+def quantity_theory(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The quantity theory of money, typed by you.
 
     pm.learn.quantity_theory('''
@@ -215,11 +218,14 @@ def quantity_theory(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.quantity_theory. With growth rates in percent: g_M = 5, g_Y = 3, g_V = 0, and pi* = g_M + g_V - g_Y
+
+    With country="Bolivia", the data replace your numbers for g_M and g_Y. `.plot("data")` compares the inflation of the model with actual inflation,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.quantity_theory.
     """
-    return _typed(_money.QuantityTheory, text, name, _money.quantity_theory)
+    return _typed(_money.QuantityTheory, text, name, _money.quantity_theory, country=country, start=start, end=end, data=data)
 
 
-def seigniorage(text: str, name: str = "Islandia") -> Model:
+def seigniorage(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """Seigniorage of Chapter 8, from equations that you type.
 
     pm.learn.seigniorage('''
@@ -228,11 +234,14 @@ def seigniorage(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.seigniorage. The deficit sigma and all rates are in percent.
+
+    With country="Bolivia", the data replace your numbers for sigma, V, and g_Y, where they have them. `.plot("data")` shows many countries: their deficits and their inflation,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.seigniorage.
     """
-    return _typed(_money.Seigniorage, text, name, _money.seigniorage)
+    return _typed(_money.Seigniorage, text, name, _money.seigniorage, country=country, start=start, end=end, data=data)
 
 
-def fisher(text: str, name: str = "Islandia") -> Model:
+def fisher(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The Fisher equation, typed by you.
 
     pm.learn.fisher('''
@@ -241,8 +250,11 @@ def fisher(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.fisher.
+
+    With country="Bolivia", the data replace your numbers for i and pi. `.plot("data")` shows the nominal rate, inflation, and the real rate over the years,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.fisher.
     """
-    return _typed(_money.Fisher, text, name, _money.fisher)
+    return _typed(_money.Fisher, text, name, _money.fisher, country=country, start=start, end=end, data=data)
 
 
 def is_curve(text: str, name: str = "Islandia") -> Model:
@@ -272,7 +284,7 @@ def is_mp(text: str, name: str = "Islandia") -> Model:
     return _typed(_shortrun.ISMP, text, name, _shortrun.is_mp)
 
 
-def phillips_curve(text: str, name: str = "Islandia") -> Model:
+def phillips_curve(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The Phillips curve, typed by you.
 
     pm.learn.phillips_curve('''
@@ -282,11 +294,14 @@ def phillips_curve(text: str, name: str = "Islandia") -> Model:
 
     `.check()` compares each line with pm.phillips_curve. `past pi` is the inflation of last year, which people expect to continue.
     Output stays away from potential in every year. To end this after five years, as pm.phillips_curve does, add the line: years of Y_tilde = 5
+
+    With country="Bolivia", the data replace your numbers for Y_tilde and past pi. `.plot("data")` shows the years of the country with the line of your nu,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.phillips_curve.
     """
-    return _typed(_shortrun.PhillipsCurve, text, name, _shortrun.phillips_curve)
+    return _typed(_shortrun.PhillipsCurve, text, name, _shortrun.phillips_curve, country=country, start=start, end=end, data=data)
 
 
-def okun_law(text: str, name: str = "Islandia") -> Model:
+def okun_law(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The law of Okun, typed by you.
 
     pm.learn.okun_law('''
@@ -295,8 +310,11 @@ def okun_law(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.okun_law.
+
+    With country="Bolivia", the data replace your numbers for Y_tilde, u_bar, and slope. `.plot("data")` shows the years of the country with the line of the law,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.okun_law.
     """
-    return _typed(_shortrun.OkunLaw, text, name, _shortrun.okun_law)
+    return _typed(_shortrun.OkunLaw, text, name, _shortrun.okun_law, country=country, start=start, end=end, data=data)
 
 
 def as_ad(text: str, name: str = "Islandia") -> Model:

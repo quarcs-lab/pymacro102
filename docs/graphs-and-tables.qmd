@@ -291,6 +291,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"diagram"` | The labor market of Islandia | steps |
 | `"tax"` | Employment and the tax rate in Islandia | steps |
 | `"tax revenue"` | Tax revenue and the tax rate in Islandia | steps |
+| `"data"` | Employment in Bolivia | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -306,6 +307,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+`pm.bathtub(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"flows"` | The bathtub model of Japan | steps |
+| `"path"` | The unemployment rate of Japan | steps |
+| `"natural rate"` | The natural rate of unemployment in Japan | steps |
+| `"data"` | Unemployment in Japan, 1990 to 2025 |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.quantity_theory()` {#graphs-quantity_theory}
 
 `pm.quantity_theory()`
@@ -318,6 +330,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+`pm.quantity_theory(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"inflation"` | Money growth and inflation in Japan | steps |
+| `"price level"` | The price level of Japan | steps |
+| `"countries"` | Money growth and inflation in 147 countries | country |
+| `"data"` | Money growth and inflation in Japan, 1990 to 2025 |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.seigniorage()` {#graphs-seigniorage}
 
 `pm.seigniorage()`
@@ -326,6 +349,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"diagram"` | Seigniorage in Islandia | steps |
 | `"inflation"` | The deficit and inflation in Islandia | steps |
+| `"data"` | Deficits and inflation in 124 countries | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.seigniorage(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Seigniorage in Japan | steps |
+| `"inflation"` | The deficit and inflation in Japan | steps |
+| `"data"` | Deficits and inflation in 124 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -337,6 +371,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"real rate"` | The real interest rate in Islandia | steps |
 | `"after tax"` | The tax on interest in Islandia |  |
+| `"data"` | Interest rates and inflation in Bolivia | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.fisher(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"real rate"` | The real interest rate in Japan | steps |
+| `"after tax"` | The tax on interest in Japan |  |
+| `"data"` | Interest rates and inflation in Japan | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -349,6 +394,20 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"diagram"` | Okun's law in Islandia | steps |
 | `"growth"` | Growth and unemployment in Islandia | steps |
 | `"cycle"` | A business cycle in Islandia |  |
+| `"data"` | Okun's law in Bolivia | country |
+| `"united states"` | Okun's law in the United States, 1960 to 2025 | year |
+| `"actual and potential"` | Actual and potential GDP in the United States, 1929 to 2025 | year |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.okun_law(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Okun's law in Japan | steps |
+| `"growth"` | Growth and unemployment in Japan | steps |
+| `"cycle"` | A business cycle in Japan |  |
+| `"data"` | Okun's law in Japan | country |
 | `"united states"` | Okun's law in the United States, 1960 to 2025 | year |
 | `"actual and potential"` | Actual and potential GDP in the United States, 1929 to 2025 | year |
 
@@ -362,6 +421,18 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"diagram"` | The Phillips curve in Islandia | steps |
 | `"path"` | Inflation and short-run output in Islandia | steps |
+| `"data"` | The Phillips curve in Bolivia | country |
+| `"united states"` | The Phillips curve in the United States, 1961 to 2025 | year |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.phillips_curve(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The Phillips curve in Japan | steps |
+| `"path"` | Inflation and short-run output in Japan | steps |
+| `"data"` | The Phillips curve in Japan | country |
 | `"united states"` | The Phillips curve in the United States, 1961 to 2025 | year |
 
 : {tbl-colwidths="[20,60,20]"}

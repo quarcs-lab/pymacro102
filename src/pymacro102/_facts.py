@@ -31,12 +31,17 @@ class Usual(float):
     """
 
     def __repr__(self) -> str:
-        return repr(float(self))
+        return repr(int(self) if self.is_integer() else float(self))  # 5, as in the book, and not 5.0
 
 
 def given(**numbers: object) -> list[str]:
     """The names of the numbers that the student typed."""
     return [i for i, v in numbers.items() if v is not None and not isinstance(v, Usual)]
+
+
+def yours(**letters: object) -> dict[str, str]:
+    """The same, for .sources(): a number that the student typed beside a country is not the value of the book."""
+    return dict.fromkeys(given(**letters), "your number")
 
 
 # The table ------------------------------------------------------------------------------------------------
@@ -49,8 +54,8 @@ def world() -> pd.DataFrame:
 
 
 def fits(t: pd.DataFrame) -> bool:
-    """True for the table of the library, also a newer one: pm.data("countries", latest=True)."""
-    return bool(t.attrs.get("countries"))
+    """True for the table of the library, also a newer one: pm.data("countries", latest=True). A part of it is the table of a student."""
+    return bool(t.attrs.get("countries")) and {*KEYS, *_data.VARIABLES} <= set(t.columns) and t.country.nunique() > 100
 
 
 def own_table(data: object, country: str | None) -> pd.DataFrame:
