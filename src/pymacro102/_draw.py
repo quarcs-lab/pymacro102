@@ -60,7 +60,9 @@ def positions(value: float, start: float, reach: tuple[float, float] | float | N
     grid = {clean(i * step) for i in count} | {clean(value), clean(start)}
     if start > 0 and not isinstance(reach, tuple):
         grid.discard(0.0)
-    return sorted(grid)
+    ends = {clean(value), clean(start)}  # a number of the data can be 1.401, and then a stop at 1.4 would read as no change
+    seen = {show(v) for v in ends}
+    return sorted(v for v in grid if v in ends or show(v) not in seen)
 
 
 def _name(meaning: str | None) -> str:

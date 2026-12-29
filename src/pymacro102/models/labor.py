@@ -6,6 +6,7 @@ import math
 from copy import copy
 
 from pymacro102._draw import Drawing, Pair
+from pymacro102._facts import Real, Usual, refuse, yours
 from pymacro102._live import CLOCK, Graph, calc, if_positive, level, words
 from pymacro102._look import BLUE, GAP, INK, axis
 from pymacro102._say import first_of, goes, hundredth, is_at, tenth
@@ -13,6 +14,7 @@ from pymacro102._steps import Steps, both, change, differ, instead, moves, neith
 from pymacro102._steps import goes as from_to
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import AGAIN, HELD, ORDER, Line, cross, path_steps, window
+from pymacro102.models.yearsdata import employment_graph, unemployment_graph
 
 CAUSES = {
     "a_d": ("Firms value each worker more", "Firms value each worker less"),
@@ -75,7 +77,8 @@ class LaborMarket(Book):
     axes = (("a_d", "L*"), ("a_d", "w*"), ("a_s", "L*"), ("a_s", "w*"), ("τ", "L*"), ("τ", "w_net"), ("τ", "w*"), ("τ", "revenue"), ("w_bar", "L"), ("w_bar", "U"), ("a_d", "U"))
     reach = {"a_d": (55.0, 160.0), "b_d": (0.3, 3.0), "a_s": (0.0, 40.0), "b_s": (0.2, 3.0), "τ": (0.0, 0.6), "w_bar": (0.0, 90.0)}
     axis_names = {"revenue": "Tax revenue"}
-    graphs = {"diagram": "_draw_diagram", "tax": "_draw_tax", "tax revenue": "_draw_revenue"}
+    graphs = {"diagram": "_draw_diagram", "tax": "_draw_tax", "tax revenue": "_draw_revenue", "data": "_draw_data"}
+    worlds = ("data",)
     main = "L*"
     shape = "line"
 
@@ -294,6 +297,10 @@ class LaborMarket(Book):
         made._picture.steps = d.steps
         return made
 
+    def _draw_data(self, country: str = "Bolivia") -> Graph:
+        """The employment rate of a real country over the years. The numbers of the model stay the ones of the book."""
+        return employment_graph(country)
+
 
 def rigid_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> None:
     """The steps when the wage cannot fall below the rigid wage."""
@@ -349,6 +356,7 @@ def labor_market(
     pm.labor_market().plot("tax")                             employment for every tax rate
     pm.labor_market().plot("tax revenue")                     the revenue for every tax rate, and its highest value
     pm.labor_market(w_bar=65).plot("tax")                     the same when the wage cannot fall
+    pm.labor_market().plot("data", country="Japan")           real data: the share of people with a job, 1991 to 2025
 
     a_d: intercept of labor demand, the value of the first worker for a firm
     b_d: slope of labor demand, the fall of this value with each additional worker
@@ -358,7 +366,9 @@ def labor_market(
     w_bar: rigid wage. The wage cannot fall below it. Without it, the wage is flexible.
     name: the name of the economy
 
-    The graphs are "diagram", "tax", and "tax revenue". With a tax, the table also shows who bears it: by_firms and by_workers.
+    With true data: no data measure the lines of demand and supply, so country= belongs to plot("data") and not to this function.
+
+    The graphs are "diagram", "tax", "tax revenue", and "data". With a tax, the table also shows who bears it: by_firms and by_workers.
     """
     return LaborMarket.make(name, a_d=a_d, b_d=b_d, a_s=a_s, b_s=b_s, τ=tau, w_bar=w_bar)
 
@@ -370,6 +380,8 @@ class Bathtub(Book):
     """Unemployment, month by month: workers lose jobs, and the unemployed find jobs. Shares are fractions of the labor force."""
 
     keywords = ("s", "f", "u")
+    called = "bathtub"
+    real_letters = ("u",)
     arguments = {"u": "u0"}
     also = {"u0": "u", "u_0": "u"}
     example = "Δu = s (1 − u) − f u"
@@ -523,6 +535,10 @@ class Bathtub(Book):
         picture.equations, picture.subtitle = d.equation("u*"), next(d.html(row) for row in d.lines if row.name == "u*")
         return made
 
+    def _draw_data(self) -> Graph:
+        """The unemployment rate of a real country over the years, beside the natural rate of the model."""
+        return unemployment_graph(self)
+
 
 def _in_percent(x: object) -> object:
     """The hover texts and labels of the natural rate: u* = 4.76 percent, and not 100 u* = 4.76."""
@@ -602,7 +618,9 @@ def bathtub_steps(d: Drawing, gain: str, loss: str) -> None:
     s.finish(ok, "The steps need s and f that are together below 0.95. With more, one month is too long for this story.")
 
 
-def bathtub(s: float = 0.01, f: float = 0.2, u0: float | None = 0.1, name: str = "Islandia") -> Bathtub:
+def bathtub(
+    s: float = Usual(0.01), f: float = Usual(0.2), u0: float | None = Usual(0.1), name: str | None = None, country: str | None = None, start: int | None = None, end: int | None = None, data: object = None
+) -> Bathtub:
     """The bathtub model of Chapter 7: the unemployment rate, month by month.
 
     pm.bathtub().plot()                             inflow, outflow, and the path of unemployment
@@ -615,8 +633,27 @@ def bathtub(s: float = 0.01, f: float = 0.2, u0: float | None = 0.1, name: str =
     u0: unemployment rate in month 0, such as 0.1 for 10 percent. With None, it starts at the natural rate.
     name: the name of the economy
 
-    The graphs are "flows", "path", and "natural rate".
+    With true data:
+
+    bolivia = pm.bathtub(country="Bolivia")       u0 is the unemployment rate of the last year
+    bolivia.plot()                                from there to the natural rate of the model
+    bolivia.plot("data")                          the unemployment rate since 1990, and the natural rate of the model
+    bolivia.change(s=0.015).plot("data")          another job separation rate
+    bolivia.sources()                             where each number comes from
+
+    country: one of about 120 countries with unemployment rates. The data set only u0: they have no job separation rate and no job finding rate.
+    start, end: the years of the data. u0 is the rate of the last one. Without them, 1990 to the last year.
+    data: your own table, or a CSV file, with the columns year and unemployment (percent of the labor force).
+
+    The graphs are "flows", "path", and "natural rate". With a country, also "data".
     """
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, u0=u0)
+        real = Real(country, start, end, data, since=1990)
+        real.need("unemployment")
+        facts = {"u": real.last("unemployment", scale=0.01)}
+        return real.tell(Bathtub.make(name or real.country, s=s, f=f, **facts), facts, "The data have no job flows, so s and f do not come from this country.", yours(s=s, f=f))
+    name = name or "Islandia"
     if u0 is None:
         Bathtub.make(name, s=s, f=f, u=0.1)  # the numbers are checked before the natural rate needs them
         u0 = s / (s + f)

@@ -48,7 +48,7 @@ def market(n: dict) -> dict:
 
 @pytest.mark.parametrize("model", [L(), L(tau=0.25), L(w_bar=55).change(a_d=80), L(tau=0.2, w_bar=60), L(a_d=60, a_s=50), L(w_bar=85, a_d=80)])
 def test_nobody_counts_fewer_than_zero_workers(model):
-    for name in model.graphs:
+    for name in (i for i in model.graphs if i not in model.worlds):
         graph = model.plot(name)
         for now in places(graph, 40):
             here = at(graph, **now)
