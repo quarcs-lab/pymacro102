@@ -281,3 +281,16 @@ def test_the_number_of_people_has_a_source():
     assert "Maddison database" in f.output_and_population(["Peru", "Bolivia"], measure="population", form="level").text
     with pytest.raises(ValueError, match="ratio scale"):
         f.predicted_and_actual_income(form="index")
+
+
+def test_the_speed_of_an_own_table_with_only_a_few_years():
+    places = [f"P{k}" for k in range(12)]
+    income = [2.1, 2.9, 3.8, 5.0, 6.2, 8.1, 9.9, 12.5, 15.0, 19.8, 21.0, 24.0]
+    made = pm.facts.speed_of_convergence(data={"country": places * 2, "year": [1990] * 12 + [2020] * 12, "income": [*income, *(3 * v**0.8 for v in income)]})
+    assert list(made.data.index) == ["1990 to 2020"] and made.data.speed.iloc[0] > 0
+    assert len(made.table("first years").data) == 1 and all(made.plot(g) for g in made.graphs)
+
+
+def test_the_axis_of_decades_names_only_decades():
+    axis = pm.facts.sources_of_growth("Bolivia", by="decade").plot().figure.layout.xaxis
+    assert axis.ticktext == ("1990s", "2000s", "2010s")
