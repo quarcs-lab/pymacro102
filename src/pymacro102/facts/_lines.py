@@ -28,6 +28,7 @@ FEWEST = 3  # countries for the middle of a group
 COVER = 0.9
 NAMED = 30  # more bars have no names below them
 PALE = "#c9c9c9"
+LONGEST = 46  # letters that fit beside the vertical axis
 RECESSIONS = (  # of the United States, the first and the last month: National Bureau of Economic Research
     ("1929-09", "1933-03"), ("1937-06", "1938-06"), ("1945-03", "1945-10"), ("1948-12", "1949-10"), ("1953-08", "1954-05"), ("1957-09", "1958-04"), ("1960-05", "1961-02"), ("1970-01", "1970-11"),
     ("1973-12", "1975-03"), ("1980-02", "1980-07"), ("1981-08", "1982-11"), ("1990-08", "1991-03"), ("2001-04", "2001-11"), ("2008-01", "2009-06"), ("2020-03", "2020-04"),
@@ -41,6 +42,11 @@ class Beside:
     name: str
     make: Callable[[pd.Series], pd.Series]
     forms: tuple[str, ...] = ("level", "log")
+
+
+def slope(names: list[str]) -> int:
+    """The names below bars stand at an angle when a phone has no room for them side by side."""
+    return -45 if len(names) * max(len(i) for i in names) > 36 else 0
 
 
 AVERAGE = Beside("average of these years", lambda s: pd.Series(s.mean(), s.index), ("level",))
@@ -129,6 +135,7 @@ class Lines(Facts):
         dated = isinstance(table.time.iloc[0], pd.Timestamp)
         names = [i for i in self.people.names if i in set(table.country)]
         if self.lines_of == "variables":
+            self.whats = [w for w in self.whats if w.column in table]  # a stand-in for one country may lack one of them
             wide = table[table.country == self.people.names[0]].set_index("time")[[w.column for w in self.whats]].rename(columns={w.column: capital(w.short) for w in self.whats}).sort_index()
             names = list(wide)
         else:
@@ -291,7 +298,12 @@ class Lines(Facts):
 
     @property
     def title(self) -> str:
-        name = self.topic if self.topic and len(self.whats) > 1 else listed([w.short for w in self.whats])
+        one = len(self.whats) == 1
+        name = self.what.name if one else self.topic or listed([w.short for w in self.whats])
+        if self.form in ("growth", "change"):
+            name = name if one or not self.topic else name[:1].lower() + name[1:]
+        else:
+            name = name.removeprefix("the ")
         t = {"growth": f"Growth of {name}", "change": f"Change of {name}", "relative": f"{capital(name)}, compared with the United States"}.get(self.form, capital(name))
         where = f" in {the(self.lines_country)}" if self.lines_country else ""
         return t + where + {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")
@@ -299,8 +311,10 @@ class Lines(Facts):
     @property
     def _back(self) -> str:
         """What follows a number: percent, points, or nothing."""
-        percent = self.what.unit.startswith("percent")
-        return {"growth": " percent", "change": " points" if percent else "", "index": "", "relative": ""}.get(self.form, " percent" if percent else "")
+        unit = self.what.unit
+        percent = unit.startswith("percent")
+        size = next((back for front, back in (("trillions of", " trillion"), ("billions of", " billion"), ("millions of", " million"), ("years of", " years")) if unit.startswith(front)), "")
+        return {"growth": " percent", "change": " points" if percent else size, "index": "", "relative": ""}.get(self.form, " percent" if percent else size)
 
     def _number(self, v: float) -> str:
         if self.form in ("level", "log"):
@@ -334,7 +348,8 @@ class Lines(Facts):
                 parts.append(f"{capital(self._countries_said())}.")
             named = capital if self.by or self.lines_of == "variables" else lambda i: capital(the(i))
             if len(s) > 1:
-                parts.append(f"In {last}, the largest number is the one of {the(s.index[0]) if named is not capital else s.index[0]} with {self._number(s.iloc[0])}, and the smallest is the one of {the(s.index[-1]) if named is not capital else s.index[-1]} with {self._number(s.iloc[-1])}.")
+                in_text = (lambda i: next((w.short for w in self.whats if capital(w.short) == i), i)) if self.lines_of == "variables" else (lambda i: i) if self.by else the
+                parts.append(f"In {last}, the largest number is the one of {in_text(s.index[0])} with {self._number(s.iloc[0])}, and the smallest is the one of {in_text(s.index[-1])} with {self._number(s.iloc[-1])}.")
             marked = self.people.marked if self.people.marked in s.index else s.index[0] if len(s) == 1 else None
             if marked:
                 parts.append(f"{named(marked)}: {listed([f'{self._number(v)} in {k}' for k, v in self.path.loc[marked].dropna().items()])}.")
@@ -350,13 +365,13 @@ class Lines(Facts):
             if self.path.shape[1] == 1 and len(s := self.path.iloc[:, 0].dropna()) > 4:
                 top, low = s.idxmax(), s.idxmin()
                 ends = {s.index[0], s.index[-1]}
-                told = [f"{name} number is {self._number(s[k])} in {'the ' if self.by else ''}{self._time(k)}{'s' if self.by else ''}" for name, k in (("the largest", top), ("the smallest", low)) if k not in ends]
+                told = [f"{name} number is {self._number(s[k])} in {'the ' if self.by == 'decade' else ''}{self._time(k)}{'s' if self.by == 'decade' else ''}" for name, k in (("the largest", top), ("the smallest", low)) if k not in ends]
                 parts += [f"{capital(' and '.join(told))}."] if told else []
         if self.average and self.average > 1:
             parts.append(f"Each number is the {'growth rate' if self.form == 'growth' else 'average'} of the {self.average} years that end there.")
         if self.by in ("region", "income"):
             parts.append("Each number is the one of the median country of a group, and every country counts the same. The groups are the ones of the World Bank of today.")
-        elif self.people.words:
+        elif self.people.words and self.people.words != "countries":
             parts.append("The group has its members of today in every year.")
         if self.shade and self._span <= 110:
             parts.append("Gray areas are recessions.")
@@ -433,9 +448,10 @@ class Lines(Facts):
 
     @property
     def _axis_name(self) -> str:
-        name = {"growth": "Growth", "change": "Change"}.get(self.form) or capital(self.what.name if len(self.whats) == 1 else "")
+        name = {"growth": "Growth", "change": "Change"}.get(self.form) or capital(self.what.name.removeprefix("the ") if len(self.whats) == 1 else "")
         unit = self.unit.split(",")[0] + (", ratio scale" if self.form == "log" else "")
-        return f"{name} ({unit})" if name else capital(unit)
+        whole = f"{name} ({unit})"
+        return whole if name and len(whole) <= LONGEST else capital(unit)  # the title of the graph has the name too
 
     def _y_axis(self, d, seen: pd.DataFrame, zero: bool = True) -> None:
         low, high = float(seen.min().min()), float(seen.max().max())
@@ -578,7 +594,7 @@ class Lines(Facts):
             d.legend = [{"mark": "bar", "text": words(NAME), "color": BLUE, "traces": [1]}]
         low, high = min(0.0, float(t.min().min())), max(0.0, float(t.max().max()))
         d.layout["yaxis"] = axis(self._axis_name.replace(", ratio scale", ""), range=[digits(1.08 * low), digits(1.08 * high)], tickprefix="$" if self.what.money and self.form in ("level", "log") else "", tickformat=",", zerolinewidth=1.6)
-        d.layout["xaxis"] = axis(f"{len(names)} countries, from the largest number to the smallest" if crowd else "" if self.lines_of == "variables" else "Group" if self.by else "Country", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=-45 if len(names) > 9 else 0)
+        d.layout["xaxis"] = axis(f"{len(names)} countries, from the largest number to the smallest" if crowd else "Type" if self.lines_of == "variables" else "Group" if self.by else "Country", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=slope(names))
         d.layout["barmode"] = "overlay" if crowd else "group"
         d.layout["margin"] |= {"r": 24}
         d.source = f"{capital(self._countries_said())}, {listed(list(t.columns))}. Data: {self.source}"

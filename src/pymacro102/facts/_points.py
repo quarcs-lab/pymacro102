@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -13,10 +14,10 @@ from pymacro102._groups import groups
 from pymacro102._look import GRAY
 from pymacro102._table import Table
 from pymacro102._words import capital, the
-from pymacro102.facts._ask import What, choose, form_of, when, who
+from pymacro102.facts._ask import FITS, What, choose, form_of, when, who
 from pymacro102.facts._core import Facts, digits
 from pymacro102.facts._own import own_table, small
-from pymacro102.models.relationship import Column, Relationship
+from pymacro102.models.relationship import NO_CAUSE, Column, Relationship
 from pymacro102.models.truedata import numbers
 
 
@@ -28,11 +29,19 @@ class Named(Column):
 
     @property
     def known(self):
-        return _Known(self.spec.name, self.spec.unit)
+        return _Known(self.spec.name, self.spec.unit, self.spec.files[0].source if self.spec.files else "")
 
     @property
     def what(self) -> str:
         return f"the {self.form} of {self.spec.name}" if self.form else self.spec.name
+
+    @property
+    def axis(self) -> str:
+        """Short, because a vertical axis has room for few letters."""
+        name = self.spec.short.removeprefix("the ")
+        unit = self.unit.split(",")[0].split(" for each")[0]
+        inside = ", ".join(i for i in (unit, "ratio scale" if self.log else "") if i)
+        return capital(f"{f'{self.form} of ' if self.form else ''}{name}") + (f" ({inside})" if inside else "")
 
     @property
     def money(self) -> bool:
@@ -43,6 +52,7 @@ class Named(Column):
 class _Known:
     what: str
     unit: str
+    source: str = ""
 
 
 class Points(Relationship, Facts):
@@ -50,13 +60,14 @@ class Points(Relationship, Facts):
 
     def __init__(
         self, function: str, typed: dict, x: What, y: What, *, usual: list[str] | str = "all", usual_country: str | None = None, year: int | None = None, start: int | None = None, end: int | None = None,
-        log: str | None = None, logs: str = "both", model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "",
+        log: str | None = None, logs: str = "both", model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "", no_cause: str = "",
     ):  # fmt: skip
         """usual, usual_country, year, start, end, log: what the figure of the book shows.
         logs: which numbers get a ratio scale with form="log": "x", "y", or "both". The other one can be a rate.
         equal: the name of the line where both variables are the same.
+        no_cause: why the line is no proof of a cause, when the usual sentence does not fit: income of today cannot act on a time before.
         cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y."""
-        self.function, self.typed, self.model, self.story, self.equal, self.note = function, typed, model, story, equal, note
+        self.function, self.typed, self.model, self.story, self.equal, self.note, self.no_cause = function, typed, model, story, equal, note, no_cause
         self.specs = {x.column: x, y.column: y}
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
         first, last, one = typed.get("start"), typed.get("end"), typed.get("year")
@@ -82,6 +93,8 @@ class Points(Relationship, Facts):
             one, first, last = year, start, end
         elif as_book and not across and first is None and last is None:
             first, last = start, end
+        if cross:  # the function has used the years already
+            one = first = last = None
         chosen = None
         if across:
             w = who(country, (usual if countries is None and not self.mine else "all" if countries is None else countries), [], table)
@@ -100,6 +113,7 @@ class Points(Relationship, Facts):
             raise ValueError(f'form="{form}" does not change how two variables go together. Try form="level"{", or form=" + chr(34) + "log" + chr(34) if x.kind == "amount" else ""}.')
         if form in ("growth", "change") and self.period is not None:
             raise ValueError(f'These are numbers for a whole period already, so form="{form}" makes no sense here. Choose another period with start= and end=.')
+        self.can_log = all("log" in FITS[self.specs[i.column].kind] for i, k in ((x, "x"), (y, "y")) if logs in (k, "both"))
         before = f"{form} of " if form in ("growth", "change") else ""
         Relationship.__init__(self, before + x.column, before + y.column, country, chosen, one, first, last, logs if form == "log" else log, None)
         if across:
@@ -147,7 +161,11 @@ class Points(Relationship, Facts):
     # Words ---------------------------------------------------------------------------------------------
 
     def _said(self) -> str:
-        parts = [super()._said(), *(dict.fromkeys(i for i in (*(i.note for i in self.specs.values()), *(f.note for f in self.files.values())) if i)), self.note]
+        first = super()._said()
+        if self.no_cause:
+            first = first.replace(NO_CAUSE.format(x=self.x.what, y=self.y.what), self.no_cause)
+        first = re.sub(r' Try log="\w+"\.', ' Try form="log".' if self.can_log else "", first)
+        parts = [first, *(dict.fromkeys(i for i in (*(i.note for i in self.specs.values()), *(f.note for f in self.files.values())) if i)), self.note]
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)

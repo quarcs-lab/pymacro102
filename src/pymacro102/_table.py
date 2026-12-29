@@ -280,7 +280,7 @@ def _some(t: pd.DataFrame, every: int | None) -> tuple[pd.DataFrame, str]:
         return t, ""
     try:
         count = [int(i) for i in t.index]
-    except ValueError:
+    except (ValueError, TypeError):  # months and quarters
         count = list(range(len(t)))
     here = [n for n, i in enumerate(count) if i % every == 0 or n in (0, len(t) - 1)]
     if len(here) > 2 and count[here[1]] - count[here[0]] < every / 2:  # 1995 and then 2000, but not 1999 and 2000
@@ -325,6 +325,8 @@ def _round(value: float, places: int) -> Decimal:
 
 
 def _name(i: object) -> str:
+    if isinstance(i, pd.Timestamp):
+        return f"{i:%Y-%m-%d}"
     """The name of a row: a year, a value, or a country."""
     return i if isinstance(i, str) else show(i).replace(",", "").replace("-", "−")
 

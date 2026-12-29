@@ -59,6 +59,7 @@ def _shaped(f: File) -> pd.DataFrame:
         t["time"] = pd.to_datetime(t["date"])
     elif time == "year":
         t["time"] = t["year"].astype(int)
+    t = by_code(t)
     if f.wide:
         t = t.melt("time", list(f.wide), "country", f.columns[""]).assign(country=lambda d: d.country.map(f.wide))
     else:
@@ -69,6 +70,13 @@ def _shaped(f: File) -> pd.DataFrame:
     known = {i: _name(i) for i in t.country.unique()}
     t["country"] = t.country.map(known)
     return t.dropna(subset=list(f.columns.values()), how="all").reset_index(drop=True)
+
+
+def by_code(t: pd.DataFrame) -> pd.DataFrame:
+    """The names of countries from their codes, because a file can write Bolivia (Plurinational State of)."""
+    if not {"iso3", "country"} <= set(t.columns):
+        return t
+    return t.assign(country=t.iso3.map(_data._file("groups.csv").set_index("code").country).fillna(t.country))
 
 
 def _name(country: str) -> str:
