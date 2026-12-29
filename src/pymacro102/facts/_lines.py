@@ -69,7 +69,7 @@ class Lines(Facts):
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
         as_book = country is None and countries is None and own is None
         if typed.get("year") is None and typed.get("start") is None and typed.get("end") is None:
-            year, start, end = (year, start, end) if as_book else (None, None, None)
+            year, start, end = (None if self.by or self.average else year, start, end) if as_book else (None, None, None)
         else:
             year, start, end = typed.get("year"), typed.get("start"), typed.get("end")
         if year is not None and (start is not None or end is not None):
@@ -83,14 +83,17 @@ class Lines(Facts):
         self.own = own is not None
         self.file = None if self.own else choose(self.what, country, countries, usual, typed.get("start"))
         table = own_table(own, country, self.whats) if self.own else self.file.table()
+        if other := [w.short for w in self.whats if w.column not in table]:
+            raise ValueError(f"{capital(self.what.short)} and {listed(other)} come from different sources, so they need two graphs. Choose one measure.")
         self.people = who(country, countries, list(dict.fromkeys(table.country)) if self.own else usual, table)
         self.lines_of = "variables" if len(self.whats) > 1 else "countries"
         if len(self.whats) > 1 and len(self.people.names) > 1 and self.years and len(self.years) == 1 and self.by is None:
             self.lines_of = "both"  # one year: a bar for each measure of each country
         elif len(self.whats) > 1 and len(self.people.names) > 1:
             names = listed([w.short for w in self.whats])
-            raise ValueError(f"For one country, this graph shows {names} together. For {len(self.people.names)} countries, choose one of them with measure=, such as measure={self._first_measure!r}.")
-        self.projected = projected if not self.own and self.years is None and self.by is None else None
+            raise ValueError(f"For one country, this graph shows {names} together. For {len(self.people.names)} countries, choose one of them with measure=, such as measure={self._first_measure!r}, or one year with year=.")
+        self.projection = projected if not self.own else None
+        self.projected = self.projection if self.years is None and self.by is None else None
         self._read(table, start, end, as_book)
         if self.projected and self.projected[0] > int(self.end if not self.dated else self.end.year):
             self.projected = None
@@ -116,7 +119,7 @@ class Lines(Facts):
             if key is None:
                 raise ValueError(f"There is no measure {i!r} here.{suggest(word, what)} You can choose: {', '.join(repr(k) for k in what)}.")
             found.append(what[key])
-        if len({(w.unit, w.kind) for w in found}) > 1:
+        if len({(w.unit.split(',')[0], w.kind) for w in found}) > 1:
             raise ValueError(f"{capital(listed([w.short for w in found]))} have different units, so they need two graphs. Choose one measure.")
         return found
 
@@ -237,6 +240,8 @@ class Lines(Facts):
                 label = f"{name.capitalize()} income" if self.by == "income" else name
                 out[label], self.count[label] = full[mine].median(axis=1), len(mine)
         if not out:
+            if not self.own and self.file.country:
+                raise ValueError(f"These numbers are about {the(self.file.country)} alone, so there are no groups of countries. Leave out by=.")
             raise ValueError("No group has three countries with data for almost all of these years. Choose a later start, or more countries.")
         return pd.DataFrame(out)
 
@@ -299,6 +304,10 @@ class Lines(Facts):
         return f"{t:%B} {t.day}, {t.year}" if long else f"{t:%Y-%m-%d}"
 
     @property
+    def _last_year(self) -> int:
+        return self.end.year if isinstance(self.end, pd.Timestamp) else int(self.end) + (9 if self.by == "decade" else 0)
+
+    @property
     def source(self) -> str:
         return OWN if self.own else self.file.said
 
@@ -317,9 +326,9 @@ class Lines(Facts):
 
     @property
     def title(self) -> str:
-        name = self.topic if self.topic and len(self.whats) > 1 else listed([w.short for w in self.whats])
+        name = self.what.name if len(self.whats) == 1 else self.topic or listed([w.short for w in self.whats])
         t = {"growth": f"Growth of {name}", "change": f"Change of {name}", "relative": f"{capital(name)}, compared with the United States"}.get(self.form, capital(name))
-        where = f" in {the(self.lines_country)}" if self.lines_country else ""
+        where = "" if not self.lines_country else " in your data" if self.lines_country == "My data" else f" in {the(self.lines_country)}"
         return t + where + {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")
 
     @property
@@ -330,7 +339,7 @@ class Lines(Facts):
 
     def _number(self, v: float) -> str:
         if self.form in ("level", "log"):
-            text = f"${v:,.0f}" if self.what.money and abs(v) >= 100 else ("$" if self.what.money else "") + (said(v) if abs(v) >= 1 or v == 0 else said(v, 2))
+            text = f"${v:,.0f}" if self.what.money and abs(v) >= 100 else ("$" if self.what.money else "") + said(v, 2 if 0 < abs(v) < 1 or self.what.kind == "ratio" and abs(v) < 10 else 1)
             return text + self._back
         return said(v) + self._back
 
@@ -387,12 +396,14 @@ class Lines(Facts):
             parts.append(f"Each number is the {'growth rate' if self.form == 'growth' else 'average'} of the {self.average} years that end there.")
         if self.by in ("region", "income"):
             parts.append("Each number is the one of the median country of a group, and every country counts the same. The groups are the ones of the World Bank of today.")
-        elif self.people.words:
+        elif self.people.words and len(self.levels_of) > 1:
             parts.append("The group has its members of today in every year.")
         if self.shade and self._span <= 110:
             parts.append("Gray areas are recessions.")
         if self.projected:
-            parts.append(f"From {self.projected[0]} on, the dashed line{'s are' if self.path.shape[1] > 1 else ' is'} a projection: {self.projected[1]}.")
+            parts.append(f"From {self.projected[0]} on, the dashed {'lines are projections' if self.path.shape[1] > 1 else 'line is a projection'} ({self.projected[1]}).")
+        elif self.projection and self._last_year >= self.projection[0]:
+            parts.append(f"Numbers for {self.projection[0]} and later years are projections ({self.projection[1]}).")
         parts += dict.fromkeys(n for n in (*(w.note for w in self.whats), "" if self.own else self.file.note) if n)
         parts += [i for i in (without(self.missing), small(self.levels.reset_index().rename(columns={self.levels.columns[0]: self.what.column}), [self.what]) if self.own and self.lines_of == "countries" else "") if i]
         return " ".join(parts)
@@ -404,7 +415,7 @@ class Lines(Facts):
     # Tables --------------------------------------------------------------------------------------------
 
     def _note(self, more: str = "") -> str:
-        unit = "natural logarithm" if self.form == "log" else self.unit
+        unit = "natural logarithm" if self.form == "log" else self.unit.split(",")[0] if self.lines_of == "both" else self.unit
         return f"{more}{capital(unit)}. Data: {self.source}"
 
     def _timed(self, t: pd.DataFrame) -> pd.DataFrame:
@@ -447,7 +458,7 @@ class Lines(Facts):
             t = pd.concat([f.path.map(digits).add_suffix(f" ({n})") for n, f in ((a, self), (b, other))], axis=1)
         else:
             t = pd.DataFrame({f"{k} ({n})": getattr(f.path, how)().map(digits) for n, f in ((a, self), (b, other)) for k, how in (("average", "mean"), ("smallest", "min"), ("largest", "max"))})
-        when_ = {n: f"{f._time(f.start)} to {f._time(f.end)}" for n, f in ((a, self), (b, other))}
+        when_ = {n: f"{f._time(f.start)} to {f._time(f.end)}" if f.start != f.end else f._time(f.start) for n, f in ((a, self), (b, other))}
         units = f"{capital(self.unit)}" if self.unit == other.unit else f"{a}: {self.unit}. {b}: {other.unit}"
         return Table(f"{capital(self.topic or self.what.name)}: {a}, and {b}", t, note=f"{'; '.join(f'{n}: {v}' for n, v in when_.items())}. {units}. Data: {'; '.join(dict.fromkeys([self.source, other.source]))}")
 
@@ -620,7 +631,7 @@ class Lines(Facts):
             d.legend = [{"mark": "bar", "text": words(NAME), "color": BLUE, "traces": [1]}]
         low, high = min(0.0, float(t.min().min())), max(0.0, float(t.max().max()))
         d.layout["yaxis"] = axis(self._axis_name.replace(", ratio scale", ""), range=[digits(1.08 * low), digits(1.08 * high)], tickprefix="$" if self.what.money and self.form in ("level", "log") else "", tickformat=",", zerolinewidth=1.6)
-        d.layout["xaxis"] = axis(f"{len(names)} countries, from the largest number to the smallest" if crowd else "" if self.lines_of == "variables" else "Group" if self.by else "Country", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=-45 if len(names) > 9 else 0)
+        d.layout["xaxis"] = axis(f"{len(names)} countries, from the largest number to the smallest" if crowd else "" if self.lines_of == "variables" else "Group" if self.by else "Country", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=-45 if len(names) > 9 or sum(map(len, names)) > 45 else 0)
         d.layout["barmode"] = "overlay" if crowd else "group"
         d.layout["margin"] |= {"r": 24}
         when_ = self.years_said if self.lines_of == "both" else listed(list(t.columns))

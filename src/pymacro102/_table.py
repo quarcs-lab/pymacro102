@@ -251,6 +251,8 @@ def table(numbers: object, title: str = "", decimals: int | None = None) -> Tabl
         first = rows.columns[0]
         rows = rows.set_index(first)
         rows.index = rows.index.map(str) if _is_text(pd.Series(rows.index)) else rows.index
+    if isinstance(rows.index, pd.DatetimeIndex):  # months are 2008-06, and days stay days
+        rows.index = pd.Index(rows.index.strftime("%Y-%m" if (rows.index.day == 1).all() else "%Y-%m-%d"), name=rows.index.name)
     return Table(title, rows, decimals=decimals)
 
 
@@ -280,7 +282,7 @@ def _some(t: pd.DataFrame, every: int | None) -> tuple[pd.DataFrame, str]:
         return t, ""
     try:
         count = [int(i) for i in t.index]
-    except ValueError:
+    except (ValueError, TypeError):
         count = list(range(len(t)))
     here = [n for n, i in enumerate(count) if i % every == 0 or n in (0, len(t) - 1)]
     if len(here) > 2 and count[here[1]] - count[here[0]] < every / 2:  # 1995 and then 2000, but not 1999 and 2000

@@ -7,7 +7,7 @@ from importlib import import_module
 
 import pymacro102.facts as here
 from pymacro102.facts._ask import What
-from pymacro102.facts._files import File
+from pymacro102.facts._files import File, Joined
 
 
 def all_files() -> list[File]:
@@ -16,8 +16,11 @@ def all_files() -> list[File]:
     def look(x: object) -> None:
         if isinstance(x, File):
             found.append(x)
+        elif isinstance(x, Joined):
+            found.extend((x.first, x.second))
         elif isinstance(x, What):
-            found.extend(f for f in x.files if isinstance(f, File))
+            for f in x.files:
+                look(f)
         elif isinstance(x, dict):
             for i in x.values():
                 look(i)

@@ -61,7 +61,7 @@ class Library:
     country = None
 
     def table(self) -> pd.DataFrame:
-        t = world().rename(columns={"year": "time"} | self.columns)[["country", "time", *self.columns.values()]]
+        t = world()[["country", "year", *self.columns]].rename(columns={"year": "time"} | self.columns)
         return t.dropna(subset=list(self.columns.values()), how="all").reset_index(drop=True)
 
     def names(self) -> list[str]:
@@ -70,6 +70,34 @@ class Library:
     @property
     def said(self) -> str:
         return self.source
+
+
+@dataclass(frozen=True, eq=False)
+class Joined:
+    """Two files with the same measure and different countries, such as the members of the OECD, and Bolivia. They need the same rhythm."""
+
+    first: File
+    second: File
+    country = None
+
+    @property
+    def kept(self) -> bool:
+        return self.first.kept and self.second.kept
+
+    @property
+    def note(self) -> str:
+        return " ".join(dict.fromkeys(i for i in (self.first.note, self.second.note) if i))
+
+    @property
+    def said(self) -> str:
+        return f"{self.first.said}; {self.second.said}"
+
+    def names(self) -> list[str]:
+        return list(dict.fromkeys([*self.first.names(), *self.second.names()]))
+
+    def table(self) -> pd.DataFrame:
+        a, b = self.first.table(), self.second.table()
+        return pd.concat([a, b[~b.country.isin(set(a.country))]], ignore_index=True)
 
 
 @cache
@@ -127,4 +155,4 @@ def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = Fals
     return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape)
 
 
-__all__ = ["FOLDER", "File", "Library", "bolivia", "place", "raw"]
+__all__ = ["FOLDER", "File", "Joined", "Library", "bolivia", "place", "raw"]

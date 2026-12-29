@@ -94,6 +94,8 @@ def test_the_figure_has_the_numbers_of_the_book(figure):
     key = figure.index or next(i for i in ("year", "date", "country") if i in t)
     if key == "date" and isinstance(mine.index[0], pd.Timestamp):
         t[key] = pd.to_datetime(t[key])
+    elif key == "date":  # fiscal years that the file writes as a day
+        t[key] = pd.to_datetime(t[key]).dt.year
     if key == "country":
         t[key] = t[key].map(_files._name)
     t = t.set_index(key)

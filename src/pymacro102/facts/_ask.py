@@ -11,7 +11,7 @@ import pandas as pd
 from pymacro102._facts import find, listed, match, world
 from pymacro102._groups import group_names, members
 from pymacro102._words import capital, suggest, the
-from pymacro102.facts._files import File, Library
+from pymacro102.facts._files import File, Joined, Library
 
 FORMS = {  # what the student types, and what it is
     "level": "the numbers themselves", "growth": "growth in percent a year", "log": "a ratio scale, where equal distances are equal changes in percent. The table has natural logarithms",
@@ -19,15 +19,15 @@ FORMS = {  # what the student types, and what it is
 }  # fmt: skip
 FITS = {"amount": ("level", "growth", "log", "index", "relative"), "index": ("level", "growth", "log", "index"), "ratio": ("level", "change", "log", "index"), "rate": ("level", "change")}
 WHY_NOT = {
-    ("rate", "growth"): "{what} is already a percentage, and the growth of a percentage is easy to misread. Its change in percentage points is clear",
-    ("rate", "log"): "{what} is a percentage. It can come close to zero or below, and there a logarithm is no help",
-    ("rate", "index"): "{what} is a percentage and can be zero, so it is no good base for an index",
-    ("rate", "relative"): "{what} can be zero in the United States, so a ratio has no clear meaning",
+    ("rate", "growth"): "these numbers ({what}) are percentages already, and the growth of a percentage is easy to misread. Their change in percentage points is clear",
+    ("rate", "log"): "these numbers ({what}) are percentages. A percentage can be close to zero or below, and there a logarithm is no help",
+    ("rate", "index"): "these numbers ({what}) are percentages. A percentage can be zero, so it is no good base for an index",
+    ("rate", "relative"): "these numbers ({what}) are percentages. The one of the United States can be zero, so a ratio has no clear meaning",
     ("amount", "change"): "a change in {unit} grows with the size of the economy. Growth in percent compares countries and years",
     ("index", "change"): "an index has no unit of its own, so its change has no clear size. Growth in percent does",
-    ("index", "relative"): "{what} is an index with its own base in each country, so its level does not compare countries",
-    ("ratio", "growth"): "{what} is a ratio already. Its change is easier to read than its growth",
-    ("ratio", "relative"): "{what} is a ratio already, so compare its level",
+    ("index", "relative"): "these numbers ({what}) are an index with its own base in each country, so the level does not compare countries",
+    ("ratio", "growth"): "these numbers ({what}) are ratios already. Their change is easier to read than their growth",
+    ("ratio", "relative"): "these numbers ({what}) are ratios already, so compare their level",
 }  # fmt: skip
 INSTEAD = {("rate", "growth"): "change", ("amount", "change"): "growth", ("index", "change"): "growth", ("index", "relative"): "index", ("ratio", "growth"): "change"}
 WORDS_OF_FORM = {"levels": "level", "growth rate": "growth", "growth rates": "growth", "logs": "log", "logarithm": "log", "logarithms": "log", "ratio": "log", "ratio scale": "log", "indexes": "index", "changes": "change", "relative to the united states": "relative"}
@@ -41,7 +41,7 @@ class What:
     column: str
     name: str  # inside a sentence: income per person
     unit: str  # percent of GDP
-    files: tuple[File | Library, ...]  # the first one is the file of the figure in the book, and the others have more countries
+    files: tuple[File | Joined | Library, ...]  # the first one is the file of the figure in the book, and the others have more countries
     kind: str = "rate"  # amount, index, ratio, or rate: it says which forms make sense
     money: bool = False
     note: str = ""  # what a reader has to know about the measure
@@ -75,7 +75,8 @@ def who(country: str | None, countries: object, usual: list[str], table: pd.Data
         return Who(names, marked=names[0] if country is not None else None, asked=names)
     marked = None if country is None else one(country)
     if isinstance(countries, str):
-        if countries.lower() not in here and (found := members(countries)) is not None:
+        found = members(countries)  # "euro area" alone is the group, and in a list it is the whole area
+        if found is not None and (countries.lower() not in here or sum(i.lower() in here for i in found[0]) >= 3):
             names, text = found
             return Who(list(dict.fromkeys([*names, *([marked] if marked else [])])), text, marked, [marked] if marked else [], marked is not None and marked not in names)
         if countries.lower() not in here and match(countries, world()) is None:
@@ -98,7 +99,7 @@ def who(country: str | None, countries: object, usual: list[str], table: pd.Data
     return Who(list(dict.fromkeys([*names, *([marked] if marked else [])])), "", marked, [*asked, *([marked] if marked else [])])
 
 
-def choose(what: What, country: object, countries: object, usual: list[str] | None = None, start: object = None) -> File | Library:
+def choose(what: What, country: object, countries: object, usual: list[str] | None = None, start: object = None) -> File | Joined | Library:
     """The file of the book when it has all countries of the call, and otherwise the one that has most of them.
 
     When the call wants earlier years than this file has, another file with the same countries can begin earlier."""
@@ -128,7 +129,7 @@ def choose(what: What, country: object, countries: object, usual: list[str] | No
     return late[1] if late else best
 
 
-def _begins(f: File | Library, wanted: list[str]) -> int:
+def _begins(f: File | Joined | Library, wanted: list[str]) -> int:
     t = f.table()
     first = t.time[t.country.str.lower().isin(wanted)].min()
     return first.year if isinstance(first, pd.Timestamp) else int(first)
