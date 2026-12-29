@@ -151,7 +151,7 @@ def help_of(name: str) -> dict:
             end = next(j for j in range(i, len(lines)) if lines[j].startswith("''')"))
             examples.append(("\n".join(lines[i : end + 1]).replace("'''", '"""'), ""))
             i = end
-        elif re.match(r"(\w+ = )?pm\.", line):
+        elif re.match(r"(\w+ = )?pm\.[\w.]+\(", line):  # and not a sentence that has the name of a function
             parts = re.split(r"\s{2,}", line.strip(), maxsplit=1)
             examples.append((parts[0], parts[1] if len(parts) > 1 else ""))
         elif line.startswith("  ") and numbers and lines[i - 1].strip():

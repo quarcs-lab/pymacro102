@@ -73,3 +73,13 @@ def test_the_answers_of_the_models_that_a_student_types():
     grows, stops = (m.simulate(years=300).data["y"] for m in (own, own.change(OWN.change)))
     assert grows.pct_change().iloc[-1] == pytest.approx(1.02**1.5 - 1, abs=1e-4)  # three halves of the growth of A
     assert stops.pct_change().iloc[50] < 0.001 and stops.iloc[-1] == pytest.approx(2, abs=1e-6)
+
+
+def test_every_example_in_the_help_is_code():
+    """An example needs two spaces before its words, and a sentence with the name of a function is no example."""
+    from build_site import functions, help_of
+
+    for name in functions():
+        for source, words in help_of(name)["examples"]:
+            compile(source, name, "exec")
+            assert "  " not in source.strip().split("\n")[0], (name, source)

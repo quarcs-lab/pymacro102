@@ -256,15 +256,15 @@ def gdp_expenditure(
 ) -> Expenditure:  # fmt: skip
     """GDP as expenditure, Chapter 2: Y = C + I + G + NX.
 
-    pm.gdp_expenditure().plot()                          the four parts and their sum
-    pm.gdp_expenditure().change(NX=0).plot()             a country without a trade deficit
-    pm.gdp_expenditure(C=120, I=40, G=30, NX=10).table() your own amounts, and the share of each part
+    pm.gdp_expenditure().plot()                            the four parts and their sum
+    pm.gdp_expenditure().change(NX=0).plot()               a country without a trade deficit
+    pm.gdp_expenditure(C=120, I=40, G=30, NX=10).table()   your own amounts, and the share of each part
 
     With true data:
 
-    bolivia = pm.gdp_expenditure(country="Bolivia")      the four shares of GDP in the last year with data
-    bolivia.plot("data")                                 the shares over the years, with a list of countries
-    bolivia.sources()                                    where each number comes from
+    bolivia = pm.gdp_expenditure(country="Bolivia")        the four shares of GDP in the last year with data
+    bolivia.plot("data")                                   the shares over the years, with a list of countries
+    bolivia.sources()                                      where each number comes from
 
     C: consumption of households
     I: investment, also the one in new houses and in inventories
