@@ -360,7 +360,7 @@ class Lines(Facts):
             parts.append("The group has its members of today in every year.")
         if self.shade and self._span <= 110:
             parts.append("Gray areas are recessions.")
-        if note := " ".join(dict.fromkeys(w.note for w in self.whats if w.note)):
+        if note := " ".join(dict.fromkeys(i for i in (*(w.note for w in self.whats), self.file.note if self.file else "") if i)):
             parts.append(note)
         parts += [i for i in (without(self.missing), small(self.levels.reset_index().rename(columns={self.levels.columns[0]: self.what.column}), [self.what]) if self.own and self.lines_of == "countries" else "") if i]
         return " ".join(parts)

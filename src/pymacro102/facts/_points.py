@@ -50,9 +50,10 @@ class Points(Relationship, Facts):
 
     def __init__(
         self, function: str, typed: dict, x: What, y: What, *, usual: list[str] | str = "all", usual_country: str | None = None, year: int | None = None, start: int | None = None, end: int | None = None,
-        log: str | None = None, model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "",
+        log: str | None = None, logs: str = "both", model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "",
     ):  # fmt: skip
         """usual, usual_country, year, start, end, log: what the figure of the book shows.
+        logs: which numbers get a ratio scale with form="log": "x", "y", or "both". The other one can be a rate.
         equal: the name of the line where both variables are the same.
         cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y."""
         self.function, self.typed, self.model, self.story, self.equal, self.note = function, typed, model, story, equal, note
@@ -66,7 +67,7 @@ class Points(Relationship, Facts):
         as_book = country is None and countries is None and not self.mine
         self.period = None
         if self.mine:
-            table = own_table(own, country, [x, y]).rename(columns={"time": "year"})
+            table = own_table(own, country, [x, y], years=cross is None).rename(columns={"time": "year"})
             self.files = {}
         elif cross:
             table, self.period = cross(typed)
@@ -76,7 +77,7 @@ class Points(Relationship, Facts):
             table = self._joined(x, y)
         if as_book and usual_country and not cross:
             country = usual_country
-        across = cross is not None and not self.mine or countries is not None or country is None
+        across = cross is not None or countries is not None or country is None
         if across and one is None and first is None and last is None and self.period is None and not self.mine:
             one, first, last = year, start, end
         elif as_book and not across and first is None and last is None:
@@ -92,14 +93,15 @@ class Points(Relationship, Facts):
             raise ValueError("With country= alone, every year is one point, so choose the years with start= and end=, and not with year=. For many countries in one year, add a group, such as \"OECD\".")
         self.table_ = table.merge(groups()[["country", "code"]], how="left", on="country").fillna({"code": ""})
         self.table_.attrs = {}
-        form = form_of(typed.get("form", "level"), x)
-        form_of(form, y)
+        form = form_of(typed.get("form", "level"), y if logs == "y" and typed.get("form") in ("log", "level") else x)
+        if logs == "both":
+            form_of(form, y)
         if form in ("index", "relative"):
             raise ValueError(f'form="{form}" does not change how two variables go together. Try form="level"{", or form=" + chr(34) + "log" + chr(34) if x.kind == "amount" else ""}.')
         if form in ("growth", "change") and self.period is not None:
             raise ValueError(f'These are numbers for a whole period already, so form="{form}" makes no sense here. Choose another period with start= and end=.')
         before = f"{form} of " if form in ("growth", "change") else ""
-        Relationship.__init__(self, before + x.column, before + y.column, country, chosen, one, first, last, "both" if form == "log" else log, None)
+        Relationship.__init__(self, before + x.column, before + y.column, country, chosen, one, first, last, logs if form == "log" else log, None)
         if across:
             self.group = w.words if countries is not None and w.words and w.words != "countries" else "countries"
             self.added = bool(w.words) and w.added and countries is not None
@@ -145,7 +147,7 @@ class Points(Relationship, Facts):
     # Words ---------------------------------------------------------------------------------------------
 
     def _said(self) -> str:
-        parts = [super()._said(), *(dict.fromkeys(i.note for i in self.specs.values() if i.note)), self.note]
+        parts = [super()._said(), *(dict.fromkeys(i for i in (*(i.note for i in self.specs.values()), *(f.note for f in self.files.values())) if i)), self.note]
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)

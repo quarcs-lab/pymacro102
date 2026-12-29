@@ -34,6 +34,7 @@ class File:
     country: str | None = None  # the whole file is about one country
     wide: dict[str, str] = field(default_factory=dict)  # a column for each country: the column, and the country. columns then has one entry, "": the name of the variable
     shape: Callable[[pd.DataFrame], pd.DataFrame] | None = None  # what has to happen to the file first
+    note: str = ""  # what is special in this file: another definition, or a stand-in
 
     def names(self) -> list[str]:
         """The countries of this file, without reading a file about one country."""
@@ -92,7 +93,7 @@ def raw(path: str, kept: bool = True) -> pd.DataFrame:
         raise ConnectionError(f"These numbers are not part of pymacro102, because their owner does not allow a copy, or does not say so. They are read from the public data folder of the book, and that did not work now ({wrong}). Check your internet connection, and try again.") from None
 
 
-def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = False) -> File:
+def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = False, note: str = "") -> File:
     """Bolivia has a file of its own in many chapters, with a column series. All series of one File need the same rhythm: years, quarters, or months."""
 
     def shape(t: pd.DataFrame) -> pd.DataFrame:
@@ -100,7 +101,7 @@ def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = Fals
         text = w["date"].astype(str)
         return w.assign(year=text.str[:4].astype(int)).drop(columns="date") if text.str.fullmatch(r"\d{4}(-01-01)?").all() else w
 
-    return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape)
+    return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape, note=note)
 
 
 __all__ = ["FOLDER", "File", "bolivia", "place", "raw"]
