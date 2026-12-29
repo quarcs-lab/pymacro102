@@ -562,6 +562,12 @@ class Loans(Careful):
             t.loc[(t.index > LAST) & (t.index <= LAST + (self.average or 1))] = np.nan
         return t
 
+    def _read(self, table: pd.DataFrame, start: object, end: object, as_book: bool) -> None:
+        super()._read(table, start, end, as_book)
+        if self.form == "change" and not self.years and self.by != "decade":
+            name = self.path.index.name
+            self.path = self.path.reindex(range(int(self.path.index[0]), int(self.path.index[-1]) + 1)).rename_axis(name)
+
     def _few(self) -> Graph:
         g = super()._few()
         if self.form == "change":  # the year between the two databases stays open

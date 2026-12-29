@@ -374,7 +374,7 @@ class BigMac(Careful):
 
     @property
     def _axis_name(self) -> str:
-        return super()._axis_name if self.what.kind != "rate" else f"{capital(self.kind_of_index)} index against the {self.coin} (percent)"
+        return super()._axis_name if self.what.kind != "rate" or self.form != "level" else f"{capital(self.kind_of_index)} index against the {self.coin} (percent)"
 
     def _draw(self, country: str | None = None) -> Graph:
         return self._with_sign(super()._draw, country)

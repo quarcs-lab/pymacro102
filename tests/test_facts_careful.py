@@ -193,7 +193,8 @@ def test_the_exact_real_rate_when_inflation_is_high():
 def test_no_change_goes_from_one_database_to_the_other():
     f = facts.bank_lending("Bolivia", form="change")
     assert 2022 not in f.data["Bolivia"].dropna().index and {2021, 2023} <= set(f.data["Bolivia"].dropna().index)
-    assert not f.plot().figure.data[0].connectgaps
+    line = f.plot().figure.data[0]
+    assert not line.connectgaps and line.y[list(line.x).index(2022)] is None
     assert "the first one has 76 percent for Bolivia, and the second one has 63" in f.text
     assert "Bolivia" not in facts.bank_lending(["Chile", "Japan"]).text
     assert "two databases" not in facts.bank_lending("Bolivia", end=2015).text and "database" not in facts.bank_lending("Bolivia", end=2015).text
@@ -323,6 +324,7 @@ def test_the_two_big_mac_indexes_have_two_meanings():
         assert words in facts.big_mac_index("Argentina", **more).text
         assert words in facts.big_mac_index("all", **more).plot().page()
     assert "than in the United States" not in facts.big_mac_index("Argentina", measure="adjusted").text
+    assert "percentage points" in facts.big_mac_index("OECD", form="change").plot().figure.layout.yaxis.title.text
 
 
 def test_a_country_against_itself_is_no_line():
