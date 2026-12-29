@@ -25,6 +25,7 @@ from build_site import COMMANDS, functions, help_of, slug
 from reference_content import COMMANDS as COMMAND_WORDS
 from reference_content import LEARN, OWN, TOOLS, TRY, Guide, Learn
 from site_content import COLAB, MODELS, SITE
+from studies import STUDIES
 from true_data import TRUE_DATA
 
 import pymacro102 as pm
@@ -67,7 +68,7 @@ def top(title: str, name: str, *words: str) -> list:
 
 def every_command() -> str:
     links = ", ".join(f"[`.{c}()`]({COLAB}/reference/command-{c}.ipynb)" for c in COMMANDS)
-    return f"Ten commands work with every model, and each one has its own notebook: {links}."
+    return f"{len(COMMANDS)} commands work with every model, and each one has its own notebook: {links}."
 
 
 def listed(rows: list) -> str:
@@ -258,7 +259,29 @@ def guide_rows(name: str) -> list:
     return out
 
 
+def study_rows(name: str) -> list:
+    """A function for data analysis: its numbers, its graphs, the table of the student, and what the data cannot say."""
+    page, told = STUDIES[name], help_of(name)
+    out = top(f"pm.{name}(): {page.title[0].lower()}{page.title[1:]}", name, f"**{page.question}**", page.idea)
+    out += ["## The main numbers\n\nThe table, and below it the same in sentences.", python(page.call)]
+    for head, words, source in page.graphs:
+        out += [f"## {head}" + (f"\n\n{words}" if words else ""), python(source)]
+    if page.own:
+        out += [f"## Your own table\n\n{page.own_words}", python(page.own)]
+    out += [
+        "## What the data cannot say\n\n" + "\n".join(f"- {one}" for one in page.care),
+        f"## What stands between the parentheses\n\n{listed(told['numbers'])}\n\n{told['other']}",
+        f"## Your turn\n\n{page.yours}",
+        python("# Write your line here, and run the cell.\n"),
+        f"## Where to go next\n\n[The page of the function]({SITE}/models/{name}.html) shows the same with live graphs, and [Data]({SITE}/data.html) has all sources.\n\nThe help of the library:",
+        python(f"help(pm.{name})"),
+    ]
+    return out
+
+
 def rows(name: str) -> list:
+    if name in STUDIES:
+        return study_rows(name)
     if name.startswith("learn."):
         return learn_rows(name)
     return model_rows(name) if name in MODELS else guide_rows(name)

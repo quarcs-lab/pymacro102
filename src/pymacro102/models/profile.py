@@ -60,6 +60,7 @@ SUBJECT = {"growth": "growth of real GDP", "inflation": "inflation", "unemployme
 class CountryProfile(Study):
     """What `pm.country_profile` gives back."""
 
+    graphs = dict.fromkeys(("income", "growth", "inflation", "unemployment", "spending", "debt", "current account"), "_draw")  # the ones with data stay
     tables = {"last year": "_last_year", "average": "_average"}
 
     def __init__(self, country: str, compare_with: str | None, start: int, end: int | None, data: object):
@@ -80,7 +81,7 @@ class CountryProfile(Study):
         if all(self._mine(c, self.country).size >= 2 for c in SHARES):
             self.graphs = {k: v for i, v in self.graphs.items() for k, v in ([("spending", v), (i, v)] if i == "debt" else [(i, v)])}
             self.graphs.setdefault("spending", "_draw")
-        self.everywhere = tuple(self.graphs)
+        self.worlds = tuple(self.graphs)
         who = [self.country, *([self.other] if self.other else [])]
         self.data = pd.concat({i: pd.DataFrame({r.column: self._mine(r.column, i) for r in self.rows}) for i in who}, names=["country", "year"]).reset_index()
         self.text = self._said()
@@ -266,8 +267,8 @@ def country_profile(country: str = "Bolivia", compare_with: str | None = US, sta
     start, end: the first and the last year. Without them, from 2000 to the newest year of each variable.
     data: your own table with a column year and at least one of these variables, or a newer table of the library.
 
-    The graphs: .plot("income"), .plot("growth"), .plot("inflation"), .plot("unemployment"), .plot("spending"), .plot("debt"), .plot("current account")
-    The tables: .table("last year"), .table("average")
+    Its graphs are .plot("income"), .plot("growth"), .plot("inflation"), .plot("unemployment"), .plot("spending"), .plot("debt"), .plot("current account").
+    Its tables are .table("last year"), .table("average").
     """
     return CountryProfile(country, compare_with, start, end, data)
 

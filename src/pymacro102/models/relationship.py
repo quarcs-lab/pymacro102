@@ -157,6 +157,9 @@ def _plain(name: object) -> str:
 class Relationship(Study):
     """What `pm.relationship` gives back."""
 
+    graphs = {"points": "_draw_points", "over time": "_draw_time", "misses": "_draw_misses"}
+    tables = {"line": "_line_table", "outliers": "_outliers", "points": "_points_table"}
+
     def __init__(self, x: str, y: str, country, countries, year, start, end, log, data):
         self._world = data if isinstance(data, pd.DataFrame) and fits(data) else world()
         self.own = None if data is None or fits_any(data) else _own(data, country)
@@ -233,9 +236,8 @@ class Relationship(Study):
     # Many countries -----------------------------------------------------------------------------------------
 
     def _countries(self, countries: object, year: int | None, start: int | None, end: int | None) -> None:
-        self.graphs = {"points": "_draw_points", "misses": "_draw_misses"}
-        self.tables = {"line": "_line_table", "outliers": "_outliers", "points": "_points_table"}
-        self.everywhere = ("points", "misses")
+        self.graphs = {i: v for i, v in type(self).graphs.items() if i != "over time"}
+        self.worlds = ("points", "misses")
         wide = {i: self._wide(c) for i, c in (("x", self.x), ("y", self.y))}
         chosen, self.group = self._chosen(countries)
         frames = [w for w in wide.values() if isinstance(w, pd.DataFrame)]
@@ -308,14 +310,12 @@ class Relationship(Study):
             raise ValueError(f"A line needs at least {LEAST} {what} with both variables, and here are {n}. Choose other years or more countries.")
         for i, c in (("x", self.x), ("y", self.y)):
             if self.points[i].nunique() < 2:
-                raise ValueError(f"{capital(c.what)} is the same everywhere here, so there is no line.")
+                raise ValueError(f"{capital(c.what)} is the same {"in every year" if self.over_time else "in every country"} here, so there is no line.")
 
     # The years of one country -------------------------------------------------------------------------------
 
     def _years(self, country: str, start: int | None, end: int | None) -> None:
-        self.graphs = {"points": "_draw_points", "over time": "_draw_time", "misses": "_draw_misses"}
-        self.tables = {"line": "_line_table", "outliers": "_outliers", "points": "_points_table"}
-        self.everywhere = tuple(self.graphs)
+        self.worlds = tuple(self.graphs)
         self.year = None
         wide = {i: self._wide(c) for i, c in (("x", self.x), ("y", self.y))}
         for i, c in (("x", self.x), ("y", self.y)):
@@ -400,6 +400,7 @@ class Relationship(Study):
             parts.append(f"One point has much weight: without {the(str(t.index[k]))}, the slope would be {short(fit.without[k])} and not {short(fit.slope)}.")
         if self.over_time:
             parts += self._warnings(t, fit)
+        parts += [f"{capital(c.what)} is not the best measure of growth: {OVER_TIME[c.column]}." for c in (self.x, self.y) if not c.own and c.form and c.column in OVER_TIME]
         parts += [f"{capital(c.what)} does not compare {'the years of a country' if self.over_time else 'countries'} well: {why[c.column]}." for c in (self.x, self.y) if not c.own and not c.form and c.column in (why := OVER_TIME if self.over_time else BETWEEN)]
         wide = [i for i, c in (("x", self.x), ("y", self.y)) if not c.log and not c.form and (t[i] > 0).all() and t[i].max() / t[i].min() > 30 and (c.money or c.known and not c.percent)]
         if wide:
@@ -547,7 +548,7 @@ class Relationship(Study):
         line_ = self.data.line
         each = [f"{capital(the(i))}: {self._pair(t.x[i], t.y[i])}, and the line says {self.y.number(line_[i])}." for i in names]
         d.source = f"{len(names)} {self.group}{', ' + self._when() if self._when() else ''}. Data: {self._source()}"
-        first = words(self._slope_said(fit, t.x), f" R² = {said(fit.r2, 2)}. ", pick(me, d.table("each", each)))
+        first = words(self._slope_said(fit, t.x), f" {_r2(fit)} ", pick(me, d.table("each", each)))
         return d.finish(self.title, d.story([], [], "Which countries lie far from the line? The line is no proof of a cause.", [], first), [], [], self._subtitle(), places=places, height=480)
 
     def _pair(self, a: float, b: float) -> str:
@@ -622,7 +623,7 @@ class Relationship(Study):
         each = []
         for i in names:
             t, fit = self.every[i], self.fits[i]
-            each.append(" ".join([f"{capital(the(i))}, {span((int(t.index[0]), int(t.index[-1])))}, {len(t)} years.", self._slope_said(fit, t.x), f"R² = {said(fit.r2, 2)}.", *self._warnings(t, fit)]))
+            each.append(" ".join([f"{capital(the(i))}, {span((int(t.index[0]), int(t.index[-1])))}, {len(t)} years.", self._slope_said(fit, t.x), _r2(fit), *self._warnings(t, fit)]))
         d.source = f"Each point is one year. {self._subtitle()[0].upper() + self._subtitle()[1:]}. Data: {self._source(self.country)}"
         return d.finish(words(f"{capital(self.y.what.removeprefix('the '))} and {self.x.what.removeprefix('the ')} in ", THE_NAME),
                         d.story([], [], "Which years lie far from the line? The line is no proof of a cause.", [], words(row("each", each))), [], [], "", places=places, height=480)  # fmt: skip
@@ -652,6 +653,10 @@ class Relationship(Study):
                                 still="Do years above the line follow each other? Then simple standard errors are too small, and the ones of Newey and West allow for it.", source=f"Data: {self._source(self.country)}")  # fmt: skip
 
 
+def _r2(fit: Fit) -> str:
+    return f"R² = {said(fit.r2, 2)}." if fit.r2 >= 0.01 else "R² is less than 0.01."
+
+
 def _usual(s: pd.Series) -> pd.Series:
     return (s - s.mean()) / s.std(ddof=0)
 
@@ -670,12 +675,12 @@ def relationship(
     pm.relationship("human_capital", "gdp_per_person", log="y").plot(country="Japan")            the newest year, and one country with its name
     pm.relationship("money_growth", "inflation", start=2000, end=2023)                            averages over the years
     pm.relationship("growth", "change of unemployment", country="United States")                  the years of one country
-    pm.relationship("growth of population", "growth of gdp_per_person", start=1990, end=2019, countries="OECD")
+    pm.relationship("growth of population", "growth of real_gdp", start=1990, end=2019, countries="OECD")
 
     The line is the one of least squares. Its interval fits the sample: robust standard errors (HC3) across countries, and the
     ones of Newey and West over the years of one country. A line is no proof of a cause.
 
-    x, y: the names of two variables of pm.data("variables"), or two columns of your table. "growth of gdp_per_person" is its
+    x, y: the names of two variables of pm.data("variables"), or two columns of your table. "growth of real_gdp" is its
         growth in percent a year, and "change of unemployment" is its change from one year to the next. With start and end,
         the growth is the average rate between the two years, and the change is the one between them.
     country: follow the years of this country. Without it, every country is one point.
@@ -685,8 +690,8 @@ def relationship(
     log: "x", "y", or "both" for a logarithm. Good for GDP per person and for population, which differ by large factors.
     data: your own table with a column country, a column year, or both. A variable that it does not have comes from the library.
 
-    The graphs: .plot("points"), .plot("misses"), and with country= also .plot("over time")
-    The tables: .table("line"), .table("outliers"), .table("points")
+    Its graphs are .plot("points"), .plot("misses"), and with country= also .plot("over time").
+    Its tables are .table("line"), .table("outliers"), .table("points").
     """
     return Relationship(x, y, country, countries, year, start, end, log, data)
 

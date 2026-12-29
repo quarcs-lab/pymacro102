@@ -596,4 +596,55 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.country_profile()` {#graphs-country_profile}
+
+`pm.country_profile()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"income"` | GDP per person in Bolivia | country |
+| `"growth"` | Growth of real GDP in Bolivia | country |
+| `"inflation"` | Inflation in Bolivia | country |
+| `"unemployment"` | Unemployment in Bolivia | country |
+| `"spending"` | The uses of GDP in Bolivia | country |
+| `"debt"` | Government debt in Bolivia | country |
+| `"current account"` | The current account of Bolivia | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.business_cycle()` {#graphs-business_cycle}
+
+`pm.business_cycle()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"output"` | Real GDP and its trend in Bolivia | country |
+| `"short run"` | Short-run output in Bolivia | country |
+| `"growth"` | Growth of real GDP in Bolivia | country |
+| `"smoothness"` | How smooth is the trend of Bolivia? |  |
+| `"last years"` | The ends of a trend are unreliable: Bolivia |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.relationship()` {#graphs-relationship}
+
+`pm.relationship("human_capital", "gdp_per_person", log="y")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"points"` | GDP per person and human capital per worker in 133 countries | country |
+| `"misses"` | What the line leaves open: GDP per person and human capital per worker in 133 countries | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.relationship("growth", "change of unemployment", country="United States")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"points"` | Change of the unemployment rate and growth rate of real GDP in the United States | country |
+| `"over time"` | Change of the unemployment rate and growth rate of real GDP over the years in the United States | country |
+| `"misses"` | What the line leaves open in the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
 <!-- end of graphs -->

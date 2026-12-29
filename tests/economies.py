@@ -62,3 +62,16 @@ TWO = [
     "pm.augmented_solow().compare(pm.augmented_solow(s_K=0.3, name='Mainland'))",
     "pm.trade().compare(pm.trade(L_s=600, name='Mainland'))",
 ]
+
+# The functions for data analysis: every graph of each call goes through the browser too
+STUDIES = [
+    "pm.country_profile()",
+    'pm.country_profile("Japan", compare_with=None, start=1980)',
+    "pm.business_cycle()",
+    'pm.business_cycle("Japan", smooth=150)',
+    'pm.relationship("investment_rate", "gdp_per_person", year=2019, log="y")',
+    'pm.relationship("population", "gdp_per_person", log="both")',
+    'pm.relationship("money_growth", "inflation", start=2000, end=2023)',
+    'pm.relationship("growth", "change of unemployment", country="United States")',
+    'pm.relationship("population", "real_gdp", country="Bolivia", log="both")',
+]

@@ -21,7 +21,7 @@ from pymacro102.models.yearlines import ZERO, Line, lines_over_years, paper, rat
 
 ENOUGH = 15  # a trend of fewer years says little
 LATER = 5  # so many later years make the number of a year settle
-GRID = [SMOOTH * 2.0**k for k in range(-7, 8)]  # the slider stops at these numbers, and lies between two of them for others
+GRID = [SMOOTH * 2.0 ** (k / 2) for k in range(-14, 15)]  # the trends in the page. For a number between two of them, the page takes a point between two trends
 MOST_LEFT_OUT = 10
 
 
@@ -58,7 +58,7 @@ class BusinessCycle(Study):
 
     graphs = {"output": "_draw_output", "short run": "_draw_short_run", "growth": "_draw_growth", "smoothness": "_draw_smoothness", "last years": "_draw_last_years"}
     tables = {"summary": "_summary", "years": "_years", "recessions": "_recessions"}
-    everywhere = ("output", "short run", "growth")
+    worlds = ("output", "short run", "growth")
 
     def __init__(self, country: str, smooth: float, start: int | None, end: int | None, data: object):
         if isinstance(smooth, bool) or not isinstance(smooth, (int, float, np.integer, np.floating)) or not 1 <= smooth <= 10000:
@@ -271,7 +271,7 @@ class BusinessCycle(Study):
         gdp, years = self.data.real_gdp, [int(y) for y in self.data.index]
         gaps = [self._gap(self.country, s) for s in GRID]
         d, _ = paper(self.country, [self.country], {"smooth": self.smooth})
-        place = calc("-", calc("log2", calc("/", d.now("smooth"), GRID[0])), 0)
+        place = calc("*", calc("log2", calc("/", d.now("smooth"), GRID[0])), 2)
         low = calc("least", calc("round", calc("-", place, 0.49999)), len(GRID) - 2)
         far = calc("-", place, low)
 
@@ -301,7 +301,7 @@ class BusinessCycle(Study):
         d.two_panels()
         d.layout["margin"] |= {"r": 20}
         slider = d.sliders(["smooth"])
-        slider[0] |= {"values": sorted({*GRID, self.smooth} - {v for v in GRID if not 1 <= v <= 10000}), "least": 1, "most": 10000}
+        slider[0] |= {"values": sorted({self.smooth} | {v for v in GRID[::2] if 1 <= v <= 10000}), "least": 1, "most": 10000}
         first = words("With smooth = ", d.now("smooth"), ", real GDP is usually ", tenth(usual), " percent away from its trend (one standard deviation), and short-run output in ", str(years[-1]), " is ", tenth(last), " percent.")
         d.source = f"The usual number for yearly data is 100, a choice and not a fact. Data: {self._source(self.country)}"
         return d.finish(
@@ -368,8 +368,8 @@ def business_cycle(country: str = "Bolivia", smooth: float = SMOOTH, start: int 
     start, end: the first and the last year. Without them, all years since 1970. The trend knows only these years.
     data: your own table with the columns year and real_gdp, or year and growth, or a newer table of the library.
 
-    The graphs: .plot("output"), .plot("short run"), .plot("growth"), .plot("smoothness"), .plot("last years")
-    The tables: .table("summary"), .table("years"), .table("recessions")
+    Its graphs are .plot("output"), .plot("short run"), .plot("growth"), .plot("smoothness"), .plot("last years").
+    Its tables are .table("summary"), .table("years"), .table("recessions").
     """
     return BusinessCycle(country, smooth, start, end, data)
 

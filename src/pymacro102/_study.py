@@ -32,7 +32,7 @@ class Study:
 
     graphs: dict[str, str] = {}  # the name of a graph, and the method that draws it
     tables: dict[str, str] = {}
-    everywhere: tuple[str, ...] = ()  # the graphs that can start with another country
+    worlds: tuple[str, ...] = ()  # the graphs that can start with another country
     title = ""
     text = ""
     data: pd.DataFrame
@@ -46,7 +46,7 @@ class Study:
         name = self._name(graph, self.graphs, "graph")
         if country is None:
             return getattr(self, self.graphs[name])()
-        if name not in self.everywhere:
+        if name not in self.worlds:
             raise ValueError(f"The graph {name!r} belongs to the country of the function, so name the country there.")
         return getattr(self, self.graphs[name])(country)
 

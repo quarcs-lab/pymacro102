@@ -9,6 +9,7 @@ from pathlib import Path
 
 from lessons import GROUPS, LESSONS
 from site_content import CHAPTERS, MODELS, REPO, SITE
+from studies import STUDIES
 
 import pymacro102 as pm
 from pymacro102._model import Model
@@ -62,6 +63,8 @@ def short() -> str:
     out = [RULES, "\n## Models\n"]
     for c in CHAPTERS:
         out += [f"- [pm.{m}]({SITE}/models/{m}.html): {MODELS[m].title}, {c.number}. {MODELS[m].question}" for m in c.models]
+    out.append("\n## Data analysis\n\nThese functions have no equations. They have .plot(), .table(), .sources(), .data, and .text, and no .change(), .predict(), or .steps().\n")
+    out += [f"- [pm.{x}]({SITE}/models/{x}.html): {one.title}. {one.question}" for x, one in STUDIES.items()]
     out.append("\n## Lessons\n\nEach one begins with a question. The graphs come first, and the equations second.\n")
     out += [f"- [{LESSONS[x].title}]({SITE}/lessons/{x}.html): {LESSONS[x].card}" for g in GROUPS for x in g.lessons]
     out.append("\n## Chapters\n")
@@ -87,7 +90,7 @@ def entry(name: str, thing: object) -> str:
 def full() -> str:
     models = [m for c in CHAPTERS for m in c.models]
     out = [short(), "\n## Commands of every model\n"]
-    commands = ["plot", "table", "predict", "change", "compare", "simulate", "steps", "equations", "check", "python"]
+    commands = ["plot", "table", "predict", "change", "compare", "simulate", "steps", "equations", "check", "python", "sources"]
     out += [entry(f".{c}", getattr(Model, c)) for c in commands]
     guide = (DOCS / "graphs-and-tables.qmd").read_text(encoding="utf-8").split("---\n", 2)[2]
     guide = re.sub(r"\]\(([\w/-]+)\.qmd", rf"]({SITE}/\1.html", guide)
@@ -97,6 +100,8 @@ def full() -> str:
     out += [entry(f"pm.{m}", getattr(pm, m)) for m in models]
     out.append("\n## Learn\n")
     out += [entry(f"pm.learn.{m}", getattr(pm.learn, m)) for m in [*models, "model"] if hasattr(pm.learn, m)]
+    out.append("\n## Data analysis\n")
+    out += [entry(f"pm.{x}", getattr(pm, x)) for x in STUDIES]
     out.append("\n## Data, tables, and files\n")
     out += [entry(f"pm.{m}", getattr(pm, m)) for m in ["data", "table", "save"]]
     tables = pm.data()
