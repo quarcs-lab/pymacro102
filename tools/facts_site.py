@@ -129,7 +129,7 @@ class Cells:
             if isinstance(value, Graph):
                 shown = picture(value)
             elif isinstance(value, Table) and ".sources()" not in source:
-                shown = f"::: {{.pm-small}}\nRun the code to see this table. The owner of some of its numbers does not allow a copy, or does not say so.\n:::\n"
+                shown = "::: {.pm-small}\nRun the code to see this table. The owner of some of its numbers does not allow a copy, or does not say so.\n:::\n"
         return self.site.code(wide(source)) + "\n" + shown + "\n"
 
 

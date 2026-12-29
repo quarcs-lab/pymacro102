@@ -22,15 +22,17 @@ import edition
 from build_notebook import FOLDER, INSTALL, badge, build
 from build_notebook import run as run_rows
 from build_site import COMMANDS, functions, help_of, slug
+from facts_pages import FACTS
+from facts_site import HOMES, Home, drawn, first_letter, used_by, wide
 from reference_content import COMMANDS as COMMAND_WORDS
 from reference_content import LEARN, OWN, TOOLS, TRY, Guide, Learn
-from site_content import COLAB, MODELS, SITE
+from site_content import BOOK, COLAB, MODELS, SITE
 from studies import STUDIES
 from true_data import TRUE_DATA
 
 import pymacro102 as pm
 
-HERE = FOLDER / "reference"
+HERE, FIGURES = FOLDER / "reference", FOLDER / "figures"
 PRESS = (
     "**How to use this notebook:** press the ▶ button at the left of each gray cell, from top to bottom. Then change a number, "
     "and run the cell again."
@@ -48,8 +50,8 @@ WRITE = f"""**How to write an equation:**
 
 
 def names() -> list[str]:
-    """All functions, and then the commands that every model has."""
-    return functions() + [f"command.{c}" for c in COMMANDS]
+    """All functions, then the commands that every model has, and then the functions for the data figures."""
+    return functions() + [f"command.{c}" for c in COMMANDS] + [f"facts.{n}" for n in FACTS]
 
 
 def python(source: str) -> tuple[str, str]:
@@ -279,7 +281,56 @@ def study_rows(name: str) -> list:
     return out
 
 
+SHARED = f"The words for countries, years, and forms are the same in all functions of `pm.facts`: [Countries, years, and forms]({SITE}/choose-data.html) shows them with examples."
+
+
+def facts_rows(name: str) -> list:
+    """A function for a data figure: the figure of the book, other countries and years, the table of the student, and what the data cannot say."""
+    plain = name.removeprefix("facts.")
+    page, told = FACTS[plain], help_of(name)
+    out = top(f"pm.{name}(): {page.title[0].lower()}{page.title[1:]}", name, f"**{page.question}**", page.idea)
+    out += ["## The graph\n\nThe text below the graph says what the numbers show.", python(page.call)]
+    for head, words, source in page.graphs:
+        out += [f"## {head}" + (f"\n\n{words}" if words else ""), python(wide(source))]
+    if page.own:
+        out += [f"## Your own table\n\n{page.own_words}", python(page.own)]
+    out += ["## Where the numbers come from", python(page.call.split(".plot(")[0].split(" = ")[-1] + ".sources()")]
+    if found := used_by(plain):
+        out.append("## The figures of the book with this function\n\n" + "\n".join(f"- {first_letter(f.shows)} (Figure {f.number} of the current edition): `{f.call}`" for f in found))
+    out += [
+        "## What the data cannot say\n\n" + "\n".join(f"- {one}" for one in page.care),
+        f"## What stands between the parentheses\n\n{listed(told['numbers'])}\n\n{SHARED}",
+        f"## Your turn\n\n{page.yours}",
+        python("# Write your line here, and run the cell.\n"),
+        f"## Where to go next\n\n[The page of the function]({SITE}/facts/{plain}.html) shows the same with live graphs, and [the gallery]({SITE}/facts/gallery.html) has all data figures of the book.\n\nThe help of the library:",
+        python(f"help(pm.{name})"),
+    ]
+    return out
+
+
+def figures_rows(home: Home) -> list:
+    """The data figures of one chapter of the book, one cell for each."""
+    title = f"The data figures of {home.said}"
+    out = ["\n\n".join([f"# {title}: {home.title[0].lower()}{home.title[1:]}", badge(home.notebook), f"*A companion to {home.said} of the book [Data Science and Macroeconomic Models]({BOOK}/notebooks/{home.file}.html), by Carlos Mendez.*", "Each cell draws a figure of the book with real data. Then you change the countries or the years, and the question becomes your own.", PRESS]), python(INSTALL)]
+    for i, f in enumerate(home.figures, 1):
+        differs = f"\n\nNot the same as in the book: {f.differs.rstrip('.')}." if f.differs else ""
+        out += [f"## {i}. {first_letter(f.shows)}\n\nFigure {f.number} of the current edition.{differs}", python(wide(drawn(f.call)))]
+    first = next((f.call for f in home.figures if f.call.startswith("pm.facts.")), "pm.facts.inflation()")
+    function = first.split("(")[0]
+    out += [
+        f"## Your turn\n\nChoose one figure of this page. Write its line again with your own country, or with other years. Say what you expect before you run the cell.\n\n{SHARED}",
+        python(f"# For example: {function}(...)\n"),
+        f"## Where to go next\n\n[The gallery]({SITE}/facts/gallery.html#{home.place}) shows all data figures of the book. The help says what you can change:",
+        python(f"help({function})"),
+    ]
+    return out
+
+
 def rows(name: str) -> list:
+    if name.startswith("facts."):
+        return facts_rows(name)
+    if name.startswith("figures."):
+        return figures_rows(next(h for h in HOMES if h.place == name.removeprefix("figures.")))
     if name in STUDIES:
         return study_rows(name)
     if name.startswith("learn."):
@@ -297,10 +348,12 @@ def main() -> None:
     if "--check" not in sys.argv:
         edition.check()
     HERE.mkdir(exist_ok=True)
+    FIGURES.mkdir(exist_ok=True)
     files = {HERE / f"{slug(n)}.ipynb": nbformat.writes(build(rows(n))) + "\n" for n in names()}
+    files |= {FOLDER / f"{h.notebook}.ipynb": nbformat.writes(build(figures_rows(h))) + "\n" for h in HOMES}
     if "--check" in sys.argv:
         old = [f.name for f, text in files.items() if not f.exists() or f.read_text(encoding="utf-8") != text]
-        old += [f.name for f in HERE.glob("*.ipynb") if f not in files]
+        old += [f.name for folder in (HERE, FIGURES) for f in folder.glob("*.ipynb") if f not in files]
         if old:
             sys.exit(f"Run tools/build_reference_notebooks.py, because these notebooks are old: {', '.join(old)}")
     else:
@@ -308,7 +361,7 @@ def main() -> None:
             file.write_text(text, encoding="utf-8")
     if "--run" in sys.argv:
         with ThreadPoolExecutor(max_workers=min(6, os.cpu_count() or 1)) as pool:
-            print(len(list(pool.map(run, names()))), "notebooks run without an error")
+            print(len(list(pool.map(run, [*names(), *(f"figures.{h.place}" for h in HOMES)]))), "notebooks run without an error")
     print(len(files), "notebooks")
 
 
