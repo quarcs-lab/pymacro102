@@ -148,6 +148,24 @@ economy.plot(x="k", y=["s y", "d k"])''',
     x = -b (R - r_bar)      # short-run output
 """).equations()''',
     "data": "pm.data()",
+    # The guide to the data figures, docs/choose-data.qmd
+    "facts-group": 'pm.facts.inflation("OECD", country="Japan", start=1980).plot()',
+    "facts-groups": 'pm.data("groups")',
+    "facts-wrong": '''try:
+    pm.facts.inflation(["Bolvia", "Peru"])
+except ValueError as message:
+    print(message)''',
+    "facts-year": 'pm.facts.government_debt_ratio(["Bolivia", "Japan", "United States", "Germany", "Brazil"], year=2023).plot()',
+    "facts-log": 'pm.facts.income_per_person(["South Korea", "Bolivia", "United States"], start=1960, form="log").plot()',
+    "facts-relative": 'pm.facts.income_per_person(["South Korea", "Bolivia"], start=1960, form="relative").plot()',
+    "facts-by": 'pm.facts.investment_rate("all", by="region", start=1980).plot()',
+    "facts-table": 'debt = pm.facts.government_debt_ratio(["Bolivia", "Japan"], start=2015)\ndebt.table()',
+    "facts-compare": 'japan = pm.facts.inflation("Japan", start=1990)\nbolivia = pm.facts.inflation("Bolivia", start=1990)\njapan.compare(bolivia)',
+    "facts-own": '''my_country = {
+    "year": [2020, 2021, 2022, 2023, 2024],
+    "inflation": [1.1, 2.4, 6.3, 4.8, 3.9],   # percent a year
+}
+pm.facts.inflation(country="My country", data=my_country).plot()''',
     # The lesson about real data, docs/data.qmd
     "home-true": 'pm.solow(country="Bolivia").plot("data")',
     "true-country": 'bolivia = pm.solow(country="Bolivia")\nbolivia.plot()',

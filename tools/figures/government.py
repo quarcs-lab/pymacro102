@@ -2,8 +2,8 @@ from figures import Figure
 
 SHARES = "The shares come from the World Bank and begin in 1970. There, investment includes the one of the government, so it is about 4 points higher than in the book, and government is about 4 points lower."
 FIGURES = [
-    Figure("2.1", 'pm.gdp_expenditure("United States")', "who buys the GDP of the United States", differs=f"{SHARES} The figure of the book begins in 1929."),
-    Figure("2.2", 'pm.gdp_expenditure("United States", start=1970)', "who buys the GDP of the United States since 1970", differs=SHARES),
+    Figure("2.1", 'pm.gdp_expenditure(country="United States").plot("data")', "who buys the GDP of the United States", differs=f"{SHARES} The figure of the book begins in 1929."),
+    Figure("2.2", 'pm.gdp_expenditure(country="United States").plot("data")', "who buys the GDP of the United States since 1970", differs=SHARES),
     Figure("12.16", 'pm.facts.government_spending(measure="federal")', "spending of the federal government of the United States", "ch12/fig12-16.csv", {"outlays_gdp_pct": "United States"}),
     Figure("18.1", "pm.facts.government_revenue_and_spending()", "revenue and spending of the federal government of the United States", "ch18/fig18-1.csv", {"revenue_gdp_pct": "Revenue", "spending_gdp_pct": "Spending"}),
     Figure("18.2", "pm.facts.debt_and_budget_balance()", "debt and budget balance of the federal government of the United States", "ch18/fig18-2.csv", {"debt_public_gdp_pct": "Debt", "surplus_gdp_pct": "Budget balance"}),

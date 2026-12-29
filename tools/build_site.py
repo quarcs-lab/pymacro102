@@ -1,10 +1,11 @@
 """Writes the pages of the website that come from the library: lessons, chapters, models, functions, and live graphs.
 
     uv run python tools/build_site.py
+    uv run python tools/build_pictures.py    the small pictures of the gallery
     quarto render docs
 
 It runs all the code of the pages, so a page always shows what the library does today. An error stops the build. The
-generated files are not in git: docs/lessons, docs/chapters, docs/models, docs/reference, docs/graphs, docs/_live, and a few more
+generated files are not in git: docs/lessons, docs/chapters, docs/models, docs/facts, docs/reference, docs/graphs, docs/_live, and a few more
 (.gitignore lists them).
 """
 
@@ -26,9 +27,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_llms
+import facts_site
 import plotly.graph_objects as go
 from build_notebook import AGAIN, INSTALL, NOTEBOOKS, NUMBERS, linked
 from build_notebook import LESSONS as LESSON_NOTEBOOKS
+from facts_pages import FACTS
 from lessons import GROUPS, LESSONS
 from reference_content import COMMANDS as COMMAND_WORDS
 from reference_content import TOOLS as TOOL_WORDS
@@ -44,7 +47,7 @@ from pymacro102._model import Check, Code, Maths, Model
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 GRAPHS = DOCS / "graphs"
-FOLDERS = ["lessons", "chapters", "models", "reference", "graphs", "_live"]
+FOLDERS = ["lessons", "chapters", "models", "facts", "reference", "graphs", "_live", "_pictures"]
 TOOLS = list(TOOL_WORDS)  # data, table, save
 COMMANDS = list(COMMAND_WORDS)  # plot, table, predict, and the other commands that every model has
 QUARTO_MD = "markdown-superscript-subscript-citations+lists_without_preceding_blankline"
@@ -105,6 +108,9 @@ def shown(value: object, root: str) -> str:
     return raw(f'<pre class="pm-printed">{html.escape(repr(value))}</pre>')
 
 
+LAST: list = [None]  # the last value that a cell has shown
+
+
 def run(source: str, names: dict, root: str) -> str:
     """Run one cell, and return what it shows."""
     source = "\n".join(line for line in source.splitlines() if not line.startswith("%"))
@@ -113,7 +119,7 @@ def run(source: str, names: dict, root: str) -> str:
     printed = io.StringIO()
     with contextlib.redirect_stdout(printed):
         exec(compile(tree, "cell", "exec"), names)
-        value = eval(compile(last, "cell", "eval"), names) if last else None
+        value = LAST[0] = eval(compile(last, "cell", "eval"), names) if last else None
         if value is not None and not hasattr(value, "_repr_html_") and not isinstance(value, (Maths, Code)):
             print(value if isinstance(value, str) else repr(value))
             value = None
@@ -133,6 +139,8 @@ def cell(source: str, names: dict, root: str) -> str:
 
 
 def find(name: str):
+    if name.startswith("facts."):
+        return getattr(pm.facts, name.removeprefix("facts."))
     return getattr(pm.learn, name.removeprefix("learn.")) if name.startswith("learn.") else getattr(pm, name)
 
 
@@ -341,6 +349,7 @@ def chapter_page(name: str) -> str:
             run(row[1], names, "../")
         else:
             page.append(cell(row[1], names, "../"))
+    page.append(facts_site.in_chapter(name))
     page.append("## Lessons with these models\n\n" + grid([lesson_card(x, "../") for x in lessons_with(c.models)]))
     return "".join(page)
 
@@ -653,6 +662,8 @@ def indexes() -> dict[str, str]:
         rows([n for n in functions() if n.startswith("learn.")]),
         "## Data analysis: what the data say\n\n",
         rows(list(STUDIES)),
+        "## Facts: figures with real data\n\nEach function draws one topic, for the countries and the years that you choose. [All of them with their questions](../facts/index.qmd), and [the gallery](../facts/gallery.qmd).\n\n",
+        facts_site.rows(sys.modules[__name__]),
         f"## Every model: {len(COMMANDS)} commands\n\nAll models share them, so learn them once. [All of them on one page](commands.qmd).\n\n",
         command_rows(),
         "## Data, tables, and files\n\n",
@@ -663,6 +674,7 @@ def indexes() -> dict[str, str]:
         "lessons/index.qmd": "".join(lessons),
         "chapters/index.qmd": "".join(chapters),
         "models/index.qmd": "".join(pages),
+        "facts/index.qmd": facts_site.index(sys.modules[__name__]),
         "reference/index.qmd": "".join(reference),
         "_live/topics.md": grid(topics),
         "_live/order.md": "".join(order),
@@ -691,6 +703,7 @@ def sidebars() -> str:
         menu("lessons", "Lessons", "All lessons", [(g.name, g.lessons) for g in GROUPS]),
         menu("chapters", "Chapters", "All chapters", [(c.number, [c.notebook]) for c in CHAPTERS]),
         menu("models", "Models", "All models", [*((c.number, c.models) for c in CHAPTERS), ("Data analysis", list(STUDIES))]),
+        menu("facts", "Figures with real data", "All functions", [("The figures of the book", ["gallery"]), *((topic, names) for topic, names in facts_site.TOPICS.items() if names)]),
         menu(
             "reference",
             "Reference",
@@ -726,6 +739,8 @@ def write(job: tuple[str, str, str]) -> str:
     file, kind, name = job
     makers = {"lesson": lesson_page, "chapter": chapter_page, "model": model_page, "study": study_page, "reference": reference_page, "command": command_page, "live": live}
     makers["commands"] = lambda _: commands_page()
+    makers["facts"] = lambda x: facts_site.page(sys.modules[__name__], x)
+    makers["gallery"] = lambda _: facts_site.gallery(sys.modules[__name__])
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):  # pm.save writes files
         text = ink(makers[kind](name))
     (DOCS / file).write_text(text, encoding="utf-8")
@@ -733,9 +748,11 @@ def write(job: tuple[str, str, str]) -> str:
 
 
 def main() -> None:
+    only = [i for i in sys.argv[1:] if not i.startswith("-")]  # only the pages whose names begin so, to look at them: facts/inflation
     for folder in FOLDERS:
-        shutil.rmtree(DOCS / folder, ignore_errors=True)
-        (DOCS / folder).mkdir(parents=True)
+        if not only:
+            shutil.rmtree(DOCS / folder, ignore_errors=True)
+        (DOCS / folder).mkdir(parents=True, exist_ok=True)
     jobs = [(f"lessons/{x}.qmd", "lesson", x) for x in LESSONS]
     jobs += [(f"chapters/{c.notebook}.qmd", "chapter", c.notebook) for c in CHAPTERS]
     jobs += [(f"models/{x}.qmd", "model", x) for x in MODELS]
@@ -743,7 +760,9 @@ def main() -> None:
     jobs += [(f"reference/{slug(x)}.qmd", "reference", x) for x in functions()]
     jobs += [(f"reference/command-{x}.qmd", "command", x) for x in COMMANDS]
     jobs += [(f"_live/{x}.md", "live", x) for x in LIVE]
-    jobs += [("reference/commands.qmd", "commands", "")]
+    jobs += [("reference/commands.qmd", "commands", ""), ("facts/gallery.qmd", "gallery", "")]
+    jobs += [(f"facts/{x}.qmd", "facts", x) for x in FACTS]
+    jobs = [j for j in jobs if not only or any(j[0].startswith(i) for i in only)]
     with ProcessPoolExecutor(max_workers=min(6, os.cpu_count() or 1)) as pool:
         done = list(pool.map(write, jobs))
     for file, text in indexes().items():

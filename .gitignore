@@ -16,6 +16,9 @@ docs/graphs/
 docs/lessons/
 docs/chapters/
 docs/models/
+docs/facts/
+docs/_pictures/
+docs/images/figures/
 docs/reference/
 docs/changelog.qmd
 docs/llms.txt

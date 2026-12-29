@@ -1,0 +1,131 @@
+---
+title: "Countries, years, and forms"
+subtitle: "How to choose the data in a figure."
+description-meta: "How to choose countries, groups of countries, years, periods, growth rates, and logarithms in the data functions of pymacro102."
+toc-depth: 2
+---
+
+The functions of `pm.facts` have the names of their topics, such as `pm.facts.inflation()`. [This list](facts/index.qmd) has all of them. Without an argument, each one draws the figure of the book. This page shows how to change it. The same words work in almost every function, so you need to learn them only once.
+
+You will learn to:
+
+- choose countries, and mark one country in a group
+- choose years, a period, or one year for all countries
+- change the form of the numbers: growth, logarithms, or an index
+- get the table, the source, and the numbers behind a figure
+
+## Countries {#countries}
+
+The first argument has the countries. It takes one name, a list, a group, or `"all"`:
+
+| You write | You get |
+|:---|:---|
+| `pm.facts.inflation("Bolivia")` | one country |
+| `pm.facts.inflation(["Bolivia", "Peru", "Japan"])` | three countries, one line for each |
+| `pm.facts.inflation("OECD")` | a group of countries |
+| `pm.facts.inflation("South Asia", country="India")` | a group, and one country in color |
+| `pm.facts.inflation("all")` | every country with data |
+
+: {tbl-colwidths="[56,44]"}
+
+With a long list of countries, the lines are gray. `country=` puts a color on one of them. **Predict:** was inflation in Japan higher or lower than in most members of the OECD?
+
+{{< include _live/facts-group.md >}}
+
+You can write these groups:
+
+- **Regions:** `"East Asia and Pacific"`, `"Europe and Central Asia"`, `"Latin America and Caribbean"`, `"Middle East and North Africa"`, `"North America"`, `"South Asia"`, and `"Sub-Saharan Africa"`
+- **Income levels:** `"high income"`, `"upper middle income"`, `"lower middle income"`, and `"low income"`
+- **Clubs:** `"OECD"`, `"G7"`, `"G20"`, and `"euro area"`
+
+A group has the countries of today, also in the past. This is important for a group such as `"high income"`: its members are there because their incomes grew. This table has the groups of each country:
+
+{{< include _live/facts-groups.md >}}
+
+A wrong name is no problem. The library suggests the right one:
+
+{{< include _live/facts-wrong.md >}}
+
+## Years {#years}
+
+`start=` and `end=` choose the years of a line. `year=` draws bars, so it compares countries in one year:
+
+{{< include _live/facts-year.md >}}
+
+One year can be unusual. Two years in **round** brackets give the average of a period, and years in **square** brackets give one bar for each year:
+
+| You write | You get |
+|:---|:---|
+| `start=1990, end=2010` | a line from 1990 to 2010 |
+| `year=2020` | bars for 2020 |
+| `year=(2003, 2007)` | bars for the average of 2003 to 2007 |
+| `year=[2000, 2020]` | two bars for each country, for 2000 and for 2020 |
+| `start="2020-01"` | a line with months, where the source has months |
+
+: {tbl-colwidths="[40,60]"}
+
+## The form of the numbers {#forms}
+
+`form=` changes how a figure shows the same data:
+
+- **`"level"`:** the numbers as they are.
+- **`"growth"`:** the growth rate, in percent a year.
+- **`"log"`:** a ratio scale. Equal distances are equal ratios, so a straight line is a constant growth rate.
+- **`"index"`:** the first year is 100. This compares how much something grew, and not how large it is.
+- **`"relative"`:** the numbers compared with the United States, in percent.
+- **`"change"`:** the change from one year to the next, in percentage points. It is for rates and shares.
+
+Not every form fits every topic, and the page of each function says which ones it has. **Predict:** on a ratio scale, does the line of South Korea get steeper or flatter over time?
+
+{{< include _live/facts-log.md >}}
+
+Now the same countries with `form="relative"`. The question is another one: does a country catch up with the United States?
+
+{{< include _live/facts-relative.md >}}
+
+## Groups and decades {#by}
+
+`by="region"` and `by="income"` draw one line for each group of countries: the median country in each year. `by="decade"` has one number for ten years.
+
+{{< include _live/facts-by.md >}}
+
+The median is the country in the middle. A few countries with extreme numbers move an average, but they do not move the median. However, each country counts the same here, a small one as much as a large one.
+
+## The numbers behind a figure {#numbers}
+
+Every figure has the same commands. Give it a name first:
+
+{{< include _live/facts-table.md >}}
+
+| Command | What you get |
+|:---|:---|
+| `.plot()` | the graph |
+| `.table()` | the numbers, and `.table(every=1)` shows all rows |
+| `.text` | what the numbers say, in sentences |
+| `.sources()` | who made the numbers, and their units |
+| `.change(start=2000)` | the same topic with other countries, years, or another form |
+| `.compare(other)` | two answers of the same function, side by side |
+| `.data` | the numbers with all decimals, for pandas |
+| `.python()` | the code for pandas, to go on by yourself |
+
+: {tbl-colwidths="[36,64]"}
+
+`.compare()` puts two answers of the same function beside each other. For two topics in one graph, use [`pm.relationship()`](models/relationship.qmd).
+
+{{< include _live/facts-compare.md >}}
+
+`pm.save()` writes a graph or a table into a file, as for every model.
+
+## Your own table {#own}
+
+`data=` takes your own numbers. The page of each function says which columns and which units it needs:
+
+{{< include _live/facts-own.md >}}
+
+## Before you say what a figure means {#care}
+
+1. **What is the unit?** Dollars of one year and dollars of another year are different units. So are national prices and prices that are the same in all countries.
+2. **Which countries are missing?** The text below a graph says how many countries it has. Poor countries and early years often have no data.
+3. **Is this a cause?** Two lines that move together do not show that one moves the other. The [models](models/index.qmd) say how one thing could move the other, and the data show if the numbers agree with it.
+
+Some numbers are read from the internet, because their owner does not allow a copy in the library, or does not say so. Then a function needs a connection. If there is none, it says this in one sentence.

@@ -235,6 +235,11 @@ def _schooling() -> pd.DataFrame:
     return _file("schooling.csv").sort_values(["first_year", "country"], ignore_index=True)
 
 
+def _groups() -> pd.DataFrame:
+    t = _file("groups.csv").rename(columns={"euro": "euro area", "income": "income level"} | {i: i.upper() for i in ("oecd", "g7", "g20")})
+    return t.assign(**{i: t[i].map({True: "yes", False: ""}) for i in ("OECD", "G7", "G20", "euro area")})
+
+
 TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
     "production": (
         "GDP per person, capital per person, and total factor productivity in 111 countries, relative to the United States, by year, 1980 to 2023 (Chapter 4)",
@@ -296,6 +301,11 @@ TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
         "the table of countries",
         _country_list,
     ),
+    "groups": (
+        "the groups of each country: its region, its income level, and the clubs that it belongs to",
+        "World Bank, list of economies with their regions and income levels, CC BY 4.0; member lists of the OECD, the G7, the G20, and the euro area",
+        _groups,
+    ),
 }
 COLUMNS: dict[str, dict[str, str]] = {  # what stands in each column
     "countries": {i: v.unit for i, v in VARIABLES.items()},
@@ -342,6 +352,7 @@ def data(name: str | None = None, latest: bool = False) -> pd.DataFrame:
     pm.data("countries")        43 variables, one row for each country and year
     pm.data("variables")        what each column is, its unit, and its source
     pm.data("country list")     the names of all countries, and their years
+    pm.data("groups")           the region and the income level of each country, and whether it is in the OECD, the G7, the G20, and the euro area
 
     latest: True reads the newest files of the book from GitHub, and it needs the internet. Only the table of countries has it.
         A model uses them with data=: pm.solow(country="Bolivia", data=pm.data("countries", latest=True))

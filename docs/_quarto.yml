@@ -36,6 +36,13 @@ website:
         file: reference/index.qmd
       - text: "Data"
         menu:
+          - text: "Gallery of data figures"
+            file: facts/gallery.qmd
+          - text: "Figures with real data"
+            file: facts/index.qmd
+          - text: "Countries, years, and forms"
+            file: choose-data.qmd
+          - text: "---"
           - text: "Real data in the models"
             file: data.qmd
           - text: "Models with real data"

@@ -52,6 +52,10 @@ class File:
 
     def table(self) -> pd.DataFrame:
         """Tidy: country, time (a year, or the first day of a month, quarter, or week), and the variables."""
+        if not self.kept:
+            ONLINE.add(self.path)
+        if self.plus and not self.plus.kept:
+            ONLINE.add(self.plus.path)
         return _shaped(self)
 
     @property
@@ -185,9 +189,18 @@ def place(path: str) -> str:
     return path.replace("/", "_") + ".gz"
 
 
-@cache
+ONLINE: set[str] = set()  # the files that are read from the internet, for the website: it shows a picture of such numbers, and no copy
+
+
 def raw(path: str, kept: bool = True) -> pd.DataFrame:
     """The file as it is."""
+    if not kept:
+        ONLINE.add(path)
+    return _read(path, kept)
+
+
+@cache
+def _read(path: str, kept: bool) -> pd.DataFrame:
     if kept:
         return pd.read_csv(BytesIO(gzip.decompress((files("pymacro102") / "datasets" / "book" / place(path)).read_bytes())))
     try:
