@@ -479,6 +479,13 @@ LAYER_COLORS = (COLORS[0], COLORS[1], COLORS[2], COLORS[4], COLORS[5])  # withou
 class Layers(Careful):
     """Parts that lie on each other, so that the top is their sum."""
 
+    def _line_said(self, i: str) -> str:
+        """A part that begins and ends at zero says nothing with its ends: the credit programs of a crisis."""
+        s = self.path[i].dropna()
+        if self.lines_of == "variables" and self.form == "level" and len(s) > 2 and max(s.iloc[0], s.iloc[-1]) < 0.01 * s.max():
+            return f"{i}: almost nothing at the start and at the end, and at most {self._number(s.max())} {self._on(s.idxmax())}."
+        return super()._line_said(i)
+
     def _few(self) -> Graph:
         g = super()._few()
         if len(self.whats) < 2 or self.form != "level":

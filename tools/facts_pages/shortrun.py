@@ -9,7 +9,7 @@ PAGES["real_output"] = Study(
     call="pm.facts.real_output().plot()",
     graphs=[
         ("Countries in the pandemic", "A start with a quarter gives quarterly numbers for the members of the OECD, with 100 in the first quarter. **Predict:** which of the three countries had the deepest fall in 2020?", 'pm.facts.real_output(["United States", "Japan", "Spain"], start="2019 Q4").plot()'),
-        ("Bolivia and its neighbor", "With `form=\"index\"`, both countries begin at 100. The graph then compares how much they grew, and not how large they are.", 'pm.facts.real_output(["Bolivia", "Peru", "Japan"], start=1990, form="index").plot()'),
+        ("Bolivia, Peru, and Japan", "With `form=\"index\"`, all three countries begin at 100. The graph then compares how much they grew, and not how large they are.", 'pm.facts.real_output(["Bolivia", "Peru", "Japan"], start=1990, form="index").plot()'),
         ("The size of three large economies", "On a ratio scale, a steeper line is faster growth. **Predict:** in which decade does the line of China cross the line of the United States?", 'pm.facts.real_output(["United States", "China", "Japan"], start=1970, form="log").plot()'),
         ("One bad year in all countries", "Bars show the growth of each country in 2020, and Bolivia is the marked one. **Predict:** did any country grow in that year?", 'pm.facts.real_output("all", country="Bolivia", form="growth", year=2020).plot()'),
         ("Growth by decade", "`by=\"decade\"` gives one rate for ten years, so the ups and downs of single years disappear.", 'pm.facts.real_output("Japan", form="growth", by="decade").plot()'),
@@ -37,9 +37,9 @@ PAGES["actual_and_potential_output"] = Study(
     call="pm.facts.actual_and_potential_output().plot()",
     graphs=[
         ("Since 2000", "Over a long time the two lines look like one. A later start shows the distance between them. **Predict:** in which year was actual GDP farthest below potential GDP?", "pm.facts.actual_and_potential_output(start=2000).plot()"),
-        ("What people believed in 2007", "The third line is the estimate that was made before the Great Recession. **Predict:** is the estimate of today above or below it?", 'pm.facts.actual_and_potential_output(measure=["actual", "potential", "potential as seen in 2007"]).plot()'),
+        ("What people believed in 2007", "The third line is the estimate that was made before the Great Recession. This graph is in dollars of 2017, and the first one in dollars of 2022, so the numbers here are smaller. **Predict:** is the estimate of today above or below the old one?", 'pm.facts.actual_and_potential_output(measure=["actual", "potential", "potential as seen in 2007"]).plot()'),
         ("Bolivia", "Bolivia has no official estimate of potential GDP. The smooth line is a trend of its GDP. **Predict:** where is Bolivia in 2020, above or below the line?", 'pm.facts.actual_and_potential_output("Bolivia", start=1995).plot()'),
-        ("How fast can an economy grow?", "One measure can compare countries. The growth of potential GDP is the speed that an economy can keep for a long time. **Predict:** did it rise or fall in these three countries?", 'pm.facts.actual_and_potential_output(["Japan", "Spain", "Germany"], measure="potential", form="growth").plot()'),
+        ("How fast can an economy grow?", "One measure can compare countries. The growth of potential GDP is the speed that an economy can keep for a long time. **Predict:** in which of the three countries did it fall and then rise again?", 'pm.facts.actual_and_potential_output(["Japan", "Spain", "Germany"], measure="potential", form="growth").plot()'),
         ("Actual output alone", "`measure=\"actual\"` leaves out the estimates. With `form=\"index\"`, the first year with data for all countries is 100.", 'pm.facts.actual_and_potential_output(["Japan", "Spain", "Germany"], measure="actual", form="index", start=1995).plot()'),
         ("The numbers", "`.table(\"years\")` has the two series, and `.table(\"countries\")` their first and last numbers.", "pm.facts.actual_and_potential_output(start=2006, end=2015).table(\"years\", every=1)"),
     ],
@@ -69,7 +69,7 @@ PAGES["short_run_output"] = Study(
         ("One year for all", "**Predict:** was every member of the OECD below its potential in 2009?", 'pm.facts.short_run_output("OECD", country="Spain", year=2009).plot()'),
         ("The past also changes", "The measure `\"latest\"` uses the data of today, and `\"as seen in 2023\"` the data that people had in that year. **Predict:** do the two lines agree about 2022?", 'pm.facts.short_run_output(measure=["latest", "as seen in 2023"], start=2000).plot()'),
         ("How fast it changes", "`form=\"change\"` compares each quarter with the same quarter one year before, in percentage points.", 'pm.facts.short_run_output(form="change", start=2000).plot()'),
-        ("Two tables", "`.table(\"years\")` has the numbers of the graph, and `.table(\"countries\")` the first, last, average, smallest, and largest number of each country.", 'pm.facts.short_run_output(["Bolivia", "Japan", "United States"], start=1990).table("countries")'),
+        ("Two tables", "`.table(\"years\")` has the numbers of the graph, and `.table(\"countries\")` the first, last, average, smallest, and largest number of each country. The United States has other numbers here than in the first graph, in 2025 even with another sign. Beside other countries, they come from the OECD, and alone from the budget office of the parliament of the United States. This shows how uncertain such estimates are.", 'pm.facts.short_run_output(["Bolivia", "Japan", "United States"], start=1990).table("countries")'),
     ],
     own="""my_country = {
     "year": [2018, 2019, 2020, 2021, 2022, 2023],
@@ -95,7 +95,7 @@ PAGES["short_run_output_and_inflation"] = Study(
         ("The level of inflation, year by year", "`inflation=\"level\"` shows inflation itself, and a thin line goes from year to year. In a short period, output and inflation often move in a loop. **Predict:** what comes first after 1979, lower output or lower inflation?", 'pm.facts.short_run_output_and_inflation(inflation="level", start=1976, end=1986).plot()'),
         ("Many countries in one year", "Now each point is a country in 2009, and Japan is the marked one.", 'pm.facts.short_run_output_and_inflation("OECD", country="Japan", year=2009).plot()'),
         ("The two variables over the years", "`.plot(\"points\")` is the first graph. `.plot(\"over time\")` draws the same numbers as two lines, so you see which years belong together.", 'pm.facts.short_run_output_and_inflation().plot("over time")'),
-        ("What the line does not say", "`.plot(\"misses\")` shows how far each year is from the line. **Predict:** in which decade are the largest distances?", 'pm.facts.short_run_output_and_inflation().plot("misses")'),
+        ("What the line does not say", "`.plot(\"misses\")` shows how far each year is from the line. **Predict:** in which two decades are the largest distances?", 'pm.facts.short_run_output_and_inflation().plot("misses")'),
         ("The line as a table", "`.table(\"line\")` has the slope and its interval, `.table(\"outliers\")` the points far from the line, and `.table(\"points\")` all points.", 'pm.facts.short_run_output_and_inflation().table("line")'),
     ],
     own="""my_country = {
@@ -149,7 +149,7 @@ PAGES["pandemic_deaths_and_lost_output"] = Study(
     call="pm.facts.pandemic_deaths_and_lost_output().plot()",
     graphs=[
         ("Where is Bolivia?", "`country=` marks one country. **Predict:** did Bolivia lose more output than a typical country with as many deaths?", 'pm.facts.pandemic_deaths_and_lost_output(country="Bolivia").plot()'),
-        ("Rich countries, with newer data", "`year=2023` is the usual one and counts until March 2023. `year=2026` counts until August 2026. **Predict:** is Japan at the left or at the right side?", 'pm.facts.pandemic_deaths_and_lost_output("OECD", country="Japan", year=2026).plot()'),
+        ("Rich countries, with newer data", "`year=2023` is the usual one: deaths until March 2023, and output until the third quarter of 2022. `year=2026` has deaths until August 2026, and output until the second quarter of 2026. **Predict:** is Japan at the left or at the right side?", 'pm.facts.pandemic_deaths_and_lost_output("OECD", country="Japan", year=2026).plot()'),
         ("What the line does not say", "`.plot(\"points\")` is the first graph, and `.plot(\"misses\")` shows how far each country is from the line. A country above zero lost more output than the line says.", 'pm.facts.pandemic_deaths_and_lost_output().plot("misses")'),
         ("How clear is the pattern?", "`.table(\"line\")` has the slope and its interval. The other tables are `\"outliers\"`, the countries far from the line, and `\"points\"`, all countries.", 'pm.facts.pandemic_deaths_and_lost_output().table("line")'),
     ],

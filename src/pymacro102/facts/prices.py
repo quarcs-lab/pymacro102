@@ -70,6 +70,24 @@ def _zimbabwe(f: Lines) -> str:
     return "The numbers of Zimbabwe begin in 2009 here, so its years of hyperinflation are missing. The source has falling prices in many of the years before, such as −73 percent in 2007, and nobody can believe that."
 
 
+GONE = "Venezuela"  # its inflation is far above the one of its neighbors, and the World Bank has no numbers after 2016
+
+
+def _venezuela(f: Lines) -> str:
+    """A group without the country with the highest inflation of the world: a reader has to know it."""
+    if f.own or f.what.column != "inflation" and not isinstance(f, HighInflation) or f.dated or GONE not in f.people.names or f._last_year <= 2016 or GONE in f.people.asked and f.typed.get("countries") is not None:
+        return ""
+    if f.by in ("region", "income") and not isinstance(f, HighInflation):  # one country does not move a median
+        return ""
+    if isinstance(f, HighInflation):
+        return f"{GONE} has no numbers after 2016 in these data, although its inflation stayed far above 25 percent, so it does not count in the later years."
+    return f"{GONE} has no numbers after 2016 in these data. Its inflation was very high: pm.facts.inflation(\"{GONE}\") has it from a second database."
+
+
+def _missing_years(f: Lines) -> str:
+    return " ".join(i for i in (_zimbabwe(f), _venezuela(f)) if i)
+
+
 def inflation(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, data=None) -> Lines:
     """Inflation over the years, or over the months: how fast prices rise, in percent a year.
 
@@ -88,7 +106,7 @@ def inflation(countries=None, *, country=None, start=None, end=None, year=None, 
     measures = {"consumer prices": INFLATION_BY_MONTH if months else INFLATION, "core": CORE, "GDP deflator": DEFLATOR}
     first = 1948 if measure is not None and "deflator" in str(measure).lower() else 1960 if not months and "core" not in str(measure).lower() else None
     story = "When was inflation high, and how long did it stay high?" if year is None else "Where was inflation high, and was it high in all countries in the same year?"
-    return Careful("inflation", typed, measures, ["United States"], first, topic="inflation", model='as_ad(country="Bolivia")', story=story, tell=_zimbabwe)
+    return Careful("inflation", typed, measures, ["United States"], first, topic="inflation", model='as_ad(country="Bolivia")', story=story, tell=_missing_years)
 
 
 # Periods of many years --------------------------------------------------------------------------------------
@@ -229,6 +247,8 @@ def inflation_over_centuries(countries=None, *, country=None, start=None, end=No
 class HighInflation(Careful):
     """The share of countries with more inflation than a limit, in each year."""
 
+    tables = {"years": "_years_table", "countries": "_countries_table"}
+
     def __init__(self, typed: dict):
         above = typed["above"]
         if isinstance(above, bool) or not isinstance(above, (int, float, np.integer, np.floating)):
@@ -248,6 +268,7 @@ class HighInflation(Careful):
         if w.shape[1] < FEWEST:
             here = f"your table has {'one country' if w.shape[1] == 1 else 'two countries'}" if self.own else f"here is only {the(w.columns[0])}" if w.shape[1] == 1 else "here are only two"
             raise ValueError(f'This is a share of countries, so it needs at least three of them, and {here}. Choose a group, such as "Latin America and Caribbean". The inflation of one country is in pm.facts.inflation({w.columns[0]!r}).')
+        self.rates = w
         column = groups().set_index("country")["region" if by == "region" else "income"]
         order = ["high", "upper middle", "lower middle", "low"] if by == "income" else sorted(column.dropna().unique())
         parts = {"share of countries": list(w)} if by is None else {f"{i.capitalize()} income" if by == "income" else i: [k for k in w if column.get(k) == i] for i in order}
@@ -280,7 +301,21 @@ class HighInflation(Careful):
             parts.append(f"{'The share' if self.by is None else i}: {self._number(s.iloc[-1])} in {s.index[-1]}" + (f", and at most {self._number(s[k])} in {k}." if k != s.index[-1] else "."))
         n = self.many.sum(axis=1)
         parts.append(f"Not every country has data in every year: {n.iloc[0]} in {a}, and {n.iloc[-1]} in {b}.")
-        return " ".join([*parts, *([without(self.missing)] if self.missing and self.typed['countries'] is not None else [])])
+        return " ".join(i for i in [*parts, *([without(self.missing)] if self.missing and self.typed['countries'] is not None else []), _venezuela(self)] if i)
+
+    def _countries_table(self, every: int | None = None) -> Table:
+        """The countries behind the share: how many years each one had high inflation, and when."""
+        high = self.rates.where(self.rates > self.above)
+        n = high.notna().sum()
+        rows = {i: {"years with high inflation": int(n[i]), "years with data": int(self.rates[i].notna().sum()), "first": str(high[i].first_valid_index()), "last": str(high[i].last_valid_index()), "highest inflation": digits(high[i].max()), "in": str(high[i].idxmax())} for i in n[n > 0].index}
+        limit = f"{digits(self.above):g} percent"
+        a, b = self.path.index[0], self.path.index[-1]
+        if not rows:
+            raise ValueError(f"No country of this choice had inflation above {limit} from {a} to {b}, so there is nothing to list. Choose a lower border, such as above=10, or more years.")
+        t = pd.DataFrame(rows).T.astype({"years with high inflation": int, "years with data": int, "highest inflation": float})
+        t = t.sort_values(["years with high inflation", "highest inflation"], ascending=False)
+        t.index.name = "country"
+        return Table(f"Countries with inflation above {limit}, {a} to {b}", t, every=every, note=f"{len(t)} of {len(self.levels_of)} countries had at least one such year. Inflation is in percent a year. Data: {self.source}")
 
     def _sources(self) -> list[dict]:
         return [{"variable": "share of countries", "what it is": capital(self.what.name), "unit": self.what.unit, "years": f"{self.start} to {self.end}", "source": self.source}]
@@ -291,6 +326,7 @@ def countries_with_high_inflation(countries=None, *, start=None, end=None, by=No
 
     above: what high means, as inflation in percent a year
     data: your own table with the columns country, year, and inflation, in percent a year, for at least three countries
+    .table() has the share in each year, and .table("countries") has the countries with high inflation.
 
     pm.facts.countries_with_high_inflation("Latin America and Caribbean")
     pm.facts.countries_with_high_inflation(above=10, start=1980)
@@ -327,7 +363,10 @@ def price_level(countries=None, *, country=None, start=None, end=None, year=None
 
 # Money ------------------------------------------------------------------------------------------------------
 
-NEW_DEFINITION = {("SLE", 2001), ("SLE", 2015), ("GRD", 2024), ("GRD", 2025), ("GNB", 1990), ("BOL", 2020)}  # the statistics changed their definition or their unit of money
+NEW_DEFINITION = {("SLE", 2001), ("SLE", 2015), ("GRD", 2024), ("GRD", 2025), ("GNB", 1990), ("BOL", 2020), ("JPN", 2001), ("CAN", 2001), ("CAN", 2007), ("GBR", 1992), ("CHE", 2000)}  # the statistics changed their definition or their unit of money
+
+
+# The five years of rich countries differ by more than 15 points from the Macrohistory Database: Canada in 2001 has +125 percent here and +6 percent there, and Japan in 2001 has −17 and +3.
 
 
 def _without_breaks(t: pd.DataFrame) -> pd.DataFrame:
@@ -341,7 +380,7 @@ def _money_growth(t: pd.DataFrame) -> pd.DataFrame:
 
 
 MONEY_US = File("ch14/fig14-6.csv", {"currency": "currency", "m1": "m1", "m2": "m2"}, FED, country="United States", shape=_money_growth)
-MONEY_WORLD = File("ch14/money_world.csv", {"broad_money_growth": "broad_money"}, WDI, shape=_without_breaks, note="Years in which a country has a new definition of money are left out, such as 2020 in Bolivia.")
+MONEY_WORLD = File("ch14/money_world.csv", {"broad_money_growth": "broad_money"}, WDI, shape=_without_breaks, note="Years in which a country has a new definition of money are left out, such as 2020 in Bolivia and 2001 in Japan.")
 MONEY_YEARS = File("ch14/money_world.csv", {"broad_money_growth": "money_growth"}, WDI, shape=_without_breaks)
 M1 = "M1 adds the bank deposits that people can pay with at any time. M1 has no numbers from May 2020 to April 2021, because savings deposits became a part of it in May 2020."
 BROAD = "Broad money is cash and most bank deposits."
@@ -356,6 +395,25 @@ INFLATION_BESIDE = What("inflation", "inflation", "percent a year", (INFLATION_W
 MONEY_AVERAGE = What("money_growth", "money growth", "percent a year", (MONEY_YEARS,), kind="ratio")
 INFLATION_ALL = File("ch08/inflation_panel.csv", {"inflation": "inflation"}, INFLATION_LONGER.source, kept=False)
 INFLATION_AVERAGE = What("inflation", "inflation", "percent a year", (INFLATION_ALL,), kind="ratio")
+
+
+class Money(Careful):
+    """A year without a number stays open in the line, because the number was left out on purpose."""
+
+    def _few(self) -> Graph:
+        path = self.path
+        if not self.dated and self.by is None:
+            self.path = path.reindex(range(int(path.index[0]), int(path.index[-1]) + 1)).rename_axis(path.index.name)
+        try:
+            g = super()._few()
+        finally:
+            self.path = path
+        if not self.own:
+            for t in g._picture.data:
+                t["connectgaps"] = False
+        return g
+
+
 LEVELS = File("ch08/money_prices_panel.csv", {"money": "money", "cpi": "prices"}, "Jordà, Schularick, and Taylor, Macrohistory Database; MeasuringWorth, U.S. consumer prices; and Federal Reserve, M2, through FRED", kept=False)
 
 
@@ -532,7 +590,7 @@ def money_growth(countries=None, *, country=None, start=None, end=None, year=Non
     others = data is not None or any(i is not None and str(i).lower() not in ("united states", "usa", "['united states']") for i in (countries, country)) or by in ("region", "income")
     ask = typed | ({"measure": "broad money"} if measure is None and others else {})
     story = "When did money grow fast, and did prices follow?" if year is None else "Where did money grow fast, and did prices rise fast there too?"
-    made = Careful("money_growth", ask, MONEY, ["United States"], 1990, several=["currency", "M1", "M2"], topic="money growth", model='quantity_theory(country="Bolivia")', story=story)
+    made = Money("money_growth", ask, MONEY, ["United States"], 1990, several=["currency", "M1", "M2"], topic="money growth", model='quantity_theory(country="Bolivia")', story=story)
     made.typed = typed
     return made
 

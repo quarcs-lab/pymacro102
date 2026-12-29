@@ -8,7 +8,7 @@ PAGES["policy_interest_rate"] = Study(
     idea="""A **central bank** decides on one interest rate: the rate for loans of one day between banks. This **policy rate** moves the other interest rates of the economy, and through them investment, output, and inflation. The central bank raises it when inflation is high and cuts it in a recession. In Chapter 12 of the book, it is the main instrument of monetary policy.""",
     call="pm.facts.policy_interest_rate().plot()",
     graphs=[
-        ("Three central banks", "**Predict:** which of the three rates stayed close to zero for the longest time?", 'pm.facts.policy_interest_rate(["United States", "Euro area", "Japan"], start=2000).plot()'),
+        ("Three central banks", "**Predict:** which of the three rates stayed close to zero for the longest time? The line of Japan has gaps from 2000 to 2006 and from 2013 to 2016. For most of this time, its central bank had a target for the quantity of money, and not for an interest rate.", 'pm.facts.policy_interest_rate(["United States", "Euro area", "Japan"], start=2000).plot()'),
         ("Three countries of Latin America", "**Predict:** in 2021, which central bank raised its rate first, Brazil, Mexico, or Chile? Compare it with the United States.", 'pm.facts.policy_interest_rate(["Brazil", "Mexico", "Chile", "United States"], start=2018).plot()'),
         ("Bolivia", "The central bank of Bolivia has no policy rate in these data, so the graph shows the interest rate for one day between banks. The title says it.", 'pm.facts.policy_interest_rate("Bolivia").plot()'),
         ("Only a few months", "Write the months in quotation marks. **Predict:** how many months did the United States need to go from almost zero to more than 5 percent?", 'pm.facts.policy_interest_rate(start="2021-01", end="2024-12").plot()'),
@@ -36,8 +36,8 @@ PAGES["policy_interest_rate_forecasts"] = Study(
     idea="""Investors buy bonds for one year, two years, or longer. The interest rates of these bonds hold a **forecast**: a two-year loan has a high rate when investors expect high short rates next year. Each dashed line of this graph is what the market expected at the end of June of one year. The thick line is what the central bank did.""",
     call="pm.facts.policy_interest_rate_forecasts().plot()",
     graphs=[
-        ("Three forecasts", "`dates=` chooses the years of the forecasts. **Predict:** did the market expect a rise or no rise in 2009, in 2012, and in 2021?", "pm.facts.policy_interest_rate_forecasts(dates=[2009, 2012, 2021]).plot()"),
-        ("The last ten years", "**Predict:** in which year was the forecast farthest from what happened?", "pm.facts.policy_interest_rate_forecasts(start=2015).plot()"),
+        ("Three forecasts", "`dates=` chooses the years of the forecasts. **Predict:** in which of these years did the market expect the largest rise, and was it right?", "pm.facts.policy_interest_rate_forecasts(dates=[2009, 2012, 2021]).plot()"),
+        ("Since 2015", "**Predict:** in which year was the forecast farthest from what happened?", "pm.facts.policy_interest_rate_forecasts(start=2015).plot()"),
         ("The forecasts as a table", 'Each row is one forecast, with the rate that the market expected and the rate that came. `.table("years")` has the rates of all months.', "pm.facts.policy_interest_rate_forecasts().table()"),
     ],
     own="""my_country = {
@@ -61,7 +61,7 @@ PAGES["nominal_and_real_interest_rates"] = Study(
     call="pm.facts.nominal_and_real_interest_rates().plot()",
     graphs=[
         ("Bolivia", "**Predict:** when was the real interest rate of Bolivia below zero?", 'pm.facts.nominal_and_real_interest_rates("Bolivia").plot()'),
-        ("The nominal rate and inflation", 'A list chooses the lines: `"nominal"`, `"real"`, and `"inflation"`. The Fisher equation says that the nominal rate follows inflation in the long run. **Predict:** which of the two lines moves first?', 'pm.facts.nominal_and_real_interest_rates(measure=["nominal", "inflation"]).plot()'),
+        ("The nominal rate and inflation", 'A list chooses the lines: `"nominal"`, `"real"`, and `"inflation"`. The Fisher equation says that the nominal rate follows inflation in the long run. **Predict:** after 2020, which of the two lines rose first?', 'pm.facts.nominal_and_real_interest_rates(measure=["nominal", "inflation"]).plot()'),
         ("The real rate in two countries", "With several countries, choose one measure. **Predict:** in the 1970s, inflation was very high. Was the real rate high or low?", 'pm.facts.nominal_and_real_interest_rates(["Japan", "United Kingdom"], measure="real", start=1970).plot()'),
         ("Two years for many countries", "**Predict:** in which of the two years did savers lose money after inflation?", 'pm.facts.nominal_and_real_interest_rates("G7", country="Japan", measure="real", year=[1990, 2022]).plot()'),
         ("The numbers as a table", "", 'pm.facts.nominal_and_real_interest_rates("Bolivia", start=2010).table()'),
@@ -78,7 +78,7 @@ pm.facts.nominal_and_real_interest_rates(country="My country", data=my_country).
         "**A difference is only close to the truth.** The exact real rate divides and does not subtract. With inflation above 20 percent, the two are far apart, and the text below the graph says so.",
         "**These are short and safe loans.** A small firm pays much more, also after inflation.",
     ),
-    yours="You lent 1,000 dollars for one year in 1975, and again in 1985. Use the table of the United States to calculate how much more, or less, you could buy after each of the two years.",
+    yours="You lent 1,000 dollars for one year in 1975, and again in 1985. Use `.table(every=1)` with `start=1975, end=1985` to calculate how much more, or less, you could buy after each of the two years.",
 )
 
 PAGES["interest_rates_by_maturity"] = Study(
@@ -134,7 +134,7 @@ pm.facts.interest_rate_spreads(country="My country", data=my_country).plot()""",
 PAGES["government_bond_rates"] = Study(
     title="Interest rates of government bonds",
     question="Why does one government pay more for its debt than another?",
-    idea="""A **government bond** is a loan to a government. This graph has bonds of ten years. A government pays a high rate when lenders expect high inflation, or when they are afraid that it will not pay. The members of the euro area have the same currency and the same central bank. So a difference between two of them is mostly about the second reason.""",
+    idea="""A **government bond** is a loan to a government. This graph has bonds of ten years. A government pays a high rate when lenders expect high inflation, or when they are afraid that it will not pay. The members of the euro area have the same currency and the same central bank. So today, a difference between two of them is mostly about the second reason. The euro began in 1999. Before it, each country had its own currency, so the large differences of 1995 are also about inflation and exchange rates.""",
     call="pm.facts.government_bond_rates().plot()",
     graphs=[
         ("The crisis of the euro area", "**Predict:** how far apart were Germany, Greece, and Portugal in 2006? And in 2012?", 'pm.facts.government_bond_rates(["Germany", "Greece", "Portugal"], start=2005).plot()'),
@@ -160,7 +160,7 @@ pm.facts.government_bond_rates(country="My country", data=my_country).plot()""",
 PAGES["central_bank_assets"] = Study(
     title="What a central bank owns",
     question="What did the central bank buy when its interest rate was already at zero?",
-    idea="""A central bank buys bonds and pays with new money. In quiet years, it owns mostly short government bonds. When the policy rate is close to zero, it cannot cut it much more. Then it can buy **long-term bonds** and bonds that pay for houses, to push down the rates of long loans. This is called **quantitative easing**. The graph shows what the central bank of the United States owns in each week.""",
+    idea="""A central bank buys bonds and pays with new money. In quiet years, it owns mostly government bonds, short and long ones. When the policy rate is close to zero, it cannot cut it much more. Then it can buy **long-term bonds** and bonds that pay for houses, to push down the rates of long loans. This is called **quantitative easing**. The graph shows what the central bank of the United States owns in each week.""",
     call="pm.facts.central_bank_assets().plot()",
     graphs=[
         ("Only two parts", 'A list chooses the parts: `"long-term bonds"` are bonds of the government, and `"mortgages"` are bonds that pay for houses. **Predict:** how many times did the central bank begin to buy?', 'pm.facts.central_bank_assets(measure=["long-term bonds", "mortgages"], start=2008).plot()'),
@@ -190,7 +190,7 @@ PAGES["bank_lending"] = Study(
     idea="""**Bank loans** let families buy houses and firms buy machines before they have saved the money. This graph shows the stock of loans to households and companies, in percent of GDP. When it grows much faster than GDP for some years, economists speak of a **credit boom**. Many financial crises began after such a boom.""",
     call="pm.facts.bank_lending().plot()",
     graphs=[
-        ("The years as lines", "With `start=`, the function draws lines. **Predict:** in which year did the boom end in Ireland and in Spain?", 'pm.facts.bank_lending(["Ireland", "Spain", "Germany"], start=1990).plot()'),
+        ("The years as lines", "With `start=`, the function draws lines. **Predict:** in which year was the number highest in Ireland and in Spain?", 'pm.facts.bank_lending(["Ireland", "Spain", "Germany"], start=1990).plot()'),
         ("Three countries of South America", "**Predict:** in which country are bank loans the largest today, compared with GDP?", 'pm.facts.bank_lending(["Bolivia", "Chile", "Peru"], start=1990).plot()'),
         ("One year for a region", "**Predict:** is Bolivia in the upper or in the lower half of its region?", 'pm.facts.bank_lending("Latin America and Caribbean", country="Bolivia", year=2020).plot()'),
         ("Rich and poor countries", "The median country of each income group. **Predict:** does the distance between rich and poor countries get smaller?", 'pm.facts.bank_lending("all", by="income", start=1995).plot()'),
@@ -205,7 +205,8 @@ pm.facts.bank_lending(country="My country", data=my_country, start=2000).plot()"
     care=(
         "**The ratio can rise without new loans.** When GDP falls in a crisis, the old loans become larger relative to it.",
         "**More credit is not always a boom.** In a poor country, growth of bank loans can mean that more people have a bank for the first time.",
-        "**The numbers come from two databases.** One ends in 2021, and the other one goes on. The text below the graph says how far apart they are for each country.",
+        "**The numbers come from two databases.** One ends in 2021, and the other one goes on. The text with the graph says how far apart they are for each country.",
+        "**Be careful with Ireland.** Its GDP jumped by about a quarter in 2015, because foreign companies moved profits and patents there. So a part of the fall after 2014 comes from GDP, and not from loans.",
     ),
     yours="For Ireland, Spain, and Germany, calculate the change of bank loans from 2002 to 2007 with the table. Then look at unemployment in 2012. Is the order of the three countries the same?",
 )
@@ -213,7 +214,7 @@ pm.facts.bank_lending(country="My country", data=my_country, start=2000).plot()"
 PAGES["share_prices"] = Study(
     title="Share prices",
     question="How much did the shares of companies grow after inflation?",
-    idea="""A **share** is a small part of a company. Its price is what people pay for the profits of the future. A **real** price is the price after inflation, so it says how much more a buyer can really have. Share prices rise over the long run, but they can lose half of their value in a few months. Chapter 17 of the book explains the price of a share with its dividends and the interest rate.""",
+    idea="""A **share** is a small part of a company. Its price is what people pay for the profits of the future. A **real** price is the price after inflation, so it says how much more a buyer can really have. Share prices rise over the long run, but they can lose more than half of their value in one or two years. Chapter 17 of the book explains the price of a share with its dividends and the interest rate.""",
     call="pm.facts.share_prices().plot()",
     graphs=[
         ("On a ratio scale", 'On the usual scale, the crash of 1929 looks tiny. With `form="log"`, equal distances are equal percentages. **Predict:** which fall was the deepest: 1929, the 1970s, or 2008?', 'pm.facts.share_prices(form="log").plot()'),
@@ -240,7 +241,7 @@ pm.facts.share_prices(country="My company", data=my_company, form="growth").plot
 PAGES["share_prices_and_earnings"] = Study(
     title="Share prices and profits",
     question="Are shares expensive, compared with the profits of the companies?",
-    idea="""A high share price is normal when a company makes high profits. So it helps to divide the price by the profits. The **price-earnings ratio** says how many years of profits a buyer pays. This graph uses the average profit of ten years, because the profit of one year jumps up and down. The dashed line is the average of all months. When the ratio is far above it, some economists speak of a **bubble**.""",
+    idea="""A high share price is normal when a company makes high profits. So it helps to divide the price by the profits. The **price-earnings ratio** says how many years of profits a buyer pays. This graph uses the average profit of ten years, because the profit of one year jumps up and down. The dashed line is the average of the months in the graph, so it moves when you choose another start. When the ratio is far above it, some economists speak of a **bubble**.""",
     call="pm.facts.share_prices_and_earnings().plot()",
     graphs=[
         ("Since 1990", "**Predict:** is the ratio of today higher than in 2007, before the financial crisis? And higher than at the end of 1999?", "pm.facts.share_prices_and_earnings(start=1990).plot()"),
@@ -256,7 +257,7 @@ pm.facts.share_prices_and_earnings(data=my_country).plot()""",
     own_words="Divide the price of a share by the profit for each share.",
     care=(
         "**A high ratio can have a good reason.** Investors pay more when they expect fast growth of profits, or when interest rates are low. So a high ratio does not prove a bubble.",
-        "**The average is not a law.** The ratio was above its average for most of the years since 1990. It can stay far from it for decades.",
+        "**The average is not a law.** Since 1990, the ratio was almost always above its average since 1881, which is about 18. It can stay far from an average for decades.",
         "**The profits are from the past.** Rules of accounting changed over 140 years, so profits of 1890 and of today are not measured in the same way.",
     ),
     yours="Find three months in which the ratio was above 30. What happened to real share prices in the ten years after each of them, or until today? Use `pm.facts.share_prices()`.",
@@ -271,7 +272,7 @@ PAGES["house_prices"] = Study(
         ("Three countries", "Each country begins at 100. **Predict:** in which country were real house prices in 2025 almost the same as in 1980?", 'pm.facts.house_prices(["United States", "Japan", "Spain"], start=1980, form="index").plot()'),
         ("Growth over one year", '`form="growth"` compares each quarter with the same quarter one year before. **Predict:** until 2019, which of the three countries had a boom and a deep fall, and which one had none?', 'pm.facts.house_prices(["Spain", "Ireland", "Germany"], form="growth", start=1997, end=2019).plot()'),
         ("One country among many", "Japan is the marked line, and the gray lines are the other members of the OECD.", 'pm.facts.house_prices("OECD", country="Japan", start=2000, form="index").plot()'),
-        ("Two indexes for the United States", '`measure="Case-Shiller"` is the usual one for the United States, with a number for each month. `measure="BIS"` has a number for each quarter, and it is the one that all countries have. **Predict:** do both have their peak in the same year?', 'pm.facts.house_prices(measure="BIS", start=1990).plot()'),
+        ("Two indexes for the United States", '`measure="Case-Shiller"` is the usual one for the United States, with a number for each month. `measure="BIS"` has a number for each quarter, and it is the one that all countries have. In the first graph, the highest number is in May 2022. **Predict:** does this index have its highest number in the same year?', 'pm.facts.house_prices(measure="BIS", start=1990).plot()'),
         ("Decades as a table", "", 'pm.facts.house_prices(["Japan", "Spain", "United States"], form="growth", by="decade").table()'),
     ],
     own="""my_city = {

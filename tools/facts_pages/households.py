@@ -95,7 +95,7 @@ PAGES["household_wealth"] = Study(
         ("Three countries", "**Predict:** in which of the three countries do families own the most, compared with their income?", 'pm.facts.household_wealth(["Japan", "Germany", "United States"]).plot()'),
         ("One year for many countries", "**Predict:** how large is the distance between the first and the last country, in years of income?", 'pm.facts.household_wealth("OECD", country="Japan", year=2020).plot()'),
         ("Compared with 1990", "`form=\"index\"` gives 100 to the first quarter.", 'pm.facts.household_wealth(form="index", start=1990).plot()'),
-        ("Good years and bad years", "`form=\"change\"` is the difference to the year before, in years of income. **Predict:** in which years did households lose the most?", 'pm.facts.household_wealth(form="change", start=2000).plot()'),
+        ("Good years and bad years", "`form=\"change\"` is the difference to the year before, in years of income. **Predict:** in which years did wealth fall most, compared with income?", 'pm.facts.household_wealth(form="change", start=2000).plot()'),
         ("Two tables", "`.table(\"years\")` has the numbers of the graph, and `.table(\"countries\")` one row for each country.", 'pm.facts.household_wealth(["Japan", "Germany", "United States"], start=2005).table("countries")'),
     ],
     own="""my_country = {
@@ -106,6 +106,7 @@ pm.facts.household_wealth(country="My country", data=my_country).plot()""",
     own_words="Divide the wealth of all households by their income after taxes in the same year.",
     care=(
         "**Most of the movement comes from prices.** When shares or houses become more expensive, wealth rises, although nobody saved more.",
+        "**The number also moves with income.** The payments of 2020 and 2021 raised income in the United States for a few months. So the number fell and then jumped, and a part of this is not a change of wealth.",
         "**It is an average, and wealth is very unequal.** A small group owns a large part of it, so the number says little about a typical family.",
         "**Pensions count in different ways.** Where the state pays the pensions, families own less in these data, but they can still expect an income when they are old.",
         "**Homes and land are difficult to value.** Not every country does it in the same way.",
