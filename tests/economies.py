@@ -62,6 +62,16 @@ REAL = [
     'pm.okun_law(country="United States").change(Y_tilde=-2)',
     'pm.phillips_curve(country="Japan")',
     'pm.phillips_curve(country="Bolivia").change(nu=0.2)',
+    'pm.is_mp(country="United States", year=2007)',
+    'pm.is_mp(country="Germany", year=2018).change(r_bar=1, b=0.5)',
+    'pm.as_ad(country="United States", start=1979, end=1986)',
+    'pm.as_ad(country="Bolivia", start=2009, end=2015).change(a=3)',
+    'pm.deflationary_spiral(country="Japan", start=1998, end=2003).change(a=-5)',
+    'pm.deflationary_spiral(country="United States", start=1931, end=1933)',
+    'pm.open_economy(country="Japan", start=1981, end=1986)',
+    'pm.open_economy(country="Bolivia", partner="Brazil", start=2022)',
+    'pm.dsge(country="United States", year=2009)',
+    'pm.dsge(country="Bolivia", year=2020)',
 ]
 
 # Two different economies in one graph: nothing changed there, and nothing was before.

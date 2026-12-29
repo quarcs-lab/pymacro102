@@ -9,6 +9,7 @@ The book says this in words, and Appendix I gives the share: 0.74 of the wages s
 from __future__ import annotations
 
 from pymacro102._draw import Drawing
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import THE_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, axis
 from pymacro102._say import first_of, hundredth, tenth
@@ -16,6 +17,7 @@ from pymacro102._steps import Steps, both, change, differ, goes, moves, neither,
 from pymacro102.models._make import Book, dated
 from pymacro102.models.diagram import AGAIN, HELD, ORDER, Line, before_and_after, cross, path_steps
 from pymacro102.models.micro import rounded
+from pymacro102.models.shortrundata import dsge_beside_data, productivity_shock
 
 STAYS = 0.74  # the share of the wages that stay the same in one quarter: ξ_w of the model of Smets and Wouters in Appendix I of the book
 CALM = {"A": 1}  # productivity without a shock. After 400 quarters, a persistent shock is not gone yet.
@@ -76,6 +78,8 @@ class DSGE(Book):
     axes = (("A", "L*"), ("A", "Y*"), ("τ", "L*"), ("c", "L*"), ("P", "L"), ("P", "U"), ("K", "L*"))
     reach = {"A": (0.7, 1.3), "ρ": (0.5, 0.99), "K": 3.0, "τ": (0.0, 0.5), "ℓ": (0.4, 1.8), "c": (0.3, 1.2), "W_bar": (0.4, 1.2), "P": (0.7, 1.4), "ξ": (0.0, 1.0)}
     graphs = {"diagram": "_draw_diagram", "impulse response": "_draw_response"}
+    called = "dsge"
+    real_letters = ("A", "ρ")
     path_graph = "impulse response"
     speak = "level"
     main = "Y*"
@@ -91,6 +95,12 @@ class DSGE(Book):
         if "ξ" in letters:
             rows += ["w_next = w* × ((1 + ρ (A − 1)) / A)^(3/4)", "ΔW_bar = (1 − ξ) (P w_next − W_bar)"]  # a new wage clears the market of its own quarter
         return [*rows, "ΔA = (ρ − 1) (A − 1)"]
+
+    def _draw_data(self) -> Graph:
+        return dsge_beside_data(self)
+
+    def _elsewhere(self, country: str) -> DSGE:
+        return dsge(country=country, year=self.true.real.chosen if self.true is not None else None)
 
     def _with(self, letters: set[str]):
         """A sticky wage needs a price level and the share of the wages that stay, and the other way round."""
@@ -354,7 +364,10 @@ def _sticky_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> Non
     s.finish()
 
 
-def dsge(A: float = 1, rho: float = 0.958, K: float = 1, tau: float | None = None, l: float = 0.9, c: float = 0.6, W_bar: float | None = None, P: float | None = None, xi: float | None = None, name: str = "Islandia") -> DSGE:  # noqa: E741
+def dsge(
+    A: float = Usual(1), rho: float = Usual(0.958), K: float = 1, tau: float | None = None, l: float = 0.9, c: float = 0.6, W_bar: float | None = None, P: float | None = None, xi: float | None = None,  # noqa: E741
+    name: str | None = None, country: str | None = None, year: int | None = None, data: object = None,
+) -> DSGE:  # fmt: skip
     """A simple DSGE model, Chapter 15: the labor market, a productivity shock that fades, and a sticky wage.
 
     pm.dsge().plot()                                 labor demand, labor supply, and the equilibrium
@@ -363,6 +376,13 @@ def dsge(A: float = 1, rho: float = 0.958, K: float = 1, tau: float | None = Non
     pm.dsge(W_bar=0.75).change(P=1.05).plot()        a higher price level with a sticky wage
     pm.dsge(A=0.97).plot("impulse response")         the shock over 40 quarters
     pm.dsge(W_bar=0.75).change(P=1.05).plot("impulse response")    a higher price level, and a wage that catches up
+
+    With true data:
+
+    usa = pm.dsge(country="United States", year=2009)    productivity of 2009, compared with its own trend
+    usa.plot("impulse response")                     how this shock fades in the model
+    usa.plot("data")                                 productivity and real GDP over the years
+    usa.sources()                                    where each number comes from
 
     A: total factor productivity in quarter 0. In the steady state, it is 1.
     rho: persistence of the productivity shock, the share that is left after one quarter
@@ -377,9 +397,22 @@ def dsge(A: float = 1, rho: float = 0.958, K: float = 1, tau: float | None = Non
         Appendix I of the book: a wage then lasts about 4 quarters. With xi=1, the wage never changes, as in the
         pictures of Chapter 15.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set A, the productivity of one year compared with its own
+        trend, and rho. The data are yearly, so rho is the fourth root of the share of a distance from the trend that is left
+        after one year. All other numbers stay the ones of the book, or yours.
+    year: the year of A. Without it, the last year with data. The trend is least reliable in the last years.
+    data: your own table, with the columns year and productivity (an index), for at least 15 years. With real_gdp or growth, your
+        economy also has the graph "data".
 
-    The graphs are "diagram" and "impulse response".
+    The graphs are "diagram" and "impulse response", and with a country also "data".
     """
+    if country is not None or data is not None or year is not None:
+        refuse(country, data, A=A, rho=rho)
+        real = Real(country, data=data)
+        found, facts = productivity_shock(real, year)
+        real.year, real.chosen = found, year
+        return real.tell(dsge(facts["A"], facts["ρ"], K, tau, l, c, W_bar, P, xi, name or real.country), facts)
+    name = name or "Islandia"
     if W_bar is not None and P is None:
         P = 1
     if xi is not None and W_bar is None:

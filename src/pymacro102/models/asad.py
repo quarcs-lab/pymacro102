@@ -7,6 +7,7 @@ import re
 from pymacro102 import _equations as eq
 from pymacro102._draw import Drawing
 from pymacro102._equations import ALWAYS
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import CLOCK, NAME, START_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, is_at, minus, tenth
@@ -15,6 +16,14 @@ from pymacro102._words import show
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.asadsteps import below_zero, shock_steps
 from pymacro102.models.shortrun import GAP_NAME, ZERO, Lasting, standing, two_rates
+from pymacro102.models.shortrundata import (
+    as_ad_beside_data,
+    first_of_years,
+    inflation_before,
+    record,
+    spiral_beside_data,
+    stuck_from,
+)
 
 DOTS = {"mode": "lines+markers", "marker": {"size": 7}}
 LONG = 60  # more years than any shock of these models lasts
@@ -76,6 +85,8 @@ class ASAD(Lasting):
     axes = (("o", "π"), ("a", "Y_tilde"), ("f", "Y_tilde"), ("m", "Y_tilde"), ("m", "share"))
     reach = {"o": (-4.0, 4.0), "a": (-6.0, 6.0), "f": (0.0, 8.0), "years of a": (1.0, 12.0), "π_bar": (0.0, 8.0), "m": (0.0, 2.5), "ν": (0.1, 1.5), "b": (0.5, 4.0), "r_bar": (0.0, 6.0), "past π": (0.0, 10.0)}
     graphs = {"diagram": "_draw_diagram", "path": "_draw_path", "loop": "_draw_loop", "interest rate": "_draw_rate"}
+    called = "as_ad"
+    real_letters = ("past π",)
     path_graph = "path"
     speak = "level"
     shape = "line"
@@ -132,6 +143,9 @@ class ASAD(Lasting):
         return {i: p for i, p in plan.items() if i in self._numbers}
 
     # Graphs --------------------------------------------------------------------------------------
+
+    def _draw_data(self) -> Graph:
+        return as_ad_beside_data(self)
 
     def _drawn(self, year: int | None = None) -> tuple[Drawing, list[str]]:
         d = Drawing(self, plan=self._plan(), year=year)
@@ -367,7 +381,7 @@ def _small(text: dict) -> dict:
 
 def as_ad(
     o: float = 0, a: float = 0, years: int = 1, f: float | None = None, pi_bar: float = 2, m: float = 0.5, nu: float = 1, b: float = 2, r_bar: float = 2,
-    pi_start: float | None = None, name: str = "Islandia",
+    pi_start: float | None = None, name: str | None = None, country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
 ) -> ASAD:  # fmt: skip
     """The AS/AD framework of Chapter 13: short-run output and inflation, year by year.
 
@@ -378,6 +392,13 @@ def as_ad(
     pm.as_ad(b=1, m=1, nu=0.5, years=8).change(a=-2, f=4).plot()    a financial crisis (Chapter 14)
     pm.as_ad().change(o=2).plot("loop")                      one point for each year
     pm.as_ad().change(a=-4).plot("interest rate")            the policy rule and the zero lower bound
+
+    With true data:
+
+    usa = pm.as_ad(country="United States", start=1979, end=1986)    the model starts from the inflation of 1978
+    usa.plot("data")                                         the loop of the model beside the one of the data
+    usa.change(o=3).plot("data")                             the same with an inflation shock in 1979
+    usa.sources()                                            where each number comes from
 
     All rates and short-run output are in percent: 2 is 2 percent.
 
@@ -393,9 +414,24 @@ def as_ad(
     r_bar: marginal product of capital, which is also the real interest rate in the steady state
     pi_start: inflation in year 0. Without it, inflation starts at the target.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set pi_start, the inflation of the year before `start`. All
+        other numbers stay the ones of the book, or yours.
+    start, end: the first and the last year of the data. Year 1 of the model is `start`. Without start, it is 2021, and without
+        end, the data stop after eight years.
+    data: your own table, with the columns year and inflation (percent). With output_gap (percent of potential output), your
+        economy also has the graph "data".
 
-    The graphs are "diagram", "path", "loop", and "interest rate".
+    The graphs are "diagram", "path", "loop", and "interest rate", and with a country also "data".
     """
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, pi_start=pi_start)
+        real = Real(country, start, end, data)
+        real.need("inflation")
+        real.first = first_of_years(real, "inflation", 2021)
+        before = inflation_before(real, record(real), real.first)
+        made = as_ad(o, a, years, f, pi_bar, m, nu, b, r_bar, before, name or real.country)
+        return real.tell(made, {"past π": before})
+    name = name or "Islandia"
     numbers = {"o": 0.0, "a": 0.0, "f": f and 0.0, "years of a": years, "π_bar": pi_bar, "m": m, "ν": nu, "b": b, "r_bar": r_bar, "past π": pi_bar if pi_start is None else pi_start}
     made = ASAD.make(name, **numbers)
     # the graph starts with the calm economy, so that a student sees what a shock changes
@@ -443,6 +479,8 @@ class Spiral(Book):
     axes = (("i_bar", "Y_tilde"), ("a", "Y_tilde"))
     reach = {"i_bar": (0.0, 8.0), "a": (-6.0, 4.0), "f": (0.0, 6.0), "b": (0.5, 2.0), "ν": (0.1, 1.0), "r_bar": (0.0, 6.0), "past π": (-2.0, 6.0)}
     graphs = {"path": "_draw_path"}
+    called = "deflationary_spiral"
+    real_letters = ("i_bar", "past π")
     path_graph = "path"
     shape = "line"
     speak = "level"
@@ -454,6 +492,9 @@ class Spiral(Book):
     def _read(self, text: str) -> None:
         super()._read(text)
         two_rates(self)
+
+    def _draw_data(self) -> Graph:
+        return spiral_beside_data(self)
 
     def _simulate_years(self, years: int, shocks: dict):
         found = super()._simulate_years(years, shocks)
@@ -536,12 +577,28 @@ class Spiral(Book):
         return d.finish(words("A stuck interest rate in ", d.place()), d.story([], letters, still, [], first), d.sliders(letters), [*d.equation("R"), *d.equation("Y_tilde"), *d.equation("π"), *d.equation("factor")])  # fmt: skip
 
 
-def deflationary_spiral(i_bar: float = 2, a: float = 0, b: float = 1, nu: float = 0.5, r_bar: float = 2, pi_start: float = 0, f: float | None = None, name: str = "Islandia") -> Spiral:
+class SpiralBelowZero(Spiral):
+    """The same model for a year in which the short-term rate was a little below zero, as in the euro area from 2015 to 2021."""
+
+    limits = Spiral.limits | {"i_bar": (-2, None, "Some central banks have set a rate a little below zero, but not below minus 2 percent, because people would hold cash.")}
+
+
+def deflationary_spiral(
+    i_bar: float = Usual(2), a: float = 0, b: float = 1, nu: float = 0.5, r_bar: float = 2, pi_start: float = Usual(0), f: float | None = None, name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> Spiral:  # fmt: skip
     """The deflationary spiral of Chapter 14: the nominal interest rate is stuck, so falling inflation raises the real interest rate.
 
     pm.deflationary_spiral().change(i_bar=5, a=-3).plot()        the Great Depression of 1929
     pm.deflationary_spiral(i_bar=0, pi_start=2).change(a=-2, f=4).plot()    the zero lower bound with a financial crisis
     pm.deflationary_spiral(i_bar=5, a=-3).table(years=5)
+
+    With true data:
+
+    japan = pm.deflationary_spiral(country="Japan", start=1998, end=2003)    the interest rate of 1998, and the inflation of 1997
+    japan.change(a=-5).plot("data")                              the model beside inflation and output in the data
+    japan.sources()                                              where each number comes from
+    pm.deflationary_spiral(country="United States", start=1931, end=1933).plot("data")    the Great Depression
 
     All rates and short-run output are in percent: 5 is 5 percent.
 
@@ -553,10 +610,31 @@ def deflationary_spiral(i_bar: float = 2, a: float = 0, b: float = 1, nu: float 
     pi_start: inflation in the year before year 1. It is the inflation that people expect for year 1.
     f: risk premium of a financial crisis. Without it, firms borrow at the rate of the central bank.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set i_bar, the short-term interest rate of the first year, and
+        pi_start, the inflation of the year before. The United States before 1960 have no such interest rate in the data, so
+        i_bar stays the one of the book, or yours. Their inflation is then the one of the GDP deflator, and their short-run
+        output before 1949 is only a rough estimate of the book.
+    start, end: the first and the last year of the data. Without start, the first year since 1990 with an interest rate below 1
+        percent. Without end, five more years.
+    data: your own table, with the columns year, short_rate, and inflation (percent). With output_gap (percent of potential
+        output), your economy also has the graph "data".
 
-    The graph is "path".
+    The graphs are "path", and with a country also "data".
     """
-    return Spiral.make(name, **{"i_bar": i_bar, "a": a, "b": b, "ν": nu, "r_bar": r_bar, "past π": pi_start, "f": f})
+    if country is not None or data is not None or start is not None or end is not None:
+        real = Real(country, start, end, data)
+        real.need("short_rate", "inflation")
+        known = record(real)
+        real.first = stuck_from(real, known)
+        facts = {"i_bar": None, "past π": inflation_before(real, known, real.first)}
+        rate = known.t.i.get(real.first)
+        if rate is not None and rate == rate:
+            facts["i_bar"] = real.fact(rate, f"the short-term interest rate of {real.first}, the first year of the model", [real.first], "short_rate")
+        refuse(country, data, **({} if facts["i_bar"] is None else {"i_bar": i_bar}), pi_start=pi_start)
+        numbers = {"i_bar": facts["i_bar"] if facts["i_bar"] is not None else i_bar, "a": a, "b": b, "ν": nu, "r_bar": r_bar, "past π": facts["past π"], "f": f}
+        kind = SpiralBelowZero if numbers["i_bar"] < 0 else Spiral
+        return real.tell(kind.make(name or real.country, **numbers), facts)
+    return Spiral.make(name or "Islandia", **{"i_bar": i_bar, "a": a, "b": b, "ν": nu, "r_bar": r_bar, "past π": pi_start, "f": f})
 
 
 __all__ = ["ASAD", "Spiral", "as_ad", "deflationary_spiral"]

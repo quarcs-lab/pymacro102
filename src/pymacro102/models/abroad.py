@@ -5,12 +5,21 @@ from __future__ import annotations
 import re
 
 from pymacro102._draw import Drawing
+from pymacro102._facts import Real, refuse
 from pymacro102._live import Graph, calc, if_positive, level, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, hundredth, is_at, tenth
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.asad import ASAD
 from pymacro102.models.shortrun import GAP_NAME, ZERO, at_ends, ends_of, level_low, room
+from pymacro102.models.shortrundata import (
+    first_of_years,
+    inflation_before,
+    open_economy_beside_data,
+    partner_of,
+    rate_abroad,
+    record,
+)
 
 NO_YEARS = "The difference of the interest rates lasts for zero years, so the exchange rate stays at its value of the long run."
 SAME_RATES = "The two interest rates are equal, so there is no gain in any year, and the exchange rate does not react."
@@ -402,6 +411,8 @@ class OpenEconomy(ASAD):
     axes = (("R_w", "Y_tilde"), ("b_nx", "Y_tilde"), ("m", "Y_tilde"))
     reach = {k: v for k, v in ASAD.reach.items() if k not in ("f", "b")} | {"R_w": (1.0, 9.0), "b_nx": (0.0, 3.0), "b_i": (0.5, 3.0), "r_bar": (1.0, 9.0)}
     graphs = {"diagram": "_draw_diagram", "path": "_draw_path", "loop": "_draw_loop", "interest rate": "_draw_rate", "is curve": "_draw_is", "net exports": "_draw_exports"}
+    called = "open_economy"
+    real_letters = ("R_w", "years of a", "past π")
     demand = "a + b_nx (R_w − r_bar)"
     turning = {i: OPEN[i] for i in ("b_nx", "b_i")}
     shifting = {"R_w": OPEN["R_w"]}
@@ -421,6 +432,14 @@ class OpenEconomy(ASAD):
         if {"R_w", "r_bar"} <= set(self._numbers):  # before and after the shock, both interest rates are equal
             plan["R_w"] = {"first": 1, "last": last, "rest": "r_bar"}
         return plan
+
+    def _draw_data(self) -> Graph:
+        return open_economy_beside_data(self)
+
+    def _elsewhere(self, country: str) -> OpenEconomy:
+        real = self.true.real if self.true is not None else None
+        same = {} if real is None else {"start": real.start, "end": real.end, "partner": real.chosen}
+        return open_economy(country=country, **same)
 
     def first_shock(self, d: Drawing) -> object:
         return "The interest rate abroad rises: move R_w up by 2 points. What happens to output in year 1, and what happens when the shock is over?"
@@ -472,7 +491,7 @@ class OpenEconomy(ASAD):
 
 def open_economy(
     R_w: float | None = None, years: int = YEARS, a: float = 0, o: float = 0, b_nx: float = 1, b_i: float = 1, pi_bar: float = 2, m: float = 0.5, nu: float = 1, r_bar: float = 5,
-    pi_start: float | None = None, name: str = "Islandia",
+    pi_start: float | None = None, name: str | None = None, country: str | None = None, partner: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
 ) -> OpenEconomy:  # fmt: skip
     """The open economy of Chapter 20: net exports in the IS curve, and the AS/AD framework.
 
@@ -481,6 +500,13 @@ def open_economy(
     pm.open_economy().plot("is curve")                  the IS curve with and without trade
     pm.open_economy().change(R_w=7).plot("net exports")
     pm.open_economy(b_nx=0).change(a=2).plot()          a closed economy
+
+    With true data:
+
+    japan = pm.open_economy(country="Japan", start=1981, end=1986)    the real interest rate of the United States rises
+    japan.plot("data")                                  the interest rates, and net exports of the model and of the data
+    japan.sources()                                     where each number comes from
+    pm.open_economy(country="Bolivia", partner="Brazil", start=2022)    another country abroad
 
     All rates and short-run output are in percent: 5 is 5 percent.
 
@@ -496,9 +522,27 @@ def open_economy(
     r_bar: marginal product of capital, which is the real interest rate in the steady state
     pi_start: inflation in year 0. Without it, inflation starts at the target.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set R_w, years, and pi_start, the inflation of the year before
+        `start`. In the steady state, the interest rate abroad is equal to r_bar. So R_w is r_bar plus the change of the real
+        interest rate abroad: its average from `start` to `end`, minus the one of the year before.
+    partner: the country abroad. Without it, the United States, or Germany when the country is the United States.
+    start, end: the first and the last year of the data. Year 1 of the model is `start`. Without them, all years since 2022.
+    data: your own table, with the columns year and inflation (percent). With net_exports (percent of GDP), your economy also has
+        the graph "data", and with short_rate (percent) its own real interest rate.
 
-    The graphs are "diagram", "path", "loop", "interest rate", "is curve", and "net exports".
+    The graphs are "diagram", "path", "loop", "interest rate", "is curve", and "net exports", and with a country also "data".
     """
+    if country is not None or partner is not None or data is not None or start is not None or end is not None:
+        real = Real(country, start, end, data)
+        real.need("inflation")
+        real.chosen, real.partner, real.first = partner, partner_of(real, partner), first_of_years(real, "inflation", 2022)
+        before = inflation_before(real, record(real), real.first)
+        rate, real.last_year = rate_abroad(real, real.partner, real.first, r_bar)
+        lasts = real.last_year - real.first + 1
+        refuse(country, data, R_w=R_w, pi_start=pi_start, **({} if years in (YEARS, lasts) else {"years": years}))
+        made = open_economy(rate, lasts, a, o, b_nx, b_i, pi_bar, m, nu, r_bar, before, name or real.country)
+        return real.tell(made, {"R_w": rate, "past π": before}, derived={"years of a": f"the number of years from {real.first} to {real.last_year}"})
+    name = name or "Islandia"
     numbers = {"R_w": r_bar, "years of a": years, "a": 0.0, "o": 0.0, "b_nx": b_nx, "b_i": b_i, "π_bar": pi_bar, "m": m, "ν": nu, "r_bar": r_bar, "past π": pi_bar if pi_start is None else pi_start}
     made = OpenEconomy.make(name, **numbers)
     shocks = {i: v for i, v in {"R_w": R_w, "a": a or None, "o": o or None}.items() if v is not None and v != numbers[i]}
