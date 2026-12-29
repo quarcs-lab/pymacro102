@@ -53,6 +53,9 @@ def _shaped(f: File) -> pd.DataFrame:
     t = raw(f.path, f.kept).copy()
     if f.shape:
         t = f.shape(t)
+    if (code := next((c for c in ("iso3", "ccode") if c in t), None)) and "country" in t:  # a code says more than one of the many names of a country
+        g = _data._file("groups.csv").set_index("code").country
+        t = t.assign(country=t[code].map(g).fillna(t.country))
     time = next((c for c in ("time", "date", "year") if c in t), None)
     if time == "date":
         t["time"] = pd.to_datetime(t["date"])

@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 
 import pymacro102 as pm
+from pymacro102 import _data
 from pymacro102.facts import _files
 from pymacro102.facts._list import all_files
 
@@ -95,11 +96,15 @@ def test_the_figure_has_the_numbers_of_the_book(figure):
     if key == "date" and isinstance(mine.index[0], pd.Timestamp):
         t[key] = pd.to_datetime(t[key])
     if key == "country":
-        t[key] = t[key].map(_files._name)
+        code = t["iso3"].map(_data._file("groups.csv").set_index("code").country) if "iso3" in t else t[key]
+        t[key] = code.fillna(t[key]).map(_files._name)
     t = t.set_index(key)
+    t = t[~t.index.isin(figure.without)]
+    assert figure.differs or not figure.without
     for theirs, here in figure.columns.items():
-        a = t[theirs].dropna()
+        a = (figure.scale.get(theirs, 1) if isinstance(figure.scale, dict) else figure.scale) * t[theirs].dropna()
         b = mine[here].dropna()
+        b = b[b.index.isin(a.index)] if figure.more else b
         both = a.index.intersection(b.index)
         assert len(both) == len(a) == len(b), (
             f"{here}: the book has {len(a)} points, the library {len(b)}, and {len(both)} are the same. Only one has: {[*a.index.symmetric_difference(b.index)][:8]}"

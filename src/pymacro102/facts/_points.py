@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -50,12 +51,13 @@ class Points(Relationship, Facts):
 
     def __init__(
         self, function: str, typed: dict, x: What, y: What, *, usual: list[str] | str = "all", usual_country: str | None = None, year: int | None = None, start: int | None = None, end: int | None = None,
-        log: str | None = None, model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "",
+        log: str | None = None, model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "", log_of: str = "both", forms: tuple[str, ...] = (), topic: str = "",
     ):  # fmt: skip
         """usual, usual_country, year, start, end, log: what the figure of the book shows.
         equal: the name of the line where both variables are the same.
-        cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y."""
-        self.function, self.typed, self.model, self.story, self.equal, self.note = function, typed, model, story, equal, note
+        cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y.
+        log_of: the variable that form="log" is about, when the other one can be below zero. forms: the forms that cross takes care of."""
+        self.function, self.typed, self.model, self.story, self.equal, self.note, self.topic = function, typed, model, story, equal, note, topic
         self.specs = {x.column: x, y.column: y}
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
         first, last, one = typed.get("start"), typed.get("end"), typed.get("year")
@@ -65,19 +67,21 @@ class Points(Relationship, Facts):
         self.mine = own is not None
         as_book = country is None and countries is None and not self.mine
         self.period = None
-        if self.mine:
-            table = own_table(own, country, [x, y]).rename(columns={"time": "year"})
-            self.files = {}
-        elif cross:
+        if cross:
             table, self.period = cross(typed)
             self.files = {i.column: i.files[0] for i in (x, y)}
+        elif self.mine:
+            table = own_table(own, country, [x, y]).rename(columns={"time": "year"})
+            self.files = {}
         else:
-            self.files = {i.column: choose(i, country, countries) for i in (x, y)}
+            self.files = {i.column: choose(i, country, countries, first) for i in (x, y)}
             table = self._joined(x, y)
         if as_book and usual_country and not cross:
             country = usual_country
-        across = cross is not None and not self.mine or countries is not None or country is None
-        if across and one is None and first is None and last is None and self.period is None and not self.mine:
+        across = cross is not None or countries is not None or country is None
+        if cross:
+            one = first = last = None
+        elif across and one is None and first is None and last is None and self.period is None and not self.mine:
             one, first, last = year, start, end
         elif as_book and not across and first is None and last is None:
             first, last = start, end
@@ -92,14 +96,18 @@ class Points(Relationship, Facts):
             raise ValueError("With country= alone, every year is one point, so choose the years with start= and end=, and not with year=. For many countries in one year, add a group, such as \"OECD\".")
         self.table_ = table.merge(groups()[["country", "code"]], how="left", on="country").fillna({"code": ""})
         self.table_.attrs = {}
-        form = form_of(typed.get("form", "level"), x)
-        form_of(form, y)
+        form = typed.get("form", "level")
+        if form in forms:
+            form = "level"
+        form = form_of(form, y if log_of == "y" else x)
+        if form != "log" or log_of == "both":
+            form_of(form, y)
         if form in ("index", "relative"):
             raise ValueError(f'form="{form}" does not change how two variables go together. Try form="level"{", or form=" + chr(34) + "log" + chr(34) if x.kind == "amount" else ""}.')
         if form in ("growth", "change") and self.period is not None:
             raise ValueError(f'These are numbers for a whole period already, so form="{form}" makes no sense here. Choose another period with start= and end=.')
         before = f"{form} of " if form in ("growth", "change") else ""
-        Relationship.__init__(self, before + x.column, before + y.column, country, chosen, one, first, last, "both" if form == "log" else log, None)
+        Relationship.__init__(self, before + x.column, before + y.column, country, chosen, one, first, last, log_of if form == "log" else log, None)
         if across:
             self.group = w.words if countries is not None and w.words and w.words != "countries" else "countries"
             self.added = bool(w.words) and w.added and countries is not None
@@ -124,7 +132,7 @@ class Points(Relationship, Facts):
 
     def _column(self, typed: str, log: bool) -> Column:
         form, _, column = typed.rpartition(" of ")
-        return Named(typed, column, form, log, False, self.specs[column])
+        return Named(typed, column, form, log, True, self.specs[column])  # own: the warnings about columns of the library do not belong here
 
     def _enough(self, n: int, what: str) -> None:
         if n == 0 and self.over_time:
@@ -142,10 +150,27 @@ class Points(Relationship, Facts):
     def _one(self, name: str) -> str:
         return name if name in set(self.table_.country) else super()._one(name)
 
+    @property
+    def title(self) -> str:
+        if not self.topic:
+            return super().title
+        where = the(self.country) if self.over_time else self._count() if hasattr(self, "fit") else ""
+        form = {"growth": ", growth from year to year,", "change": ", changes from year to year,"}.get(self.x.form, "")
+        return f"{self.topic}{form} in {where}"
+
+    def _warnings(self, t: pd.DataFrame, fit) -> list[str]:
+        step = "change" if self.y.spec.kind in ("rate", "ratio") else "growth"
+        return [re.sub(r'(Compare|Try) "\w+ of [^.]*?(instead|in the place of its level)\.', f'Try form="{step}".', i) for i in super()._warnings(t, fit)]
+
     # Words ---------------------------------------------------------------------------------------------
 
     def _said(self) -> str:
-        parts = [super()._said(), *(dict.fromkeys(i.note for i in self.specs.values() if i.note)), self.note]
+        text = super()._said()
+        text = re.sub(r'Try log="\w+"\.', 'Try form="log".', text)  # here, form= has the words of the other functions
+        if self.equal:  # a prediction acts on nothing
+            text = text.split(" A line shows how two variables go together.")[0]
+        parts = [text, *(dict.fromkeys(i.note for i in self.specs.values() if i.note)), self.note]
+        parts += dict.fromkeys(t for w in self.specs.values() for i, t in w.about.items() if i in self.unknown and not self.mine) if not self.over_time else []
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)

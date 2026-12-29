@@ -46,6 +46,9 @@ class What:
     money: bool = False
     note: str = ""  # what a reader has to know about the measure
     label: str = ""  # beside other variables in one graph: exports
+    alone: dict[str, File] = field(default_factory=dict, hash=False)  # a country that has a better file of its own, when it is the only one
+    about: dict[str, str] = field(default_factory=dict, hash=False)  # what a reader has to know about one country, when it is in the call
+    after: str = ""  # after a number in this unit: " million"
 
     @property
     def short(self) -> str:
@@ -98,8 +101,8 @@ def who(country: str | None, countries: object, usual: list[str], table: pd.Data
     return Who(list(dict.fromkeys([*names, *([marked] if marked else [])])), "", marked, [*asked, *([marked] if marked else [])])
 
 
-def choose(what: What, country: object, countries: object) -> File:
-    """The file of the book when it has all countries of the call, and otherwise the one that has most of them."""
+def choose(what: What, country: object, countries: object, start: object = None) -> File:
+    """The file of the book when it has all countries of the call and begins early enough, and otherwise the one that has most of them."""
     if countries is None and country is None:
         return what.files[0]
     typed = [] if countries is None else [countries] if isinstance(countries, str) else list(countries) if isinstance(countries, (list, tuple, set)) else []
@@ -108,15 +111,23 @@ def choose(what: What, country: object, countries: object) -> File:
     for i in typed:
         if isinstance(i, str):
             wanted += [k.lower() for k in (members(i)[0] if members(i) and match(i, world()) is None else [match(i, world()) or i])]
-    best, most = what.files[0], -1
-    for f in what.files:
-        names = {i.lower() for i in f.names()}
-        have = sum(i in names for i in wanted)
-        if have == len(wanted):
+    if len(wanted) == 1 and (own := next((f for i, f in what.alone.items() if i.lower() == wanted[0]), None)):
+        return own
+    have = {f: len({i.lower() for i in f.names()}.intersection(wanted)) for f in what.files}
+    whole = [f for f in what.files if have[f] == len(set(wanted))]
+    if not whole:
+        return max(what.files, key=have.get)
+    if start is None or len(whole) == 1:
+        return whole[0]
+    first = int(start) if isinstance(start, (int, np.integer)) else time_of("start", start).year
+    begins: dict[File, int] = {}
+    for f in whole:
+        t = f.table().dropna(subset=[what.column])
+        a = t.time[t.country.str.lower().isin(wanted)].min()
+        begins[f] = a.year if isinstance(a, pd.Timestamp) else int(a)
+        if begins[f] <= first:
             return f
-        if have > most:
-            best, most = f, have
-    return best
+    return min(whole, key=begins.get)
 
 
 Time = int | pd.Timestamp
