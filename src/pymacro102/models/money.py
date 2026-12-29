@@ -288,7 +288,7 @@ class QuantityTheory(Book):
         return made
 
     def _draw_world(self, country: str = "Bolivia") -> Graph:
-        """Money growth and inflation in 128 real countries since 1990."""
+        """Money growth and inflation in 147 real countries since 1990."""
         return money_growth_graph(country)
 
 
@@ -299,7 +299,7 @@ def quantity_theory(g_M: float = 5, g_Y: float = 3, g_V: float = 0, M0: float = 
     pm.quantity_theory().change(g_M=10).plot()           the central bank lets the money supply grow faster
     pm.quantity_theory().change(g_M=10).plot("price level")
     pm.quantity_theory().change(M0=200).plot("price level")    twice the money, twice the price level
-    pm.quantity_theory().plot("countries", country="Japan")    real data: 128 countries since 1990
+    pm.quantity_theory().plot("countries", country="Japan")    real data: 147 countries since 1990
 
     Growth rates are in percent: 5 is 5 percent a year. π* = g_M + g_V − g_Y is the rule for growth rates, an approximation
     that is good for low rates. The path of the price level compounds exactly.

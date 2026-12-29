@@ -73,7 +73,7 @@ class Solow(Model):
         "y*": "output per person in the steady state",
         "c*": "consumption per person in the steady state",
         "KY*": "capital-output ratio in the steady state",
-        "r*": "real interest rate in the steady state",
+        "r*": "real interest rate in the steady state: marginal product of capital, before depreciation",
         "g_Y*": "growth rate of total GDP in the steady state",
     }
     shown = {

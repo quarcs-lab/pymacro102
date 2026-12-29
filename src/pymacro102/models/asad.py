@@ -354,6 +354,7 @@ class ASAD(Lasting):
         first = words("In year 1, the rule asks for a real rate of ", d.now("R_ff" if friction else "R", year=1), " percent. With inflation at ", d.now("π", year=1), " percent, this is a nominal rate of ", d.now("i", year=1), " percent.", self._another_rate(d),
                       when(["m"], if_positive(calc("-", react, 1e-9), words(" For each point of inflation, the central bank moves the nominal rate by ", one, " points. This is more than one for one, so the real rate rises too: the Taylor principle."), " The central bank moves the nominal rate by no more than inflation, so the real rate does not rise: it breaks the Taylor principle."), ""))  # fmt: skip
         still = "Give the central bank a large fall in demand: move a down by 4 points. Can it still follow its rule?"
+        d.source = "Here the nominal rate is the real rate plus the inflation of the same year, as in Chapter 13. In the deflationary spiral of Chapter 14, people expect the inflation of last year, so the real rate is the nominal rate minus the inflation of last year."
         notes = [{"moved": self._noticed(), "text": self._below(d, "")}]
         return d.finish(self._rates_name(d)[0], d.story([], letters, still, notes, first), d.sliders(letters), [*(d.equation("R_ff") if friction else []), *d.equation("R"), *d.equation("i")])  # fmt: skip
 

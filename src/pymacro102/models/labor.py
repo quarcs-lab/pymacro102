@@ -58,6 +58,10 @@ class LaborMarket(Book):
         "w*": "wage in equilibrium",
         "w_net": "wage that workers keep after the tax",
         "wedge": "tax wedge",
+        "w_0": "wage without the tax",
+        "by_firms": "what firms pay more for a worker because of the tax",
+        "by_workers": "what a worker keeps less because of the tax",
+        "revenue": "tax revenue",
         "w": "wage that firms pay",
         "L": "employment",
         "N": "people who want to work at this wage",
@@ -65,11 +69,13 @@ class LaborMarket(Book):
     }
     shown = {
         "a_d": bar("a", "d"), "b_d": bar("b", "d"), "a_s": bar("a", "s"), "b_s": bar("b", "s"), "τ": bar("τ"), "w_bar": bar("w"),
-        "w_net": (r"w_{\text{net}}", "w<sub>net</sub>"), "wedge": (r"\text{wedge}", "wedge"),
+        "w_net": (r"w_{\text{net}}", "w<sub>net</sub>"), "wedge": (r"\text{wedge}", "wedge"), "w_0": ("w_0", "w<sub>0</sub>"),
+        "by_firms": (r"\text{by firms}", "by firms"), "by_workers": (r"\text{by workers}", "by workers"), "revenue": (r"\text{revenue}", "revenue"),
     }  # fmt: skip
-    axes = (("a_d", "L*"), ("a_d", "w*"), ("a_s", "L*"), ("a_s", "w*"), ("τ", "L*"), ("τ", "w_net"), ("τ", "w*"), ("w_bar", "L"), ("w_bar", "U"), ("a_d", "U"))
+    axes = (("a_d", "L*"), ("a_d", "w*"), ("a_s", "L*"), ("a_s", "w*"), ("τ", "L*"), ("τ", "w_net"), ("τ", "w*"), ("τ", "revenue"), ("w_bar", "L"), ("w_bar", "U"), ("a_d", "U"))
     reach = {"a_d": (55.0, 160.0), "b_d": (0.3, 3.0), "a_s": (0.0, 40.0), "b_s": (0.2, 3.0), "τ": (0.0, 0.6), "w_bar": (0.0, 90.0)}
-    graphs = {"diagram": "_draw_diagram", "tax": "_draw_tax"}
+    axis_names = {"revenue": "Tax revenue"}
+    graphs = {"diagram": "_draw_diagram", "tax": "_draw_tax", "tax revenue": "_draw_revenue"}
     main = "L*"
     shape = "line"
 
@@ -83,7 +89,9 @@ class LaborMarket(Book):
             keeps = "(1 − τ) w" if "τ" in letters else "w"
             rows += ["w = max(w*, w_bar)", "L = max(0, (a_d − w) / b_d)", f"N = ({keeps} − a_s) / b_s", "U = N − L"]
         if "τ" in letters:
-            rows += [f"w_net = (1 − τ) {paid}", f"wedge = τ {paid}"]
+            free = "a_d − b_d (a_d − a_s) / (b_d + b_s)"
+            free, work = (f"max({free}, w_bar)", "L") if "w_bar" in letters else (free, "L*")
+            rows += [f"w_net = (1 − τ) {paid}", f"wedge = τ {paid}", f"w_0 = {free}", f"by_firms = {paid} − w_0", "by_workers = w_0 − w_net", f"revenue = wedge × max(0, {work})"]
         return rows
 
     def _solve(self) -> None:
@@ -95,7 +103,7 @@ class LaborMarket(Book):
         """With a rigid wage, L* is only the employment that a flexible wage would give."""
         return "L" if "L" in table else super()._usual(table)
 
-    def _with_sliders(self) -> LaborMarket:
+    def _with_sliders(self, top: float = 0.6, share: float = 0.7) -> LaborMarket:
         """A copy for one graph. All its sliders together leave a wage at which somebody works: (1 − τ) a_d stays above a_s."""
         made = copy(self)
         both = [self._numbers, *([self._before._numbers] if self._before is not None else [])]
@@ -104,7 +112,7 @@ class LaborMarket(Book):
             return made
         most = tax
         if "τ" in self._numbers:
-            most = max(tax, min(0.6, int(70 * (1 - a_s / a_d)) / 100))
+            most = max(tax, min(top, int(100 * share * (1 - a_s / a_d)) / 100))
         high = max(a_s, min(20 if most else 40, int(0.5 * (1 - most) * a_d)))
         low = min(a_d, max(math.ceil(1.05 * high / (1 - most)), min(55, int(0.6 * a_d))))
         why = "Then no wage brings firms and workers together: people ask for more than firms can pay."
@@ -153,7 +161,7 @@ class LaborMarket(Book):
         if "τ" in d.now_numbers:
             self._wedge(d, box, "w" if rigid else "w*", "L" if rigid else "L*")
             work = d.now("L" if rigid else "L*")
-            notes.append({"moved": ["τ"], "text": if_positive(calc("least", calc("-", work, 1e-9), calc("-", d.now("τ"), 1e-9)), words("Workers keep ", tenth(d.now("w_net")), " of the wage of ", tenth(d.now("w" if rigid else "w*")), ". The difference, ", tenth(d.now("wedge")), ", is the tax wedge."), "")})
+            notes.append({"moved": ["τ"], "text": if_positive(calc("least", calc("-", work, 1e-9), calc("-", d.now("τ"), 1e-9)), words("Workers keep ", tenth(d.now("w_net")), " of the wage of ", tenth(d.now("w" if rigid else "w*")), ". The difference, ", tenth(d.now("wedge")), ", is the tax wedge. ", self._who_pays(d)), "")})
         if rigid:
             self._rigid(d, box)
             rigid_steps(d, lines, pairs, box)
@@ -186,11 +194,23 @@ class LaborMarket(Book):
     def _wedge(self, d: Drawing, box: tuple, paid: str, work: str) -> None:
         """The tax for each worker: from the wage that firms pay down to the wage that workers keep."""
         there = if_positive(calc("-", d.now("τ"), 1e-9), True, False)
+        firms_pay, keeps, before = d.now(paid), d.now("w_net"), d.now("w_0")
         with d.part("wedge"):
+            seen = if_positive(calc("least", calc("-", d.now("τ"), 1e-9), calc("-", d.now(work), 1e-9)), True, False)
+            corners = {"x": [0, d.now(work), d.now(work), 0, 0], "y": [firms_pay, firms_pay, keeps, keeps, firms_pay]}
+            d.data.append({"type": "scatter", "mode": "lines", **corners, "fill": "toself", "fillcolor": "rgba(130,110,0,0.13)", "line": {"width": 0}, "hoverinfo": "skip", "visible": seen})
+            d.line([0, d.now(work)], [before] * 2, GAP, "wage without the tax: %{y:.3~g}", width=1.4, dash="dot", visible=seen)
+            d.note(0, calc("*", calc("+", keeps, firms_pay), 0.5), if_positive(calc("least", calc("-", d.now("τ"), 1e-9), calc("-", d.now(work), 1e-9)), words("tax revenue ", tenth(d.now("revenue"))), ""), GAP, xanchor="left", xshift=6)
             d.line(d.sweep("L", 0, box[0][1], "L"), d.sweep("L", 0, box[0][1], "a_s + b_s L"), INK, "labor supply against the wage that workers keep<br>L = %{x:.3~g}<br>wage = %{y:.3~g}", width=1.6, dash="dot", visible=there)  # fmt: skip
             d.line([d.now(work)] * 2, [d.now("w_net"), d.now(paid)], GAP, words("tax wedge: ", d.now("wedge")), width=6, visible=there)
             text = if_positive(calc("-", d.now("τ"), 1e-9), words("tax wedge ", tenth(d.now("wedge"))), "")
             d.note(d.now(work), calc("*", calc("+", d.now("w_net"), d.now(paid)), 0.5), text, GAP, xanchor="right", xshift=-8)
+
+    def _who_pays(self, d: Drawing) -> dict:
+        """Who bears the tax, compared with the same market without it, and what the government gets."""
+        firms, workers = d.now("by_firms"), d.now("by_workers")
+        more = if_positive(calc("-", firms, 0.05), words("firms pay ", tenth(firms), " more"), "firms pay the same wage")
+        return words("Compared with a market without the tax, ", more, ", and workers keep ", tenth(workers), " less. The tax revenue is ", tenth(d.now("revenue")), ".")
 
     def _rigid(self, d: Drawing, box: tuple) -> None:
         """The rigid wage, and the people without a job at this wage."""
@@ -214,6 +234,41 @@ class LaborMarket(Book):
             **{i: (*CAUSES[i], "") for i in ("a_d", "b_d", "a_s", "b_s")},
         }, title=words("Employment and the tax rate in ", d.place()))  # fmt: skip
 
+
+    def _draw_revenue(self) -> Graph:
+        """The tax revenue for every tax rate. It is not in the book: a higher tax takes more from each worker, and fewer people work."""
+        d = Drawing(self._with({"τ"})._with_sliders(0.8, 0.9))
+        rigid = "w_bar" in d.now_numbers
+        ends, n = (0, 0.9), 180
+        best = None
+        for _ in range(2):  # the second look is between the two neighbors of the best tax rate of the first one
+            around = ends if best is None else (calc("most", 0, calc("-", best, 0.005)), calc("least", 0.9, calc("+", best, 0.005)))
+            rates, found = d.sweep("τ", *around, "τ", n), d.sweep("τ", *around, "revenue", n)
+            peak = calc("max", found)
+            best = calc("/", calc("sum", calc("*", rates, calc("-", 1, calc("above", peak, found)))), calc("sum", calc("-", 1, calc("above", peak, found))))
+        # no diamond when nobody works at any tax rate, or when the revenue still rises at the end of the picture
+        inside = both(peak, calc("-", ends[1] - 0.001, best))
+        spot = calc("/", best, calc("above", inside, 0))
+        d.line([spot, spot], [0, peak], GAP, "", width=1.6, dash="dot")
+        d.dot(spot, peak, color=GAP, hover=words("highest revenue: ", tenth(peak), "<br>τ = ", hundredth(best)), symbol="diamond")
+        d.note(best, 0, if_positive(inside, words("highest revenue at τ = ", hundredth(best)), ""), GAP, yanchor="bottom", xanchor="right", xshift=-5, yshift=3)
+        fewer = calc("-", d.now("L", at={"τ": d.start("τ")}), d.now("L")) if rigid else 0  # while the rigid wage binds, the tax does not change employment
+        made = d.curve("τ", "revenue", ends=ends, height=[0, level(1.3 * d.value_of(calc("max", d.sweep("τ", *ends, "revenue", n, start=True))), calc("*", peak, 1.2))], reasons={
+            "τ": ("The tax on labor income rises", "The tax on labor income falls", *((words("The government takes more from each worker", if_positive(fewer, ", but fewer people work.", ".")), words("The government takes less from each worker", if_positive(calc("*", fewer, -1), ", but more people work.", "."))) if rigid else ("The government takes more from each worker, but fewer people work.", "The government takes less from each worker, but more people work."))),
+            **{i: (*CAUSES[i], "") for i in ("a_d", "b_d", "a_s", "b_s")}, "w_bar": ("The rigid wage is higher", "The rigid wage is lower", ""),
+        }, title=words("Tax revenue and the tax rate in ", d.place()), still="Raise tau step by step. Does a higher tax rate always bring more revenue?")  # fmt: skip
+        side = first_of(
+            (calc("-", 0.005, size(calc("-", d.now("τ"), best))), "Here the revenue is at its highest."),
+            (calc("-", best, d.now("τ")), "Here a higher tax rate brings more revenue."),
+            otherwise="Here a higher tax rate brings less revenue, because employment falls so much.",
+        )  # fmt: skip
+        made._picture.story["notes"] = [*made._picture.story["notes"], {"moved": [i for i in self.keywords if i in d.now_numbers], "text": first_of(
+            (calc("-", 1e-9, peak), "No firm wants a worker here, so there is no tax revenue at any tax rate."),
+            (calc("-", best, ends[1] - 0.001), "Here the revenue rises up to the highest tax rate of this graph, 90 percent."),
+            otherwise=words(side, " The highest revenue is ", tenth(peak), ", at a tax rate of about ", tenth(calc("*", best, 100)), " percent."),
+        )}]
+        made._picture.source = "This graph is not in the book. The revenue is the tax wedge times employment. The model leaves out what the government does with the money." + (" While the rigid wage binds, firms decide how many people work." if rigid else "")
+        return made
 
     def _draw_tax_with_rigid_wage(self, d: Drawing) -> Graph:
         """While the rigid wage binds, firms decide how many people work, and the tax changes only how many want to."""
@@ -292,6 +347,7 @@ def labor_market(
     pm.labor_market().change(a_d=80).plot(steps=True)         a fall in labor demand, step by step
     pm.labor_market(w_bar=55).change(a_d=80).plot()           the same fall when the wage cannot fall
     pm.labor_market().plot("tax")                             employment for every tax rate
+    pm.labor_market().plot("tax revenue")                     the revenue for every tax rate, and its highest value
     pm.labor_market(w_bar=65).plot("tax")                     the same when the wage cannot fall
 
     a_d: intercept of labor demand, the value of the first worker for a firm
@@ -302,7 +358,7 @@ def labor_market(
     w_bar: rigid wage. The wage cannot fall below it. Without it, the wage is flexible.
     name: the name of the economy
 
-    The graphs are "diagram" and "tax".
+    The graphs are "diagram", "tax", and "tax revenue". With a tax, the table also shows who bears it: by_firms and by_workers.
     """
     return LaborMarket.make(name, a_d=a_d, b_d=b_d, a_s=a_s, b_s=b_s, τ=tau, w_bar=w_bar)
 

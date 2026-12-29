@@ -196,7 +196,7 @@ def told(graph) -> str:
     (lambda: pm.exchange_rate(i=0.06).change(n=0).plot("path"), "lasts for zero years", "Each year, the currency"),
     (lambda: pm.development_accounting().change(y=0.9, h=0.6).plot(), "productivity does not explain the gap", "Productivity explains"),
     (lambda: pm.augmented_solow().change(beta=0).plot("investment rate"), "the two models are the same", "by only"),
-    (lambda: pm.investment(tau=0.35).plot("tobin q"), "leaves out the tax", "has its desired capital"),
+    (lambda: pm.investment(tau=0.1).plot("tobin q"), "At K = 1, Tobin's q is 0.5.", "leaves out the tax"),
     (lambda: pm.as_ad().change(m=-0.2, o=1).plot(), "Taylor principle", "cancel out"),
 ])  # fmt: skip
 def test_the_reasons_fit_the_direction_and_the_place_of_the_change(graph, right, wrong):
@@ -256,16 +256,15 @@ def test_productivity_is_what_is_left(country, year):
 def test_money_growth_data_come_from_the_world_bank():
     """The averages of six countries, calculated from the yearly numbers of the World Bank as they stood on December 28, 2026."""
     t = pm.data("money growth").set_index("country")
-    read = {"Bolivia": (14.887, 6.346), "Brazil": (215.952, 238.733), "Japan": (2.130, 0.712), "United States": (5.808, 2.698)}
+    read = {"Bolivia": (14.887, 6.346), "Brazil": (215.952, 238.733), "Japan": (2.130, 0.712), "United States": (5.802, 2.698)}
     for country, (money, prices) in read.items():
         assert (t.money_growth[country], t.inflation[country]) == pytest.approx((money, prices), abs=2e-3)
-    assert len(t) == 128 and t.years_of_money.min() >= 20 and t.years_of_inflation.min() >= 20
-    assert (t.years_of_money - t.years_of_inflation).abs().max() <= 5
+    assert len(t) == 147 and t.years.min() >= 20
     logs = np.log(t[["money_growth", "inflation"]])
     assert round(logs.corr().iloc[0, 1], 2) == 0.93
     graph = pm.quantity_theory().plot("countries")
     for g in (0.0, 3.0, 5.8):
-        assert f"{(t.inflation > t.money_growth - g).sum()} of the 128 countries" in moved(graph, {"g_Y": g}).text
+        assert f"{(t.inflation > t.money_growth - g).sum()} of the 147 countries" in moved(graph, {"g_Y": g}).text
     with pytest.raises(ValueError, match="fewer than 20 years"):
         pm.quantity_theory().plot("countries", country="Argentina")
 

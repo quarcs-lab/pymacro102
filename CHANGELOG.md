@@ -1,5 +1,26 @@
 # Changes
 
+## 0.6.0
+
+Eleven choices after the audit. Six of them make the library go further than the book, and each page, graph, or table says so where a student meets it. Each choice has a test in `tests/test_choices.py`. Issue 26 has the reasons.
+
+**Models**
+
+- **`pm.dsge()`:** a sticky wage now catches up. In each quarter, the share `xi` of the nominal wages stays the same, and the others change to the level that clears the market. The default of 0.74 is the estimate of Smets and Wouters in Appendix I of the book. Quarter 0 is the same as before, and later quarters are different. `xi=1` gives the wage that never changes. The graph "impulse response" measures every variable from its steady state.
+- **`pm.investment()`:** Tobin's q takes the tax into account, q = ((1 − τ) MPK − d) / R. So q is one at the desired capital, with a tax too. Without a tax, nothing changes.
+- **`pm.labor_market()`:** a tax shows how much of it firms pay (`by_firms`), how much workers pay (`by_workers`), and the tax revenue (`revenue`), also as an area in the diagram. The new graph "tax revenue" shows the revenue for every tax rate.
+- **`pm.development_accounting()`:** shares of the gap in logs (`log_TFP`, `log_K`, `log_h`) stand beside the shares of the book.
+
+**Statistics**
+
+- **`pm.convergence().plot("dispersion")`:** a paired test (Pitman and Morgan) compares the two years, because both hold the same countries. The fall of the spread since 2006 is clear in this test (p = 0.035), and the fall since 2000 is not (p = 0.21).
+- **`pm.data("money growth")` and `pm.quantity_theory().plot("countries")`:** both averages of a country now use the same years. The table has 147 countries, and before it had 128. It has the columns `years`, `first_year`, and `last_year`, and no longer `years_of_money` and `years_of_inflation`.
+
+**Words**
+
+- The omitted factor of the page about institutions is fertile soil, and no longer a healthy climate, because fewer fevers are almost the same as a healthy climate.
+- `r*` is the marginal product of capital, before depreciation. The yearly equation for capital per person is a close approximation. The OECD countries were not chosen by chance. The nominal rate of `pm.as_ad()` uses the inflation of the same year.
+
 ## 0.5.0
 
 An audit of all functions: economics, code, statistics, and explanations. Nine separate readings compared each model with the book and with own calculations. The equations and the simulated numbers were correct. Most errors were sentences that became false when a slider moved. Each correction has a test in `tests/test_audit_*.py`.

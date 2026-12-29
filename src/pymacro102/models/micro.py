@@ -394,12 +394,18 @@ class Investment(Bounded):
     @classmethod
     def rows_of(cls, letters: set[str]) -> list[str]:
         cost = "uc = (R + d − g_pk) / (1 − τ)" if "τ" in letters else "uc = R + d − g_pk"
-        return [cost, "K* = L (A / (3 uc))^(3/2)", "investment rate = (g_K + d) / (3 uc)", "MPK = A / 3 × (L / K)^(2/3)", "q = (MPK − d) / R"]
+        profit = "((1 − τ) MPK − d) / R" if "τ" in letters else "(MPK − d) / R"  # the tax takes a share of the MPK, as in the user cost
+        return [cost, "K* = L (A / (3 uc))^(3/2)", "investment rate = (g_K + d) / (3 uc)", "MPK = A / 3 × (L / K)^(2/3)", f"q = {profit}"]
 
     FREE = "Capital costs nothing to use with these numbers, because its price rises as fast as R + d, or faster. So the firm would want more and more capital, without any limit."
-    WASTE = "Here the marginal product of capital is below depreciation. The formula of q assumes that the firm always replaces the capital that wears out, and then each machine would lose money. A real firm would stop replacing its machines, so its value would not fall below zero. The formula has no meaning here: the firm has far too much capital."
-    # a little below 0.0001, so that no slider and no point of a curve stands exactly on the limit
-    bounds = {"K*": "uc − 0.000097", "investment rate": "uc − 0.000097", "q": "MPK − d"}
+    WASTE = "Here a machine earns less than its depreciation. The formula of q assumes that the firm always replaces the capital that wears out, and then each machine would lose money. A real firm would stop replacing its machines, so its value would not fall below zero. The formula has no meaning here: the firm has far too much capital."
+    WITH_TAX = "The book writes q without a tax. Here a tax takes the share τ of what a machine earns, as in the user cost of the book, so q is one exactly when the firm has its desired capital."
+
+    @property
+    def bounds(self) -> dict[str, str]:
+        # a little below 0.0001, so that no slider and no point of a curve stands exactly on the limit
+        return {"K*": "uc − 0.000097", "investment rate": "uc − 0.000097", "q": "(1 − τ) MPK − d" if "τ" in self._numbers else "MPK − d"}
+
     growth = {"g_pk": "R + d"}
 
     def _solve(self) -> None:
@@ -421,12 +427,15 @@ class Investment(Bounded):
             return {}
         if n["R"] + n["d"] <= 0:
             return {}
-        one, most = (n["L"] * (n["A"] / (3 * cost)) ** 1.5 if cost > 0 else math.inf for cost in (n["R"] + n["d"], n["d"]))
+        keeps = 1 - n.get("τ", 0)  # what is left of the MPK after the tax
+        one, most = (n["L"] * (n["A"] / (3 * cost)) ** 1.5 if cost > 0 else math.inf for cost in ((n["R"] + n["d"]) / keeps, n["d"] / keeps))
         starts = [m._numbers["K"] for m in (self, self._before) if m is not None and "K" in m._numbers]
         return {"K": (min(0.3 * one, *(0.5 * k for k in starts)), min(0.966 * most, 3 * one))}
 
     def _no_value(self, y: str) -> str:
-        return self.WASTE if y == "q" else self.FREE
+        if y != "q":
+            return self.FREE
+        return self.WASTE.replace("Here a", "After the tax, a").replace("depreciation.", "depreciation here.", 1) if "τ" in self._numbers else self.WASTE
 
     def _plot(self, graph, x, y) -> Graph:
         if (graph, x, y) == (None, "K", "q") and self._bounds():  # near zero, q has no end, so this curve needs its own axes
@@ -436,7 +445,10 @@ class Investment(Bounded):
     def _shown(self, models: list) -> tuple[list, str]:
         """The formula gives a q below zero for a firm with far too much capital, and a table has to say what it is worth."""
         below = [m for m in models if m._values.get("q", 0) < 0 and self._bounds()]
-        note = "A q below zero has no meaning. It says that MPK is below depreciation, so a real firm would stop replacing its machines." if below else ""
+        taxed = " after the tax" if any(m._numbers.get("τ") for m in below) else ""
+        note = f"A q below zero has no meaning. It says that a machine earns less than its depreciation{taxed}, so a real firm would stop replacing its machines." if below else ""
+        if any(m._numbers.get("τ") for m in models) and self._as_taught():
+            note = f"{note} {self.WITH_TAX if not any(m._numbers.get('g_pk') for m in models) else self.WITH_TAX.partition(', so q is one')[0] + '.'}".strip()
         return super()._shown(models)[0], note
 
     COSTS = {
@@ -489,9 +501,14 @@ class Investment(Bounded):
     def _draw_q(self) -> Graph:
         """Tobin's q for every capital of the firm, equation (12). The firm keeps its capital constant."""
         d = self._drawing()
+        if "τ" in d.now_numbers:  # the slider of the tax ends before the machines earn less than their depreciation
+            both_ = [m for m in (self, self._before) if m is not None]
+            most = min(1 - m["d"] / m["MPK"] for m in both_)
+            if most > 0:
+                self.reach = self.reach | {"τ": (0.0, max(min(0.6, 0.95 * most), *(m._numbers.get("τ", 0) for m in both_)))}
         right = level(2.5, calc("*", d.now("K"), 1.2))
-        # without a tax and a change of the price of capital, q is one at desired capital
-        other = differ(d.now("uc"), d.now("R + d"), 1e-9) if "uc" in d.names else -1
+        # without a change of the price of capital, q is one at desired capital
+        other = calc("-", size(d.now("g_pk")), 1e-9) if "g_pk" in d.now_numbers else -1
         d.line([0, right], [1, 1], GAP, if_positive(other, "q = 1", "q = 1: the firm has its desired capital"), width=1.4, dash="dot")
         q = d.now("q")
         at_one = calc("-", 5e-3, size(calc("-", q, 1)))
@@ -499,10 +516,13 @@ class Investment(Bounded):
         made = d.curve("K", "q", ends=(calc("least", 0.2, calc("*", d.now("K"), 0.8)), right), height=[0, level(8, calc("*", q, 1.2))], title=words("Tobin's q in ", d.place()), still=still, reasons={
             "K": ("The firm has more capital", "The firm has less capital", "The last machine adds less output, so the stock market value of each machine is lower.", "The last machine adds more output, so the stock market value of each machine is higher."),
             "R": ("The interest rate is higher", "The interest rate is lower", "The market discounts the profits of a machine more strongly.", "The market discounts the profits of a machine less strongly."),
+            "τ": ("The tax takes a larger share of what a machine earns", "The tax takes a smaller share of what a machine earns", "Less profit is left for the owners, so the stock market value of each machine is lower.", "More profit is left for the owners, so the stock market value of each machine is higher."),
             "d": ("A larger share of the capital wears out each year", "A smaller share of the capital wears out each year", ""), **{i: (*v, "") for i, v in self.PRODUCT.items()},
         })  # fmt: skip
         told = if_positive(at_one, "q is one: the firm has its desired capital.", if_positive(calc("-", q, 1), "q is above one: the stock market pays more for the firm than its capital costs, so the firm should invest.", "q is below one: the firm is worth less than its capital costs, so it should not replace all of the capital that wears out."))
-        only = "This q leaves out the tax and the change of the price of capital, as in the book. With them, the desired capital is not where q is one."
+        only = "This q leaves out the change of the price of capital, as in the book. With it, the desired capital is not where q is one."
+        if "τ" in self._numbers:
+            made._picture.source = self.WITH_TAX if not self._numbers.get("g_pk") else self.WITH_TAX.partition(", so q is one")[0] + "."
         story, begin = made._picture.story, self._before or self
         story["first"] = when("any", "", if_positive(other, only, ""))
         story["notes"] = [*story["notes"], {"moved": [i for i in self.keywords if i in d.now_numbers], "text": if_positive(other, only, told)}]
@@ -529,7 +549,8 @@ def investment(R: float = 0.02, d: float = 0.08, gpk: float = 0, tau: float | No
     A: productivity
     L: labor
     K: capital that the firm has now. It counts only for the marginal product of today and for q, which is the q of a firm
-        that keeps its capital constant. With far too much capital, MPK is below depreciation, and this q has no meaning.
+        that keeps its capital constant. With far too much capital, a machine earns less than its depreciation, and this q has no meaning.
+        With a tax, q = ((1 - tau) MPK - d) / R. The book writes q without a tax.
     g_K: growth rate of capital, for the investment rate
     name: the name of the economy
 

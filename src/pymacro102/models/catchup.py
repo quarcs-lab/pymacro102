@@ -11,7 +11,7 @@ from pymacro102._draw import Drawing
 from pymacro102._live import CLOCK, NAME, THE_NAME, Graph, calc, digits, if_positive, level, pick, when, words
 from pymacro102._look import BLUE, GAP, GRAY, INK, SHIFT, axis
 from pymacro102._say import first_of, is_at, percent, tenth
-from pymacro102._steps import instead, moves
+from pymacro102._steps import instead, moves, size
 from pymacro102.models._make import Book, bar
 from pymacro102.models.diagram import path_steps
 from pymacro102.models.ideas import grows
@@ -189,6 +189,34 @@ SAMPLE = "The countries have complete data from 1960. Oil producers and countrie
 CHI2_83 = (59.69175303, 110.09023807)  # the 2.5 and 97.5 percent points of the chi-squared distribution with 83 degrees of freedom
 
 
+def same_variance(x: np.ndarray, y: np.ndarray) -> float:
+    """The p value of the test of Pitman and Morgan: is the variance the same in two years of the same countries?
+
+    The covariance of the sum and the difference is the difference of the two variances, so the test asks if the sum and the difference are correlated.
+    """
+    total, change = x + y, y - x
+    r = float(np.corrcoef(total, change)[0, 1])
+    free = len(x) - 2
+    return two_sided(r * math.sqrt(free / (1 - r * r)), free)
+
+
+def two_sided(t: float, free: int) -> float:
+    """The two-sided p value of the t distribution, with an even number of degrees of freedom (a finite sum, so no other package is needed)."""
+    c2 = free / (free + t * t)
+    s = abs(t) / math.sqrt(free + t * t)
+    term = total = 1.0
+    for k in range(1, free // 2):
+        term *= (2 * k - 1) / (2 * k) * c2
+        total += term
+    return max(0.0, 1 - s * total)
+
+
+def rounded_p(p: object) -> object:
+    """0.21, and 0.035 for a small one. Beside the limit of 0.05, it needs one more digit: 0.0496."""
+    small = if_positive(calc("-", 5e-4, size(calc("-", p, 0.05))), p, calc("/", calc("round", calc("*", p, 1000)), 1000))
+    return if_positive(calc("-", p, 0.095), digits(p), small)
+
+
 def spread_of_incomes() -> Graph:
     """The variance of log income in every year, and what catching up alone would do from a starting year: Section E.9 and E.10."""
     first_year, last_start, end = 1960, 2009, 2019
@@ -199,12 +227,13 @@ def spread_of_incomes() -> Graph:
         raise ValueError("The interval of this graph needs the 84 countries of the book.")
     spread = logs.var(axis=1, ddof=1)
     low, high = (count - 1) * spread / CHI2_83[1], (count - 1) * spread / CHI2_83[0]
-    pulled, shocks = [], []
+    pulled, shocks, chance = [], [], []
     for k in range(last_start - first_year + 1):  # the variance of the last year has two parts, equation (10)
         x, y = logs[k], logs[-1]
         slope = np.cov(x, y)[0, 1] / spread[k]
         pulled.append(float(slope**2 * spread[k]))
         shocks.append(float(spread[-1] - pulled[-1]))
+        chance.append(same_variance(x, y))
     d, _ = cloud(gdp.columns[0], list(gdp.columns), {}, 0)
     rounded = [round(float(v), 4) for v in spread]
     d.data.append({"type": "scatter", "mode": "lines", "x": [*years, *years[::-1]], "y": [round(float(v), 4) for v in [*high, *low[::-1]]], "fill": "toself", "fillcolor": "rgba(21,101,192,0.13)", "line": {"width": 0}, "hoverinfo": "skip"})
@@ -220,11 +249,12 @@ def spread_of_incomes() -> Graph:
     d.layout["margin"] |= {"r": 24}
     start = pick(CLOCK, [str(i) for i in years[: last_start - first_year + 1]])
     rose = calc("-", round(float(spread[-1]), 6), was)
-    small = calc("-", calc("*", was, 0.1), calc("size", rose))
+    p = pick(CLOCK, d.table("p", [round(v, 4) for v in chance]))
+    clear = calc("-", 0.05, p)
     told = words("From ", start, f" to {end}, the variance ", if_positive(rose, "rises", "falls"), " from ", digits(was), f" to {spread[-1]:.2f}: the average incomes of these countries move ", if_positive(rose, "farther apart", "closer together"), ". ",
-                 if_positive(small, words(f"This is a small change, because the variance of {end} lies inside the 95 percent interval of ", start, ". "), ""),
+                 if_positive(clear, "This change is statistically clear", "This change is not statistically clear"), ": in the paired test, p ", if_positive(calc("-", 0.001, p), "is below 0.001", words("= ", rounded_p(p))), ". ",
                  "Without new shocks, the variance would be ", digits(alone), ", because ", if_positive(calc("-", was, alone), "poorer", "richer"), " countries of this sample grew faster on average. New shocks in each country add ", digits(new), ".", if_positive(CLOCK, "", " Press Play for later starting years."))  # fmt: skip
-    d.source = f"The variance measures the spread between countries. Each country counts once, and inequality inside a country is not in it. The interval assumes that log incomes have a normal distribution. {SAMPLE} Data: {PENN10}"
+    d.source = f"The variance measures the spread between countries. Each country counts once, and inequality inside a country is not in it. Both years hold the same countries, so the test of Pitman and Morgan for paired data compares them, and not the two intervals. A start at the highest variance, chosen after a look at the data, finds a fall too easily. The interval and the test assume that log incomes have a normal distribution. {SAMPLE} Data: {PENN10}"
     return d.finish(f"Do the average incomes of countries move closer together? {count} countries", d.story([], [], "", [], told), [], [], "variance in the last year = (1 + λT)² × variance in the first year + T² × variance of the shocks",
                     clock={"last": last_start - first_year, "zero": first_year, "unit": "from", "pace": 300}, height=460)  # fmt: skip
 

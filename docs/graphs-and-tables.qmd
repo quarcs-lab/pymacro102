@@ -289,6 +289,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"diagram"` | The labor market of Islandia | steps |
 | `"tax"` | Employment and the tax rate in Islandia | steps |
+| `"tax revenue"` | Tax revenue and the tax rate in Islandia | steps |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -312,7 +313,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"inflation"` | Money growth and inflation in Islandia | steps |
 | `"price level"` | The price level of Islandia | steps |
-| `"countries"` | Money growth and inflation in 128 countries | country |
+| `"countries"` | Money growth and inflation in 147 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
 

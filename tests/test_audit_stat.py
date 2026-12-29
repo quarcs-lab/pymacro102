@@ -148,11 +148,8 @@ def test_an_instrument_is_not_related_to_the_omitted_factor():
 
 def test_money_growth_is_a_simple_average():
     graph = pm.quantity_theory().plot("countries", country="Peru")
-    assert "the yearly growth rate of the money supply of Peru was 217.9 percent on average, and yearly inflation was 226.6 percent" in graph.text
-    assert "Simple averages of the yearly rates" in graph._picture.source and "not always the same years" in graph._picture.source
-    t = pm.data("money growth")
-    assert (t.years_of_money != t.years_of_inflation).sum() == 71  # as datasets/README.md says
-    assert tuple(t.set_index("country").loc["Angola", ["years_of_money", "years_of_inflation"]]) == (30, 35)
+    assert "the yearly growth rate of the money supply of Peru was 217.9 percent on average, and yearly inflation was 246.9 percent" in graph.text
+    assert "Simple averages of the yearly rates" in graph._picture.source and "use the same years" in graph._picture.source
 
 
 def test_the_units_of_the_penn_world_table():

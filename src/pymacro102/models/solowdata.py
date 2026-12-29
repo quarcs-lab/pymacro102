@@ -107,7 +107,7 @@ def convergence_graph(country: str) -> Graph:
     grew = words("From ", year, f" to {END}, GDP per person of ", THE_NAME, if_positive(calc("*", tenth(mine[1]), -1), " fell by ", " grew by "), calc("size", tenth(mine[1])), " percent a year. ")
     rule = words("Compare two countries, one with half the GDP per person of the other. On average, the poorer one grew ", faster(rich), " among the early members of the OECD, and ", faster(every), f" among all {len(names)} countries.")  # fmt: skip
     still = "Look at the orange points first, and then at all of them. In which group did the poorer countries grow faster? Then press Play for later starting years."
-    d.source = f"Countries with data for {FIRST} and {END}, without Venezuela, because {LEFT_OUT['Venezuela']}. The orange points are the {len(club)} countries that joined the OECD by 1973, as in Figure 5.8. Some gray points are members today. Data: {PENN}; {OECD}"
+    d.source = f"Countries with data for {FIRST} and {END}, without Venezuela, because {LEFT_OUT['Venezuela']}. The orange points are the {len(club)} countries that joined the OECD by 1973, as in Figure 5.8. Some gray points are members today. Countries joined because they were rich or grew fast, so this group was not chosen by chance. Data: {PENN}; {OECD}"
     return d.finish(
         f"Do poor countries catch up? {len(names)} countries",
         d.story([], [], "", [], words(grew, if_positive(CLOCK, rule, still))),

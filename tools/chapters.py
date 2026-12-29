@@ -230,7 +230,7 @@ $$L^* = \frac{\bar{a}_d - \bar{a}_s}{\bar{b}_d + \bar{b}_s}$$
 
 **Predict:** which line moves, demand or supply? Who pays the tax, the firm or the worker?""",
          "pm.labor_market().change(tau=0.25).plot(steps=True)",
-         "The supply line turns up, because people look at the wage after tax. Employment falls from 45 to ⟦pm.labor_market(tau=0.25)['L*'] : 1⟧. The firm pays ⟦pm.labor_market(tau=0.25)['w*'] : 1⟧, which is more than 55, and the worker keeps ⟦0.75 * pm.labor_market(tau=0.25)['w*'] : 1⟧, which is less than 55. So both pay a part of the tax. The distance between the two wages is the **tax wedge**."),
+         "The supply line turns up, because people look at the wage after tax. Employment falls from 45 to ⟦pm.labor_market(tau=0.25)['L*'] : 1⟧. The firm pays ⟦pm.labor_market(tau=0.25)['w*'] : 1⟧, which is more than 55, and the worker keeps ⟦0.75 * pm.labor_market(tau=0.25)['w*'] : 1⟧, which is less than 55. So both pay a part of the tax: the firm ⟦pm.labor_market(tau=0.25)['by_firms'] : 1⟧ more, and the worker ⟦pm.labor_market(tau=0.25)['by_workers'] : 1⟧ less. With equal slopes, the two parts are equal. The distance between the two wages is the **tax wedge**, and the shaded area is the tax revenue, ⟦pm.labor_market(tau=0.25)['revenue'] : 0⟧."),
         ("A fall in labor demand", r"""In a recession, firms can sell less. The value of each worker falls by 20.
 
 **Predict:** do employment and the wage both fall?""",
@@ -254,6 +254,7 @@ $$\Delta u_{t+1} = \bar{s}\,(1 - u_t) - \bar{f}\,u_t$$
     ],
     ("The bathtub model is a short loop:", "s, f, u = 0.01, 0.2, 0.1\n\nfor month in range(24):\n    u = u + s * (1 - u) - f * u\n\nprint(\"Unemployment after two years:\", round(100 * u, 2), \"percent\")\nprint(\"Natural rate:\", round(100 * s / (s + f), 2), \"percent\")"),
     [
+        ("**The tax revenue.** The government wants as much revenue as possible. Which tax rate does it choose? Use `pm.labor_market().plot(\"tax revenue\")`. This graph is not in the book.", "About 58 percent. Above this rate, a higher tax brings less revenue, because employment falls so much. The highest revenue is not the best choice for the people: at this rate, only ⟦pm.labor_market(tau=0.581)['L*'] : 0⟧ people work, and not 45."),
         ("**A very high tax.** For which tax rate is employment only half of 45? Use `pm.labor_market().plot(\"tax\")`, and move the point.", "For a tax rate of about 58 percent."),
         ("**A higher labor supply.** More people want to work at every wage, so `a_s` falls from 10 to 0. Trace the change with `pm.labor_market().change(a_s=0).plot(steps=True)`.", "Labor supply shifts down and to the right. Employment rises to ⟦pm.labor_market(a_s=0)['L*']⟧, and the wage falls to ⟦pm.labor_market(a_s=0)['w*']⟧."),
         ("**Two countries.** In Europe, people lose their job less often, and they need more time to find a new one. Compare s = 0.01 and f = 0.1 with s = 0.02 and f = 0.3.", "The natural rates are ⟦100 * pm.bathtub(f=0.1)['u*'] : 1⟧ and ⟦100 * pm.bathtub(s=0.02, f=0.3)['u*']⟧ percent. A country can have low flows and still have more unemployment."),
@@ -625,6 +626,13 @@ $$A_{t+1} - 1 = \rho\,(A_t - 1)$$
 **Predict:** what happens to the real wage, and to employment?""",
          "pm.dsge(W_bar=0.75).change(P=1.05).plot(steps=True)",
          "The real wage falls from 0.75 to ⟦0.75 / 1.05 : 2⟧. Labor is cheaper for firms, so they hire more people: employment rises from ⟦pm.dsge(W_bar=0.75)['L'] : 2⟧ to ⟦pm.dsge(W_bar=0.75, P=1.05)['L'] : 2⟧. With a flexible wage, the same expansion would change no real variable, because the nominal wage would rise by 5 percent too. So a sticky wage gives monetary policy its power."),
+        ("", r"""This power does not last. In time, the contracts end, and the nominal wage catches up. The book says this in words, and the library adds a simple rule for it: in each quarter, the share $\xi_w$ of the wages stays the same, and the others change to the level that clears the market. The value 0.74 comes from the estimated model in Appendix I of the book.
+
+$$\Delta \bar{W}_{t+1} = (1 - \xi_w)\,(P\,w^*_{t+1} - \bar{W}_t)$$
+
+**Predict:** how long does the monetary expansion raise employment?""",
+         'pm.dsge(W_bar=0.75).change(P=1.05).plot("impulse response")',
+         "Compare the solid lines with the dashed ones, the same economy without the expansion. In quarter 0, employment is higher by ⟦pm.dsge(W_bar=0.75, P=1.05)['L'] - pm.dsge(W_bar=0.75)['L'] : 2⟧. After two years, most of the difference is gone, and in the long run money is neutral again. The solid and the dashed lines both rise, because a wage of 0.75 was too high from the beginning."),
     ],
     ("The equilibrium is a short formula, and the shock is a loop:", "K, l, c, rho = 1, 0.9, 0.6, 0.958\nA = 0.97\n\nfor quarter in range(0, 21):\n    if quarter % 5 == 0:\n        L = (2 / 3 * A * K ** (1 / 3) * l / c) ** (3 / 4)\n        print(\"Quarter\", quarter, \" employment:\", round(L, 4), \" output:\", round(A * K ** (1 / 3) * L ** (2 / 3), 4))\n    A = 1 + rho * (A - 1)"),
     [
@@ -720,7 +728,7 @@ $$p_s = \frac{\text{dividend}}{R - g}$$
 
 **Predict:** is its q above or below one? Should it invest?""",
          'pm.investment().change(K=0.5).plot("tobin q")',
-         "It is ⟦pm.investment(K=0.5)['q'] : 1⟧, far above one. A machine is worth more inside the firm than it costs, so the firm invests. When it has all the capital that it wants, q is one."),
+         "It is ⟦pm.investment(K=0.5)['q'] : 1⟧, far above one. A machine is worth more inside the firm than it costs, so the firm invests. When it has all the capital that it wants, q is one. The book writes q without a tax. The library takes the tax into account, q = ((1 − τ) MPK − d) / R, so q is one at the desired capital with a tax too: try `pm.investment(tau=0.1).plot(\"tobin q\")`."),
     ],
     ("Both formulas in plain Python:", "R, d, A, L = 0.02, 0.08, 0.3, 1\nuser_cost = R + d\nprint(\"Desired capital:\", round(L * (A / (3 * user_cost)) ** 1.5, 2))\n\ndividend, R, g = 3, 0.05, 0.02\nprice = sum(dividend * (1 + g) ** t / (1 + R) ** (t + 1) for t in range(2000))\nprint(\"Present value of all dividends:\", round(price, 1), \" Formula:\", dividend / (R - g))"),
     [
@@ -920,7 +928,7 @@ The part of productivity has the exponent $1/(1-\alpha)$, and it is not $A$ itse
 
 **Predict:** workers in Mexico produce about 29 percent of the output of workers in the United States. Is this because Mexico has too little capital?""",
          'pm.development_accounting(country="Mexico").plot()',
-         "No. Mexico has even more capital for each unit of output than the United States. Its human capital is about three quarters of the American one, and the part of productivity is about one third. So productivity explains most of the gap. (Productivity $A$ itself is about ⟦100 * pm.development_accounting(country='Mexico')['TFP'] ** 0.67 : 0⟧ percent of the American one.)"),
+         "No. Mexico has even more capital for each unit of output than the United States. Its human capital is about three quarters of the American one, and the part of productivity is about one third. So productivity explains most of the gap: ⟦100 * pm.development_accounting(country='Mexico')['share_TFP'] : 0⟧ percent by the measure of the book, and ⟦100 * pm.development_accounting(country='Mexico')['log_TFP'] : 0⟧ percent when the gap is measured in logs. The measure of the book is for parts below one, and here the part of capital is above one. (Productivity $A$ itself is about ⟦100 * pm.development_accounting(country='Mexico')['TFP'] ** 0.67 : 0⟧ percent of the American one.)"),
         ("All countries", """**Predict:** each point is a country. On the dotted line, productivity explains the whole gap. Are the poorest countries on the line?""",
          'pm.development_accounting().plot("countries", country="Bolivia")',
          "Almost all of them are above it. Their human capital is only about half of the American one, so productivity does not explain everything. Capital is not the reason: compared with its output, the typical poor country has about as much capital as the United States. Productivity explains the largest part. This leads to the next question, and accounting cannot answer it: why is productivity so different?"),
@@ -972,7 +980,7 @@ $$\beta = (1-\alpha)\,(\bar{n} + \bar{g} + \bar{d})$$
 
 **Predict:** did the spread become smaller since 1960? And since 2000? **Try this:** press **Play**, and stop at 2000.""",
          'pm.convergence().plot("dispersion")',
-         "Since 1960, it became much larger: the variance almost doubled, from 0.92 to 1.76. Since 2000, it fell a little, from 1.89 to 1.76. This change is small beside the 95 percent interval of each year, so it is not yet statistically clear. Without new shocks, the variance would have fallen to 1.65, but the shocks in each country added 0.11. So faster growth of poor countries is necessary for a smaller spread, and it is not sufficient."),
+         "Since 1960, it became much larger: the variance almost doubled, from 0.92 to 1.76. Since 2000, it fell a little, from 1.89 to 1.76. Is this fall clear? Both years have the same 84 countries, so a paired test compares them (the test of Pitman and Morgan). Its p value is 0.21, so the fall is not statistically clear. From 2006, the year with the highest variance, p is 0.035. But this year was chosen after a look at the data, and this makes a fall look clearer than it is. The book compares the two intervals of 95 percent, which is a weaker test, and it calls the fall not yet clear. Without new shocks, the variance would have fallen to 1.65, but the shocks in each country added 0.11. So faster growth of poor countries is necessary for a smaller spread, and it is not sufficient."),
     ],
     ("The regression in plain Python. The slope gives the speed of convergence:", "import numpy as np\n\ntable = pm.data(\"catching up\").pivot(index=\"country\", columns=\"year\", values=\"gdp_per_person\")\n\nfor start in (1960, 2000):\n    years = 2019 - start\n    growth = np.log(table[2019] / table[start]) / years\n    slope, constant = np.polyfit(np.log(table[start]), growth, 1)\n    print(start, \" slope:\", round(slope, 5), \" speed:\", round(-100 * np.log(1 + slope * years) / years, 2), \"percent a year\")"),
     [
@@ -1053,11 +1061,11 @@ $$\beta = \frac{3}{2}\,\bar{\phi} + \frac{1}{2}\,\bar{\psi}$$
 **Predict:** is the slope right now?""",
          "pm.institutions().change(noise=0).plot(steps=True)",
          "No. It is ⟦pm.institutions(noise=0)['OLS'] : 2⟧, which is too large. The error of measurement made the line flatter. Without it, only the other mistake is left."),
-        ("An omitted factor", """A healthy climate helps institutions, and it also raises income directly. The regression does not see the climate.
+        ("An omitted factor", """Some islands have fertile soil. Farmers stayed there for good and made laws about their land, so fertile soil helps institutions. It also raises income directly, because harvests are larger. The regression does not see the soil. (The book uses a healthy climate as its example. Here it is the soil, because a healthy climate has fewer fevers, and the fevers are the instrument of the next section.)
 
 **Predict:** now this factor goes away too. What is the slope?""",
          "pm.institutions(noise=0).change(confound=0).plot(steps=True)",
-         "It is ⟦pm.institutions(noise=0, confound=0)['OLS'] : 0⟧, the true effect. Before, the regression gave the credit of the climate to the institutions. In real data, we cannot simply switch off these two mistakes. There is also a third one, **reverse causality**: rich countries can pay for better courts, so income also changes institutions. This makes the slope too large as well. These islands do not have it."),
+         "It is ⟦pm.institutions(noise=0, confound=0)['OLS'] : 0⟧, the true effect. Before, the regression gave the credit of the soil to the institutions. In real data, we cannot simply switch off these two mistakes. There is also a third one, **reverse causality**: rich countries can pay for better courts, so income also changes institutions. This makes the slope too large as well. These islands do not have it."),
         ("An instrument", """Hundreds of years ago, deadly fevers decided where settlers stayed and which laws they made. On these islands, the fevers of that time have no other effect on income today, and they are not related to the omitted factor or to the error of measurement. So they are an **instrument**.
 
 **Predict:** the left graph shows what the fevers did to institutions, and the right one shows what they did to income. How do you get the effect of institutions from the two slopes?""",
@@ -1067,7 +1075,7 @@ $$\beta = \frac{3}{2}\,\bar{\phi} + \frac{1}{2}\,\bar{\psi}$$
          'pm.institutions().change(strength=0.1).plot("instrument")',
          "Be careful. In this graph, the ratio is still right, because the islands were built without any correlation between the fevers and the other factors. In real data, there is always a little, and a weak instrument makes a small mistake very large. With 64 random islands and this strength, 95 percent of the estimates lie between about −8 and 10. The F statistic of the first stage is typically about 0.6, and a common rule asks for more than 10."),
     ],
-    ("The same estimates from random islands. With only 64 of them, each sample gives other numbers, and the estimate with the instrument moves a lot:", "import numpy as np\n\nrng = np.random.default_rng(1)\nfever, climate, own, luck, error = rng.normal(size=(5, 64))\ntrue = 5 - 0.6 * fever + 0.5 * climate + 0.8 * own\nincome = 2 + true + 0.5 * climate + 0.5 * luck\nmeasured = true + error\n\nprint(\"Simple regression:\", round(np.cov(measured, income)[0, 1] / np.var(measured, ddof=1), 2))\nprint(\"With the instrument:\", round(np.cov(fever, income)[0, 1] / np.cov(fever, measured)[0, 1], 2))"),
+    ("The same estimates from random islands. With only 64 of them, each sample gives other numbers, and the estimate with the instrument moves a lot:", "import numpy as np\n\nrng = np.random.default_rng(1)\nfever, soil, own, luck, error = rng.normal(size=(5, 64))\ntrue = 5 - 0.6 * fever + 0.5 * soil + 0.8 * own\nincome = 2 + true + 0.5 * soil + 0.5 * luck\nmeasured = true + error\n\nprint(\"Simple regression:\", round(np.cov(measured, income)[0, 1] / np.var(measured, ddof=1), 2))\nprint(\"With the instrument:\", round(np.cov(fever, income)[0, 1] / np.cov(fever, measured)[0, 1], 2))"),
     [
         ("**Many samples.** Change the number in `default_rng(1)` and run the cell again, ten times. Which of the two estimates moves more from sample to sample?", "The one with the instrument. It is close to the truth in the middle of many samples, but it is less precise. This is the price for the correct answer."),
         ("**A bad instrument.** Suppose that the fevers of the past also make people ill today, and this lowers income. Is the estimate with the instrument still right?", "No. The instrument would then have a second way to income, and the estimate would give all of it to institutions."),

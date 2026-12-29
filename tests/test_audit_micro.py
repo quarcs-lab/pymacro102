@@ -128,7 +128,7 @@ def test_no_q_below_zero_in_a_graph(model):
         here = moved(graph, now)
         v = here._state.now
         q = (v["A"] / 3 * (v["L"] / v["K"]) ** (2 / 3) - v["d"]) / v["R"]
-        assert ("below depreciation" in here.text) == (q < 0), (now, here.text)
+        assert ("earns less than its depreciation" in here.text) == (q < 0), (now, here.text)
         assert all(y >= 0 for t in here.figure.data for y in t.y if y is not None and math.isfinite(y))
         assert "?" not in here.text.replace("equal to one?", "").replace("tell the firm?", ""), here.text
 
@@ -180,9 +180,14 @@ def test_a_negative_rate_of_growth_is_a_fall():
 
 
 def test_q_with_a_tax():
-    graph = pm.investment(tau=0.35).plot("tobin q")
-    assert "desired capital" not in graph.figure.data[0].hovertemplate
-    assert moved(graph, {"K": 0.5}).text.count("This q leaves out the tax") == 1 and "leaves out the tax" in graph.text
+    """The firm keeps the share 1 − τ of what its machines earn. So q is one at the desired capital, with a tax too."""
+    for tax in (0, 0.1, 0.35, 0.6):
+        m = pm.investment(tau=tax)
+        assert m.change(K=m["K*"])["q"] == pytest.approx(1, abs=1e-9) and m["q"] == pytest.approx(((1 - tax) * m["MPK"] - 0.08) / 0.02)
+    graph = pm.investment(tau=0.1).plot("tobin q")
+    assert "The book writes q without a tax" in graph._picture.source and "leaves out" not in graph.text
+    both = pm.investment(tau=0.1, gpk=0.01).plot("tobin q")
+    assert "leaves out the change of the price of capital" in both.text and "so q is one" not in both._picture.source
 
 
 # DSGE ----------------------------------------------------------------------------------------------
@@ -218,7 +223,12 @@ def test_the_words_of_the_impulse_response():
     assert "Move A away from 1" in pm.dsge().change(tau=0.1).plot("impulse response").text
     assert "In the next quarter, the shock is gone." in pm.dsge(A=0.97, rho=0).plot("impulse response").text
     sticky = pm.dsge(W_bar=0.75, A=0.97).plot("impulse response").text
-    assert "The nominal wage never changes here" in sticky and "market-clearing level, 1." in sticky and "output is 8.7 percent below its level without the shock" in sticky
+    assert "a wage lasts 3.8 quarters on average" in sticky and "output is 27.9 percent below its steady state" in sticky
+    assert "The shock is not the only reason" in sticky and "employment would then be 29.8 percent below its steady state in quarter 0" in sticky
+    fixed = pm.dsge(W_bar=0.75, A=0.97, xi=1).plot("impulse response").text
+    assert "The nominal wage never changes here" in fixed and "catches up" not in fixed
+    clears = pm.dsge()["w*"]
+    assert "The shock is not the only reason" not in pm.dsge(W_bar=clears, A=0.97).plot("impulse response").text
 
 
 def test_the_short_side_of_the_market():
@@ -244,7 +254,7 @@ def test_two_economies_get_words_for_both():
 
 def test_a_flexible_wage_stays_flexible_beside_a_sticky_one():
     graph = pm.dsge(W_bar=0.75, A=0.97, name="Sticky").compare(pm.dsge(A=0.97, name="Flexible")).plot()
-    assert graph.figure.data[4].y[0] == pytest.approx(100 * (0.97**0.75 - 1)) and "In Sticky, the nominal wage never changes" in graph.text
+    assert graph.figure.data[4].y[0] == pytest.approx(100 * (0.97**0.75 - 1), rel=1e-6) and "of the nominal wages in Sticky change to the level that clears the market" in graph.text
 
 
 def test_a_prediction_is_about_the_quarter_of_the_shock():

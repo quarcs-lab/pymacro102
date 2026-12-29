@@ -205,6 +205,8 @@ Now the population grows at the rate $\bar{n}$. New people need capital too, so 
 
 $$\Delta k_{t+1} = \bar{s}\,y_t - (\bar{n} + \bar{d})\,k_t$$
 
+For yearly data, this equation is a close approximation: with whole years, the change is a little smaller, by the factor $1/(1 + \bar{n})$. The steady state is exact.
+
 **Predict:** population growth rises from 2 to 3 percent. What happens to output per person, and what happens to total GDP?""",
     code("pm.solow(d=0.08, n=0.02).change(n=0.03).plot(steps=True)"),
     told(
@@ -241,7 +243,9 @@ Investment is only one part of the story. In the model, twice the investment rat
     told(
         """Among the 24 early members of the OECD, the poorer countries grew faster. A country with half the GDP per person of another one grew 0.7 percentage points faster each year. Among all 110 countries, this difference is only 0.1 percentage points.
 
-The model gives a reason. Economies converge to their own steady states. The early members of the OECD are similar, so their steady states are close to each other. In the world, investment rates and productivity differ a lot, so a poor country can already be near its own steady state."""
+The model gives a reason. Economies converge to their own steady states. The early members of the OECD are similar, so their steady states are close to each other. In the world, investment rates and productivity differ a lot, so a poor country can already be near its own steady state.
+
+Be careful with the first group. Countries joined the OECD because they were rich already, or because they grew fast. So this group was not chosen by chance, and a part of the pattern comes from the choice of the countries."""
     ),
     """## 10. The same results in plain Python
 

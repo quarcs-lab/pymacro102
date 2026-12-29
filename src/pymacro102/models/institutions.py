@@ -258,7 +258,7 @@ def institutions(phi: float = 0.5, psi: float = 0.5, confound: float = 0.5, nois
 
     phi: effect of institutions on log productivity
     psi: effect of institutions on the log investment rate
-    confound: effect of an omitted factor, such as a healthy climate, on institutions. It also raises income.
+    confound: effect of an omitted factor, such as fertile soil, on institutions. It also raises income.
     noise: size of the error in the measure of institutions
     strength: effect of the old fevers, the instrument, on institutions
     name: the name of the group of islands

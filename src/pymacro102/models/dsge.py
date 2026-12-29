@@ -1,7 +1,9 @@
 """The labor market in the middle of a DSGE model, Chapter 15: a simple version with consumption taken as given.
 
 A shock to productivity fades over the quarters. With flexible prices and wages, the real wage clears the labor market in
-every quarter. With a sticky wage, the real wage is W_bar / P, and the short side of the market sets employment.
+every quarter. With a sticky wage, the real wage is W_bar / P, and the short side of the market sets employment. In each
+quarter, the share 1 − ξ of the nominal wages changes to the level that clears the market, so the wage catches up in time.
+The book says this in words, and Appendix I gives the share: 0.74 of the wages stay the same in one quarter.
 """
 
 from __future__ import annotations
@@ -11,10 +13,11 @@ from pymacro102._live import THE_NAME, Graph, calc, if_positive, level, when, wo
 from pymacro102._look import BLUE, GAP, INK, axis
 from pymacro102._say import first_of, hundredth, tenth
 from pymacro102._steps import Steps, both, change, differ, goes, moves, neither, size, together
-from pymacro102.models._make import Book, bar, dated
+from pymacro102.models._make import Book, dated
 from pymacro102.models.diagram import AGAIN, HELD, ORDER, Line, before_and_after, cross, path_steps
 from pymacro102.models.micro import rounded
 
+STAYS = 0.74  # the share of the wages that stay the same in one quarter: ξ_w of the model of Smets and Wouters in Appendix I of the book
 CALM = {"A": 1}  # productivity without a shock. After 400 quarters, a persistent shock is not gone yet.
 
 
@@ -30,15 +33,16 @@ class AtOnce(Drawing):
 class DSGE(Book):
     """The labor market of a small DSGE model."""
 
-    keywords = ("A", "ρ", "K", "τ", "ℓ", "c", "W_bar", "P")
-    arguments = {"ρ": "rho", "τ": "tau", "ℓ": "l"}
-    also = {"l": "ℓ", "l_bar": "ℓ"}
-    optional = {"τ": 0.0, "W_bar": lambda m: m["w*"], "P": 1.0}
+    keywords = ("A", "ρ", "K", "τ", "ℓ", "c", "W_bar", "P", "ξ")
+    arguments = {"ρ": "rho", "τ": "tau", "ℓ": "l", "ξ": "xi"}
+    also = {"l": "ℓ", "l_bar": "ℓ", "xi_w": "ξ"}
+    optional = {"τ": 0.0, "W_bar": lambda m: m["w*"], "P": 1.0, "ξ": lambda m: 1.0 if "W_bar" in m._numbers else STAYS}  # a typed model without ξ has a wage that never changes
     example = "L* = ((1 − τ) × 2/3 × A K^(1/3) ℓ / c)^(3/4)"
     positive = ("A", "K", "ℓ", "c", "W_bar", "P")
     limits = {
         "ρ": (0, 0.999, "It is the share of the shock that is left after one quarter, so it is between zero and one."),
         "τ": (0, 0.9, "It is a share, so 10 percent is tau=0.1."),
+        "ξ": (0, 1, "It is the share of the nominal wages that stay the same in one quarter, so it is between zero and one. With xi=1, the wage never catches up."),
     }
     time = "quarter"
     meaning = {
@@ -50,6 +54,7 @@ class DSGE(Book):
         "c": "consumption",
         "W_bar": "sticky nominal wage",
         "P": "price level",
+        "ξ": "share of nominal wages that stay the same in one quarter",
         "L*": "employment that clears the market",
         "w*": "real wage that clears the market",
         "Y*": "output that clears the market",
@@ -60,14 +65,16 @@ class DSGE(Book):
         "U": "unemployment",
         "Y": "output",
         "ΔA": "change of productivity",
+        "w_next": "real wage that clears the market in the next quarter",
+        "ΔW_bar": "change of the nominal wage",
     }
     shown = {
-        "A": dated("A"), "ρ": (r"\rho", "ρ"), "τ": (r"\tau", "τ"), "ℓ": (r"\bar{\ell}", "ℓ\u0304"), "W_bar": bar("W"), "L_d": ("L^d", "L<sup>d</sup>"), "L_s": ("L^s", "L<sup>s</sup>"),
-        "ΔA": (r"\Delta A_{t+1}", "ΔA<sub>t+1</sub>"),
+        "A": dated("A"), "ρ": (r"\rho", "ρ"), "τ": (r"\tau", "τ"), "ℓ": (r"\bar{\ell}", "ℓ\u0304"), "W_bar": (r"\bar{W}_t", "W\u0304<sub>t</sub>"), "ξ": (r"\xi_w", "ξ<sub>w</sub>"), "L_d": ("L^d", "L<sup>d</sup>"), "L_s": ("L^s", "L<sup>s</sup>"),
+        "w_next": ("w^*_{t+1}", "w*<sub>t+1</sub>"), "ΔA": (r"\Delta A_{t+1}", "ΔA<sub>t+1</sub>"), "ΔW_bar": (r"\Delta \bar{W}_{t+1}", "ΔW\u0304<sub>t+1</sub>"),
     }  # fmt: skip
-    starts = {"A": ("A_0", "A<sub>0</sub>")}
+    starts = {"A": ("A_0", "A<sub>0</sub>"), "W_bar": (r"\bar{W}_0", "W\u0304<sub>0</sub>")}
     axes = (("A", "L*"), ("A", "Y*"), ("τ", "L*"), ("c", "L*"), ("P", "L"), ("P", "U"), ("K", "L*"))
-    reach = {"A": (0.7, 1.3), "ρ": (0.5, 0.99), "K": 3.0, "τ": (0.0, 0.5), "ℓ": (0.4, 1.8), "c": (0.3, 1.2), "W_bar": (0.4, 1.2), "P": (0.7, 1.4)}
+    reach = {"A": (0.7, 1.3), "ρ": (0.5, 0.99), "K": 3.0, "τ": (0.0, 0.5), "ℓ": (0.4, 1.8), "c": (0.3, 1.2), "W_bar": (0.4, 1.2), "P": (0.7, 1.4), "ξ": (0.0, 1.0)}
     graphs = {"diagram": "_draw_diagram", "impulse response": "_draw_response"}
     path_graph = "impulse response"
     speak = "level"
@@ -81,11 +88,14 @@ class DSGE(Book):
         rows = [f"L* = ({after} ℓ / c)^(3/4)", "w* = c L* / ℓ", "Y* = A K^(1/3) L*^(2/3)"]
         if "W_bar" in letters:
             rows += ["w = W_bar / P", f"L_d = ({after} / w)^3", "L_s = ℓ w / c", "L = min(L_d, L_s)", "U = max(0, L_s − L_d)", "Y = A K^(1/3) L^(2/3)"]
+        if "ξ" in letters:
+            rows += ["w_next = w* × ((1 + ρ (A − 1)) / A)^(3/4)", "ΔW_bar = (1 − ξ) (P w_next − W_bar)"]  # a new wage clears the market of its own quarter
         return [*rows, "ΔA = (ρ − 1) (A − 1)"]
 
     def _with(self, letters: set[str]):
-        """A sticky wage needs a price level, and the other way round."""
-        made = super()._with(letters | {"W_bar", "P"} if letters & {"W_bar", "P"} else letters)
+        """A sticky wage needs a price level and the share of the wages that stay, and the other way round."""
+        sticky = {"W_bar", "P", "ξ"}
+        made = super()._with(letters | (sticky if "W_bar" not in self._numbers else set()) if letters & sticky else letters)
         if made is not self:
             made._flexible = "W_bar" in made._numbers and "W_bar" not in self._numbers
         return made
@@ -139,7 +149,7 @@ class DSGE(Book):
         names = ("employment", "the real wage")
         titles = ("Employment, L", "Real wage, w")
         pairs = cross(d, work, wage, lines, box, names, titles=titles, on=("L", "w"), steps=not sticky)
-        letters = [i for i in self.keywords if i in d.now_numbers and i != "ρ"]
+        letters = [i for i in self.keywords if i in d.now_numbers and i not in ("ρ", "ξ")]  # these two count only in later quarters
         output = d.now("Y" if sticky else "Y*")
         told = words(before_and_after(("employment", hundredth(d.start(work)), hundredth(d.now(work)), ""), ("the real wage", hundredth(d.start(wage)), hundredth(d.now(wage)), "")), if_positive(when("any", -1, 1), words("Employment is ", hundredth(d.now(work)), ", and the real wage is ", hundredth(d.now(wage)), ". "), ""), "Output is ", hundredth(output), ".")
         if sticky:
@@ -172,38 +182,38 @@ class DSGE(Book):
         n = self.years
         # the wage of an economy with a flexible wage clears the market in every quarter, also beside a sticky one
         sticky, was_sticky = ("W_bar" in d.now_numbers and not one._flexible for one in (m, m._before or m))
-        (y, work, rest), (y0, work0, rest0) = (("Y", "L", "its level without the shock") if one else ("Y*", "L*", "its steady state") for one in (sticky, was_sticky))
+        (y, work), (y0, work0) = (("Y", "L") if one else ("Y*", "L*") for one in (sticky, was_sticky))
         d.shift = [i for i in self.keywords if i in d.now_numbers]
         years, d.timed = list(range(n + 1)), True
         found = []
-        for letter, letter0, color, name in (("A", "A", INK, "productivity"), (y, y0, BLUE, "output"), (work, work0, GAP, "employment")):
-            new, old = (calc("*", calc("-", calc("/", d.years(n, i, **more), of(i, at=CALM)), 1), 100) for i, of, more in ((letter, d.now, {}), (letter0, d.start, {"start": True})))
+        for letter, letter0, base, color, name in (("A", "A", "A", INK, "productivity"), (y, y0, "Y*", BLUE, "output"), (work, work0, "L*", GAP, "employment")):
+            new, old = (calc("*", calc("-", calc("/", d.years(n, i, **more), of(base, at=CALM)), 1), 100) for i, of, more in ((letter, d.now, {}), (letter0, d.start, {"start": True})))
             d.old(years, old, new, color, f"quarter %{{x}}<br>{name}: %{{y:.3~g}} percent")
-            d.line(years, new, color, f"quarter %{{x}}<br>{name}: %{{y:.3~g}} percent from {'its steady state' if letter == 'A' else rest}")
+            d.line(years, new, color, f"quarter %{{x}}<br>{name}: %{{y:.3~g}} percent from its steady state")
             found += [new, old]
         side = level(4, calc("*", calc("most", *(calc("most", calc("max", calc("size", found[k])), calc("max", calc("size", found[k + 1]))) for k in (0, 2))), 1.2))
-        side = calc("most", side, calc("*", calc("max", calc("size", found[4])), 1.2))
+        side = calc("most", side, calc("*", calc("most", calc("max", calc("size", found[4])), calc("max", calc("size", found[5]))), 1.2))
         for k, (name, color) in enumerate((("productivity", INK), ("output", BLUE), ("employment", GAP))):
             d.note(n, side, name, color, xanchor="right", yanchor="top", yshift=-3 - 18 * k)
         d.layout["xaxis"] = axis("Quarter", range=[0, n])
-        d.layout["yaxis"] = axis(f"Percent from {'the level without the shock' if sticky or was_sticky else 'the steady state'}", range=[calc("*", side, -1), side], zerolinewidth=1.6)
+        d.layout["yaxis"] = axis("Percent from the steady state", range=[calc("*", side, -1), side], zerolinewidth=1.6)
         d.layout["margin"] |= {"r": 24}
         shock, before = d.now("A − 1"), d.start("A − 1")
         none, none_before = (calc("-", 1e-9, size(x)) for x in (shock, before))
+        still_, still_before = (both(calm, calc("-", 1e-6, size(_away(of, w)))) for calm, of, w in ((none, d.now, work), (none_before, d.start, work0)))  # nothing moves at all
         if d.named:
             other = {"$": "name", "start": True, "article": True}
-            first = if_positive(both(none, none_before), words("There is no shock in ", THE_NAME, ", and none in ", other, "."), words(_quarter_0(d, d.now, y, work, rest, THE_NAME), " ", _quarter_0(d, d.start, y0, work0, rest0, other)))
-            first = words(first, " Each line shows the distance from the level without a shock in its own economy, so the graph does not show that these levels can differ. The table of .compare() shows the two economies in quarter 0.")
+            first = if_positive(both(still_, still_before), words("There is no shock in ", THE_NAME, ", and none in ", other, "."), words(_quarter_0(d, d.now, y, work, THE_NAME), " ", _quarter_0(d, d.start, y0, work0, other)))
+            first = words(first, " Each line shows the distance from the steady state of its own economy, so the graph does not show that these levels can differ. The table of .compare() shows the two economies in quarter 0.")
         else:
-            first = words(_quarter_0(d, d.now, y, work, rest), when("any", if_positive(none, " Move A away from 1 to see a shock.", ""), ""))
-        if sticky or (d.named and was_sticky):
-            where = "" if not d.named or sticky == was_sticky else words("In ", THE_NAME if sticky else other, ", ")
-            some = if_positive(both(none, none_before), -1, 1) if d.named else neither(none)
-            level_ = "" if d.named else words(", ", hundredth(d.now("L*", at=CALM)))
-            first = words(first, if_positive(some, words(" ", where, "the nominal wage never changes" if where else "The nominal wage never changes here", ", so employment returns to the level that it has without the shock. In the book, the nominal wage catches up in time, and then employment is at its market-clearing level", level_, "."), ""))
+            first = words(_quarter_0(d, d.now, y, work), when("any", if_positive(still_, " Move A away from 1 to see a shock.", ""), ""))
+        if sticky:
+            first = words(first, if_positive(still_, "", _catches_up(d.now, words(" in ", THE_NAME) if d.named else "", "ξ" in d.now_numbers, work)))
+        if d.named and was_sticky:
+            first = words(first, if_positive(still_before, "", _catches_up(d.start, words(" in ", other), "ξ" in d.now_numbers, work0)))
         if d.named and sticky != was_sticky:
             first = words(first, " In ", other if sticky else THE_NAME, ", the wage is flexible, so W_bar is only the wage that clears the market in quarter 0.")
-        fades = if_positive(none, "", f"The shock fades, so every variable comes back to {rest}.")
+        fades = if_positive(none, "", "The shock fades, so every variable comes back to its steady state." if not sticky else "The shock fades, so productivity comes back to its steady state.")
         sign = if_positive(shock, "positive", "negative")
         news = first_of(
             (none, "There is no shock now, so productivity stays in its steady state"),
@@ -212,14 +222,51 @@ class DSGE(Book):
             otherwise=words("The ", sign, " shock of quarter 0 is ", if_positive(calc("-", size(shock), size(before)), "larger", "smaller")),
         )  # fmt: skip
         left = if_positive(none, "But there is no shock, so nothing is different.", moves(d, "ρ", "A larger persistence means that more of the shock is left in every later quarter.", "A smaller persistence means that less of the shock is left in every later quarter."))
-        path_steps(d, "A", n, "productivity", [("A", news, news, fades), ("ρ", "The shock is more persistent", "The shock is less persistent", left)])
+        rounds = [("A", news, news, fades), ("ρ", "The shock is more persistent", "The shock is less persistent", left)]
+        letters = ["A", "ρ"]
+        if sticky:
+            later = "In time, the nominal wage catches up, so this effect disappears." if "ξ" in d.now_numbers else "The nominal wage never changes here, so this effect does not disappear."
+            if "ξ" in d.now_numbers:
+                later = if_positive(calc("-", d.now("ξ"), 1 - 1e-9), "The nominal wage never changes with xi=1, so this effect does not disappear.", later)
+            rounds += [
+                ("P", "The price level is higher, and the nominal wage does not follow at once, so the real wage is lower", "The price level is lower, and the nominal wage does not follow at once, so the real wage is higher", later),
+                ("W_bar", "The nominal wage of quarter 0 is higher", "The nominal wage of quarter 0 is lower", later),
+                ("ξ", "Fewer wages change in each quarter", "More wages change in each quarter", moves(d, "ξ", if_positive(calc("-", d.now("ξ"), 1 - 1e-9), "Now no wage changes, so the wage never reaches the level that clears the market.", "The wage needs more time to reach the level that clears the market."), if_positive(calc("-", d.start("ξ"), 1 - 1e-9), "Now the wage reaches the level that clears the market in time.", "The wage reaches the level that clears the market sooner."))),
+            ]  # fmt: skip
+            letters += [i for i in ("P", "ξ") if i in d.now_numbers]
+            goal, moves_on = hundredth(d.now("L*", at=CALM)), calc("-", 1 - 1e-9, d.now("ξ")) if "ξ" in d.now_numbers else -1
+            path_steps(d, "L", n, "employment", rounds, begin=if_positive(moves_on, words("In time, the wage catches up, and employment comes to its steady state, ", goal, "."), words("Its steady state is ", goal, ".")))
+        else:
+            path_steps(d, "A", n, "productivity", rounds)
         still = if_positive(calc("-", d.start("ρ"), 0.505), "Make rho smaller. How long does the shock last now?", "Make rho larger. How long does the shock last now?")
+        if "ξ" in d.now_numbers and sticky:
+            still = if_positive(calc("-", d.start("ξ"), 0.3), "Lower xi, so that more wages change in each quarter. How long does the effect on employment last now?", "Raise xi, so that fewer wages change in each quarter. How long does the effect on employment last now?")
         if example:
             still = words("This picture has a shock of −3 percent as an example. ", still)
-        return d.finish(words("The impulse response of ", d.place()), d.story([], ["A", "ρ"], still, [], first), d.sliders(["A", "ρ"]), [*d.equation("ΔA"), *d.equation(work), *d.equation(y)])  # fmt: skip
+        rows = [*d.equation("ΔA"), *([*d.equation("w_next"), *d.equation("ΔW_bar")] if "ΔW_bar" in d.names and sticky else []), *d.equation(work), *d.equation(y)]
+        return d.finish(words("The impulse response of ", d.place()), d.story([], letters, still, [], first), d.sliders(letters), rows)
 
 
-def _quarter_0(d: Drawing, of, y: str, work: str, rest: str, name: object = None) -> dict:
+def _away(of, letter: str) -> dict:
+    """Output or employment of quarter 0, compared with its steady state: −0.03 is 3 percent below."""
+    return calc("-", calc("/", of(letter), of(letter.rstrip("*") + "*", at=CALM)), 1)
+
+
+def _catches_up(of, where: object, moves_: bool, work: str) -> dict:
+    """What happens to the sticky wage after quarter 0. The library lets it catch up, and the book says this only in words."""
+    rest = hundredth(of("L*", at=CALM))
+    never = words(" The nominal wage", where, " never changes here, so employment returns to its steady state, ", rest, ", only if this wage clears the market without a shock.")
+    if not moves_:
+        return never
+    share, length = tenth(calc("*", of("1 − ξ"), 100)), tenth(of("1 / max(0.000001, 1 − ξ)"))
+    each = if_positive(
+        calc("-", 1e-9, of("ξ")), words(" In the next quarter, all nominal wages", where, " change to the level that clears the market, so employment", where, " is then the one of a flexible wage."),
+        words(" In each quarter, ", share, " percent of the nominal wages", where, " change to the level that clears the market, so a wage lasts ", length, if_positive(calc("-", 1.05, of("1 / max(0.000001, 1 − ξ)")), " quarter", " quarters"), " on average. The nominal wage catches up in time, and employment", where, " comes back to its steady state, ", rest, "."),
+    )  # fmt: skip
+    return if_positive(calc("-", of("ξ"), 1 - 1e-9), never, each)
+
+
+def _quarter_0(d: Drawing, of, y: str, work: str, name: object = None) -> dict:
     """The shock of one economy in quarter 0, and how fast it fades. `of` is d.now or d.start."""
     shock, rho = of("A − 1"), of("ρ")
     who = words("In ", name, ", ") if name else ""
@@ -229,10 +276,14 @@ def _quarter_0(d: Drawing, of, y: str, work: str, rest: str, name: object = None
         (calc("-", 0.4995, rho), words(" In the next quarter, only ", tenth(calc("*", rho, 100)), " percent of the shock is left.")),
         otherwise=words(" One half of the shock is gone after ", tenth(half), if_positive(calc("-", 0.05, size(calc("-", half, 1))), " quarter.", " quarters.")),
     )  # fmt: skip
-    told = words(
-        who or "In quarter 0, ", "productivity is ", _off(shock), f" its steady state{' in quarter 0' if name else ''}, output is ", _gap(of, y), f" {rest}, and employment is ", _gap(of, work), f" {rest}.", fades
-    )
-    calm = words(who, "there is no shock" if name else "There is no shock", ", so productivity, output, and employment do not change." if rest != "its steady state" else ", so productivity, output, and employment stay in their steady state.")
+    then = words("output is ", _gap(of, y), " its steady state, and employment is ", _gap(of, work), " its steady state.")
+    told = words(who or "In quarter 0, ", "productivity is ", _off(shock), f" its steady state{' in quarter 0' if name else ''}, ", then, fades)
+    calm = words(who, "there is no shock" if name else "There is no shock", ", so productivity, output, and employment stay in their steady state.")
+    if not work.endswith("*"):  # a sticky wage can be away from the level that clears the market, also without a shock to productivity
+        off = words(who, "there is no shock to productivity" if name else "There is no shock to productivity", ", but the real wage is ", if_positive(of("w − w*"), "above", "below"), " the level that clears the market. In quarter 0, ", then)
+        calm = if_positive(calc("-", size(_away(of, work)), 1e-6), off, calm)
+        alone = calc("-", calc("/", of(work, at=CALM), of(f"{work}*", at=CALM)), 1)  # the part of the wage: employment at the same wage, but without the shock
+        told = words(told, if_positive(calc("-", size(alone), 1e-6), words(" The shock is not the only reason. The nominal wage does not clear the market without the shock either: employment would then be ", _off(alone), " its steady state in quarter 0."), ""))
     return if_positive(calc("-", size(shock), 1e-9), told, calm)
 
 
@@ -243,8 +294,8 @@ def _off(part: object) -> dict:
 
 
 def _gap(of, letter: str) -> dict:
-    """A variable of quarter 0, compared with its value without the shock."""
-    gap = calc("-", calc("/", of(letter), of(letter, at=CALM)), 1)
+    """A variable of quarter 0, compared with its steady state."""
+    gap = _away(of, letter)
     return if_positive(calc("-", size(gap), 1e-9), _off(gap), "at")
 
 
@@ -303,7 +354,7 @@ def _sticky_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> Non
     s.finish()
 
 
-def dsge(A: float = 1, rho: float = 0.958, K: float = 1, tau: float | None = None, l: float = 0.9, c: float = 0.6, W_bar: float | None = None, P: float | None = None, name: str = "Islandia") -> DSGE:  # noqa: E741
+def dsge(A: float = 1, rho: float = 0.958, K: float = 1, tau: float | None = None, l: float = 0.9, c: float = 0.6, W_bar: float | None = None, P: float | None = None, xi: float | None = None, name: str = "Islandia") -> DSGE:  # noqa: E741
     """A simple DSGE model, Chapter 15: the labor market, a productivity shock that fades, and a sticky wage.
 
     pm.dsge().plot()                                 labor demand, labor supply, and the equilibrium
@@ -311,6 +362,7 @@ def dsge(A: float = 1, rho: float = 0.958, K: float = 1, tau: float | None = Non
     pm.dsge().change(tau=0.1).plot()                 a sales tax
     pm.dsge(W_bar=0.75).change(P=1.05).plot()        a higher price level with a sticky wage
     pm.dsge(A=0.97).plot("impulse response")         the shock over 40 quarters
+    pm.dsge(W_bar=0.75).change(P=1.05).plot("impulse response")    a higher price level, and a wage that catches up
 
     A: total factor productivity in quarter 0. In the steady state, it is 1.
     rho: persistence of the productivity shock, the share that is left after one quarter
@@ -320,15 +372,23 @@ def dsge(A: float = 1, rho: float = 0.958, K: float = 1, tau: float | None = Non
     c: consumption, which the model takes as given
     W_bar: sticky nominal wage. Without it, the wage is flexible.
     P: price level. It matters only with a sticky wage, and the real wage is then W_bar / P.
+    xi: share of the nominal wages that stay the same in one quarter. The others change to the level that clears the market,
+        so the wage catches up in time. Without it, a sticky wage has xi=0.74, the estimate of Smets and Wouters in
+        Appendix I of the book: a wage then lasts about 4 quarters. With xi=1, the wage never changes, as in the
+        pictures of Chapter 15.
     name: the name of the economy
 
     The graphs are "diagram" and "impulse response".
     """
     if W_bar is not None and P is None:
         P = 1
+    if xi is not None and W_bar is None:
+        raise ValueError("xi matters only with a sticky nominal wage, so give both, for example pm.dsge(W_bar=0.75, xi=0.5).")
+    if W_bar is not None and xi is None:
+        xi = STAYS
     if P is not None and W_bar is None:
         raise ValueError("The price level matters only with a sticky nominal wage, so give both, for example pm.dsge(W_bar=0.75, P=1.05).")
-    return DSGE.make(name, **{"A": A, "ρ": rho, "K": K, "τ": tau, "ℓ": l, "c": c, "W_bar": W_bar, "P": P})
+    return DSGE.make(name, **{"A": A, "ρ": rho, "K": K, "τ": tau, "ℓ": l, "c": c, "W_bar": W_bar, "P": P, "ξ": xi})
 
 
 __all__ = ["DSGE", "dsge"]

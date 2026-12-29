@@ -42,6 +42,7 @@ GREEK = {
     "tau": "τ",
     "phi": "φ",
     "psi": "ψ",
+    "xi": "ξ",
     "omega": "ω",
     "ell": "ℓ",
 }
@@ -552,7 +553,7 @@ def calculate(tree: object, values: dict[str, float]) -> float:
     return left**right
 
 
-NEED_NOT_EXIST = ("b*", "f*")  # a debt ratio has no steady state when the interest rate is equal to growth
+NEED_NOT_EXIST = ("b*", "f*", "log_TFP", "log_K", "log_h")  # a debt ratio has no steady state when the interest rate is equal to growth, and a gap of zero has no shares
 
 
 def _side(line: Line, tree: object, values: dict[str, float]) -> float:

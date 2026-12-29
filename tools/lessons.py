@@ -105,7 +105,7 @@ Income per person in Islandia is 6 in year 0, and it grows by 2 percent a year.
     ],
     ("Two students see a red text after they run a cell. The first one closes the notebook. The second one reads its last line. Write `pm.growht().plot()` in a new cell, run it, and say what the last line tells you.",
      "It says that the library has no function with this name. Nothing is broken. The reason of an error stands in the last line, so go there first, repair the word, and run the cell again."),
-    "United States and 128 countries",
+    "United States and 147 countries",
     [US, WDI],
 ))
 
@@ -293,7 +293,7 @@ STORIES.append(Story(
 
 **Try this:** find a poor country that grew very fast, and a poor country that did not grow at all.""",
          'pm.solow().plot("convergence", country="South Korea")',
-         "In the orange group. These countries have similar investment rates, laws, and technologies, so their steady states are close to each other. For them, poorer means farther below the steady state. Among all countries, poorer can also mean a lower steady state."),
+         "In the orange group. These countries have similar investment rates, laws, and technologies, so their steady states are close to each other. For them, poorer means farther below the steady state. Among all countries, poorer can also mean a lower steady state. Be careful with this group: countries joined it because they were rich already or because they grew fast, so it was not chosen by chance."),
         ("Has something changed?", """The next graph has a line through 84 countries. **Play** moves the first year from 1960 to 2000 and beyond.
 
 **Predict:** did the poor countries begin to catch up at some time?""",
@@ -462,7 +462,7 @@ STORIES.append(Story(
     ],
     ("A government ends a high inflation. It stops printing money, and it cuts the deficit to zero. A year later, inflation is low, but many firms with old loans are bankrupt. Use the Fisher equation to explain why.",
      "The old loans have a high nominal rate, because everybody expected high inflation. When inflation falls to a low number, the real rate of these loans is suddenly very high. Borrowers lose what the lenders gain. This is the mirror image of the farmer in Section 5."),
-    "128 countries",
+    "147 countries",
     [WDI],
 ))
 
@@ -976,14 +976,14 @@ STORIES.append(Story(
     ["4", "G"],
     "Rich countries have courts that work and laws that protect property. So good laws make a country rich, right? Perhaps. Or rich countries can pay for good courts. Or something else gives both. In this lesson you work with 64 imaginary islands. You decide what is true, and then you see whether a graph of the data tells you.",
     [
-        ("A world in which laws do nothing", """You decide: on these islands, laws have **no** effect on income. But a healthy climate helps an island to have good laws, and it also makes people more productive.
+        ("A world in which laws do nothing", """You decide: on these islands, laws have **no** effect on income. But fertile soil helps an island to have good laws, because farmers stayed there for good and made rules about their land. And it also makes people more productive.
 
-**Predict:** you see only laws and income, and not the climate. Do islands with better laws look richer?""",
+**Predict:** you see only laws and income, and not the soil. Do islands with better laws look richer?""",
          "pm.institutions(phi=0, psi=0, confound=1).plot()",
-         "Yes. The line of the regression rises, with a slope of ⟦pm.institutions(phi=0, psi=0, confound=1)['OLS'] : 2⟧, although the true effect is zero. A newspaper would write that better laws raise income. The climate did it, and the graph does not show the climate. This is an **omitted variable**. Income can also change laws, when rich islands pay for better courts. This **reverse causality** makes the slope too large as well. These islands do not have it."),
+         "Yes. The line of the regression rises, with a slope of ⟦pm.institutions(phi=0, psi=0, confound=1)['OLS'] : 2⟧, although the true effect is zero. A newspaper would write that better laws raise income. The soil did it, and the graph does not show the soil. This is an **omitted variable**. Income can also change laws, when rich islands pay for better courts. This **reverse causality** makes the slope too large as well. These islands do not have it."),
         ("A world in which laws matter", """In the second world, laws have a true effect of 1. But nobody can measure laws exactly. An expert looks at an island for a week and writes down a number, which is sometimes too high and sometimes too low.
 
-**Predict:** there is no climate problem now. Does the regression find 1?""",
+**Predict:** the soil is the same on all islands now. Does the regression find 1?""",
          "pm.institutions(confound=0).plot()",
          "No, it finds ⟦pm.institutions(confound=0)['OLS'] : 2⟧, which is too small. The errors pull points to the left and to the right, and this makes the line flatter. So a weak slope can hide a strong effect."),
         ("Both problems together", """In a real country, both problems are at work: one makes the slope too large, and the other one makes it too small.
@@ -991,7 +991,7 @@ STORIES.append(Story(
 **Predict:** when you add 10,000 more islands, does the slope come closer to the truth?""",
          "pm.institutions().plot()",
          "No. The slope is ⟦pm.institutions()['OLS'] : 2⟧, and more islands would only make this wrong number more precise. More data help against luck. They do not help against an omitted variable or a bad measure."),
-        ("An accident of history", """You need something that changed the laws of some islands, and that has nothing to do with the climate of today or with the mistakes of the expert. Long ago, deadly fevers kept settlers away from some islands. There, nobody built courts. The fevers are gone now.
+        ("An accident of history", """You need something that changed the laws of some islands, and that has nothing to do with the soil or with the mistakes of the expert. Long ago, deadly fevers kept settlers away from some islands. There, nobody built courts. The fevers are gone now.
 
 **Predict:** islands with old fevers have worse laws and lower incomes. How can this help you?""",
          'pm.institutions().plot("instrument")',
@@ -1007,7 +1007,7 @@ STORIES.append(Story(
          'pm.production().change(A=1.5).plot("capital market", steps=True)',
          "Both. Output rises at once, and each machine earns more: the rental price of capital rises from ⟦pm.production()['r*'] : 2⟧ to ⟦pm.production(A=1.5)['r*'] : 2⟧. So investors bring more capital, and this raises output again. This is the channel that the 64 islands have built in."),
     ],
-    ("You wrote the truth yourself, so you can check each method. $\\beta$ is the true effect. OLS is what the simple regression finds, with the climate and the error of measurement in it. IV is the ratio of the two slopes of the instrument.", ["pm.institutions()"]),
+    ("You wrote the truth yourself, so you can check each method. $\\beta$ is the true effect. OLS is what the simple regression finds, with the soil and the error of measurement in it. IV is the ratio of the two slopes of the instrument.", ["pm.institutions()"]),
     [
         "Two things can go together without one causing the other.",
         "An omitted variable and a bad measure stay a problem in the largest data set.",

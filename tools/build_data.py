@@ -74,30 +74,45 @@ def production(ch04: Path) -> None:
     write("production.csv", [{"country": NAMES.get(r["country"], r["country"]), "code": r["iso3"], "year": r["year"], "income": r["y_rel"], "capital": r["k_rel"]} for r in rows])
 
 
-ENOUGH, APART = 20, 5  # years behind each average, and the largest difference between the two numbers of years
+ENOUGH = 20  # years with both rates that a country needs
+# The World Bank added or changed these four values after the file of the book was made. Two of them (Grenada) are a break in the series: −91 and +1,169 percent.
+LATER = {("GNB", 1990), ("GRD", 2024), ("GRD", 2025), ("LBR", 2025)}
 
 
 def money(ch08: Path) -> None:
     """Average money growth and inflation since 1990, from the World Development Indicators alone: Figure 8.4.
 
-    The book fills missing inflation rates from a second database. This file does not, and it keeps only the countries in which both averages have
-    at least 20 years and differ by at most 5 years. This removes the largest mismatches. It compares only the number of years, so the years behind the two
-    averages are not always the same.
+    Both averages of a country use the same years: the ones with a value for money growth and for inflation. A country needs at least 20 of them.
+    The book averages each series over all of its own years, and it fills missing inflation rates from a second database. The yearly money growth stands in
+    tools/data/broad_money_growth.csv (series FM.LBL.BMNY.ZG, read on December 29, 2026). For 146 of its 150 countries, the average and the number
+    of years agree with the file of the book. The other four differ because the World Bank changed its data later, and check_money tests this.
     """
     usual = {r["code"]: r["country"] for r in read(HERE / "growth.csv")}
     names = {r["iso3"]: r["country"] for r in read(ch08 / "countries.csv")}
-    prices: dict[str, list[float]] = {}
+    prices, growth = {}, {}
     for r in read(ch08 / "inflation_panel.csv"):
         if r["source"] == "WDI" and 1990 <= int(r["year"]) <= 2025:
-            prices.setdefault(r["iso3"], []).append(float(r["inflation"]))
+            prices.setdefault(r["iso3"], {})[int(r["year"])] = float(r["inflation"])
+    for r in read(Path(__file__).resolve().parent / "data" / "broad_money_growth.csv"):
+        if (r["iso3"], int(r["year"])) not in LATER:
+            growth.setdefault(r["iso3"], {})[int(r["year"])] = float(r["money_growth"])
+    check_money(growth, {r["iso3"]: r for r in read(ch08 / "fig8-4.csv")})
     rows = []
-    for r in read(ch08 / "fig8-4.csv"):
-        code, years = r["iso3"], int(r["n_money_1990_2025"])
-        found = prices.get(code, [])
-        if min(years, len(found)) >= ENOUGH and abs(years - len(found)) <= APART:
+    for code, mine in growth.items():
+        years = sorted(set(mine) & set(prices.get(code, {})))
+        if len(years) >= ENOUGH:
             name = usual.get(code) or NAMES.get(names[code], names[code])
-            rows.append({"country": name, "code": code, "money_growth": r["money_growth_1990_2025"], "inflation": round(sum(found) / len(found), 3), "years_of_money": years, "years_of_inflation": len(found)})
+            mean = {i: round(sum(of[y] for y in years) / len(years), 3) for i, of in (("money_growth", mine), ("inflation", prices[code]))}
+            rows.append({"country": name, "code": code, **mean, "years": len(years), "first_year": years[0], "last_year": years[-1]})
     write("money.csv", sorted(rows, key=lambda r: r["country"]))
+
+
+def check_money(growth: dict[str, dict[int, float]], book: dict[str, dict[str, str]]) -> None:
+    """The yearly values have to give the averages in the file of the book, to three decimals. A small later change for Georgia is known."""
+    for code, mine in growth.items():
+        mean, theirs = sum(mine.values()) / len(mine), book[code]
+        if len(mine) != int(theirs["n_money_1990_2025"]) or abs(mean - float(theirs["money_growth_1990_2025"])) > (0.003 if code == "GEO" else 0.0015):
+            raise SystemExit(f"{code}: {len(mine)} years with an average of {mean:.3f}, and {theirs['n_money_1990_2025']} years with {theirs['money_growth_1990_2025']} in the file of the book.")
 
 
 def united_states(ch09: Path) -> None:

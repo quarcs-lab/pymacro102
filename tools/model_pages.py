@@ -179,13 +179,14 @@ PAGES["labor_market"] = Page(
     "What decides how many people work, and what they earn?",
     """**Labor demand** falls with the wage: an additional worker adds less and less output, so firms hire more people only at a lower wage. **Labor supply** rises with the wage, because more people want to work when work pays more. The market clears where the two lines cross.
 
-Two things can keep the market away from this point. A **tax** puts a wedge between the wage that a firm pays and the wage that a worker takes home. A **rigid wage** cannot fall, so after a fall in demand some people who want a job do not find one.""",
+Two things can keep the market away from this point. A **tax** puts a wedge between the wage that a firm pays and the wage that a worker takes home. Both pay a part of it, whatever the law says, and the slopes of the two lines decide how large each part is. A **rigid wage** cannot fall, so after a fall in demand some people who want a job do not find one.""",
     [
         ("Demand, supply, and the equilibrium", "Move **a_d**, the intercept of labor demand, and see which line shifts.", "pm.labor_market().plot()"),
-        ("A tax on labor income", "The supply line turns, because workers keep only a part of the wage. The bar between the two lines is the tax wedge.", "pm.labor_market().change(tau=0.25).plot(steps=True)"),
+        ("A tax on labor income", "The supply line turns, because workers keep only a part of the wage. The bar between the two lines is the tax wedge, and the shaded area is the tax revenue. The dotted line inside it is the wage without the tax: the part above it is paid by firms, and the part below it by workers.", "pm.labor_market().change(tau=0.25).plot(steps=True)"),
         ("A fall in labor demand", "Labor demand shifts down, and the economy moves along the supply line to a new equilibrium.", "pm.labor_market().change(a_d=80).plot(steps=True)"),
         ("The same fall with a rigid wage", "The wage cannot fall below 55. Employment falls by more, and some people are unemployed.", "pm.labor_market(w_bar=55).change(a_d=80).plot(steps=True)"),
         ("Employment for every tax rate", "Each point of this line is one equilibrium.", 'pm.labor_market().plot("tax")'),
+        ("The tax revenue for every tax rate", "This graph is not in the book. A higher tax takes more from each worker, but fewer people work. At some tax rate, the revenue is at its highest.", 'pm.labor_market().change(tau=0.25).plot("tax revenue")'),
     ],
     [],
     [("Figure 7.3", "the labor market", "pm.labor_market().plot()"), ("Figure 7.4", "an income tax", "pm.labor_market().change(tau=0.25).plot()"), ("Figure 7.5", "a fall in labor demand", "pm.labor_market().change(a_d=80).plot()"), ("Figure 7.6", "a fall in labor demand with a rigid wage", "pm.labor_market(w_bar=55).change(a_d=80).plot()")],
@@ -257,7 +258,7 @@ So the money supply decides the price level, and the growth of money decides inf
         ("Twice the money", "The money supply doubles once. The price level doubles, and inflation stays the same.", 'pm.quantity_theory().change(M0=200).plot("price level")'),
     ],
     [
-        ("Money growth and inflation around the world", "Each point shows the simple averages of the yearly rates of a country since 1990, so a few years of very high inflation count a lot. The line is the quantity theory, and **g_Y** moves it. Point at a country to see how many years are behind its two averages.", 'pm.quantity_theory().plot("countries", country="Bolivia")'),
+        ("Money growth and inflation around the world", "Each point shows the simple averages of the yearly rates of a country since 1990, so a few years of very high inflation count a lot. Both averages use the same years. The book uses all years of each series, so some points stand at another place there. The line is the quantity theory, and **g_Y** moves it. Point at a country to see its years.", 'pm.quantity_theory().plot("countries", country="Bolivia")'),
     ],
     [("Figure 8.4", "money growth and inflation around the world", 'pm.quantity_theory().plot("countries")')],
 )
@@ -579,13 +580,16 @@ PAGES["dsge"] = Page(
     "What moves employment and wages from one quarter to the next?",
     """DSGE stands for **dynamic, stochastic, general equilibrium**. Such a model has households and firms that plan over time, and random shocks that hit them. This page has a simple version with the heart of the chapter: the **labor market**.
 
-A shock to total factor productivity shifts labor demand. Then the shock fades quarter by quarter, and the economy returns to its steady state. With a **sticky wage**, the wage cannot adjust, so a fall of productivity costs more jobs. The model takes consumption as given, so it leaves out capital accumulation and the plans of households over time.""",
+A shock to total factor productivity shifts labor demand. Then the shock fades quarter by quarter, and the economy returns to its steady state. With a **sticky wage**, the wage cannot adjust at once, so a fall of productivity costs more jobs. The model takes consumption as given, so it leaves out capital accumulation and the plans of households over time.
+
+A sticky wage does not stay the same forever. The book says that it catches up in time, and its pictures show only the first moment. This function also shows the way back. In each quarter, the share **ξ** of the nominal wages stays the same, and the others change to the level that clears the market. The usual value is 0.74, the estimate of Smets and Wouters in Appendix I of the book, so a wage lasts about four quarters. This is a simple form of the model of Calvo: a worker who gets a new wage does not look ahead. With `xi=1`, the wage never changes.""",
     [
         ("The labor market", "Labor demand comes from firms, and labor supply comes from households.", "pm.dsge().plot()"),
         ("A negative productivity shock", "Workers produce less, so labor demand shifts down. Employment and the wage fall.", "pm.dsge().change(A=0.9).plot(steps=True)"),
         ("A sales tax", "The tax puts a wedge between the marginal product of labor and the wage.", "pm.dsge().change(tau=0.1).plot(steps=True)"),
         ("A sticky wage and a higher price level", "The nominal wage stays, so a higher price level lowers the real wage, and firms hire more people.", "pm.dsge(W_bar=0.75).change(P=1.05).plot(steps=True)"),
         ("The impulse response", "The productivity shock fades quarter by quarter. Output and employment follow it.", 'pm.dsge(A=0.97).plot("impulse response")'),
+        ("A sticky wage catches up", "The price level rises by 5 percent, and employment rises too. The nominal wage follows quarter by quarter, so the effect disappears. The dashed lines show the same economy without the change. Move **xi** to make the wage more sticky.", 'pm.dsge(W_bar=0.75).change(P=1.05).plot("impulse response")'),
     ],
     [],
     [("Figure 15.2", "the labor market in the DSGE model", "pm.dsge().plot()"), ("Figure 15.3", "a negative TFP shock", "pm.dsge().change(A=0.8).plot()"), ("Figure 15.4", "a sales tax", "pm.dsge().change(tau=0.2).plot()"), ("Figure 15.6", "sticky wages", "pm.dsge(W_bar=0.75).plot()"), ("Figure 15.7", "a monetary expansion with sticky wages", "pm.dsge(W_bar=0.75).change(P=1.05).plot()")],
@@ -658,13 +662,16 @@ PAGES["investment"] = Page(
     "How much capital does a firm want to own?",
     """A firm can put its money in the bank, or it can buy a machine. In equilibrium, both give the same return. This is the **arbitrage equation**. So a firm adds capital until the marginal product of capital is equal to its **user cost**: the interest rate plus depreciation, minus any rise in the price of the machine.
 
-A higher interest rate or a tax on profits raises the user cost, and firms want less capital. **Tobin's q** compares the value of a firm with the value of its capital. With q above one, more capital is worth more than it costs, so the firm invests. As in the book, this q is for a firm that keeps its capital constant, and it leaves out taxes.""",
+A higher interest rate or a tax on profits raises the user cost, and firms want less capital. **Tobin's q** compares the value of a firm with the value of its capital. With q above one, more capital is worth more than it costs, so the firm invests. As in the book, this q is for a firm that keeps its capital constant.
+
+The book writes q without a tax. Here a tax takes the share τ of what a machine earns, as in the user cost of the book: q = ((1 − τ) MPK − d) / R. So q is one exactly when the firm has its desired capital, with a tax too.""",
     [
         ("The marginal product and the user cost", "Desired capital is where the curve meets the line.", "pm.investment().plot()"),
         ("A higher interest rate", "The user cost shifts up, and the firm moves along the curve to less capital.", "pm.investment().change(R=0.04).plot(steps=True)"),
         ("A tax on profits", "The machine has to earn the tax too, so the user cost rises.", "pm.investment().change(tau=0.35).plot(steps=True)"),
         ("The investment rate", "A higher tax rate lowers the share of output that firms invest.", 'pm.investment().plot("investment rate")'),
         ("Tobin's q", "A firm with too little capital has a q above one.", 'pm.investment().change(K=0.5).plot("tobin q")'),
+        ("Tobin's q with a tax", "The tax lowers the profit of each machine, so the curve of q shifts down. A firm that had its desired capital now has too much.", 'pm.investment(tau=0).change(tau=0.1).plot("tobin q", steps=True)'),
     ],
     [],
     [("Figure 17.1", "how much should a firm invest?", "pm.investment().plot()"), ("Figure 17.2", "an increase in the corporate income tax", "pm.investment().change(tau=0.35).plot()")],
@@ -987,7 +994,9 @@ PAGES["development_accounting"] = Page(
 
 The first two parts can be measured. Productivity is again a residual. The part of productivity is A^(1/(1 − α)), and not A itself: higher productivity also brings more capital, and this effect is counted here. In the poorest countries, productivity explains the largest part of the gap.
 
-The share of the gap follows the measure of the book. It compares two gaps: 1/TFP, the one of productivity, and 1/(capital × human capital), the one of the two inputs together. The share of productivity is its gap divided by the sum of both. This is useful when the parts are below one.""",
+The share of the gap follows the measure of the book. It compares two gaps: 1/TFP, the one of productivity, and 1/(capital × human capital), the one of the two inputs together. The share of productivity is its gap divided by the sum of both. This is useful when the parts are below one, but the share jumps when a part reaches one.
+
+The library also shows **shares in logs**, which are not in the book. The three parts multiply to output per worker, so their logs add up to its log. The share of productivity is then ln(TFP) / ln(y), and it does not jump. A part above one has a share below zero, because it makes the gap smaller. For a country that is almost as rich as the United States, there is almost no gap, and these shares say little. For Mexico, the measure of the book gives 71 percent to productivity, and the logs give 86 percent.""",
     [
         ("The three parts", "The parts multiply, and do not add up. A part of 1 means that the country is as good as the United States.", "pm.development_accounting().plot()"),
         ("More human capital", "Workers have the same schooling as in the United States, and output per worker stays the same.", "pm.development_accounting().change(h=1).plot(steps=True)"),
@@ -1035,7 +1044,7 @@ The graphs with real countries have no controls, so they show **absolute converg
     ],
     [
         ("Do poor countries grow faster?", "Each point is a country. Press **Play** for later starting years, and watch the regression line.", 'pm.convergence().plot("countries", country="Bolivia")'),
-        ("Do average incomes move closer together?", "The blue line is the variance of log GDP per person between countries. The dotted line shows what it would be without new shocks in each country. Press **Play** for later starting years.", 'pm.convergence().plot("dispersion")'),
+        ("Do average incomes move closer together?", "The blue line is the variance of log GDP per person between countries. The dotted line shows what it would be without new shocks in each country. Press **Play** for later starting years. The text compares the two years with a **paired test**, because both hold the same countries. The book compares two intervals instead, and this finds fewer clear changes.", 'pm.convergence().plot("dispersion")'),
     ],
 )
 TRIED["convergence"] = Try(
@@ -1106,9 +1115,11 @@ y = k^alpha h^beta         # output per effective worker
 PAGES["institutions"] = Page(
     "Institutions and income",
     "Do better institutions make a country richer, and by how much?",
-    """Rich countries have better institutions than poor ones. A simple regression of income on institutions gives a number, but this number can be wrong. Another factor, such as a healthy climate, may help both institutions and income. Then the slope is **too large**. And institutions are measured with error, which makes the slope **too small**.
+    """Rich countries have better institutions than poor ones. A simple regression of income on institutions gives a number, but this number can be wrong. Another factor, such as fertile soil, may help both institutions and income: where the soil was fertile, farmers stayed for good and made laws about the land, and the soil also raises harvests directly. Then the slope is **too large**. And institutions are measured with error, which makes the slope **too small**.
 
-An **instrument** helps. It is something that changed institutions in the past, has no other effect on income today, and is not related to the omitted factor. The function builds 64 imaginary islands, on which old fevers changed the institutions. So we know the true effect, and we can see which method finds it.""",
+An **instrument** helps. It is something that changed institutions in the past, has no other effect on income today, and is not related to the omitted factor. The function builds 64 imaginary islands, on which old fevers changed the institutions. So we know the true effect, and we can see which method finds it.
+
+The book uses a healthy climate as its example of an omitted factor. This page uses fertile soil, because a healthy climate and the absence of fevers are almost the same thing, and then the fevers would not be a good instrument.""",
     [
         ("The simple regression and the truth", "The slopes are different. Set **noise** to zero, and then **confound** to zero.", "pm.institutions().plot()"),
         ("Institutions without an error of measurement", "Now only the omitted factor is left, and the slope is too large.", "pm.institutions().change(noise=0).plot(steps=True)"),

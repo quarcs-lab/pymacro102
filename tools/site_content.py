@@ -91,7 +91,7 @@ In the end, investment only replaces the capital that wears out. This is the **s
             ),
             (
                 "Do poor countries catch up?",
-                "Look at the orange points, the 24 countries that joined the OECD by 1973, and then at all countries. The two answers are different.",
+                "Look at the orange points, the 24 countries that joined the OECD by 1973, and then at all countries. The two answers are different. The orange countries were not chosen by chance: they joined because they were rich or grew fast.",
                 'pm.solow().plot("convergence", country="Bolivia")',
             ),
             (

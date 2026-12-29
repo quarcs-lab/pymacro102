@@ -263,21 +263,29 @@ class DevelopmentAccounting(Book):
         "share_TFP": "share of the gap from productivity, a measure for parts below one",
         "share_K": "share of the gap from capital, a measure for parts below one",
         "share_h": "share of the gap from human capital, a measure for parts below one",
+        "log_TFP": "share of the log gap from productivity",
+        "log_K": "share of the log gap from capital",
+        "log_h": "share of the log gap from human capital",
     }
-    shown = {"KY": (r"\frac{K}{Y}", "(K/Y)"), "α": (r"\alpha", "α"), "capital": (r"\text{part of capital}", "part of capital"), "TFP": (r"\text{part of productivity}", "part of productivity"), "share_TFP": (r"\text{share}_{TFP}", "share<sub>TFP</sub>"), "share_K": (r"\text{share}_{K}", "share<sub>K</sub>"), "share_h": (r"\text{share}_{h}", "share<sub>h</sub>")}
+    shown = {"KY": (r"\frac{K}{Y}", "(K/Y)"), "α": (r"\alpha", "α"), "capital": (r"\text{part of capital}", "part of capital"), "TFP": (r"\text{part of productivity}", "part of productivity"), "share_TFP": (r"\text{share}_{TFP}", "share<sub>TFP</sub>"), "share_K": (r"\text{share}_{K}", "share<sub>K</sub>"), "share_h": (r"\text{share}_{h}", "share<sub>h</sub>"),
+             "log_TFP": (r"\text{log share}_{TFP}", "log share<sub>TFP</sub>"), "log_K": (r"\text{log share}_{K}", "log share<sub>K</sub>"), "log_h": (r"\text{log share}_{h}", "log share<sub>h</sub>")}  # fmt: skip
     rows = [
         "capital = KY^(α / (1 − α))",
         "TFP = y / (capital × h)",
         "share_TFP = (1 / TFP) / (1 / TFP + 1 / (capital × h))",
         "share_K = (1 / capital) / (1 / capital + 1 / h) × (1 − share_TFP)",
         "share_h = (1 / h) / (1 / capital + 1 / h) × (1 − share_TFP)",
+        "log_TFP = ln(TFP) / ln(y)",
+        "log_K = ln(capital) / ln(y)",
+        "log_h = ln(h) / ln(y)",
     ]
-    axes = (("y", "TFP"), ("KY", "TFP"), ("h", "TFP"), ("α", "TFP"), ("α", "share_TFP"))
+    axes = (("y", "TFP"), ("KY", "TFP"), ("h", "TFP"), ("α", "TFP"), ("α", "share_TFP"), ("α", "log_TFP"))
     reach = {"y": (0.02, 1.5), "KY": (0.2, 1.8), "h": (0.3, 1.2), "α": (0.2, 0.5)}
     graphs = {"parts": "_draw_parts", "countries": "_draw_world"}
     worlds = ("countries",)
     main = "TFP"
-    shares = ("share_TFP", "share_K", "share_h")
+    TWO_WAYS = "The shares follow the measure of the book, for parts below one, and it jumps when a part reaches one. The log shares are not in the book. The three parts multiply to y, so their logs add up to the log of y. A log share below zero means that this part makes the gap smaller, because it is above one. When y is close to one, there is almost no gap, and the log shares become very large numbers without much meaning."
+    shares = ("share_TFP", "share_K", "share_h", "log_TFP", "log_K", "log_h")
 
     def _solve(self) -> None:
         """An economy that is not poorer than the United States has no gap, so it has no shares of a gap."""
@@ -287,7 +295,7 @@ class DevelopmentAccounting(Book):
 
     def _shown(self, models: list) -> tuple[list, str]:
         rich = any(m._values.get("y", 0) > 1 - 5e-4 and set(self.shares) & m._values.keys() for m in models)
-        return models, "There are no shares when output per worker is not lower than in the United States: then there is no gap to explain." if rich else ""
+        return models, "There are no shares when output per worker is not lower than in the United States: then there is no gap to explain." if rich else self.TWO_WAYS
 
     def _drawing(self, x: str, y: str, **more) -> Drawing:
         if y in self.shares and self._values.get("y", 0) > 1 - 5e-4:
@@ -319,7 +327,8 @@ class DevelopmentAccounting(Book):
             (calc("*", below, -1), "The part of productivity is not below one, so productivity does not explain the gap. The gap comes from the other parts."),
             (calc("-", inputs, 5e-4), words("Productivity explains more than the whole gap: with the productivity of the United States, output per worker would be ", d.now("capital h"), " times the American one.", *above)),
             (calc("+", inputs, 5e-4), "Productivity explains the whole gap: with the productivity of the United States, output per worker would be the same as there."),
-            otherwise=words("Productivity explains ", tenth(calc("*", d.now("share_TFP"), 100)), " percent of the gap to the United States, by the measure of the book.", *above)))  # fmt: skip
+            otherwise=words("Productivity explains ", tenth(calc("*", d.now("share_TFP"), 100)), " percent of the gap to the United States, by the measure of the book.", *above)),
+            if_positive(calc("-", 0.8, d.now("y")), words(" In logs, the share of productivity is ", tenth(calc("*", d.now("log_TFP"), 100)), " percent.", if_positive(calc("-", d.now("TFP"), 1), " It is below zero, because productivity makes the gap smaller.", "")), ""))  # fmt: skip
         why = {
             "y": ("Output per worker is higher", "Output per worker is lower", "Capital and human capital are the same, so the whole difference goes to productivity."),
             "KY": ("The economy has more capital for each unit of output", "The economy has less capital for each unit of output", "Output is the same, so productivity, the residual, takes the difference."),
@@ -333,7 +342,8 @@ class DevelopmentAccounting(Book):
             s.step("plain", "The parts", words(moves(d, i, words(why[i][0], ": ", change(d, i), ". "), words(why[i][1], ": ", change(d, i), ". ")), goes("The part of capital", was[1], ys[1]), ", and ", goes("the part of human capital", was[2], ys[2]), "."), again="Now the next change.")
             s.step("end", "Productivity", words(why[i][2], " ", goes("The part of productivity", was[3], ys[3]), "."))
         s.finish()
-        d.source = getattr(self, "told", "")
+        logs = "The share in logs is ln(part of productivity) / ln(output per worker). It is not in the book, and it does not jump when a part reaches one."
+        d.source = " ".join(i for i in (logs, getattr(self, "told", "")) if i)
         still = first_of(
             (calc("-", d.start("y"), 1 + 5e-4), "Which parts are above one?"),
             (calc("-", 0.995, d.start("h")), "Raise h to 1. Output per worker stays the same. What happens to the part of productivity?"),

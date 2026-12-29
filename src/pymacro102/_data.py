@@ -109,7 +109,7 @@ TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
         _oecd,
     ),
     "money growth": (
-        "simple averages of the yearly growth of the money supply and of yearly inflation in 128 countries, 1990 to 2025 (Chapter 8)",
+        "simple averages of the yearly growth of the money supply and of yearly inflation in 147 countries, over the same years between 1990 and 2025 (Chapter 8)",
         WORLD_BANK,
         _money,
     ),
