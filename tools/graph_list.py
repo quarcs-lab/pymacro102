@@ -16,6 +16,7 @@ START, END = "<!-- graphs: written by tools/graph_list.py -->\n", "<!-- end of g
 
 # Each model, and its forms with other graphs. A graph that needs more letters stands with the form that has them.
 FORMS = {
+    "gdp_expenditure": ["pm.gdp_expenditure()"],
     "growth": ["pm.growth()", 'pm.growth(country="Japan")'],
     "production": ["pm.production()"],
     "solow": ["pm.solow()"],
@@ -31,6 +32,7 @@ FORMS = {
     "is_curve": ["pm.is_curve()"],
     "is_mp": ["pm.is_mp()", 'pm.is_mp(country="United States", year=2007)'],
     "as_ad": ["pm.as_ad()", 'pm.as_ad(country="United States", start=1979, end=1986)'],
+    "taylor_rule": ["pm.taylor_rule()"],
     "deflationary_spiral": ["pm.deflationary_spiral()", 'pm.deflationary_spiral(country="Japan", start=1998, end=2003)'],
     "dsge": ["pm.dsge()", 'pm.dsge(country="United States", year=2009)'],
     "consumption": ["pm.consumption()"],
@@ -38,8 +40,10 @@ FORMS = {
     "stock_price": ["pm.stock_price()", 'pm.stock_price(country="Japan")'],
     "government_debt": ["pm.government_debt()", 'pm.government_debt(country="Japan")'],
     "trade": ["pm.trade()"],
+    "saving_and_investment": ["pm.saving_and_investment()"],
     "foreign_debt": ["pm.foreign_debt()", 'pm.foreign_debt(country="United States")'],
     "exchange_rate": ["pm.exchange_rate()", 'pm.exchange_rate(country="Japan")'],
+    "purchasing_power": ["pm.purchasing_power()"],
     "currency_peg": ["pm.currency_peg()", 'pm.currency_peg(country="Bolivia", start=2012)'],
     "open_economy": ["pm.open_economy()", 'pm.open_economy(country="Japan", start=1981, end=1986)'],
     "growth_accounting": ["pm.growth_accounting()"],

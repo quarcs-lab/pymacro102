@@ -212,6 +212,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 <!-- graphs: written by tools/graph_list.py -->
 
+### `pm.gdp_expenditure()` {#graphs-gdp_expenditure}
+
+`pm.gdp_expenditure()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"parts"` | The expenditure on GDP of Islandia | steps |
+| `"data"` | The expenditure on GDP of the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.growth()` {#graphs-growth}
 
 `pm.growth()`
@@ -513,6 +524,15 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"loop"` | The inflation-output loop of the United States |  |
 | `"interest rate"` | The interest rate of the central bank of the United States |  |
 | `"data"` | Inflation and short-run output of the United States, 1978 to 1986 |  |
+### `pm.taylor_rule()` {#graphs-taylor_rule}
+
+`pm.taylor_rule()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"rule"` | The policy rule of Islandia | steps |
+| `"parts"` | The interest rate of the rule in Islandia | steps |
+| `"data"` | The interest rate of the United States and the policy rule | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -646,6 +666,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.saving_and_investment()` {#graphs-saving_and_investment}
+
+`pm.saving_and_investment()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"parts"` | Saving and investment in Islandia | steps |
+| `"data"` | Saving, investment, and the current account of the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.foreign_debt()` {#graphs-foreign_debt}
 
 `pm.foreign_debt()`
@@ -687,6 +718,15 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"path"` | The exchange rate of Japan over the years | steps |
 | `"long run"` | The exchange rate of Japan in the long run | steps |
 | `"data"` | The value of the currency of Japan in US dollars, 2000 to 2023 |  |
+### `pm.purchasing_power()` {#graphs-purchasing_power}
+
+`pm.purchasing_power()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"prices"` | Prices at home and abroad: Islandia | steps |
+| `"services"` | Productivity and prices: Islandia | steps |
+| `"data"` | Prices and income in 150 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
 

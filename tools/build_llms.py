@@ -46,9 +46,10 @@ Rules:
   compare the economy with the change and without it, in the same year.
 - Units differ between models, so read the help first. In most models, rates are fractions: s=0.4 is 40 percent, and n=0.02
   is 2 percent a year. In the short-run models (is_curve, is_mp, phillips_curve, okun_law, as_ad, deflationary_spiral,
-  open_economy) and in quantity_theory, seigniorage, fisher, and growth_accounting, rates are in percent: i=4 is 4 percent.
-  In government_debt, i and g are fractions, and d and b0 are percent of GDP. Tax rates are always fractions. Other shares
-  are fractions too, with three exceptions in percent of GDP: sigma in seigniorage, and d and b0 in government_debt.
+  open_economy) and in quantity_theory, seigniorage, fisher, taylor_rule, and growth_accounting, rates are in percent: i=4
+  is 4 percent. In government_debt, i and g are fractions, and d and b0 are percent of GDP. Tax rates are always fractions.
+  Other shares are fractions too, with three exceptions in percent of GDP: sigma in seigniorage, and d and b0 in
+  government_debt. gdp_expenditure and saving_and_investment take amounts in any unit, and with country= percent of GDP.
 - Most parameters have no bar in the code: s is s-bar of the book. Seven names keep it, because the short letter means
   something else: r_bar, pi_bar, u_bar, i_bar, g_bar, w_bar, and W_bar. Displayed equations show the bars.
 - years= counts the periods of a model: months in bathtub, and quarters in dsge.

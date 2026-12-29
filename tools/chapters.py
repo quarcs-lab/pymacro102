@@ -37,6 +37,46 @@ class Lesson:
 LESSONS: list[Lesson] = []
 
 LESSONS.append(Lesson(
+    "ch02-measuring-the-macroeconomy",
+    "Chapter 2",
+    "Measuring the macroeconomy",
+    "Who buys what a country produces?",
+    "GDP as the sum of consumption, investment, government purchases, and net exports, with the data of 186 countries.",
+    ["gdp_expenditure"],
+    "Before we explain an economy, we have to measure it. Everything that a country produces is bought by somebody, so we can count GDP by looking at the buyers. In this notebook you type this identity, change one part at a time, and then look at real countries.",
+    [
+        ("Four kinds of buyers", r"""GDP is the sum of consumption, investment, government purchases, and net exports:
+
+$$Y = C + I + G + NX$$
+
+Net exports are exports minus imports.
+
+**Predict:** households buy goods for 70, firms invest 20, and the government buys goods for 15. The country imports 5 more than it exports. How large is GDP?""",
+         'mine = pm.learn.gdp_expenditure("""\n    C = 70                # consumption\n    I = 20                # investment\n    G = 15                # government purchases\n    NX = -5               # net exports\n    Y = C + I + G + NX    # GDP\n    share_C = 100 C / Y   # share of consumption (percent)\n""")\nmine.plot()',
+         "GDP is ⟦pm.gdp_expenditure()['Y'] : 0⟧. The country spends ⟦pm.gdp_expenditure()['used'] : 0⟧, more than it produces. The difference comes from abroad."),
+        ("A machine from abroad", """A firm buys machines for 5 more, and all of them come from another country.
+
+**Predict:** investment rises by 5. Does GDP rise too?""",
+         "pm.gdp_expenditure().change(I=25, NX=-10).plot(steps=True)",
+         "No. Investment rises by 5, and imports rise by 5, so net exports fall by 5. GDP counts only what the country itself produces. An import is no loss of GDP: it is in the first three parts, and net exports only take it out again."),
+        ("Real countries", """The next graph shows the four shares of Bolivia over the years.
+
+**Predict:** which part is the largest one? In which years were net exports above zero? **Try this:** choose your own country in the list.""",
+         'pm.gdp_expenditure(country="Bolivia").plot("data")',
+         "Consumption is the largest part, between about 60 and 80 percent of GDP. Net exports were above zero in every year from 2004 to 2014, when the prices of gas and minerals were high."),
+        ("Two countries", """**Predict:** which country has the larger share of investment, Japan or Bolivia? And which one has the larger share of consumption?""",
+         'japan = pm.gdp_expenditure(country="Japan")\nbolivia = pm.gdp_expenditure(country="Bolivia")\njapan.compare(bolivia)',
+         "Japan invests more: ⟦pm.gdp_expenditure(country='Japan')['I'] : 0⟧ percent of its GDP, and Bolivia ⟦pm.gdp_expenditure(country='Bolivia')['I'] : 0⟧ percent. Bolivia consumes more: ⟦pm.gdp_expenditure(country='Bolivia')['C'] : 0⟧ percent, and Japan ⟦pm.gdp_expenditure(country='Japan')['C'] : 0⟧ percent. In the data, G is only the consumption of the government, and public roads and schools are in the investment."),
+    ],
+    ("The same sum in plain Python:", "C, I, G, NX = 70, 20, 15, -5\nY = C + I + G + NX\nprint(\"GDP:\", Y)\n\nfor name, part in ((\"C\", C), (\"I\", I), (\"G\", G), (\"NX\", NX)):\n    print(name, round(100 * part / Y, 1), \"percent of GDP\")"),
+    [
+        ("**A pension.** The government pays 10 more to old people, and they put the money into a bank. What happens to G and to GDP?", "Nothing. A pension is a transfer: the government buys nothing with it. When the old people spend it, consumption rises."),
+        ("**Your own country.** Find the last year of your country with `.table()`. Do the four shares add to 100? Use `pm.gdp_expenditure(country=\"Zambia\").sources()` as an example in which they do not.", "In many countries they do. In some they do not, because statistical offices measure production and expenditure in different ways. The difference is called a statistical discrepancy."),
+    ],
+    ["World Development Indicators of the World Bank, CC BY 4.0."],
+))
+
+LESSONS.append(Lesson(
     "ch03-an-overview-of-long-run-economic-growth",
     "Chapter 3",
     "An overview of long-run economic growth",
@@ -496,7 +536,7 @@ LESSONS.append(Lesson(
     "Stabilization policy and the AS/AD framework",
     "How does an economy find its way back after a shock?",
     "The policy rule, the AD and AS curves, and three shocks traced year by year.",
-    ["as_ad"],
+    ["as_ad", "taylor_rule"],
     "The central bank now follows a rule. This gives two curves, aggregate demand and aggregate supply, and they cross in every year. The important word is **year**: a change does not happen at once. In this notebook you trace each shock from the old steady state, through each year, to the new one.",
     [
         ("Two curves", r"""The policy rule says that the real interest rate rises when inflation is above its target:
@@ -535,6 +575,15 @@ $$\text{AD: } \tilde{Y}_t = \bar{a} - \bar{b}\,\bar{m}\,(\pi_t - \bar{\pi}) \qqu
         ("", """**Predict:** in the next graph, each point is one year, with output on the horizontal axis and inflation on the vertical one. In which direction does the economy go around?""",
          'pm.as_ad(years=9).change(a=2).plot("loop")',
          "Counterclockwise. First, output rises, and then inflation. After the shock, output falls below potential, and then inflation comes down."),
+        ("The rule and a real central bank", r"""The central bank sets the nominal interest rate. So the rule has to add inflation, and this is equation (10):
+
+$$i_t = \bar{r} + \pi_t + \bar{m}\,(\pi_t - \bar{\pi})$$
+
+The full rule of John Taylor also adds a part for short-run output, $\bar{x}\,\tilde{Y}_t$.
+
+**Predict:** the next graph shows the interest rate of the central bank of the United States beside the full rule. In which years was the rate far below the rule?""",
+         'pm.taylor_rule(country="United States").plot("data")',
+         "In the 1970s, when inflation was high, in the years after the crisis of 2008, when the rate could not go much below zero, and in 2021 and 2022, when inflation rose fast. In the early 1980s, the rate was far above the rule, and inflation fell. A distance is not a mistake by itself: a central bank knows more than two numbers, and it does not know the corrected data of today. Set **x** to zero to see equation (10)."),
     ],
     ("Two curves give one equation for inflation in each year. The loop below traces the oil shock:", "pi, target, m, nu, b = 2, 2, 0.5, 1, 2\nshock = {1: 2}\n\nfor year in range(1, 7):\n    o = shock.get(year, 0)\n    pi = (pi + o + nu * b * m * target) / (1 + nu * b * m)    # AS and AD together\n    output = -b * m * (pi - target)\n    print(\"Year\", year, \" inflation:\", round(pi, 3), \" output:\", round(output, 3))"),
     [
@@ -789,7 +838,7 @@ LESSONS.append(Lesson(
     "International trade",
     "Why do countries trade, and what does a trade deficit mean?",
     "Comparative advantage in a world with two countries, and the foreign debt behind a trade deficit.",
-    ["trade", "foreign_debt"],
+    ["trade", "saving_and_investment", "foreign_debt"],
     "The North is better at making apples, and it is also better at making computers. Why should it buy anything from the South? In this notebook you calculate the answer. Then you ask what it means when a country buys more than it sells.",
     [
         ("Two countries, two goods, and labor alone", """One worker in the North makes 160 apples or 16 computers. One worker in the South makes 100 apples or 2 computers.
@@ -812,7 +861,17 @@ Without trade, the price of a computer is the number of apples that a worker giv
         ("The price with trade", """**Predict:** can the price with trade be higher than 50 or lower than 10 apples? Move **L_s** in the next graph.""",
          'pm.trade().plot("price")',
          "No. At a price above 50, the South would make its own computers, and at a price below 10, the North would make its own apples. So the price always lies between the two prices without trade."),
-        ("A trade deficit", r"""Now the balance of trade. A country with a trade deficit borrows from the rest of the world. Net foreign assets $f_t$, as a share of GDP, change by
+        ("Saving and investment", r"""Now the balance of trade. What a country saves and does not invest at home goes abroad:
+
+$$NX = S - I \qquad\text{with}\qquad S = \underbrace{(Y - T - C)}_{\text{private saving}} + \underbrace{(T - G)}_{\text{government saving}}$$
+
+**Predict:** the government buys 5 more, and taxes, consumption, and investment stay the same. What happens to net exports?""",
+         "pm.saving_and_investment().change(G=20).plot(steps=True)",
+         "They fall by 5, from ⟦pm.saving_and_investment()['NX'] : 0⟧ to ⟦pm.saving_and_investment(G=20)['NX'] : 0⟧. The government deficit and the trade deficit rise together, and so they are called **twin deficits**. This is an account, and not a law of behavior: when households save more at the same time, net exports fall by less."),
+        ("", """**Predict:** the next graph shows Japan. Has it saved more or less than it invested since the year 2000?""",
+         'pm.saving_and_investment(country="Japan").plot("data")',
+         "More, in every year. So Japan lends to the rest of the world, although its government had a deficit in all these years. Its households and firms saved enough for both."),
+        ("A trade deficit", r"""A country with a trade deficit borrows. How large does its foreign debt become? Net foreign assets $f_t$, as a share of GDP, change by
 
 $$\Delta f_{t+1} = \frac{\bar{r} - \bar{g}}{1 + \bar{g}}\,f_t + \overline{nx}$$
 
@@ -836,7 +895,7 @@ LESSONS.append(Lesson(
     "Exchange rates and international finance",
     "What sets the price of a currency, and what does it do to output at home?",
     "The exchange rate in the long run and in the short run, a fixed exchange rate, and the short-run model of an open economy.",
-    ["exchange_rate", "currency_peg", "open_economy"],
+    ["exchange_rate", "purchasing_power", "currency_peg", "open_economy"],
     "Islandia and Mainland have their own currencies. In this notebook you find out what decides the exchange rate over many years and over some weeks. Then you put net exports into the short-run model and trace what happens at home when the interest rate abroad rises.",
     [
         ("The exchange rate in the long run", r"""The exchange rate $E_t$ is the foreign money that one unit of the own currency buys. When $E$ rises, the own currency **appreciates**.
@@ -851,6 +910,14 @@ $$E_t\,P_t = P_t^w \qquad\text{so}\qquad \bar{E} = \frac{P^w}{P}$$
         ("Inflation and the exchange rate", """**Predict:** inflation at home is 4 percent a year, and abroad it is 2 percent. What happens to the own currency over 25 years?""",
          'pm.exchange_rate().change(pi=0.04).plot("long run")',
          "It loses about 2 percent of its value each year. After 25 years, it is worth ⟦100 * (1 - (1.02 / 1.04)**25) : 0⟧ percent less than in the beginning. In the long run, the exchange rate follows the price levels. This is purchasing power parity in growth rates."),
+        ("Prices in real countries", r"""The **real exchange rate** compares the two prices in one currency: $RER_t = E_t P_t / P_t^w$. With purchasing power parity, it is one.
+
+**Predict:** a basket costs 100 dollars in the United States. What does the same basket cost in Bolivia, in dollars: more than 100, about 100, or less?""",
+         'pm.purchasing_power(country="Bolivia").plot()',
+         "Much less: ⟦pm.purchasing_power(country='Bolivia', year=2023)['P_f'] : 0⟧ dollars in 2023. Many goods and services of the basket never cross a border, such as haircuts and rents, so nothing pulls their prices together."),
+        ("", """**Predict:** each point of the next graph is a country. Are prices higher or lower in rich countries?""",
+         'pm.purchasing_power(country="Bolivia").plot("data")',
+         "Higher, on average. One explanation is productivity: a rich country makes traded goods with little work, so its wages are high, also for services. But the graph shows only a pattern, and many countries are far from the line."),
         ("The exchange rate in the short run", r"""Prices are sticky, so in the short run something else decides. Investors compare a bond at home with a bond abroad. Both give the same return when
 
 $$1 + i_t = (1 + i^w)\,\frac{E_t}{E^e_{t+1}}$$

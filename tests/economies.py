@@ -1,6 +1,7 @@
 """One line for each economy that the tests of the graphs use. Every graph of a model opens for every one of its lines."""
 
 ECONOMIES = {
+    "gdp_expenditure": ["pm.gdp_expenditure()", "pm.gdp_expenditure().change(NX=5)", "pm.gdp_expenditure(C=1200, I=400, G=300, NX=100).change(C=900, G=350)", "pm.gdp_expenditure(NX=0)"],
     "growth": ["pm.growth()", "pm.growth().change(g=0.03)", "pm.growth(g=-0.01)"],
     "production": ["pm.production(K=8, L=64)", "pm.production().change(K=2)", "pm.production(alpha=0.4).change(A=1.5, L=2)"],
     "romer": ["pm.romer(gamma=0.7)", "pm.romer().change(z=8)", "pm.romer(l=0.03).change(l=0.35)", "pm.romer(A0=1).change(n=0.03)"],
@@ -16,14 +17,17 @@ ECONOMIES = {
     "okun_law": ["pm.okun_law()", "pm.okun_law().change(Y_tilde=-2)", "pm.okun_law(Y_tilde=3).change(slope=0.3)", "pm.okun_law().change(g=-1, u_bar=4)"],
     "as_ad": ["pm.as_ad()", "pm.as_ad().change(o=2)", "pm.as_ad(pi_bar=4).change(pi_bar=2)", "pm.as_ad(years=9).change(a=2)", "pm.as_ad(b=1, m=1, nu=0.5, years=8).change(a=-2, f=4)", "pm.as_ad(pi_start=5).change(m=1)"],
     "deflationary_spiral": ["pm.deflationary_spiral()", "pm.deflationary_spiral().change(i_bar=5, a=-3)", "pm.deflationary_spiral(i_bar=0, pi_start=2).change(a=-2, f=4)"],
+    "taylor_rule": ["pm.taylor_rule()", "pm.taylor_rule().change(pi=6)", "pm.taylor_rule().change(Y_tilde=-4, m=1)", "pm.taylor_rule(pi=0, Y_tilde=-6).change(m=0)", "pm.taylor_rule(x=0).change(r_bar=0.5, pi_bar=3)"],
     "consumption": ["pm.consumption()", "pm.consumption().change(y_today=2)", "pm.consumption().change(R=0.5)", "pm.consumption().change(b_max=0)", "pm.consumption(f_today=1, beta=0.8, b_max=1)"],
     "investment": ["pm.investment()", "pm.investment().change(R=0.04)", "pm.investment().change(tau=0.35)", "pm.investment().change(K=0.5)", "pm.investment(gpk=0.01).change(A=0.4)", "pm.investment(tau=0.1, gpk=0.01).change(tau=0.35)"],
     "stock_price": ["pm.stock_price()", "pm.stock_price().change(g=0.02)", "pm.stock_price(g=0.02).change(R=0.07, dividend=4)"],
     "government_debt": ["pm.government_debt()", "pm.government_debt().change(i=0.05)", "pm.government_debt().change(d=0)", "pm.government_debt(i=0.05).change(d=-1, b0=150)"],
     "foreign_debt": ["pm.foreign_debt()", "pm.foreign_debt().change(r=0.02)", "pm.foreign_debt().change(nx=0.03)", "pm.foreign_debt(f0=-0.5).change(g=0.02)"],
+    "saving_and_investment": ["pm.saving_and_investment()", "pm.saving_and_investment().change(G=20)", "pm.saving_and_investment().change(T=17, C=65)", "pm.saving_and_investment(S_private=18, S_government=-3).change(I=10)"],
     "trade": ["pm.trade()", "pm.trade().change(L_s=600)", "pm.trade().change(z_n=20)", "pm.trade(L_s=100).change(x_s=120)"],
     "currency_peg": ["pm.currency_peg()", "pm.currency_peg().change(fall=0.1)", "pm.currency_peg(fall=0.05).change(i_w=0.02)", "pm.currency_peg().change(P_w=101.2, E_fix=1)"],
     "exchange_rate": ["pm.exchange_rate()", "pm.exchange_rate(n=5).change(i=0.06)", "pm.exchange_rate().change(pi=0.04)", "pm.exchange_rate().change(P=120)"],
+    "purchasing_power": ["pm.purchasing_power()", "pm.purchasing_power().change(E=0.8)", "pm.purchasing_power().change(P=120, P_w=80)", "pm.purchasing_power(a=4).change(theta=0.8, E=1.5)", "pm.purchasing_power().change(a=0.5)"],
     "open_economy": ["pm.open_economy()", "pm.open_economy().change(R_w=7)", "pm.open_economy(b_nx=0).change(a=2)", "pm.open_economy(years=1).change(o=2, m=1)"],
     "dsge": ["pm.dsge()", "pm.dsge().change(A=0.9)", "pm.dsge().change(tau=0.1)", "pm.dsge(W_bar=0.75).change(P=1.05)", "pm.dsge(W_bar=0.75, xi=0.5).change(xi=0.9, A=0.97)", "pm.dsge(W_bar=0.6, xi=0).change(xi=1)", "pm.dsge(A=0.97).change(l=1)"],
     "growth_accounting": ["pm.growth_accounting()", "pm.growth_accounting().change(g_K=6)", 'pm.growth_accounting(country="China")', 'pm.growth_accounting(country="Japan", start=1970, end=1990, labor="hours").change(alpha=0.4)'],
@@ -84,6 +88,14 @@ REAL = [
     'pm.investment(country="Bolivia").change(d=0.1)',
     'pm.stock_price(country="Japan")',
     'pm.stock_price(country="United States").change(g=0.03)',
+    'pm.gdp_expenditure(country="Bolivia", year=2000)',
+    'pm.gdp_expenditure(country="Japan").change(NX=3)',
+    'pm.taylor_rule(country="United States", year=2022)',
+    'pm.taylor_rule(country="Bolivia").change(m=1)',
+    'pm.saving_and_investment(country="Japan")',
+    'pm.saving_and_investment(country="United States").change(S_government=0)',
+    'pm.purchasing_power(country="Bolivia")',
+    'pm.purchasing_power(country="Japan", year=1995).change(E=0.007)',
 ]
 
 # Two different economies in one graph: nothing changed there, and nothing was before.
@@ -105,5 +117,9 @@ TWO = [
     "pm.dsge(W_bar=0.75).compare(pm.dsge(W_bar=0.75, xi=0.9, name='Mainland'))",
     "pm.convergence().compare(pm.convergence(alpha=0.6, name='Mainland'))",
     "pm.augmented_solow().compare(pm.augmented_solow(s_K=0.3, name='Mainland'))",
+    "pm.gdp_expenditure().compare(pm.gdp_expenditure(NX=5, name='Mainland'))",
+    "pm.taylor_rule().compare(pm.taylor_rule(m=1.5, name='Strict'))",
+    "pm.saving_and_investment().compare(pm.saving_and_investment(G=20, name='Mainland'))",
+    "pm.purchasing_power().compare(pm.purchasing_power(P=80, name='Mainland'))",
     "pm.trade().compare(pm.trade(L_s=600, name='Mainland'))",
 ]

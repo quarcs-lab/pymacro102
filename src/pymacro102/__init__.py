@@ -30,17 +30,20 @@ from pymacro102.models.catchup import augmented_solow, convergence
 from pymacro102.models.debt import foreign_debt, government_debt
 from pymacro102.models.dsge import dsge
 from pymacro102.models.ideas import romer, solow_romer
+from pymacro102.models.identities import gdp_expenditure, saving_and_investment
 from pymacro102.models.institutions import institutions
 from pymacro102.models.labor import bathtub, labor_market
 from pymacro102.models.micro import consumption, investment, stock_price
 from pymacro102.models.money import fisher, growth, quantity_theory, seigniorage
+from pymacro102.models.prices import purchasing_power
 from pymacro102.models.production import production
 from pymacro102.models.shortrun import is_curve, is_mp, okun_law, phillips_curve
 from pymacro102.models.solow import solow
+from pymacro102.models.taylor import taylor_rule
 from pymacro102.models.trade import trade
 
 __version__ = "0.6.0"
-__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "currency_peg", "data", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "learn", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "save", "seigniorage", "solow", "solow_romer", "stock_price", "table", "trade"]
+__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "currency_peg", "data", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "learn", "okun_law", "open_economy", "phillips_curve", "production", "purchasing_power", "quantity_theory", "romer", "save", "saving_and_investment", "seigniorage", "solow", "solow_romer", "stock_price", "table", "taylor_rule", "trade"]
 
 
 def __getattr__(word: str):

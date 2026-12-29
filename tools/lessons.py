@@ -525,7 +525,7 @@ STORIES.append(Story(
     "you-set-the-interest-rate",
     "You set the interest rate",
     "You are the central bank of Islandia. Bad news arrives, inflation moves, and your information is wrong.",
-    ["is_curve", "is_mp", "phillips_curve", "as_ad"],
+    ["is_curve", "is_mp", "phillips_curve", "as_ad", "taylor_rule"],
     ["9", "11", "12", "13"],
     "Tomorrow at ten, you announce the interest rate of Islandia. You have one number, and millions of people react to it. In this lesson you begin with an easy decision. Then somebody takes away your best information, one piece after another.",
     [
@@ -557,6 +557,11 @@ STORIES.append(Story(
 **Predict:** the rule knows nothing about the orders. Does it still help?""",
          'pm.as_ad(years=3).change(a=-3).plot("interest rate")',
          "Yes, but only in part. Lower orders reduce inflation, and the rule lowers the rate in the same year. So output in year 1 is ⟦after(pm.as_ad(years=3, a=-3), 'Y_tilde', 1) : 1⟧ percent, and not −3 percent. The rule does not close the whole gap, because it reacts to inflation and not to the orders. When the orders come back, output is above potential for some time. A rule makes smaller mistakes than a person who guesses wrong, and it is less exact than a person who guesses right."),
+        ("What a real central bank did", """In 2022, prices in the United States rose faster than in the 40 years before. The next graph shows what a well-known rule would have asked for, part by part. The dashed line is what the central bank did, on average over the year.
+
+**Predict:** was the central bank faster or slower than the rule?""",
+         'pm.taylor_rule(country="United States", year=2022).plot("parts")',
+         "Slower. The rule asks for ⟦pm.taylor_rule(country='United States', year=2022)['i'] : 1⟧ percent, and the average rate was 1.7 percent. In 2023, the rate was ⟦float(pm.taylor_rule(country='United States', year=2023).actual) : 1⟧ percent, closer to the rule. Was this a mistake? You see the corrected data of today, and the central bank saw the first numbers. Many people also expected that inflation would go away by itself."),
     ],
     ("Your decision goes through three equations: from the nominal to the real rate, from the real rate to output, and from output to inflation. The rule closes the circle, from inflation back to the interest rate.", ["pm.is_mp()", "pm.phillips_curve()"]),
     [
@@ -725,8 +730,8 @@ STORIES.append(Story(
     "would-you-spend-a-tax-rebate",
     "Would you spend a tax rebate?",
     "The government sends money to everybody. Some people spend all of it, others spend nothing, and both are right.",
-    ["consumption", "is_curve"],
-    ["11", "16"],
+    ["consumption", "is_curve", "gdp_expenditure"],
+    ["2", "11", "16"],
     "Islandia is in a recession. The government sends every household one coin and hopes that people run to the shops. The minister expects a boom, and the central bank expects nothing. In this lesson you visit three households before you decide who is right.",
     [
         ("The first household", """This household earns 1 today and will earn 5 in the future. It can borrow, so it already lives better than its income of today. Now the coin arrives.
@@ -754,6 +759,11 @@ STORIES.append(Story(
 **Predict:** does the first household spend more today? And the second one?""",
          'free = pm.consumption().change(y_future=6, name="Can borrow")\ntight = pm.consumption(b_max=0).change(y_future=6, name="Cannot borrow")\npm.consumption(name="No rumor").compare(free, tight).table("c_today", "c_future")',
          "The first household spends ⟦pm.consumption(y_future=6)['c_today'] - pm.consumption()['c_today'] : 2⟧ more today, before it has the money. The second one still consumes 1, its income of today, and has to wait. News about the future moves the spending of people who can borrow, and money in the hand moves the spending of people who cannot."),
+        ("How much do households count?", """The minister hopes for the shops, because households buy so much. How large is their part in a real country?
+
+**Predict:** which share of the GDP of the United States is consumption: one third, one half, or two thirds?""",
+         'pm.gdp_expenditure(country="United States").plot()',
+         "About two thirds: ⟦pm.gdp_expenditure(country='United States')['C'] : 0⟧ percent of GDP. So a small change in the plans of all households is a large change for the economy. If consumption rises by 1.5 percent, this is about 1 percent of GDP."),
         ("From one household to the economy", """The coins are worth 2 percent of GDP. People spend half of them, so the first round of spending is 1 percent of GDP. The shops then earn more, and their workers spend half of what they earn, and so on. This is the **multiplier**.
 
 **Predict:** how much does output rise after all rounds?""",
@@ -872,8 +882,8 @@ STORIES.append(Story(
     "who-gains-from-trade",
     "Who gains when a country opens its borders?",
     "The North is better at everything and still trades. Both countries gain, and some people in them lose.",
-    ["trade", "foreign_debt", "labor_market"],
-    ["7", "19"],
+    ["trade", "foreign_debt", "labor_market", "saving_and_investment"],
+    ["7", "18", "19"],
     "Workers in the North make more apples and more computers than workers in the South. So the North needs nobody, and the South has no chance. This sounds right, and it is wrong. In this lesson you open the border and count who has more afterwards.",
     [
         ("The border opens", """One worker in the North makes 160 apples or 16 computers. One worker in the South makes 100 apples or 2 computers.
@@ -901,6 +911,11 @@ STORIES.append(Story(
 **Predict:** GDP grows by 4 percent. Does the foreign debt rise forever?""",
          "pm.foreign_debt().plot()",
          "No. It moves toward ⟦-100 * pm.foreign_debt()['f*'] : 0⟧ percent of GDP and stays there. A trade deficit is a loan and not a defeat: Mainland consumes or invests more today. It can go on when the economy grows. This graph assumes that foreign lenders ask for no return."),
+        ("Is it the fault of the partner?", """People often say that a country has a trade deficit because other countries do not buy enough. Look at the accounts of the United States: what it saves, what it invests, and what comes from abroad.
+
+**Predict:** does the country save more or less than it invests?""",
+         'pm.saving_and_investment(country="United States").plot()',
+         "Less. It saves about ⟦pm.saving_and_investment(country='United States')['S'] : 0⟧ percent of its GDP and invests about ⟦pm.saving_and_investment(country='United States')['I'] : 0⟧ percent, so money has to come from abroad. This is true whatever the partners do. A tariff can change with whom a country trades. It changes the whole deficit only when it changes saving or investment."),
         ("The lenders want a return", """Now foreign lenders ask for 5 percent a year.
 
 **Predict:** GDP still grows by 4 percent. Can Mainland have a trade deficit every year?""",
@@ -921,7 +936,7 @@ STORIES.append(Story(
     "should-a-country-fix-its-exchange-rate",
     "Should a country fix its exchange rate?",
     "Three wishes and only two of them come true: a stable currency, open capital markets, and an interest rate of your own.",
-    ["exchange_rate", "currency_peg", "open_economy", "is_mp"],
+    ["exchange_rate", "currency_peg", "open_economy", "is_mp", "purchasing_power"],
     ["12", "20"],
     "The people of Islandia are tired of a currency that moves every day. A party promises to fix it to the currency of Mainland, forever. Firms like the idea, and the central bank does not. In this lesson you live with both systems and choose at the end.",
     [
@@ -955,6 +970,11 @@ STORIES.append(Story(
 **Predict:** which interest rate does the bank need so that investors stay?""",
          "pm.currency_peg().change(fall=0.2).plot(steps=True)",
          "About ⟦100 * pm.currency_peg(fall=0.2)['i'] : 0⟧ percent, and not 5. No economy can live with such a rate for long, so the doubt can bring the end that it expects. Argentina gave up its peg to the dollar in 2002, after more than three years of recession."),
+        ("The end of a peg, in prices", """For ten years, one peso of Argentina was one dollar. In January 2002, the peg ended. Take a basket that costs 100 dollars in the United States.
+
+**Predict:** in 2001, this basket cost about 81 dollars in Argentina. What did it cost there in 2002, in dollars?""",
+         'before = pm.purchasing_power(country="Argentina", year=2001, name="Argentina, 2001")\nafter = pm.purchasing_power(country="Argentina", year=2002, name="Argentina, 2002")\nbefore.compare(after)',
+         "Only ⟦pm.purchasing_power(country='Argentina', year=2002)['P_f'] : 0⟧ dollars. The peso lost two thirds of its value in one year, and prices in pesos rose by much less. So Argentina became a cheap country for foreigners almost at once. For the people of Argentina, everything from abroad became three times as expensive, and so did every debt that stayed in dollars."),
     ],
     ("The interest rates and the exchange rate belong together, because investors compare the return at home with the return abroad. This is **uncovered interest parity**. With a floating currency, the exchange rate makes them equal. With a fixed one, only the interest rate can do this. This is the **policy trilemma**: of a fixed exchange rate, free flows of capital, and an own monetary policy, a country can have only two.", ["pm.exchange_rate()", "pm.currency_peg()"]),
     [
