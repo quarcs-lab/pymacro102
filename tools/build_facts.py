@@ -19,7 +19,7 @@ TARGET = Path(__file__).parents[1] / "src" / "pymacro102" / "datasets" / "book"
 
 def main(folder: str) -> None:
     TARGET.mkdir(exist_ok=True)
-    wanted = {place(f.path): f.path for f in all_files() if f.kept}
+    wanted = {place(f.path): f.path for f in all_files() if f.kept and not f.library}
     for old in TARGET.glob("*.gz"):
         if old.name not in wanted:
             old.unlink()

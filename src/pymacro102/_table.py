@@ -18,7 +18,7 @@ from pymacro102._words import HUGE, capital, clean, show
 
 RULE, LINE, TINT = "#191919", "#e8e8e8", "#eef4fc"
 ROWS = 12  # a longer table shows only some of its years
-TIMES = ("year", "month", "quarter")
+TIMES = ("year", "month", "quarter", "week")
 STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500)
 
 
@@ -327,9 +327,9 @@ def _round(value: float, places: int) -> Decimal:
 
 
 def _name(i: object) -> str:
+    """The name of a row: a year, a value, or a country."""
     if isinstance(i, pd.Timestamp):
         return f"{i:%Y-%m-%d}"
-    """The name of a row: a year, a value, or a country."""
     return i if isinstance(i, str) else show(i).replace(",", "").replace("-", "−")
 
 

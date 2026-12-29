@@ -3,21 +3,22 @@
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
 
-from pymacro102._facts import OWN, listed
+from pymacro102._facts import OWN, listed, match, world
 from pymacro102._groups import groups
 from pymacro102._live import NAME, Graph, pick, words
 from pymacro102._look import ALONG, BLUE, GAP, GUESS, INK, SHIFT, axis
 from pymacro102._study import said
 from pymacro102._table import Table
 from pymacro102._words import capital, clean, suggest, the
-from pymacro102.facts._ask import What, by_of, choose, form_of, time_of, when, who, without, years_of
-from pymacro102.facts._core import Facts, digits
+from pymacro102.facts._ask import What, by_of, choose, form_of, in_file, time_of, when, who, without, years_of
+from pymacro102.facts._core import Facts, digits, once
 from pymacro102.facts._own import own_table, small
 from pymacro102.models.truedata import numbers
 from pymacro102.models.yearlines import paper, ratio_ticks
@@ -57,6 +58,8 @@ class Lines(Facts):
 
     graphs = {"over time": "_draw"}
     tables = {"years": "_years_table", "countries": "_countries_table"}
+    rows = "years"  # what stands on the horizontal axis
+    projected = projection = None
 
     def __init__(
         self, function: str, typed: dict, what: What | dict[str, What], usual: list[str], start: object = None, end: object = None, *, year: object = None, several: list[str] | None = None, topic: str = "",
@@ -67,10 +70,6 @@ class Lines(Facts):
         projected: the first year that is a projection, and whose projection it is."""
         self.function, self.typed, self.model, self.story, self.topic = function, typed, model, story, topic
         self.whats = self._measures(what, typed.get("measure"), several, typed)
-        self.what = self.whats[0]
-        self.form = form_of(typed["form"], self.what)
-        for w in self.whats[1:]:
-            form_of(typed["form"], w)
         self.by, self.average = by_of(typed.get("by")), typed.get("average")
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
         as_book = country is None and countries is None and own is None
@@ -82,15 +81,19 @@ class Lines(Facts):
             raise ValueError("Choose years with year=, or a period with start= and end=, and not both.")
         when(start, end)
         self.years = None if year is None else years_of(year)
+        if self.years and len(self.years) == 1 and self.years[0][0] == self.years[0][1] and typed["form"] == "index":
+            raise ValueError(f"An index compares years, and here is only {self.years[0][0]}. Write two years, such as year=[{self.years[0][0] - 10}, {self.years[0][0]}], and the first one is 100.")
         if self.years and self.by == "decade":
             raise ValueError('by="decade" needs a period with start= and end=, and not year=.')
         if self.average is not None and (isinstance(self.average, bool) or not isinstance(self.average, (int, np.integer)) or self.average < 1):
             raise ValueError(f"average is a number of years, such as average=10, and not {self.average!r}.")
         self.own = own is not None
-        self.file = None if self.own else choose(self.what, country, countries, usual, typed.get("start"))
-        if self.file and (needed := {w.column for w in self.whats}) - set(self.file.columns.values()):  # another file can have all measures of this call
-            here = {str(i).lower() for i in self.file.names()}.intersection({str(i).lower() for i in ([country] if country else [countries] if isinstance(countries, str) else countries or usual)})
-            self.file = next((f for w in self.whats for f in w.files if needed <= set(f.columns.values()) and here and here <= {i.lower() for i in f.names()}), self.file)
+        early = typed.get("start") if typed.get("start") is not None else min(a for a, _ in self.years) if self.years and not as_book else None
+        self.file = None if self.own else self._choose(country, countries, usual, early)
+        self.whats = [in_file(w, self.file) for w in self.whats]
+        self.what = self.whats[0]
+        for w in self.whats:
+            self.form = form_of(typed.get("form") or "level", w)
         table = own_table(own, country, self.whats) if self.own else self.file.table()
         if typed.get("measure") is None:  # a stand-in for one country may lack one of them
             self.whats = [w for w in self.whats if w.column in table] or self.whats
@@ -120,6 +123,16 @@ class Lines(Facts):
 
     # What the student chose ----------------------------------------------------------------------------
 
+    def _choose(self, country: object, countries: object, usual: list[str], start: object):
+        """The file with all measures. A stand-in for one country may lack one of them, when the student chose none."""
+        first, end = self.whats[0], self.typed.get("end")
+        every = replace(first, files=tuple(dict.fromkeys(f for w in self.whats for f in w.files)))
+        found = choose(every, country, countries, usual, start, end, tuple(w.column for w in self.whats))
+        one = country if country is not None else countries if isinstance(countries, str) else countries[0] if isinstance(countries, (list, tuple)) and len(countries) == 1 else None
+        if len(self.whats) > 1 and self.typed.get("measure") is None and one is not None and one not in found.names() and (other := choose(first, country, countries, usual, start, end)) is not found and not set(other.names()).isdisjoint({one, match(one, world())}):
+            return other
+        return found
+
     def _measures(self, what: What | dict[str, What], typed: object, several: list[str] | None, all_typed: dict) -> list[What]:
         if isinstance(what, What):
             return [what]
@@ -145,7 +158,7 @@ class Lines(Facts):
 
     @property
     def _crowd(self) -> bool:
-        return self.path.shape[1] > MANY if self.years is None else len(self.path) > NAMED
+        return self.lines_of == "countries" and self.path.shape[1] > MANY if self.years is None else len(self.path) > NAMED
 
     # The numbers ---------------------------------------------------------------------------------------
 
@@ -163,15 +176,18 @@ class Lines(Facts):
             wide = table[table.country.isin(keep)].pivot(index="time", columns="country", values=self.what.column)
         wide = wide.dropna(how="all")
         if wide.empty:
-            alone = f" These numbers are about {the(self.file.country)} alone. For another country, use your own table with data=." if not self.own and self.file.country else ""
-            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])}.{alone}")
+            have = list(dict.fromkeys(table.country))
+            alone = "" if self.own else f" These numbers are about {the(have[0])} alone. For another country, use your own table with data=." if len(have) == 1 else f" They have only {listed([the(i) for i in have])}." if len(have) <= 6 else ""
+            raise ValueError(f"The data have no {self.what.name.removeprefix('the ')} for {listed([the(i) for i in self.people.names[:3]])}.{alone}")
+        if self.form == "relative" and (self.lines_of == "variables" or names == ["United States"]):
+            raise ValueError(f'form="relative" compares other countries with the United States. Choose them, such as ["Bolivia", "Japan"]{", and one measure with measure=" if self.lines_of == "variables" else ""}.')
         if self.form == "relative" and "United States" not in wide:
             raise ValueError('form="relative" compares with the United States, and these data do not have it. Try form="index".')
         self.step = 1
         if dated:
             gap = float(np.median(np.diff(wide.index.to_numpy()).astype("timedelta64[D]").astype(float))) if len(wide) > 1 else 365
             self.step = 52 if gap < 10 else 12 if gap < 45 else 4 if gap < 120 else 1
-            if self.step > 1 and (self.years or self.by or len(names) > MANY):
+            if self.step > 1 and (self.years or self.by or self.lines_of == "countries" and len(names) > MANY):
                 wide = self._yearly(wide)
                 dated = False
             elif self.step in (4, 12):
@@ -191,7 +207,7 @@ class Lines(Facts):
         good = [i for i in names if i in wide and inside[i].notna().sum() >= 2]
         self.missing = [i for i in self.people.asked if self.lines_of == "countries" and i not in good]
         if not good:
-            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])} in these years. They begin in {self._time(wide.index[0])} and end in {self._time(wide.index[-1])}.")
+            raise ValueError(f"The data have no {self.what.name.removeprefix('the ')} for {listed([the(i) for i in self.people.names[:3]])} in these years. They begin in {self._time(wide.index[0])} and end in {self._time(wide.index[-1])}.")
         self.levels = wide[good]
         self.levels_of = good if self.lines_of == "countries" else [self.people.names[0]]
         self.path = self._formed(wide, good, first).loc[first:last].dropna(how="all")
@@ -207,9 +223,9 @@ class Lines(Facts):
         self.start, self.end = self.path.index[0], self.path.index[-1]
 
     def _yearly(self, wide: pd.DataFrame) -> pd.DataFrame:
-        """The average of each year with at least three quarters of its months."""
+        """The average of each year with at least 80 percent of its months."""
         g = wide.groupby(wide.index.year)
-        return g.mean().where(g.count() >= 0.75 * self.step)
+        return g.mean().where(g.count() >= 0.8 * self.step)
 
     def _ends(self, wide: pd.DataFrame, start: object, end: object) -> tuple:
         if self.dated:
@@ -219,6 +235,8 @@ class Lines(Facts):
 
     def _formed(self, wide: pd.DataFrame, names: list[str], first: object) -> pd.DataFrame:
         w, n = wide[names], self.step * (self.average or 1)
+        if self.form in ("growth", "log", "index", "relative") and (low := w.columns[(w <= 0).any()]).size:
+            raise ValueError(f'form="{self.form}" needs numbers above zero, and the numbers of {self.what.name if self.lines_of == "countries" else low[0].lower()} are zero or below in some {"years" if not self.dated else "months"}. Try form="level".')
         if self.form == "growth":  # over one year, or over the years of average=, as a rate for one year
             return 100 * ((w / w.shift(n)) ** (self.step / n) - 1)
         if self.form == "change":
@@ -280,7 +298,7 @@ class Lines(Facts):
         t = pd.DataFrame(out)
         t = t.dropna() if self.lines_of == "countries" and len(names) > MANY else t.dropna(how="all")
         if t.empty:
-            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])} in {listed(list(out))}.")
+            raise ValueError(f"The data have no {self.what.name.removeprefix('the ')} for {listed([the(i) for i in self.people.names[:3]])} in {listed(list(out))}.")
         self.missing = [i for i in self.people.asked if self.lines_of == "countries" and i not in t.index]
         self.levels_of = list(t.index) if self.lines_of == "countries" else [self.people.names[0]]
         self.levels = wide
@@ -356,12 +374,21 @@ class Lines(Facts):
     @property
     def _back(self) -> str:
         """What follows a number: percent, points, or nothing."""
-        unit = self.what.unit
-        percent = unit.startswith("percent")
-        size = self.what.after or next((back for front, back in (("trillions of", " trillion"), ("billions of", " billion"), ("millions of", " million"), ("years of", " years")) if unit.startswith(front)), "")
+        percent = self.what.unit.startswith("percent")
+        size = self.what.after or (f" {self._size[0]}" if self._size else "")
         return {"growth": " percent", "change": " points" if percent else size, "index": "", "relative": ""}.get(self.form, " percent" if percent else size)
 
+    @property
+    def _size(self) -> tuple[str, str] | None:
+        """Of a unit such as millions of people, or trillions of dollars: the word after a number, and the sign in front of it."""
+        found = re.match(r"(thousand|million|billion|trillion|year)s? of ((?:US )?dollars)?", self.what.unit)
+        return (f"{found[1]}s" if found[1] == "year" else found[1], "$" if found[2] else "") if found else None
+
     def _number(self, v: float) -> str:
+        if v and abs(v) < 0.005 and self.form in ("level", "log"):
+            return "almost 0" + self._back
+        if self.form in ("level", "log") and self._size and not self.what.after:
+            return f"{self._size[1]}{said(v) if abs(v) >= 1 or v == 0 else said(v, 2)}{self._back}"
         if self.form in ("level", "log"):
             text = f"${v:,.0f}" if self.what.money and abs(v) >= 100 else ("$" if self.what.money else "") + said(v, 2 if 0 < abs(v) < 1 or self.what.kind == "ratio" and abs(v) < 10 else 1)
             return text + self._back
@@ -413,11 +440,12 @@ class Lines(Facts):
                 last = self.path.iloc[-1].dropna().sort_values()
                 parts.append(f"In {self._time(self.path.index[-1])}, the largest number is the one of {last.index[-1]} with {self._number(last.iloc[-1])}, and the smallest is the one of {last.index[0]} with {self._number(last.iloc[0])}." if len(last) > 1 else self._line_said(names[0]))
             else:
-                parts += [self._line_said(i) for i in names]
+                told = f", {self._time(self.start)} to {self._time(self.end)}."  # said once for all lines
+                parts += [self._line_said(i).replace(told, ".") if self.path.shape[1] > 1 and self.by != "decade" else self._line_said(i) for i in names]
             if self.path.shape[1] == 1 and len(s := self.path.iloc[:, 0].dropna()) > 4:
                 top, low = s.idxmax(), s.idxmin()
                 ends = {s.index[0], s.index[-1]}
-                told = [f"{name} number is {self._number(s[k])} in {'the ' if self.by == 'decade' else ''}{self._time(k)}{'s' if self.by == 'decade' else ''}" for name, k in (("the largest", top), ("the smallest", low)) if k not in ends]
+                told = [f"{name} number is {self._number(s[k])} {'on' if self.dated and self.step == 52 else 'in'} {'the ' if self.by == 'decade' else ''}{self._time(k)}{'s' if self.by == 'decade' else ''}" for name, k in (("the largest", top), ("the smallest", low)) if k not in ends]
                 parts += [f"{capital(' and '.join(told))}."] if told else []
         if self.average and self.average > 1:
             parts.append(f"Each number is the {'growth rate' if self.form == 'growth' else 'average'} of the {self.average} years that end there.")
@@ -432,9 +460,9 @@ class Lines(Facts):
         elif self.projection and self._last_year >= self.projection[0]:
             parts.append(f"Numbers for {self.projection[0]} and later years are projections ({self.projection[1]}).")
         if not self.own:  # a table of the student has its own meaning
-            parts += dict.fromkeys(n for n in (*(w.note for w in self.whats), self.file.note, *(text for w in self.whats for i, text in w.about.items() if i in self.people.asked)) if n)
+            parts.append(once(*(w.note for w in self.whats), self.file.notes, *(text for w in self.whats for i, text in w.about.items() if i in self.people.asked)))
         parts += [i for i in (without(self.missing), small(self.levels.reset_index().rename(columns={self.levels.columns[0]: self.what.column}), [self.what]) if self.own and self.lines_of == "countries" else "") if i]
-        return " ".join(parts)
+        return " ".join(i for i in parts if i)
 
     def _sources(self) -> list[dict]:
         years = f"{self._time(self.start)} to {self._time(self.end)}" if not self.years else self.years_said if self.lines_of == "both" else ", ".join(self.path.columns)
@@ -488,7 +516,7 @@ class Lines(Facts):
             t = pd.DataFrame({f"{k} ({n})": getattr(f.path, how)().map(digits) for n, f in ((a, self), (b, other)) for k, how in (("average", "mean"), ("smallest", "min"), ("largest", "max"))})
         when_ = {n: f"{f._time(f.start)} to {f._time(f.end)}" if f.start != f.end else f._time(f.start) for n, f in ((a, self), (b, other))}
         units = f"{capital(self.unit)}" if self.unit == other.unit else f"{a}: {self.unit}. {b}: {other.unit}"
-        return Table(f"{capital(self.topic or self.what.name)}: {a}, and {b}", t, note=f"{'; '.join(f'{n}: {v}' for n, v in when_.items())}. {units}. Data: {'; '.join(dict.fromkeys([self.source, other.source]))}")
+        return Table(f"{capital(self.topic if self.topic and len(self.whats) > 1 else self.what.name)}: {a}, and {b}", t, note=f"{'; '.join(f'{n}: {v}' for n, v in when_.items())}. {units}. Data: {'; '.join(dict.fromkeys([self.source, other.source]))}")
 
     # The graph -----------------------------------------------------------------------------------------
 
@@ -534,7 +562,7 @@ class Lines(Facts):
             d.layout["xaxis"] = axis("Decade" if self.by == "decade" else "Year", range=[int(x[0]) - room, int(x[-1]) + room], zeroline=False)
 
     def _hover(self, name: str) -> str:
-        front = "$" if self.what.money and self.form in ("level", "log") else ""
+        front = "$" if self.form in ("level", "log") and (self.what.money or self._size and self._size[1]) else ""
         x = {4: "%{x|%Y Q%q}", 12: "%{x|%B %Y}", 52: "%{x|%B %d, %Y}"}.get(self.step if self.dated else 1, "%{x}s" if self.by == "decade" else "%{x}")
         return f"<b>{name}</b>, {x}<br>{front}%{{customdata:,.4~g}}{self._back}<extra></extra>"
 
@@ -566,7 +594,9 @@ class Lines(Facts):
             s, color = self.path[i], COLORS[n]
             wide = 3.4 if i == self.people.marked and len(names) > 1 else 2.4
             points = self.by == "decade" or s.notna().sum() < 25
-            d.data.append({"type": "scatter", "mode": "lines+markers" if points else "lines", "x": x, "y": self._at(s), "customdata": numbers(s), "line": {"color": color, "width": wide}, "marker": {"size": 7, "color": color}, "connectgaps": self.by is None and not self.dated, "hovertemplate": self._hover(i)})
+            own = s.loc[s.first_valid_index() : s.last_valid_index()]
+            thin = own.notna().sum() < 0.6 * len(own)  # one number a year between months
+            d.data.append({"type": "scatter", "mode": "lines+markers" if points else "lines", "x": x, "y": self._at(s), "customdata": numbers(s), "line": {"color": color, "width": wide}, "marker": {"size": 7, "color": color}, "connectgaps": self.by is None and (not self.dated or bool(thin)), "hovertemplate": self._hover(i)})
             if len(names) > 1 or self.beside:
                 d.legend.append({"mark": "line", "text": i, "color": color, "traces": [n]})
         if self.projected:
@@ -587,7 +617,7 @@ class Lines(Facts):
             seen = seen.assign(**{name: line})
         if self.shade and self._span <= 110:
             self._recessions(d)
-        self._y_axis(d, seen, zero=not (self.what.kind in ("index", "amount") and self.form in ("level", "index")) or float(seen.min().min()) < 0.4 * float(seen.max().max()))
+        self._y_axis(d, seen, zero=float(seen.min().min()) < 0.4 * float(seen.max().max()))
         self._x_axis(d)
         d.layout["margin"] |= {"r": 24}
         d.source = f"{capital(self._countries_said())}. Data: {self.source}"
@@ -607,7 +637,7 @@ class Lines(Facts):
         names = list(self.path)
         d, places = paper(self._me(country, names), names)
         me = d.now("me")
-        years = [int(k) for k in self.path.index]
+        years = self._x(self.path.index)
         x, y = [], []
         for i in names:
             x += [*years, None]
@@ -618,7 +648,7 @@ class Lines(Facts):
         if full.shape[1] >= FEWEST:
             middle = full.median(axis=1)
             d.data.append({"type": "scatter", "mode": "lines", "x": years, "y": self._at(middle), "customdata": numbers(middle), "line": {"color": INK, "width": 2.6, "dash": "dash"}, "hovertemplate": self._hover(f"Median of {full.shape[1]} countries")})
-            d.legend.append({"mark": "dash", "text": f"median of the {full.shape[1]} countries with almost all years", "color": INK, "traces": [1]})
+            d.legend.append({"mark": "dash", "text": f"median of the {full.shape[1]} countries with almost all {self.rows}", "color": INK, "traces": [1]})
         ys = pick(me, d.table("path", [self._at(self.path[i]) for i in names]))
         d.data.append({"type": "scatter", "mode": "lines", "x": years, "y": ys, "customdata": pick(me, d.table("value", [numbers(self.path[i]) for i in names])), "line": {"color": BLUE, "width": 3.2}, "hovertemplate": words("<b>", NAME, "</b>", self._hover("").replace("<b></b>", "")), "connectgaps": True})
         d.legend.append({"mark": "line", "text": words(NAME), "color": BLUE, "traces": [len(d.data) - 1]})

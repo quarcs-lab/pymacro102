@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import gzip
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from importlib.resources import files
 from io import BytesIO
@@ -21,7 +21,7 @@ from pymacro102 import _data
 from pymacro102._facts import world
 
 FOLDER = "https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/data/"
-NAMES = {"U.S.": "United States", "S. Korea": "South Korea", "U.K.": "United Kingdom", "UK": "United Kingdom", "USA": "United States"}
+NAMES = {"Korea": "South Korea", "Slovak Republic": "Slovakia", "U.S.": "United States", "S. Korea": "South Korea", "U.K.": "United Kingdom", "UK": "United Kingdom", "USA": "United States"}
 
 
 @dataclass(frozen=True, eq=False)
@@ -35,10 +35,17 @@ class File:
     country: str | None = None  # the whole file is about one country
     wide: dict[str, str] = field(default_factory=dict)  # a column for each country: the column, and the country. columns then has one entry, "": the name of the variable
     shape: Callable[[pd.DataFrame], pd.DataFrame] | None = None  # what has to happen to the file first
-    note: str = ""  # what is special in this file: another definition, or a stand-in
+    plus: File | None = None  # its rows join the ones of this file: Bolivia beside the countries of the OECD
+    few: tuple[str, ...] = ()  # countries with only a few years here. When a student names one of them, a file with more years comes first
+    note: str = ""  # what a reader has to know about these numbers, but not about the ones of the other files of a topic
+    unit: str = ""  # when it is another unit than the one of the topic: 2020 = 100
+    kind: str = ""  # and then perhaps another kind: index
+    library: bool = False  # a table that the library already has for its models, and not a file of the book
 
     def names(self) -> list[str]:
         """The countries of this file, without reading a file about one country."""
+        if self.plus and self.country:
+            return [self.country, *self.plus.names()]
         return [self.country] if self.country else list(self.wide.values()) if self.wide else list(self.table().country.unique())
 
     def table(self) -> pd.DataFrame:
@@ -47,7 +54,13 @@ class File:
 
     @property
     def said(self) -> str:
-        return self.source if self.kept else f"{self.source}, read from the data folder of the book"
+        mine = self.source if self.kept else f"{self.source}, read from the data folder of the book"
+        return "; ".join(dict.fromkeys([self.plus.said, mine])) if self.plus else mine
+
+    @property
+    def notes(self) -> str:
+        a, b = self.plus.note if self.plus else "", self.note
+        return f"{a} {b.replace(a, '')}".replace("  ", " ").strip() if a and a in b else " ".join(i for i in (a, b) if i)
 
 
 @dataclass(frozen=True, eq=False)
@@ -59,6 +72,12 @@ class Library:
     note: str = ""
     kept = True
     country = None
+    few = ()
+    unit = kind = ""
+
+    @property
+    def notes(self) -> str:
+        return self.note
 
     def table(self) -> pd.DataFrame:
         t = world()[["country", "year", *self.columns]].rename(columns={"year": "time"} | self.columns)
@@ -79,6 +98,12 @@ class Joined:
     first: File
     second: File
     country = None
+    few = ()
+
+    columns = property(lambda self: self.first.columns)
+    unit = property(lambda self: self.first.unit)
+    kind = property(lambda self: self.first.kind)
+    notes = property(lambda self: self.note)
 
     @property
     def kept(self) -> bool:
@@ -102,18 +127,15 @@ class Joined:
 
 @cache
 def _shaped(f: File) -> pd.DataFrame:
-    t = raw(f.path, f.kept).copy()
+    t = (_data._file(f.path) if f.library else raw(f.path, f.kept)).copy()
     if f.shape:
         t = f.shape(t)
-    if (code := next((c for c in ("iso3", "ccode") if c in t), None)) and "country" in t:  # a code says more than one of the many names of a country
-        g = _data._file("groups.csv").set_index("code").country
-        t = t.assign(country=t[code].map(g).fillna(t.country))
+    t = by_code(t)
     time = next((c for c in ("time", "date", "year") if c in t), None)
     if time == "date":
         t["time"] = pd.to_datetime(t["date"])
     elif time == "year":
         t["time"] = t["year"].astype(int)
-    t = by_code(t)
     if f.wide:
         t = t.melt("time", list(f.wide), "country", f.columns[""]).assign(country=lambda d: d.country.map(f.wide))
     else:
@@ -123,14 +145,18 @@ def _shaped(f: File) -> pd.DataFrame:
         t = t[["country", *(["time"] if time else []), *f.columns.values()]]
     known = {i: _name(i) for i in t.country.unique()}
     t["country"] = t.country.map(known)
-    return t.dropna(subset=list(f.columns.values()), how="all").reset_index(drop=True)
+    t = t.dropna(subset=list(f.columns.values()), how="all")
+    if f.plus:
+        t = pd.concat([f.plus.table().query("country not in @t.country.unique()"), t])
+    return t.reset_index(drop=True)
 
 
 def by_code(t: pd.DataFrame) -> pd.DataFrame:
     """The names of countries from their codes, because a file can write Bolivia (Plurinational State of)."""
-    if not {"iso3", "country"} <= set(t.columns):
+    code = next((c for c in ("iso3", "ccode") if c in t), None)
+    if code is None or "country" not in t:
         return t
-    return t.assign(country=t.iso3.map(_data._file("groups.csv").set_index("code").country).fillna(t.country))
+    return t.assign(country=t[code].map(_data._file("groups.csv").set_index("code").country).fillna(t.country))
 
 
 def _name(country: str) -> str:
@@ -166,4 +192,9 @@ def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = Fals
     return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape, note=note)
 
 
-__all__ = ["FOLDER", "File", "Joined", "Library", "bolivia", "place", "raw"]
+def alone_and_with(alone: File, others: File) -> tuple[File, File]:
+    """A file about one country, and the same file together with the one of many other countries."""
+    return alone, replace(alone, plus=others)
+
+
+__all__ = ["FOLDER", "File", "Joined", "Library", "alone_and_with", "bolivia", "place", "raw"]

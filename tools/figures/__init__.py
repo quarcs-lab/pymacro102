@@ -23,6 +23,7 @@ class Figure:
     more: bool = False  # the library has these points and more
     without: tuple[str, ...] = ()  # rows of the book that the library leaves out on purpose
     near: float = 0.006  # the largest difference, as a share of the usual size of the numbers
+    scale: float = 1  # 100, when the file has 0.66 and the library 66 percent
     differs: str = ""  # where the library differs from the book on purpose, for the reader
 
 

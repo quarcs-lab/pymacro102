@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 import pandas as pd
@@ -32,6 +32,7 @@ WHY_NOT = {
 INSTEAD = {("rate", "growth"): "change", ("amount", "change"): "growth", ("index", "change"): "growth", ("index", "relative"): "index", ("ratio", "growth"): "change"}
 WORDS_OF_FORM = {"levels": "level", "growth rate": "growth", "growth rates": "growth", "logs": "log", "logarithm": "log", "logarithms": "log", "ratio": "log", "ratio scale": "log", "indexes": "index", "changes": "change", "relative to the united states": "relative"}
 BY = ("region", "income", "decade")
+MOST = 0.8  # a file with so many members of a group is good enough, but every country that has a name in the call has to be there
 
 
 @dataclass(frozen=True)
@@ -102,43 +103,68 @@ def who(country: str | None, countries: object, usual: list[str], table: pd.Data
     return Who(list(dict.fromkeys([*names, *([marked] if marked else [])])), "", marked, [*asked, *([marked] if marked else [])])
 
 
-def choose(what: What, country: object, countries: object, usual: list[str] | None = None, start: object = None) -> File | Joined | Library:
-    """The file of the book when it has all countries of the call, and otherwise the one that has most of them.
+def choose(what: What, country: object, countries: object, usual: list[str] | None = None, start: object = None, end: object = None, columns: tuple[str, ...] = ()) -> File | Joined | Library:
+    """The first file that has every country with a name, most countries of a group, and the first year of the call. So the file of the book comes first.
 
-    When the call wants earlier years than this file has, another file with the same countries can begin earlier."""
+    usual: the countries of the book, when the student chooses none. columns: the variables that the file needs. A start such as "2008-06" asks for months or quarters."""
+    files = [f for f in what.files if set(columns) <= set(f.columns.values())] or list(what.files)
     if countries is None and country is None and (start is None or not usual):
-        return what.files[0]
-    typed = list(usual or []) if countries is None and country is None else [] if countries is None else [countries] if isinstance(countries, str) else list(countries) if isinstance(countries, (list, tuple, set)) else []
+        return files[0]
+    typed = list(usual or []) if countries is None and country is None else [] if countries is None else list(countries) if isinstance(countries, (list, tuple, set)) else []
     typed += [country] if country is not None else []
-    wanted: list[str] = []
+    named, group = [], []
+    if isinstance(countries, str):
+        inside = members(countries)
+        group += inside[0] if inside else []
+        typed += [] if inside else [countries]
     for i in typed:
         if isinstance(i, str):
-            wanted += [k.lower() for k in (members(i)[0] if members(i) and match(i, world()) is None else [match(i, world()) or i])]
-    if len(wanted) == 1 and (own := next((f for i, f in what.alone.items() if i.lower() == wanted[0]), None)):
+            inside = members(i) if match(i, world()) is None else None
+            group += inside[0] if inside else []
+            named += [] if inside else [match(i, world()) or i]
+    named, group = ([k.lower() for k in one] for one in (named, group))
+    if len(named) == 1 and not group and (own := next((f for i, f in what.alone.items() if i.lower() == named[0]), None)):
         return own
-    best, most, late = what.files[0], -1, None
+    months = any(isinstance(i, str) and not re.fullmatch(r"\s*\d{4}\s*", i) for i in (start, end))
     first = None if start is None else int(start) if isinstance(start, (int, np.integer)) else time_of("start", start).year
-    for f in what.files:
-        names = {i.lower() for i in f.names()}
-        have = sum(i in names for i in wanted)
-        if have == len(wanted):
-            if first is None:
+    found: list[tuple[int, int]] = []
+    late: list[tuple[int, int, File | Joined | Library]] = []
+    for n, f in enumerate(files):
+        if not f.kept and any(i == len(named) and k >= len(group) / 2 for i, k in found) and not (late and late[0][0] > (first or 0)):  # a file of the library is enough, so no internet is needed
+            found.append((-1, -1))
+            continue
+        names, poor = {i.lower() for i in f.names()}, {i.lower() for i in f.few}
+        found.append((sum(i in names and i not in poor for i in named), sum(i in names for i in group)))
+        if found[-1][0] == len(named) and found[-1][1] >= MOST * len(group):
+            if first is None and not months:
                 return f
-            begins = _begins(f, wanted, what.column)
-            if begins <= first:
+            begins = _begins(f, what.column, named, group)
+            dated = isinstance(f.table().time.iloc[0], pd.Timestamp)
+            if (first is None or begins <= first) and (dated or not months):
                 return f
-            if late is None or begins < late[0]:
-                late = (begins, f)
-        elif have > most:
-            best, most = f, have
-    return late[1] if late else best
+            late.append((begins, n, f))
+    if late:
+        return min(late, key=lambda i: i[:2])[2]
+    most = max(i for i, _ in found)
+    best = max(k for i, k in found if i == most)
+    return next(f for f, (i, k) in zip(files, found, strict=True) if i == most and k >= MOST * best)
 
 
-def _begins(f: File | Joined | Library, wanted: list[str], column: str) -> int:
+def _begins(f: File | Joined | Library, column: str, named: list[str], group: list[str]) -> int:
+    """The first year with numbers for all countries with a name, or for some countries of the group."""
     t = f.table()
     t = t.dropna(subset=[column]) if column in t else t
-    first = t.time[t.country.str.lower().isin(wanted)].min()
+    first = t[t.country.str.lower().isin(named or group)].groupby("country").time.min()
+    first = first.max() if named else first.min()
     return first.year if isinstance(first, pd.Timestamp) else int(first)
+
+
+def in_file(what: What, f: File | Joined | Library | None) -> What:
+    """The variable with the unit of the file that it comes from."""
+    if f is None or not (f.unit or f.kind):
+        return what
+    kind = f.kind or what.kind
+    return replace(what, unit=f.unit or what.unit, kind=kind, money=what.money and kind == "amount")
 
 
 Time = int | pd.Timestamp
@@ -214,4 +240,4 @@ def without(names: list[str]) -> str:
     return f"Without data: {listed([the(i) for i in names[:8]])}{f', and {len(names) - 8} more' if len(names) > 8 else ''}." if names else ""
 
 
-__all__ = ["BY", "FITS", "FORMS", "What", "Who", "by_of", "choose", "form_of", "time_of", "when", "who", "without", "years_of"]
+__all__ = ["BY", "FITS", "FORMS", "What", "Who", "by_of", "choose", "form_of", "in_file", "time_of", "when", "who", "without", "years_of"]
