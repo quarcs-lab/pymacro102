@@ -139,7 +139,7 @@ def _check_numbers(t: pd.DataFrame, c: str) -> None:
         return
     low = v[v <= 0] if c in ABOVE_ZERO else v[v < 0] if c in NOT_BELOW_ZERO else v[:0]
     if len(low):
-        raise ValueError(f"The column {c} has {show(float(low.iloc[0]))} in {t.year[low.index[0]]}, and the {known.what} is {'always above zero' if c in ABOVE_ZERO else 'never below zero'}.")
+        raise ValueError(f"The column {c} has {show(float(low.iloc[0]))} in {t.year[low.index[0]]}, and {known.what if known.what.startswith(('real GDP', 'GDP')) else with_article(known.what)} is {'always above zero' if c in ABOVE_ZERO else 'never below zero'}.")
     if c in OF_ALL and v.max() > 100:
         raise ValueError(f"The column {c} has {show(float(v.max()))} in {t.year[v.idxmax()]}, and it is in {known.unit.split(',')[0]}, so it cannot be above 100.")
     theirs = _as_in_the_library(t, c).loc[v.index]

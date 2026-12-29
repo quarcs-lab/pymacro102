@@ -221,9 +221,9 @@ def test_a_new_base_of_the_national_accounts_is_found_and_said():
         assert breaks(rows).get(year) == "base", country
         one = rows.loc[year]
         assert one.deflator_inflation - one.inflation > 20
-    assert breaks(_facts.world()[_facts.world().country == "Norway"].set_index("year")) == {2022: "unclear"}
+    assert breaks(_facts.world()[_facts.world().country == "Norway"].set_index("year")) == {2021: "unclear", 2022: "unclear", 2023: "unclear"}
     assert "In 2017, the deflator of the World Bank jumps by 30 percent" in pm.government_debt(country="Bolivia").plot()._picture.source
-    assert "In 2022, the prices of GDP and consumer prices moved very differently" in pm.foreign_debt(country="Norway").plot()._picture.source
+    assert "In 2021, 2022, and 2023, the prices of GDP and consumer prices moved very differently" in pm.foreign_debt(country="Norway").plot()._picture.source
     assert "jumps by" not in pm.government_debt(country="Bolivia", start=2017).plot()._picture.source
     for country in ("Japan", "United States", "Greece"):
         assert "moved very differently" not in pm.government_debt(country=country).plot()._picture.source
