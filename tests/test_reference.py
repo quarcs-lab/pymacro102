@@ -80,6 +80,6 @@ def test_every_example_in_the_help_is_code():
     from build_site import functions, help_of
 
     for name in functions():
-        for source, words in help_of(name)["examples"]:
+        for source, _words in help_of(name)["examples"]:
             compile(source, name, "exec")
             assert "  " not in source.strip().split("\n")[0], (name, source)
