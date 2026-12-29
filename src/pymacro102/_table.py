@@ -18,7 +18,7 @@ from pymacro102._words import HUGE, capital, clean, show
 
 RULE, LINE, TINT = "#191919", "#e8e8e8", "#eef4fc"
 ROWS = 12  # a longer table shows only some of its years
-TIMES = ("year", "month", "quarter")
+TIMES = ("year", "month", "quarter", "week")
 STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500)
 
 

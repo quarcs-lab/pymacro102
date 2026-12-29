@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -137,7 +138,7 @@ class Lines(Facts):
         wide = wide.dropna(how="all")
         if wide.empty:
             have = list(dict.fromkeys(table.country))
-            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])}.{f' They have only {listed([the(i) for i in have])}.' if len(have) <= 6 else ''}")
+            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])}.{f' They have only {listed([the(i) for i in have])}.' if len(have) <= 6 and len(self.what.files) == 1 else ''}")
         if self.form == "relative" and "United States" not in wide:
             raise ValueError('form="relative" compares with the United States, and these data do not have it. Try form="index".')
         self.step = 1
@@ -191,7 +192,7 @@ class Lines(Facts):
     def _formed(self, wide: pd.DataFrame, names: list[str], first: object) -> pd.DataFrame:
         w, n = wide[names], self.step * (self.average or 1)
         if self.form in ("growth", "log", "index", "relative") and (low := w.columns[(w <= 0).any()]).size:
-            raise ValueError(f'form="{self.form}" needs numbers above zero, and {self.what.name if self.lines_of == "countries" else low[0].lower()} is zero or below in some {"years" if not self.dated else "months"}. Try form="level".')
+            raise ValueError(f'form="{self.form}" needs numbers above zero, and the numbers of {self.what.name if self.lines_of == "countries" else low[0].lower()} are zero or below in some {"years" if not self.dated else "months"}. Try form="level".')
         if self.form == "growth":  # over one year, or over the years of average=, as a rate for one year
             return 100 * ((w / w.shift(n)) ** (self.step / n) - 1)
         if self.form == "change":
@@ -303,6 +304,9 @@ class Lines(Facts):
     def _back(self) -> str:
         """What follows a number: percent, points, or nothing."""
         percent = self.what.unit.startswith("percent")
+        big = re.match(r"(thousand|million|billion|trillion)s? of ", self.what.unit)
+        if big and self.form in ("level", "log"):
+            return f" {big[1]}"
         return {"growth": " percent", "change": " points" if percent else "", "index": "", "relative": ""}.get(self.form, " percent" if percent else "")
 
     def _number(self, v: float) -> str:
@@ -338,9 +342,11 @@ class Lines(Facts):
             if len(s) > 1 and self.lines_of == "countries":
                 parts.append(f"{capital(self._countries_said())}.")
             named = capital if self.by or self.lines_of == "variables" else lambda i: capital(the(i))
-            if len(s) > 1:
+            if self.lines_of == "variables":
+                parts += [f"{i}: {listed([f'{self._number(v)} in {k}' for k, v in self.path.loc[i].dropna().items()])}." for i in self.path.index]
+            elif len(s) > 1:
                 parts.append(f"In {last}, the largest number is the one of {the(s.index[0]) if named is not capital else s.index[0]} with {self._number(s.iloc[0])}, and the smallest is the one of {the(s.index[-1]) if named is not capital else s.index[-1]} with {self._number(s.iloc[-1])}.")
-            marked = self.people.marked if self.people.marked in s.index else s.index[0] if len(s) == 1 else None
+            marked = self.people.marked if self.people.marked in s.index else s.index[0] if len(s) == 1 and self.lines_of == "countries" else None
             if marked:
                 parts.append(f"{named(marked)}: {listed([f'{self._number(v)} in {k}' for k, v in self.path.loc[marked].dropna().items()])}.")
         else:
@@ -351,11 +357,12 @@ class Lines(Facts):
                 last = self.path.iloc[-1].dropna().sort_values()
                 parts.append(f"In {self._time(self.path.index[-1])}, the largest number is the one of {last.index[-1]} with {self._number(last.iloc[-1])}, and the smallest is the one of {last.index[0]} with {self._number(last.iloc[0])}." if len(last) > 1 else self._line_said(names[0]))
             else:
-                parts += [self._line_said(i) for i in names]
+                told = f", {self._time(self.start)} to {self._time(self.end)}."  # said once for all lines
+                parts += [self._line_said(i).replace(told, ".") if self.path.shape[1] > 1 and self.by != "decade" else self._line_said(i) for i in names]
             if self.path.shape[1] == 1 and len(s := self.path.iloc[:, 0].dropna()) > 4:
                 top, low = s.idxmax(), s.idxmin()
                 ends = {s.index[0], s.index[-1]}
-                told = [f"{name} number is {self._number(s[k])} in {'the ' if self.by == 'decade' else ''}{self._time(k)}{'s' if self.by == 'decade' else ''}" for name, k in (("the largest", top), ("the smallest", low)) if k not in ends]
+                told = [f"{name} number is {self._number(s[k])} {'on' if self.dated and self.step == 52 else 'in'} {'the ' if self.by == 'decade' else ''}{self._time(k)}{'s' if self.by == 'decade' else ''}" for name, k in (("the largest", top), ("the smallest", low)) if k not in ends]
                 parts += [f"{capital(' and '.join(told))}."] if told else []
         if self.average and self.average > 1:
             parts.append(f"Each number is the {'growth rate' if self.form == 'growth' else 'average'} of the {self.average} years that end there.")
@@ -421,7 +428,7 @@ class Lines(Facts):
             t = pd.DataFrame({f"{k} ({n})": getattr(f.path, how)().map(digits) for n, f in ((a, self), (b, other)) for k, how in (("average", "mean"), ("smallest", "min"), ("largest", "max"))})
         when_ = {n: f"{f._time(f.start)} to {f._time(f.end)}" for n, f in ((a, self), (b, other))}
         units = f"{capital(self.unit)}" if self.unit == other.unit else f"{a}: {self.unit}. {b}: {other.unit}"
-        return Table(f"{capital(self.topic or self.what.name)}: {a}, and {b}", t, note=f"{'; '.join(f'{n}: {v}' for n, v in when_.items())}. {units}. Data: {'; '.join(dict.fromkeys([self.source, other.source]))}")
+        return Table(f"{capital(self.topic if self.topic and len(self.whats) > 1 else self.what.name)}: {a}, and {b}", t, note=f"{'; '.join(f'{n}: {v}' for n, v in when_.items())}. {units}. Data: {'; '.join(dict.fromkeys([self.source, other.source]))}")
 
     # The graph -----------------------------------------------------------------------------------------
 
@@ -439,7 +446,7 @@ class Lines(Facts):
     def _axis_name(self) -> str:
         name = {"growth": "Growth", "change": "Change"}.get(self.form) or capital(self.what.name if len(self.whats) == 1 else "")
         unit = self.unit.split(",")[0] + (", ratio scale" if self.form == "log" else "")
-        return f"{name} ({unit})" if name else capital(unit)
+        return f"{name} ({unit})" if name and len(name) + len(unit) <= 46 else capital(unit)  # a longer name does not fit beside the graph
 
     def _y_axis(self, d, seen: pd.DataFrame, zero: bool = True) -> None:
         low, high = float(seen.min().min()), float(seen.max().max())
@@ -582,7 +589,7 @@ class Lines(Facts):
             d.legend = [{"mark": "bar", "text": words(NAME), "color": BLUE, "traces": [1]}]
         low, high = min(0.0, float(t.min().min())), max(0.0, float(t.max().max()))
         d.layout["yaxis"] = axis(self._axis_name.replace(", ratio scale", ""), range=[digits(1.08 * low), digits(1.08 * high)], tickprefix="$" if self.what.money and self.form in ("level", "log") else "", tickformat=",", zerolinewidth=1.6)
-        d.layout["xaxis"] = axis(f"{len(names)} countries, from the largest number to the smallest" if crowd else "" if self.lines_of == "variables" else "Group" if self.by else "Country", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=-45 if len(names) > 9 else 0)
+        d.layout["xaxis"] = axis(f"{len(names)} countries, from the largest number to the smallest" if crowd else "Measure" if self.lines_of == "variables" else "Group" if self.by else "Country", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=-45 if len(names) > 9 or len(names) > 2 and max(map(len, names)) > 14 else 0)
         d.layout["barmode"] = "overlay" if crowd else "group"
         d.layout["margin"] |= {"r": 24}
         d.source = f"{capital(self._countries_said())}, {listed(list(t.columns))}. Data: {self.source}"
