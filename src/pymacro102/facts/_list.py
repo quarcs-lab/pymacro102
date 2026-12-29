@@ -29,7 +29,7 @@ def all_files() -> list[File]:
                 look(i)
 
     for m in pkgutil.iter_modules(here.__path__):
-        if not m.name.startswith("_"):
+        if m.name != "_list":
             for name, x in vars(import_module(f"pymacro102.facts.{m.name}")).items():
                 if name.isupper():
                     look(x)

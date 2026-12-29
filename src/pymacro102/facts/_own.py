@@ -9,10 +9,11 @@ from pymacro102.facts._ask import What
 from pymacro102.models.relationship import _own
 
 
-def own_table(data: object, country: str | None, whats: list[What]) -> pd.DataFrame:
-    """The numbers of the student under the names of the topic. A table with one column of numbers needs no special name."""
+def own_table(data: object, country: str | None, whats: list[What], years: bool = True) -> pd.DataFrame:
+    """The numbers of the student under the names of the topic. A table with one column of numbers needs no special name.
+    years: False for a topic with one number for each country."""
     t = _own(data, country)
-    if "year" not in t:
+    if years and "year" not in t:
         raise ValueError(f"Your table needs a column year. It has: {', '.join(t.columns)}.")
     free = [c for c in t if c not in ("country", "code", "year")]
     if len(t.dropna(how="all", subset=free)) == 0:
@@ -29,7 +30,7 @@ def own_table(data: object, country: str | None, whats: list[What]) -> pd.DataFr
             raise ValueError(f"The column {w.column} of your table has something that is not a number.")
         if w.kind in ("amount", "index") and (t[w.column] <= 0).any():
             raise ValueError(f"The column {w.column} has a number that is zero or below, and {w.name} is always above zero.")
-    return t[["country", "year", *[w.column for w in whats]]].rename(columns={"year": "time"})
+    return t[["country", *(["year"] if "year" in t else []), *[w.column for w in whats]]].rename(columns={"year": "time"})
 
 
 def small(t: pd.DataFrame, whats: list[What]) -> str:

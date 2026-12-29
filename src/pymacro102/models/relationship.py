@@ -444,7 +444,7 @@ class Relationship(Study):
         if far := self._far(t, fit):
             parts.append(f"Far from the line: {listed([the(str(i)) for i in far])}.")
         k, moved = self._heaviest(fit)
-        if moved > 0.5 and fit.alone is None:
+        if moved > 0.5 and fit.alone is None and short(fit.without[k]) != short(fit.slope):
             parts.append(f"One point has much weight: without {the(str(t.index[k]))}, the slope would be {short(fit.without[k])} and not {short(fit.slope)}.")
         if self.over_time:
             parts += self._warnings(t, fit)

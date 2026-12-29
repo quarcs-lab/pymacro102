@@ -35,7 +35,7 @@ class File:
     country: str | None = None  # the whole file is about one country
     wide: dict[str, str] = field(default_factory=dict)  # a column for each country: the column, and the country. columns then has one entry, "": the name of the variable
     shape: Callable[[pd.DataFrame], pd.DataFrame] | None = None  # what has to happen to the file first
-    note: str = ""  # what is special about the measure in this file: the federal government, and not all levels
+    note: str = ""  # what is special in this file: another definition, or a stand-in
 
     def names(self) -> list[str]:
         """The countries of this file, without reading a file about one country."""
@@ -110,6 +110,7 @@ def _shaped(f: File) -> pd.DataFrame:
         t["time"] = pd.to_datetime(t["date"])
     elif time == "year":
         t["time"] = t["year"].astype(int)
+    t = by_code(t)
     if f.wide:
         t = t.melt("time", list(f.wide), "country", f.columns[""]).assign(country=lambda d: d.country.map(f.wide))
     else:
@@ -120,6 +121,13 @@ def _shaped(f: File) -> pd.DataFrame:
     known = {i: _name(i) for i in t.country.unique()}
     t["country"] = t.country.map(known)
     return t.dropna(subset=list(f.columns.values()), how="all").reset_index(drop=True)
+
+
+def by_code(t: pd.DataFrame) -> pd.DataFrame:
+    """The names of countries from their codes, because a file can write Bolivia (Plurinational State of)."""
+    if not {"iso3", "country"} <= set(t.columns):
+        return t
+    return t.assign(country=t.iso3.map(_data._file("groups.csv").set_index("code").country).fillna(t.country))
 
 
 def _name(country: str) -> str:
@@ -144,7 +152,7 @@ def raw(path: str, kept: bool = True) -> pd.DataFrame:
         raise ConnectionError(f"These numbers are not part of pymacro102, because their owner does not allow a copy, or does not say so. They are read from the public data folder of the book, and that did not work now ({wrong}). Check your internet connection, and try again.") from None
 
 
-def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = False) -> File:
+def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = False, note: str = "") -> File:
     """Bolivia has a file of its own in many chapters, with a column series. All series of one File need the same rhythm: years, quarters, or months."""
 
     def shape(t: pd.DataFrame) -> pd.DataFrame:
@@ -152,7 +160,7 @@ def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = Fals
         text = w["date"].astype(str)
         return w.assign(year=text.str[:4].astype(int)).drop(columns="date") if text.str.fullmatch(r"\d{4}(-01-01)?").all() else w
 
-    return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape)
+    return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape, note=note)
 
 
 __all__ = ["FOLDER", "File", "Joined", "Library", "bolivia", "place", "raw"]
