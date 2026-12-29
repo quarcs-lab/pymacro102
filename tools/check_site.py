@@ -18,6 +18,7 @@ from build_notebook import NOTEBOOKS, NUMBERS
 from build_site import COMMANDS, TOOLS, functions, slug
 from lessons import GROUPS, LESSONS
 from site_content import CHAPTERS, COLAB, MODELS, SITE
+from studies import STUDIES
 
 import pymacro102 as pm
 
@@ -53,7 +54,7 @@ def graph_names(model: object) -> list[str]:
 def everything_is_there() -> list[str]:
     bad = []
     listed = [m for c in CHAPTERS for m in c.models]
-    if sorted(listed + TOOLS + ["learn"]) != sorted(pm.__all__) or sorted(listed) != sorted(MODELS):
+    if sorted(listed + list(STUDIES) + TOOLS + ["learn"]) != sorted(pm.__all__) or sorted(listed) != sorted(MODELS):
         bad.append("The chapters do not hold every function of the library exactly once.")
     chapters = [c.notebook for c in CHAPTERS]
     files = [f.stem for f in (ROOT / "notebooks").glob("*.ipynb")]
@@ -86,7 +87,7 @@ def pages_are_good() -> list[str]:
     bad = []
     pages = {f: Page(f.read_text(encoding="utf-8")) for f in SITE_FOLDER.rglob("*.html") if "site_libs" not in f.parts}
     wanted = [f"lessons/{x}" for x in LESSONS] + ["lessons/index", "teachers"]
-    wanted += [f"chapters/{c.notebook}" for c in CHAPTERS] + [f"models/{x}" for x in MODELS]
+    wanted += [f"chapters/{c.notebook}" for c in CHAPTERS] + [f"models/{x}" for x in [*MODELS, *STUDIES]]
     alone = [slug(x) for x in functions()] + [f"command-{x}" for x in COMMANDS]
     wanted += [f"reference/{x}" for x in alone]
     wanted += ["index", "data", "equations", "graphs-and-tables", "use-with-llms", "changelog", "reference/commands"]

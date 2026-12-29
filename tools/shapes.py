@@ -47,6 +47,21 @@ class TrueData:
 
 
 @dataclass
+class Study:
+    """A function for data analysis, without equations: its page on the website and its notebook."""
+
+    title: str
+    question: str
+    idea: str
+    call: str  # the first example
+    graphs: list[tuple[str, str, str]]  # a heading, what to look at, and the code
+    own: str = ""  # an example with a table of the student
+    own_words: str = ""
+    care: tuple[str, ...] = ()  # what the data cannot say
+    yours: str = ""  # a small task for the student
+
+
+@dataclass
 class Try:
     """One change of a model: say first what you expect, and then look."""
 

@@ -54,6 +54,14 @@ FORMS = {
 }
 
 
+STUDIES = {  # the functions for data analysis
+    "country_profile": ["pm.country_profile()"],
+    "business_cycle": ["pm.business_cycle()"],
+    "relationship": ['pm.relationship("human_capital", "gdp_per_person", log="y")', 'pm.relationship("growth", "change of unemployment", country="United States")'],
+}
+FORMS |= STUDIES
+
+
 def graphs_of(call: str) -> list[tuple[str, str, bool, bool, str]]:
     """The name, the title, whether it has steps and a guide, and what a student can choose: a country or a year."""
     model, found = eval(call, {"pm": pm}), []  # noqa: S307 (only the calls above)

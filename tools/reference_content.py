@@ -473,6 +473,30 @@ COMMANDS = {
         ['In Python, `**` means "to the power of", and every multiplication needs a `*`.'],
         "Change the investment rate in the program to 0.6, and run it. Then check your answer with `pm.solow(s=0.6, k0=2.7)`.",
     ),
+    "sources": Guide(
+        "`.sources()` shows where each number of a model comes from: from the data, with its years and its source, from the book, or from you. "
+        "Look at it before you show a result with true data to others.",
+        [
+            (
+                "A real country",
+                "With `country`, the data set some of the numbers. The others keep the value of the book.",
+                'bolivia = pm.solow(country="Bolivia")\nbolivia.sources()',
+            ),
+            (
+                "Other years",
+                "**Predict:** which rows change when the years are 1970 to 1990?",
+                'pm.solow(country="Bolivia", start=1970, end=1990).sources()',
+            ),
+            ("After a change", "Your own number stands beside the one of the data.", "bolivia.change(s=0.3).sources()"),
+            ("Without a country", "Then every number comes from the book, or from you.", "pm.solow().sources()"),
+        ],
+        [],
+        [
+            "The functions for data analysis, such as `pm.country_profile()`, have the same command.",
+            "The source also stands in the last line of each graph with data.",
+        ],
+        "Choose your own country in the first cell. Which years does the average investment rate have?",
+    ),
 }
 
 TOOLS = {

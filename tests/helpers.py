@@ -6,7 +6,7 @@ import random
 import re
 from pathlib import Path
 
-from economies import ECONOMIES, REAL, TWO
+from economies import ECONOMIES, REAL, STUDIES, TWO
 
 import pymacro102 as pm
 from pymacro102._live import Graph, State
@@ -101,5 +101,8 @@ def all_graphs() -> dict[str, Graph]:
     for call in REAL:
         model = eval(call, {"pm": pm})  # noqa: S307
         graphs |= {f"{call[3:]}, {g}": model.plot(g) for g in model.graphs if g == "data" or g not in model.worlds}
+    for call in STUDIES:
+        study = eval(call, {"pm": pm})  # noqa: S307
+        graphs |= {f"{call[3:]}, {g}": study.plot(g) for g in study.graphs}
     graphs |= {f"two: {call[3:]}": eval(call, {"pm": pm}).plot() for call in TWO}  # noqa: S307
     return graphs

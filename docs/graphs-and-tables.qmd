@@ -524,6 +524,9 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"loop"` | The inflation-output loop of the United States |  |
 | `"interest rate"` | The interest rate of the central bank of the United States |  |
 | `"data"` | Inflation and short-run output of the United States, 1978 to 1986 |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.taylor_rule()` {#graphs-taylor_rule}
 
 `pm.taylor_rule()`
@@ -718,6 +721,9 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"path"` | The exchange rate of Japan over the years | steps |
 | `"long run"` | The exchange rate of Japan in the long run | steps |
 | `"data"` | The value of the currency of Japan in US dollars, 2000 to 2023 |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.purchasing_power()` {#graphs-purchasing_power}
 
 `pm.purchasing_power()`
@@ -840,6 +846,57 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"islands"` | Do better institutions make a country richer? | steps |
 | `"instrument"` | An instrument: old fevers, institutions, and income | steps |
 | `"bias"` | What the simple regression finds | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.country_profile()` {#graphs-country_profile}
+
+`pm.country_profile()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"income"` | GDP per person in Bolivia | country |
+| `"growth"` | Growth of real GDP in Bolivia | country |
+| `"inflation"` | Inflation in Bolivia | country |
+| `"unemployment"` | Unemployment in Bolivia | country |
+| `"spending"` | The uses of GDP in Bolivia | country |
+| `"debt"` | Government debt in Bolivia | country |
+| `"current account"` | The current account of Bolivia | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.business_cycle()` {#graphs-business_cycle}
+
+`pm.business_cycle()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"output"` | Real GDP and its trend in Bolivia | country |
+| `"short run"` | Short-run output in Bolivia | country |
+| `"growth"` | Growth of real GDP in Bolivia | country |
+| `"smoothness"` | How smooth is the trend of Bolivia? |  |
+| `"last years"` | The ends of a trend are unreliable: Bolivia |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.relationship()` {#graphs-relationship}
+
+`pm.relationship("human_capital", "gdp_per_person", log="y")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"points"` | GDP per person and human capital per worker in 133 countries | country |
+| `"misses"` | What the line leaves open: GDP per person and human capital per worker in 133 countries | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.relationship("growth", "change of unemployment", country="United States")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"points"` | Change of the unemployment rate and growth rate of real GDP in the United States | country |
+| `"over time"` | Change of the unemployment rate and growth rate of real GDP over the years in the United States | country |
+| `"misses"` | What the line leaves open in the United States | country |
 
 : {tbl-colwidths="[20,60,20]"}
 

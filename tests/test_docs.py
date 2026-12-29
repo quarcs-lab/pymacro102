@@ -13,6 +13,7 @@ import pytest
 import pymacro102 as pm
 from pymacro102._live import Graph
 from pymacro102._model import Model, Result
+from pymacro102._study import Study
 from pymacro102._table import Data, Table
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,7 +71,7 @@ def test_every_model_is_in_the_list(name):
 
 def test_every_graph_of_the_code_is_in_the_list():
     listed = set(re.findall(r'^\| `"([\w ]+)"`', LIST, re.M))
-    known = {g for k in kinds(Model) for g in k.graphs}
+    known = {g for k in [*kinds(Model), *kinds(Study)] for g in k.graphs}
     assert known == listed
     assert listed <= known
 

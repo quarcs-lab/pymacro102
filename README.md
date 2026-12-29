@@ -205,6 +205,20 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 
 Chapters 1, 2, 10, and 21 have no model of their own, so they have no function.
 
+**Data analysis**
+
+These functions have no equations. They show what the data say, for any country:
+
+- [`pm.country_profile()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/country_profile.ipynb): income, growth, inflation, unemployment, spending, debt, and the current account of one country
+- [`pm.business_cycle()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/business_cycle.ipynb): real GDP, its trend, and short-run output, also for countries without an official estimate
+- [`pm.relationship()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/relationship.ipynb): two variables, a line, and how sure we can be about its slope
+
+```python
+pm.country_profile("Bolivia")                                                    # the key numbers beside the United States
+pm.business_cycle("Bolivia").plot("last years")                                  # the end of a trend is not reliable
+pm.relationship("investment_rate", "gdp_per_person", year=2019, log="y").plot()  # each point is a country
+```
+
 ## Comparative statics, traced from before to after
 
 ```python

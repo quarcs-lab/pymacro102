@@ -1,5 +1,5 @@
-"""The section "With true data" of each model: on its page of the website and in its notebook. One file for each group of models."""
+"""True data in the models: what stands on the page and in the notebook of each function, area by area."""
 
-from true_data import growth, money, policy
+from true_data import growth, identities, micro, money, policy, shortrun
 
-TRUE_DATA = growth.PAGES | money.PAGES | policy.PAGES
+TRUE_DATA = growth.PAGES | identities.PAGES | micro.PAGES | money.PAGES | policy.PAGES | shortrun.PAGES

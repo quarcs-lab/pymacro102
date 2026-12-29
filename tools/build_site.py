@@ -33,6 +33,7 @@ from lessons import GROUPS, LESSONS
 from reference_content import COMMANDS as COMMAND_WORDS
 from reference_content import TOOLS as TOOL_WORDS
 from site_content import CHAPTERS, COLAB, LIVE, MODELS, PARTS, Chapter
+from studies import STUDIES
 from true_data import TRUE_DATA
 
 import pymacro102 as pm
@@ -236,6 +237,17 @@ def model_card(name: str, root: str) -> str:
 """
 
 
+def study_card(name: str, root: str) -> str:
+    page = STUDIES[name]
+    return f"""::: {{.g-col-12 .g-col-md-6 .pm-card}}
+### [{page.title}]({root}models/{name}.qmd)
+{page.question}
+
+[`pm.{name}()`]{{.pm-call}}
+:::
+"""
+
+
 def lesson_card(name: str, root: str) -> str:
     one = LESSONS[name]
     chip = f"[{one.data}]{{.pm-chip}}" if one.data else ""
@@ -354,7 +366,7 @@ def model_page(name: str) -> str:
         out.append(f"## With true data\n\n{one.sets}\n\n" + cell(f"{one.call}\n{one.name}.sources()", names, "../"))
         out += [f"### {head}\n\n{words}\n\n" + cell(source, names, "../") for head, words, source in one.graphs]
         if one.own:
-            out.append(f"### Your own table\n\nWith `data=`, the numbers come from your own table. It has one row for each year, and the names and the units of the [table of variables](../data.qmd#variables).\n\n" + cell(one.own, names, "../") + f"{one.own_words}\n\n")
+            out.append("### Your own table\n\nWith `data=`, the numbers come from your own table. It has one row for each year, and the names and the units of the [table of variables](../data.qmd#variables).\n\n" + cell(one.own, names, "../") + f"{one.own_words}\n\n")
         if one.care:
             out.append(f"::: {{.callout-note}}\n## What the data cannot say\n\n{one.care}\n:::\n\n")
         out.append("[All about true data in the library](../data.qmd): the countries, the variables, the sources, and the newest data.\n\n")
@@ -380,6 +392,26 @@ def model_page(name: str) -> str:
     return "".join(out)
 
 
+def study_page(name: str) -> str:
+    """A function for data analysis: it has no equations, no sliders of a model, and no form to type."""
+    page, told, names = STUDIES[name], help_of(name), {"pm": pm}
+    out = [
+        front(page.title, subtitle=page.question, description=f"{page.question} The function pm.{name}() of pymacro102."),
+        f"::: {{.pm-actions}}\n[`pm.{name}()`]{{.pm-call}} {colab('reference/' + name)} {button('Reference', f'../reference/{name}.qmd')}\n:::\n\n",
+        page.idea + "\n\n",
+        "## The main numbers\n\n" + cell(page.call, names, "../"),
+    ]
+    out += [f"## {head}\n\n{words + chr(10) * 2 if words else ''}" + cell(source, names, "../") for head, words, source in page.graphs]
+    if page.own:
+        out.append(f"## Your own table\n\n{page.own_words}\n\n" + cell(page.own, names, "../"))
+    out.append("::: {.callout-note}\n## What the data cannot say\n\n" + "".join(f"- {one}\n" for one in page.care) + ":::\n\n")
+    out.append("[All about true data in the library](../data.qmd): the tables, their sources, and their licenses.\n\n")
+    out.append("## What it takes\n\n" + numbers_table(told["numbers"]) + f"`help(pm.{name})` shows the same list in a notebook. [The names of all its graphs](../graphs-and-tables.qmd#graphs-{name}).\n\n")
+    out.append(f"## Your turn\n\n{page.yours}\n\n")
+    out.append("## More data analysis\n\n" + grid([study_card(x, "../") for x in STUDIES if x != name]))
+    return "".join(out)
+
+
 def slug(name: str) -> str:
     return name.replace(".", "-")
 
@@ -388,6 +420,8 @@ def reference_page(name: str) -> str:
     told, names = help_of(name), {"pm": pm}
     plain = name.removeprefix("learn.")
     links = [colab("reference/" + slug(name))]
+    if name in STUDIES:
+        links.append(button("Page with examples", f"../models/{name}.qmd"))
     if plain in MODELS:
         links.append(button("Model page", f"../models/{plain}.qmd"))
         if name.startswith("learn."):
@@ -408,7 +442,12 @@ def reference_page(name: str) -> str:
     if name in MODELS:
         out.append(
             f"**Its graphs:** `.plot()` draws the main one. [All {len(find(name)().graphs)} graphs of `pm.{name}()`]"
-            f"(../graphs-and-tables.qmd#graphs-{name}) have a name. [The ten commands](commands.qmd) work here too.\n\n"
+            f"(../graphs-and-tables.qmd#graphs-{name}) have a name. [The {len(COMMANDS)} commands](commands.qmd) work here too.\n\n"
+        )
+    if name in STUDIES:
+        out.append(
+            f"**Its commands:** `.plot()`, `.table()`, and `.sources()`. `.data` is a table of pandas, and `.text` has the sentences. [All graphs of `pm.{name}()`]"
+            f"(../graphs-and-tables.qmd#graphs-{name}) have a name.\n\n"
         )
     out.append("## Examples\n\n::: {.pm-examples}\n")
     for i, (source, words) in enumerate(told["examples"]):
@@ -461,9 +500,10 @@ def commands_page() -> str:
         "equations": "islandia.equations()",
         "check": 'mine = pm.learn.solow("""\n    s = 0.4, d = 0.1, A = 1, k0 = 2.7\n    y = A k^(1/2)\n    Δk = s y - d k\n""")\nmine.check()',
         "python": "islandia.python()",
+        "sources": 'pm.solow(country="Bolivia").sources()',
     }
     out = [
-        front("The commands of every model", description="Ten commands that work with every model of pymacro102."),
+        front("The commands of every model", description=f"{len(COMMANDS)} commands that work with every model of pymacro102."),
         "Every model has the same commands. Learn them once, and use them everywhere. [Graphs and tables]"
         "(../graphs-and-tables.qmd) explains every argument of `.plot()` and `.table()`.\n\n",
         command_rows(),
@@ -497,7 +537,7 @@ def command_rows() -> str:
 
 def functions() -> list[str]:
     models = [m for c in CHAPTERS for m in c.models]
-    return models + TOOLS + ["learn." + m for m in [*models, "model"] if hasattr(pm.learn, m)]
+    return models + list(STUDIES) + TOOLS + ["learn." + m for m in [*models, "model"] if hasattr(pm.learn, m)]
 
 
 def indexes() -> dict[str, str]:
@@ -543,8 +583,9 @@ def indexes() -> dict[str, str]:
     pages = [
         front("Models", subtitle="Each model opens with one line of code.", toc=True),
         "All models share the same commands. `.plot()` draws a graph with sliders, `.table()` shows the numbers, and "
-        "[eight more commands](../reference/commands.qmd) let you predict, change, and compare.\n\n",
+        "[more commands](../reference/commands.qmd) let you predict, change, and compare.\n\n",
         by_part(lambda c: [model_card(m, "../") for m in c.models]),
+        "## Data analysis\n\nThese functions have no equations. They show what the data say, for any country, with the same graphs and tables.\n\n" + grid([study_card(x, "../") for x in STUDIES]),
     ]
     widths = '\n: {tbl-colwidths="[26,50,24]"}\n\n'
 
@@ -560,7 +601,9 @@ def indexes() -> dict[str, str]:
         rows(models),
         "## Learn: models that you type\n\n",
         rows([n for n in functions() if n.startswith("learn.")]),
-        "## Every model: ten commands\n\nAll models share them, so learn them once. [All ten on one page](commands.qmd).\n\n",
+        "## Data analysis: what the data say\n\n",
+        rows(list(STUDIES)),
+        f"## Every model: {len(COMMANDS)} commands\n\nAll models share them, so learn them once. [All of them on one page](commands.qmd).\n\n",
         command_rows(),
         "## Data, tables, and files\n\n",
         rows(TOOLS),
@@ -594,7 +637,7 @@ def sidebars() -> str:
     bars = [
         menu("lessons", "Lessons", "All lessons", [(g.name, g.lessons) for g in GROUPS]),
         menu("chapters", "Chapters", "All chapters", [(c.number, [c.notebook]) for c in CHAPTERS]),
-        menu("models", "Models", "All models", [(c.number, c.models) for c in CHAPTERS]),
+        menu("models", "Models", "All models", [*((c.number, c.models) for c in CHAPTERS), ("Data analysis", list(STUDIES))]),
         menu(
             "reference",
             "Reference",
@@ -602,6 +645,7 @@ def sidebars() -> str:
             [
                 ("Simulate", models),
                 ("Learn", learn),
+                ("Data analysis", list(STUDIES)),
                 ("Every model", ["commands", *(f"command-{c}" for c in COMMANDS)]),
                 ("Data, tables, and files", TOOLS),
             ],
@@ -627,7 +671,7 @@ def ink(text: str) -> str:
 def write(job: tuple[str, str, str]) -> str:
     """One page. The pages do not depend on each other, so several of them can run at the same time."""
     file, kind, name = job
-    makers = {"lesson": lesson_page, "chapter": chapter_page, "model": model_page, "reference": reference_page, "command": command_page, "live": live}
+    makers = {"lesson": lesson_page, "chapter": chapter_page, "model": model_page, "study": study_page, "reference": reference_page, "command": command_page, "live": live}
     makers["commands"] = lambda _: commands_page()
     with tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder):  # pm.save writes files
         text = ink(makers[kind](name))
@@ -642,6 +686,7 @@ def main() -> None:
     jobs = [(f"lessons/{x}.qmd", "lesson", x) for x in LESSONS]
     jobs += [(f"chapters/{c.notebook}.qmd", "chapter", c.notebook) for c in CHAPTERS]
     jobs += [(f"models/{x}.qmd", "model", x) for x in MODELS]
+    jobs += [(f"models/{x}.qmd", "study", x) for x in STUDIES]
     jobs += [(f"reference/{slug(x)}.qmd", "reference", x) for x in functions()]
     jobs += [(f"reference/command-{x}.qmd", "command", x) for x in COMMANDS]
     jobs += [(f"_live/{x}.md", "live", x) for x in LIVE]
