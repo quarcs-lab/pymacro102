@@ -84,8 +84,12 @@ def wide(source: str, room: int = 88) -> str:
     if len(source) <= room or "\n" in source:
         return source
     before, _, rest = source.partition("(")
-    depth, parts, part = 0, [], ""
+    depth, parts, part, inside = 0, [], "", False
     for i, c in enumerate(rest):  # the arguments of the function
+        inside ^= c == '"'
+        if inside:
+            part += c
+            continue
         depth += c in "([{"
         depth -= c in ")]}"
         if depth < 0:
