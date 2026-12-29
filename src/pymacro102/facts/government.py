@@ -37,7 +37,8 @@ def _both(*columns: str):
 FINANCES = File("ch18/gov_finance.csv", {"revenue": "revenue", "spending": "spending"}, f"{OECD}, national accounts", note=GENERAL, shape=_both("revenue", "spending"))
 FINANCES_WEO = Library({"revenue": "revenue", "spending": "spending", "budget_balance": "budget_balance", "debt": "debt"}, WEO, note=f"{GENERAL} {WEO_LAST}")
 FEDERAL_BUDGET = File("ch18/fig18-1.csv", {"spending_gdp_pct": "spending", "revenue_gdp_pct": "revenue"}, BUDGET, country=US, note=FEDERAL)
-FEDERAL_PARTS = File("ch18/fig18-7.csv", {"social_security": "social_security", "medicare_medicaid": "medicare_and_medicaid", "other_ex_interest": "other_spending"}, f"{BUDGET}, and {CBO}", country=US, note=f"{FEDERAL} Social Security pays public pensions, and Medicare and Medicaid are public health insurance. Interest on the debt is left out.")
+PENSIONS, INSURANCE = "Social Security pays public pensions.", "Medicare is public health insurance for old people, and Medicaid the one for poor people."
+FEDERAL_PARTS = File("ch18/fig18-7.csv", {"social_security": "social_security", "medicare_medicaid": "medicare_and_medicaid", "other_ex_interest": "other_spending"}, f"{BUDGET}, and {CBO}", country=US, note={"social_security": f"{FEDERAL} {PENSIONS}", "medicare_and_medicaid": f"{FEDERAL} {INSURANCE}", "other_spending": f"{FEDERAL} All other spending is without the interest on the debt."})
 FEDERAL_LONG = File("ch18/fig18-6.csv", {"revenue": "revenue", "spending_ex_interest": "spending_without_interest", "ss_medicare_medicaid": "pensions_and_health"}, f"{BUDGET}, and {CBO}", country=US, note=FEDERAL)
 
 SPENDING = {
@@ -135,7 +136,7 @@ def government_spending(countries=None, *, country=None, start=None, end=None, y
         if any(typed[i] is not None for i in ("start", "end", "year", "by", "average")):  # the Historical Tables of the budget begin in 1934
             whats = SPENDING | {"federal": replace(SPENDING["federal"], files=(FEDERAL_BUDGET,))}
         return Careful("government_spending", typed, whats, [US], 2007, model='government_debt(country="United States")', story="In which years did spending rise fast, and how fast did it come back?", shade=False)
-    story = "How did the size of the government change over the years?" if year is None and names_of(typed)[0] else "How different are these countries in the size of their governments?"
+    story = "How did the size of the government change over the years?" if year is None and (names_of(typed)[0] or by is not None or data is not None or start is not None or end is not None) else "How different are these countries in the size of their governments?"
     return Careful("government_spending", typed, whats, ["South Korea", "Japan", US, "United Kingdom", "Sweden", "France"], year=[2019, 2024], model='government_debt(country="Bolivia")', story=story)
 
 
@@ -150,7 +151,9 @@ def government_spending_by_type(countries=None, *, country=None, start=None, end
     pm.facts.government_spending_by_type(year=[2000, 2025, 2050])
     pm.facts.government_spending_by_type(measure="medicare and medicaid", form="change")
     """
-    return Careful("government_spending_by_type", locals(), PARTS, [US], several=list(PARTS), topic="federal spending by type", model='government_debt(country="United States")', story="Which part grows, and which one shrinks?", shade=False, projected=PROJECTION)
+    typed = locals()
+    story = "In which years does it grow fast?" if isinstance(measure, str) else "Which part grows, and which one shrinks?"
+    return Careful("government_spending_by_type", typed, PARTS, [US], several=list(PARTS), topic="federal spending by type" if data is None else "government spending by type", model='government_debt(country="United States")', story=story, shade=False, projected=PROJECTION)
 
 
 def government_revenue_and_spending(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, projections=False, data=None) -> Lines:
@@ -221,7 +224,7 @@ def debt_and_budget_balance(countries=None, *, country=None, start=None, end=Non
     pm.facts.debt_and_budget_balance(["Bolivia", "Japan"], measure="balance", start=2000)
     """
     typed = locals()
-    story = "Does the debt rise in every year with a deficit? GDP grows too, so it can fall." if measure is None else "Which governments have a deficit in most years?" if "balance" in str(measure).lower() else "When did the debt grow faster than GDP?"
+    story = "Does the debt rise in every year with a deficit? GDP grows too, so it can fall." if measure is None else "Which governments have a deficit in most years?" if "balance" in str(measure).lower() else "When did the debt grow faster than GDP?" if year is None else "Which governments owe much, compared with the size of the economy?"
     return Careful("debt_and_budget_balance", typed, DEBT_AND_BALANCE, [US], several=list(DEBT_AND_BALANCE), topic="government debt and budget balance", model='government_debt(country="Bolivia")', story=story, shade=False, tell=_which_debt)
 
 
@@ -255,7 +258,8 @@ def _early(f: Lines) -> str:
     """The OECD writes the last year before all countries have sent their numbers."""
     if f.file in (HEALTH_BOLIVIA,) or f._last_year < int(HEALTH_WORLD.table().time.max()):
         return ""
-    return f"The numbers of {f._last_year} are early estimates."
+    last = int(HEALTH_WORLD.table().time.max())  # and not the last year of a decade that is not over
+    return f"The numbers of {last} are early estimates."
 
 
 def health_spending(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, average=None, data=None) -> Lines:

@@ -12,7 +12,7 @@ from pymacro102._facts import match, world
 from pymacro102._groups import members
 from pymacro102._live import Graph
 from pymacro102._words import the
-from pymacro102.facts._ask import WORDS_OF_FORM
+from pymacro102.facts._ask import WORDS_OF_FORM, year_of
 from pymacro102.facts._core import once
 from pymacro102.facts._lines import Lines
 from pymacro102.facts._points import Points
@@ -81,6 +81,8 @@ class Careful(Lines):
             return text
         if self._last_year < 2022:
             text = " ".join(text.replace(WEO_LAST, "").split())
+        if self.by == "decade" and self.projection and self.typed.get("end") and year_of("end", self.typed["end"]) < self.projection[0]:
+            text = " ".join(re.sub(r"Numbers for \d{4} and later years are projections \([^)]*\)\.", "", text).split())
         more = [*(self.out[i] for i in self.gone), self.tell(self) if self.tell else ""]
         return once(text, *more)
 
