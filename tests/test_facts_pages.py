@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import inspect
+import io
 import re
 import sys
 
@@ -38,7 +40,7 @@ def test_a_page_is_plain_and_complete(name):
     page, text = FACTS[name], words_of(name)
     code = "\n".join([page.call, page.own, *(source for _, _, source in page.graphs)])
     assert not re.search(r"—|–|\b(don't|can't|isn't|it's|doesn't)\b|\w's\b", text.replace("McDonald's", "").replace("Moody's", "")), re.findall(r"\w+'\w+|—|–", text)
-    assert page.question.endswith("?") and 2 <= len(page.care) and page.yours and len(page.graphs) >= 3
+    assert page.question.endswith("?") and len(page.care) >= 2 and page.yours and len(page.graphs) >= 3
     assert f"pm.facts.{name}(" in page.call and code.count(f"pm.facts.{name}(") >= 4
     assert "Predict:" in text and not re.search(r"Figure \d", text)
     if "data" in inspect.signature(getattr(pm.facts, name)).parameters:
@@ -58,6 +60,40 @@ def test_a_long_call_gets_several_lines_and_stays_the_same_call():
     for call in long:
         assert "\n" in wide(call, 48) and re.sub(r"\s|,(?=\n?\))", "", wide(call, 48)) == re.sub(r"\s", "", call)
         compile(wide(call, 48), "call", "eval")
+
+
+def printed() -> dict[str, str]:
+    """Every code box that the website and the notebooks print for pm.facts, as a student copies it."""
+    from build_reference_notebooks import facts_rows, figures_rows
+
+    found = {f"gallery {f.number or f.call}": wide(drawn(f.call), 48) for f in [*figures(), *MORE["20"]]}
+    for name, page in FACTS.items():
+        boxes = [page.call, *(source for _, _, source in page.graphs), page.own, page.call.split(".plot(")[0].split(" = ")[-1] + ".sources()"]
+        found[f"page {name}"] = "\n".join(wide(i) for i in boxes if i)
+        found[f"notebook {name}"] = "\n".join(r[1] for r in facts_rows(f"facts.{name}")[2:] if not isinstance(r, str))
+    for h in HOMES:
+        found[f"notebook {h.place}"] = "\n".join(r[1] for r in figures_rows(h)[2:] if not isinstance(r, str))
+    return found
+
+
+PRINTED = printed()
+
+
+@pytest.mark.parametrize("place", PRINTED)
+def test_every_printed_code_box_can_be_copied_and_run(place):
+    source = PRINTED[place]
+    assert not re.search(r"\(\s*,", source)
+    code = compile(source, place, "exec")
+    if BOOK.exists() and not place.startswith("notebook"):  # the notebooks print the same calls, and tools/build_reference_notebooks.py --run runs them
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(code, {"pm": pm})  # noqa: S102
+
+
+def test_the_built_pages_have_only_code_that_can_be_copied():
+    """The pages of today, when the website is built here."""
+    boxes = {f"{f.name} {i}": b for f in (ROOT / "docs" / "facts").glob("*.qmd") for i, b in enumerate(re.findall(r"^```python\n(.*?)^```", f.read_text(encoding="utf-8"), re.M | re.S))}
+    for place, source in boxes.items():
+        compile(source, place, "exec")
 
 
 def test_the_site_knows_which_numbers_are_read_from_the_internet():

@@ -98,6 +98,8 @@ def wide(source: str, room: int = 88) -> str:
         depth += c in "([{"
         depth -= c in ")]}"
         if depth < 0:
+            if not part.strip() and not parts:  # nothing stands between the parentheses, so there is nothing to put on lines of its own
+                return source
             return f"{before}(\n" + "".join(f"    {p.strip()},\n" for p in [*parts, part]) + rest[i:]
         if c == "," and depth == 0:
             parts.append(part)

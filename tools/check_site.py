@@ -155,7 +155,21 @@ def words_are_plain() -> list[str]:
     return [f"{f.name} has an em dash" for f in files if "—" in f.read_text(encoding="utf-8")]
 
 
+def code_can_be_copied() -> list[str]:
+    """Every code box of every page is correct Python, so a student can copy it."""
+    bad, count = [], 0
+    for file in DOCS.rglob("*.qmd"):
+        for box in re.findall(r"^```python\n(.*?)^```", file.read_text(encoding="utf-8"), re.M | re.S):
+            count += 1
+            try:
+                compile("\n".join(line for line in box.splitlines() if not line.startswith("%")), file.name, "exec")
+            except SyntaxError as problem:
+                bad.append(f"{file.relative_to(DOCS)}: this code has a mistake ({problem.msg}):\n{box}")
+    print(f"{count} code boxes")
+    return bad
+
+
 if __name__ == "__main__":
-    problems = everything_is_there() + pages_are_good() + words_are_plain()
+    problems = everything_is_there() + pages_are_good() + words_are_plain() + code_can_be_copied()
     print("\n".join(problems) or "The website is complete, and every link works.")
     sys.exit(bool(problems))
