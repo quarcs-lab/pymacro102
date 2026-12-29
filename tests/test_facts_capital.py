@@ -217,7 +217,7 @@ def test_households_and_firms():
         assert "nonprofit organizations" in made.text
     assert "nonprofit" not in f.household_debt("Germany").text
     assert "careful with Ireland" in f.investment_by_type("OECD", year=2020).text and "careful with Ireland" in f.household_debt(["Ireland", "Japan"]).text
-    with pytest.raises(ValueError, match="no total private investment for Tuvalu. They have 36 countries"):
+    with pytest.raises(ValueError, match="total private investment for Tuvalu. They have .*countries, such as"):
         f.investment_by_type("Tuvalu")
     with pytest.raises(ValueError, match="changes of stocks in one graph"):
         f.investment_by_type(["Bolivia", "Japan"])

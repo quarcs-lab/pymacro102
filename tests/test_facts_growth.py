@@ -275,4 +275,4 @@ def test_one_name_marks_a_country_in_the_graph_of_people():
 def test_the_number_of_people_has_a_source():
     assert "Maddison database" in f.output_and_population(["Peru", "Bolivia"], measure="population", form="level").text
     with pytest.raises(ValueError, match="ratio scale"):
-        f.predicted_and_actual_income(form=None)
+        f.predicted_and_actual_income(form="index")

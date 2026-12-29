@@ -1,6 +1,7 @@
 """Jobs, wages, and output in the short run: numbers calculated again from the files of the book."""
 
 import os
+from importlib import import_module
 from pathlib import Path
 
 import numpy as np
@@ -219,7 +220,7 @@ def test_unit_labor_costs_of_one_year_do_not_compare_countries():
     assert pm.facts.unit_labor_costs(["Germany", "Japan"], year=[2010, 2024]).data.shape == (2, 2)
 
 
-@pytest.mark.parametrize("name", [i for part in (pm.facts.growth, pm.facts.capital, pm.facts.work, pm.facts.households) for i in part.__all__])
+@pytest.mark.parametrize("name", [i for part in ("growth", "capital", "work", "households") for i in import_module(f"pymacro102.facts.{part}").__all__])
 def test_the_help_names_the_forms_and_the_columns_of_an_own_table(name):
     """Every form in the help works, and every other one gets an answer. The columns are the ones that the function asks for."""
     import inspect
@@ -246,7 +247,7 @@ def test_the_help_names_the_forms_and_the_columns_of_an_own_table(name):
         assert column and column[1] in asked, told.value
 
 
-@pytest.mark.parametrize("name", [i for part in (pm.facts.growth, pm.facts.capital, pm.facts.households) for i in part.__all__])
+@pytest.mark.parametrize("name", [i for part in ("growth", "capital", "households") for i in import_module(f"pymacro102.facts.{part}").__all__])
 def test_every_example_of_the_other_help_texts_works(name):
     for i in [i.strip() for i in getattr(pm.facts, name).__doc__.splitlines() if i.strip().startswith("pm.facts.")]:
         assert eval(i, {"pm": pm}) is not None, i

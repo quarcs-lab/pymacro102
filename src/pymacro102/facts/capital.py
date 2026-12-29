@@ -227,11 +227,11 @@ class Prices(Told):
 
     @property
     def title(self) -> str:
-        t = super().title
         names = [w.name.removeprefix("the real price of ") for w in self.whats]
         if len(names) < 2:
-            return t
-        return t.replace(listed([w.short for w in self.whats]), f"real prices of {listed(names)}").replace(capital(listed([w.short for w in self.whats])), f"Real prices of {listed(names)}")
+            return super().title
+        told = f"real prices of {listed(names)}"
+        return (f"Growth of {told}" if self.form == "growth" else capital(told)) + f" in {WORLD}" + (" by decade" if self.by else "")
 
 
 def _commodity(typed: object) -> object:

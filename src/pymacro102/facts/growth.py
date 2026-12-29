@@ -101,7 +101,7 @@ def income_per_person(countries=None, *, country=None, start=None, end=None, yea
     typed = locals()
     if average not in (None, 1) and isinstance(start, int) and start < OLD and data is None:
         raise ValueError(f"An average needs {average} years in a row, and before {OLD} the data have only single years, far apart. Choose a later start, such as start=1870, or leave out average=.")
-    return Told("income_per_person", typed, INCOME | {"Penn World Table": by_form(form, INCOME["Penn World Table"], INCOME_GROWTH)}, SIX, model='growth(country="Bolivia")', story="Which countries came closer to each other, and when? With form=\"log\", a steeper line is faster growth.", story_one="When did income fall, and when did it grow fast? With form=\"log\", a straight line is constant growth.",
+    return Told("income_per_person", typed, INCOME | {"Penn World Table": by_form(form, INCOME["Penn World Table"], INCOME_GROWTH)}, ["United States"] if "potential" in str(measure).lower() else SIX, model='growth(country="Bolivia")', story="Which countries came closer to each other, and when? With form=\"log\", a steeper line is faster growth.", story_one="When did income fall, and when did it grow fast? With form=\"log\", a straight line is constant growth.",
                 beside=(Beside("growth of 2 percent a year", _two_percent, ("log",)),), extra=_long_ago)  # fmt: skip
 
 
