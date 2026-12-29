@@ -200,6 +200,7 @@ def test_the_number_of_jobs_says_where_it_comes_from():
 
 def test_notes_about_wages_belong_to_the_graph():
     f = pm.facts.wages_and_education
+    assert "premium" not in f("Japan").story and "premium" in f().story and "premium" not in f(["Bolivia", "Chile"], measure="college share").story
     assert "no wage premium" in f("Japan").text and "wage premium compares" not in f("Japan").text
     assert "The share counts" not in f(measure="wage premium").text and "wage premium compares" in f(measure="wage premium").text
     assert "wage premium compares" not in f(measure="college share").text

@@ -648,12 +648,18 @@ class Coverage(Facts):
         t = pd.DataFrame({f"{k} ({n})": getattr(f.data, how)() for n, f in ((a, self), (b, other)) for k, how in (("smallest", "min"), ("largest", "max"))})
         return Table(f"Countries with data: {a}, and {b}", t, note=f"Number of countries in one year. Data: {'; '.join(dict.fromkeys([self.source, other.source]))}")
 
+    @staticmethod
+    def _seen(n: pd.Series) -> pd.Series:
+        """No line at zero before the first year with numbers and after the last one."""
+        some = n.index[n > 0]
+        return n.where((n.index >= some[0]) & (n.index <= some[-1])) if len(some) else n
+
     def _draw(self) -> Graph:
         d, _ = paper("one", ["one"])
         d.legend = []
         x = [int(k) for k in self.data.index]
         for n, (i, color) in enumerate(zip(self.data, (BLUE, SHIFT, INK, ALONG, GUESS, GRAY, GAP, "#b0413e"), strict=False)):
-            d.data.append({"type": "scatter", "mode": "lines+markers" if len(x) < 3 else "lines", "x": x, "y": numbers(self.data[i]), "line": {"color": color, "width": 2.4}, "hovertemplate": f"<b>{i}</b><br>%{{x}}: %{{y}} countries<extra></extra>"})
+            d.data.append({"type": "scatter", "mode": "lines+markers" if len(x) < 3 else "lines", "x": x, "y": numbers(self._seen(self.data[i])), "line": {"color": color, "width": 2.4}, "hovertemplate": f"<b>{i}</b><br>%{{x}}: %{{y}} countries<extra></extra>"})
             if self.data.shape[1] > 1:
                 d.legend.append({"mark": "line", "text": i, "color": color, "traces": [n]})
         d.layout["xaxis"] = axis("Year", range=[x[0] - 1, x[-1] + 1], zeroline=False)

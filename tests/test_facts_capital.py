@@ -208,6 +208,8 @@ def test_words_of_the_coverage():
     assert f(start="1990").start == 1990
     assert "all variables have a number for each of them" in f("euro area").text
     text = f(variable=["real_gdp", "inflation"]).text
+    line = f(variable=["real_gdp", "inflation"]).plot()._picture.data[0]
+    assert line["y"][line["x"].index(1969)] is None and line["y"][line["x"].index(1970)] > 100
     assert "in 1970, the first year with numbers" in text and "in 2023, the last year with numbers" in text and "0 in 1950" not in text
 
 

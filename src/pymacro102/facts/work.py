@@ -343,7 +343,11 @@ def wages_and_education(countries=None, *, country=None, start=None, end=None, y
     typed = locals()
 
     def made(call: dict) -> Lines:
-        return Education("wages_and_education", call, WAGES, [US], None, several=list(WAGES), topic="Wages and education", model='labor_market(country="United States")', story="More people have a degree. Did their wage premium fall?")
+        f = Education("wages_and_education", call, WAGES, [US], None, several=list(WAGES), topic="Wages and education", model='labor_market(country="United States")', story="More people have a degree. Did their wage premium fall?")
+        shown = list(f.path) if f.lines_of == "variables" else [capital(w.short) for w in f.whats]
+        if shown == [capital(WAGES["college share"].short)] and not f.years:  # no question about a premium that is not in the graph
+            f.story = "How fast does the share of people with a college degree rise?"
+        return f
 
     try:
         return made(typed)
