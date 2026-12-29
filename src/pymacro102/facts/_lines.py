@@ -291,10 +291,7 @@ class Lines(Facts):
 
     @property
     def title(self) -> str:
-        if self.topic and len(self.whats) > 1:
-            name = self.topic
-        else:
-            name = listed([w.short for w in self.whats])
+        name = self.topic if self.topic and len(self.whats) > 1 else listed([w.short for w in self.whats])
         t = {"growth": f"Growth of {name}", "change": f"Change of {name}", "relative": f"{capital(name)}, compared with the United States"}.get(self.form, capital(name))
         where = f" in {the(self.lines_country)}" if self.lines_country else ""
         return t + where + {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")

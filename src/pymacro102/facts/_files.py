@@ -92,4 +92,15 @@ def raw(path: str, kept: bool = True) -> pd.DataFrame:
         raise ConnectionError(f"These numbers are not part of pymacro102, because their owner does not allow a copy, or does not say so. They are read from the public data folder of the book, and that did not work now ({wrong}). Check your internet connection, and try again.") from None
 
 
-__all__ = ["FOLDER", "File", "place", "raw"]
+def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = False) -> File:
+    """Bolivia has a file of its own in many chapters, with a column series. All series of one File need the same rhythm: years, quarters, or months."""
+
+    def shape(t: pd.DataFrame) -> pd.DataFrame:
+        w = t[t.series.isin(series)].pivot(index="date", columns="series", values="value").reset_index()
+        text = w["date"].astype(str)
+        return w.assign(year=text.str[:4].astype(int)).drop(columns="date") if text.str.fullmatch(r"\d{4}(-01-01)?").all() else w
+
+    return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape)
+
+
+__all__ = ["FOLDER", "File", "bolivia", "place", "raw"]
