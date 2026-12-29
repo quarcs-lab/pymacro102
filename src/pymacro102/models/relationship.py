@@ -310,7 +310,7 @@ class Relationship(Study):
             raise ValueError(f"A line needs at least {LEAST} {what} with both variables, and here are {n}. Choose other years or more countries.")
         for i, c in (("x", self.x), ("y", self.y)):
             if self.points[i].nunique() < 2:
-                raise ValueError(f"{capital(c.what)} is the same {"in every year" if self.over_time else "in every country"} here, so there is no line.")
+                raise ValueError(f"{capital(c.what)} is the same in every {'year' if self.over_time else 'country'} here, so there is no line.")
 
     # The years of one country -------------------------------------------------------------------------------
 
