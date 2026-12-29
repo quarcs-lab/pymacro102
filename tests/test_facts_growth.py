@@ -156,3 +156,128 @@ def test_a_table_of_the_student():
     assert len(f.growth_and_income(data=own).data) == 12
     assert f.income_dispersion(data=own).data.variance.iloc[-1] < f.income_dispersion(data=own).data.variance.iloc[0]
     assert "Venezuela" not in f.growth_and_income(data=own).text
+
+
+# Which prices, which countries, and which words -----------------------------------------------------------------
+
+
+def test_growth_has_national_prices_and_levels_have_international_ones():
+    t = _files.raw("appD/pwt_accounting.csv").set_index(["iso3", "year"])
+    level, growth = f.output_per_worker("Nigeria"), f.output_per_worker("Nigeria", form="growth", start=1990, by="decade")
+    assert level.data["Nigeria"][2019] == pytest.approx(t.rgdpo["NGA", 2019] / t.emp["NGA", 2019])
+    w = t.loc["NGA"].rgdpna / t.loc["NGA"].emp
+    assert growth.data["Nigeria"][2000] == pytest.approx(100 * ((w[2010] / w[2000]) ** 0.1 - 1))
+    assert growth.data["Nigeria"][2000] < 6  # 17 percent with the prices that compare countries
+    assert "international prices" in level.text and "national prices" in growth.text
+    n, p = wide("ch06/gdp_pc_countries.csv", "gdp_pc"), wide("ch05/pwt_panel.csv", "gdp_pc")
+    call = {"countries": ["Bolivia", "Peru"], "measure": "Penn World Table", "start": 1990}
+    assert f.income_per_person(**call, form="growth").data["Bolivia"][2000] == pytest.approx(100 * (n.BOL[2000] / n.BOL[1999] - 1))
+    assert f.income_per_person(**call, form="index").data["Bolivia"][2019] == pytest.approx(100 * n.BOL[2019] / n.BOL[1990])
+    assert f.income_per_person(**call).data["Bolivia"][2019] == p.BOL[2019]
+    assert f.income_per_person(**call, form="relative").data["Bolivia"][2019] == pytest.approx(100 * p.BOL[2019] / p.USA[2019])
+    assert f.income_per_person(**call).change(form="growth").sources().data.unit.iloc[0].endswith("national prices")
+
+
+def test_groups_that_a_country_joins_when_it_is_rich_get_a_warning():
+    assert "members of today, and countries that stayed poor" in f.speed_of_convergence("OECD").text
+    assert "stayed poor" in f.income_dispersion("euro area").text
+    assert "stayed poor" in f.growth_and_income("OECD", income="first year").text
+    for made in (f.speed_of_convergence(), f.income_dispersion("Sub-Saharan Africa"), f.growth_and_income("OECD"), f.growth_and_income("Latin America and Caribbean", income="first year")):
+        assert "stayed poor" not in made.text
+    assert "alike at the end by construction" in f.income_dispersion("all", by="income", start=1990).text
+    assert "by construction" not in f.income_dispersion("all", by="region", start=1990).text
+
+
+def test_the_official_numbers_of_the_united_states_have_other_prices():
+    for made in (f.income_per_person("United States"), f.output_and_population(), f.income_per_person(measure="potential")):
+        assert "lower before 1950" in made.text
+    assert "lower before 1950" not in f.income_per_person().text
+
+
+def test_growth_does_not_act_on_the_income_of_an_earlier_year():
+    text = f.growth_and_income(income="first year").text
+    assert "can also act on" not in text and "An error in the income of the first year" in text
+    assert "can also act on" in f.growth_and_income().text
+
+
+def test_one_text_has_one_unit_for_the_slope():
+    text = f.growth_and_income().text
+    assert "0.0000" not in text and "this difference would be" in text
+
+
+def test_ireland_and_venezuela_get_a_warning_when_they_matter():
+    assert "careful with Ireland" in f.income_per_person("all", year=2022, measure="Penn World Table").text  # the largest number, and not in the call
+    assert "careful with Ireland" in f.income_per_person(["Ireland", "Japan"], measure="Penn World Table").text
+    assert "careful with Ireland" not in f.income_per_person(["Ireland", "Japan"], measure="Penn World Table", end=2010).text
+    assert "careful with Ireland" not in f.income_per_person(["Bolivia", "Japan"], measure="Penn World Table").text
+    assert "almost three times" in f.income_per_person("Venezuela", measure="Penn World Table").text
+    p, n = wide("ch05/pwt_panel.csv", "gdp_pc").VEN, wide("ch06/gdp_pc_countries.csv", "gdp_pc").VEN
+    assert 2.7 < p[2012] / p[2003] < 3 and 1.4 < n[2012] / n[2003] < 1.6
+
+
+def test_a_model_and_its_prediction_have_no_line_of_least_squares():
+    made = f.predicted_and_actual_income(model="Solow")
+    assert "The model describes 60 percent of the differences" in made.text and "is on average" not in made.text
+    t = _files.raw("appF/mrw1992.csv", kept=False)
+    t = t[t.non_oil == 1]
+    x = np.column_stack([np.ones(len(t)), np.log(t.inv_gdp), np.log(t.pop_growth + 5)])
+    y = np.log(t.gdp_85.to_numpy())
+    miss = y - x @ np.linalg.lstsq(x, y, rcond=None)[0]
+    assert made.fit.r2 == pytest.approx(1 - (miss**2).sum() / ((y - y.mean()) ** 2).sum())
+    assert "line" not in made.tables and list(made.data) == ["income", "predicted", "percent_of_prediction"]
+    assert "79 percent" in f.predicted_and_actual_income(model="augmented Solow").text
+    usual = f.predicted_and_actual_income(country="Bolivia")
+    assert "percent of the United States" in usual.text and usual.data.income["United States"] == pytest.approx(100)
+    assert f"{(usual.data.income < usual.data.predicted).sum()} of them are poorer than the model predicts" in usual.text
+    assert repr(usual.compare(f.predicted_and_actual_income(year=1980)))
+
+
+def test_the_years_of_one_country_begin_when_the_capital_stock_is_sure():
+    made = f.productivity_and_income("Bolivia")
+    assert f.productivity_and_income("Bolivia").data.index[0] == 1980
+    early = f.productivity_and_income("Bolivia", start=1960)
+    assert early.data.index[0] == 1960 and "guess of its first year" in early.text
+    assert repr(made.change()) == repr(made) and "start" not in str(f.productivity_and_income("Bolivia").python())
+
+
+def test_an_index_does_not_compare_the_countries_of_one_year():
+    with pytest.raises(ValueError, match=r"year=\[2000, 2023\]"):
+        f.productivity("OECD", year=2023)
+    assert len(f.productivity("OECD", year=(2000, 2023), form="growth").data) == 38
+    assert len(f.productivity("Bolivia", year=2019).data) == 1
+
+
+def test_very_old_numbers():
+    assert "rough estimates" in f.income_per_person("Italy", start=1).text
+    assert "rough estimates" not in f.income_per_person("Italy").text
+    with pytest.raises(ValueError, match="years in a row"):
+        f.income_per_person(["Italy", "Egypt"], start=1, average=10)
+
+
+def test_an_interval_without_an_upper_end():
+    made = f.speed_of_convergence("euro area")
+    assert np.isnan(made.data.upper_end.iloc[0])
+    assert "or more, with no upper end" in made.text and "to )" not in made.text
+    assert "triangle-up" in made.plot().page() and "triangle-up" not in f.speed_of_convergence().plot().page()
+    assert "no upper end" in made.plot("first years").page()
+    for name in ("growth_and_income", "speed_of_convergence"):
+        with pytest.raises(ValueError, match="Choose an earlier start") as told:
+            getattr(f, name)(start=2005, end=2005)
+        assert "year=" not in str(told.value)
+
+
+def test_one_name_marks_a_country_in_the_graph_of_people():
+    a, b = f.population_by_income("Bolivia"), f.population_by_income(country="Bolivia")
+    assert a.text == b.text and len(a.data) == 110
+
+
+def test_one_name_marks_a_country_and_the_years_of_an_own_table_are_points():
+    assert f.predicted_and_actual_income("Bolivia").text == f.predicted_and_actual_income(country="Bolivia").text
+    mine = f.predicted_and_actual_income(country="Bolivia", data={"year": range(2000, 2010), "income": range(10, 20), "predicted": range(20, 40, 2)})
+    assert mine.over_time and "Income was 50 percent of the prediction in 2000" in mine.text and "years above the dashed line" in mine.plot().page()
+
+
+def test_the_number_of_people_has_a_source():
+    assert "Maddison database" in f.output_and_population(["Peru", "Bolivia"], measure="population", form="level").text
+    with pytest.raises(ValueError, match="ratio scale"):
+        f.predicted_and_actual_income(form="index")

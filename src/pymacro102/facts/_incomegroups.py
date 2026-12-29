@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 
 from pymacro102._facts import listed
@@ -48,7 +50,7 @@ class IncomeGroups(Lines):
         names = [i for i in self.people.names if i in set(table.country)]
         self.missing = [i for i in self.people.asked if i not in names]
         if not names:
-            raise ValueError(f"The data have no {what.name} for {listed([the(i) for i in self.people.names[:3]])}. They have {table.country.nunique()} countries, such as {listed([the(i) for i in everyone[:3]])}.")
+            raise ValueError(f"The data have no {what.name.removeprefix('the ')} for {listed([the(i) for i in self.people.names[:3]])}. They have {table.country.nunique()} countries, such as {listed([the(i) for i in everyone[:3]])}.")
         table = table[table.country.isin(names)]
         known = sorted(set(table.period))
         periods = known if periods is None else periods
@@ -105,13 +107,14 @@ class IncomeGroups(Lines):
     # Words ---------------------------------------------------------------------------------------------
 
     def _time(self, t: object, long: bool = True) -> str:
-        return f"{digits(float(t)):g}"
+        return f"{float(t):.6g}"
 
     def _line_said(self, i: str) -> str:
         s = self.path[i].dropna()
         near = {k: s.iloc[abs(s.index - k).argmin()] for k in (10, 50, 99)}
         name = i if self.lines_of == "periods" or self.by else capital(the(i))
-        return f"{name}: {self._number(near[10])} a year for people with low incomes (percentile 10), {self._number(near[50])} in the middle, and {self._number(near[99])} for people at percentile 99."
+        front = "" if self.lines_of == "periods" and len(self.periods) == 1 and not self.own else f"{name}: "  # the first sentence has the one period already
+        return f"{front}{self._number(near[10])} a year for people with low incomes (percentile 10), {self._number(near[50])} in the middle, and {self._number(near[99])} for people at percentile 99."
 
     def _said(self) -> str:
         names = [self.people.marked] if self.people.marked in self.path and self.lines_of == "countries" else list(self.path)[: 6 if self.by else 3]
@@ -119,7 +122,10 @@ class IncomeGroups(Lines):
         parts = [f"{capital(self._countries_said())}{when}.", *(self._line_said(i) for i in names)]
         if self.by:
             parts.append("Each number is the one of the median country of a group, and every country counts the same.")
-        parts += [i for i in ("" if self.own else self.file.notes, without(self.missing)) if i]
+        notes = "" if self.own else self.file.notes
+        if (1946, 1980) not in self.periods:  # one sentence is about the line of this period
+            notes = re.sub(r" ?The line of 1946 to 1980[^.]*\.", "", notes)
+        parts += [i for i in (notes, without(self.missing)) if i]
         return " ".join(parts)
 
     def _countries_said(self) -> str:
