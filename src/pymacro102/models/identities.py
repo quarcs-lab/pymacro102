@@ -135,6 +135,7 @@ SOLD = {"C": "consumption", "I": "investment", "G": "government purchases", "NX"
 class Expenditure(Book):
     """GDP as the sum of what is bought: consumption, investment, government purchases, and net exports."""
 
+    function = "gdp_expenditure"
     keywords = ("C", "I", "G", "NX")
     example = "Y = C + I + G + NX"
     limits = {
@@ -300,6 +301,7 @@ FROM_PARTS = {"S_private", "S_government"}
 class SavingAndInvestment(Book):
     """National saving, investment, and what the country lends to the rest of the world."""
 
+    function = "saving_and_investment"
     keywords = ("Y", "C", "I", "G", "T", "S_private", "S_government")
     example = "NX = S − I"
     limits = {

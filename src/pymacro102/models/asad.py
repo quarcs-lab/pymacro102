@@ -45,6 +45,7 @@ class Other:
 class ASAD(Lasting):
     """Aggregate demand and aggregate supply: a shock, and the way back to the steady state."""
 
+    function = "as_ad"
     lasts = "years of a"
     keywords = ("o", "a", "f", "years of a", "π_bar", "m", "ν", "b", "r_bar", "past π")
     arguments = {"π_bar": "pi_bar", "ν": "nu", "past π": "pi_start", "years of a": "years"}
@@ -452,6 +453,7 @@ TOO_FAR = f"Numbers of more than {FAR} percent are no forecast. The straight lin
 class Spiral(Book):
     """The nominal interest rate does not move, so falling inflation raises the real interest rate."""
 
+    function = "deflationary_spiral"
     keywords = ("i_bar", "a", "f", "b", "ν", "r_bar", "past π")
     arguments = {"ν": "nu", "past π": "pi_start"}
     also = {"nu": "ν", "past pi": "past π"}

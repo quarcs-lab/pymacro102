@@ -26,8 +26,10 @@ SERVICES = {"a", "θ"}
 class PurchasingPower(Book):
     """The prices of the same basket in two countries, and the exchange rate that makes them equal."""
 
+    function = "purchasing_power"
     keywords = ("P", "P_w", "E", "a", "θ")
     arguments = {"θ": "theta"}
+    book_for_real = {"θ": 0.5}
     optional = {"a": 1.0, "θ": 0.5}
     example = "E_bar = P_w / P"
     positive = ("P", "P_w", "E", "a")

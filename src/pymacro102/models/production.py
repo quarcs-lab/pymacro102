@@ -33,6 +33,7 @@ LESS, LOST = "Capital has diminishing returns: each additional unit adds less ou
 class Production(Book):
     """One production function with constant returns to scale, and two competitive markets."""
 
+    function = "production"
     keywords = ("A", "K", "L", "α")
     arguments = {"α": "alpha"}
     example = "Y* = A K^α L^(1 − α)"

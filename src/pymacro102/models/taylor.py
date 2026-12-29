@@ -35,6 +35,7 @@ NUMBERS = {"r_bar": 2.0, "π_bar": 2.0, "m": 0.5, "x": 0.5}
 class TaylorRule(Book):
     """The nominal interest rate that the rule sets, for each rate of inflation."""
 
+    function = "taylor_rule"
     keywords = ("π", "Y_tilde", "r_bar", "π_bar", "m", "x")
     arguments = {"π": "pi", "π_bar": "pi_bar"}
     also = {"pi_bar": "π_bar"}

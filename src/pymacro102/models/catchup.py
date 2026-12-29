@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import math
 
 import numpy as np
@@ -53,6 +54,7 @@ class Meeting(Book):
 class Convergence(Meeting):
     """The way of an economy to its steady state: how fast does the gap close?"""
 
+    function = "convergence"
     keywords = ("α", "n", "g", "d", "y")
     arguments = {"α": "alpha", "y": "start"}
     also = {"start": "y"}
@@ -269,7 +271,7 @@ def spread_of_incomes() -> Graph:
 
 def convergence(
     alpha: float = 1 / 3, n: float = Usual(0.01), g: float = 0.02, d: float = 0.05, start: float = 0.75, name: str | None = None,
-    country: str | None = None, period: tuple[int, int] | None = None, data: object = None,
+    country: str | None = None, period: tuple[int, int] | None = None, data: object = None, **other,
 ) -> Convergence:  # fmt: skip
     """The speed of convergence, Appendix E: how fast an economy closes the gap to its steady state.
 
@@ -301,6 +303,10 @@ def convergence(
 
     The graphs are "path", "speed", "data", "countries", and "dispersion". "data" is the graph "countries" with your country.
     """
+    if other:
+        wrong = next(iter(other))
+        hint = f"For the years of the data, write period=(1990, {other['end']})." if wrong == "end" else "Its arguments are alpha, n, g, d, start, name, country, period, and data."
+        raise TypeError(f"convergence() has no argument {wrong}. {hint}")
     if country is not None or data is not None or period is not None:
         refuse(country, data, n=n)
         if period is not None and (not isinstance(period, (tuple, list)) or len(period) != 2):
@@ -311,9 +317,14 @@ def convergence(
             raise ValueError('period chooses the data of a real country, for example pm.convergence(country="Bolivia", period=(1960, 1990)).')
         real = Real(country, *(period or (None, None)), data)
         facts = {"n": real.growth("population", 0.01)}
+        real.fits(Convergence, facts)
         made = Convergence.make(name or real.country, α=alpha, n=facts["n"] if facts["n"] is not None else n, g=g, d=d, y=start)
         return real.tell(made, facts, "No data measure the distance to a steady state.")
     return Convergence.make(name or "Islandia", α=alpha, n=n, g=g, d=d, y=start)
+
+
+_shown = inspect.signature(convergence)  # help() and the website show only the arguments that exist
+convergence.__signature__ = _shown.replace(parameters=[p for p in _shown.parameters.values() if p.name != "other"])
 
 
 # Human capital --------------------------------------------------------------------------------------
@@ -332,6 +343,7 @@ SAVE = {
 class AugmentedSolow(Meeting):
     """The Solow model with physical and human capital, of Mankiw, Romer, and Weil."""
 
+    function = "augmented_solow"
     keywords = ("s_K", "s_H", "n", "g", "d", "α", "β", "k", "h")
     arguments = {"α": "alpha", "β": "beta", "k": "k0", "h": "h0"}
     also = {"k0": "k", "h0": "h", "k_0": "k", "h_0": "h"}
@@ -525,6 +537,7 @@ def augmented_solow(
         if row is not None:
             refuse(country, data, s_H=s_H)
             facts["s_H"] = school_fact(row, period)
+        real.fits(AugmentedSolow, facts)
         numbers = {"s_K": s_K, "s_H": s_H, "n": n} | {i: v for i, v in facts.items() if v is not None}
         made = augmented_solow(**numbers, g=g, d=d, alpha=alpha, beta=beta, k0=k0, h0=h0, name=name or real.country)
         derived = {i: "the steady state, which follows from the other numbers" for i, v in (("k", k0), ("h", h0)) if v is None}

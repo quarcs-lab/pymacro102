@@ -42,6 +42,7 @@ def _pace(d) -> tuple[dict, dict]:
 class Growth(Book):
     """A variable that grows by the same percentage every year."""
 
+    function = "growth"
     keywords = ("g", "y")
     arguments = {"y": "y0"}
     also = {"y0": "y", "y_0": "y"}
@@ -243,6 +244,7 @@ def signed(x: object) -> object:
 class QuantityTheory(Book):
     """Money, velocity, prices, and real GDP. Growth rates are in percent."""
 
+    function = "quantity_theory"
     keywords = ("g_M", "g_Y", "g_V", "M", "V", "Y")
     called = "quantity_theory"
     real_letters = ("g_M", "g_Y")
@@ -379,6 +381,7 @@ def quantity_theory(
 class Seigniorage(Book):
     """The revenue from printing money, and the inflation that a deficit needs. Rates and shares are in percent."""
 
+    function = "seigniorage"
     keywords = ("σ", "V", "g_Y")
     arguments = {"σ": "sigma"}
     example = "g_M = 100 σ V / (100 − σ V)"
@@ -560,6 +563,7 @@ def seigniorage(
 class Fisher(Book):
     """The nominal and the real interest rate, in percent. R = i − π is an approximation: exactly, 1 + R = (1 + i) / (1 + π)."""
 
+    function = "fisher"
     keywords = ("i", "π", "π_e", "τ")
     arguments = {"π": "pi", "π_e": "pi_e", "τ": "tau"}
     optional = {"π_e": 2.0, "τ": 0.0}

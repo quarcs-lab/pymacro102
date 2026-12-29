@@ -45,6 +45,7 @@ def about(x: object) -> dict:
 class ExchangeRate(Book):
     """The nominal and the real exchange rate, in the long run and in the short run."""
 
+    function = "exchange_rate"
     keywords = ("P", "P_w", "i", "i_w", "n", "π", "π_w")
     arguments = {"π": "pi", "π_w": "pi_w"}
     also = {"pi_w": "π_w"}
@@ -295,6 +296,7 @@ def exchange_rate(
 class CurrencyPeg(Book):
     """The interest rate and the price level that a fixed exchange rate allows."""
 
+    function = "currency_peg"
     keywords = ("i_w", "fall", "P_w", "E_fix")
     example = "i = (1 + i_w) / (1 − fall) − 1"
     positive = ("P_w", "E_fix")
@@ -455,6 +457,7 @@ YEARS = 9  # how long the shocks last when nobody says it, in the short form and
 class OpenEconomy(ASAD):
     """The AS/AD framework with net exports: a change of the interest rate abroad is a demand shock."""
 
+    function = "open_economy"
     keywords = ("R_w", "years of a", "a", "o", "b_nx", "b_i", "π_bar", "m", "ν", "r_bar", "past π")
     arguments = {"π_bar": "pi_bar", "ν": "nu", "past π": "pi_start", "years of a": "years"}
     optional: dict[str, object] = {}
@@ -501,11 +504,6 @@ class OpenEconomy(ASAD):
 
     def _draw_data(self) -> Graph:
         return open_economy_beside_data(self)
-
-    def _elsewhere(self, country: str) -> OpenEconomy:
-        real = self.true.real if self.true is not None else None
-        same = {} if real is None else {"start": real.start, "end": real.end, "partner": real.chosen}
-        return open_economy(country=country, **same)
 
     def first_shock(self, d: Drawing) -> object:
         return "The interest rate abroad rises: move R_w up by 2 points. What happens to output in year 1, and what happens when the shock is over?"

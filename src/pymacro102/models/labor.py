@@ -379,6 +379,7 @@ def labor_market(
 class Bathtub(Book):
     """Unemployment, month by month: workers lose jobs, and the unemployed find jobs. Shares are fractions of the labor force."""
 
+    function = "bathtub"
     keywords = ("s", "f", "u")
     called = "bathtub"
     real_letters = ("u",)

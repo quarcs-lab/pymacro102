@@ -7,6 +7,7 @@ normal number that also knows its years and its source. So a graph can say where
 from __future__ import annotations
 
 import difflib
+import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
@@ -20,6 +21,7 @@ from pymacro102._table import Table
 from pymacro102._words import capital, clean, show, the, with_article
 
 OWN = "your table"
+YOURS = "your number"
 KEYS = ["country", "code", "year"]
 LARGE = 1.0  # a country with fewer people, in millions, is not a point in the graphs of many countries
 
@@ -41,7 +43,18 @@ def given(**numbers: object) -> list[str]:
 
 def yours(**letters: object) -> dict[str, str]:
     """The same, for .sources(): a number that the student typed beside a country is not the value of the book."""
-    return dict.fromkeys(given(**letters), "your number")
+    return dict.fromkeys(given(**letters), YOURS)
+
+
+def typed_beside(model) -> dict[str, str]:
+    """The numbers of this model that are not the usual ones of its function, so the student typed them beside the country."""
+    import pymacro102
+
+    if not model.function:
+        return {}
+    usual = {i: p.default for i, p in inspect.signature(getattr(pymacro102, model.function)).parameters.items()}
+    values = {i: model.book_for_real.get(i, usual.get(model.arguments.get(i, i), v)) for i, v in model._numbers.items()}
+    return {i: YOURS for i, v in model._numbers.items() if values[i] is None or not same(v, float(values[i]))}
 
 
 # The table ------------------------------------------------------------------------------------------------
@@ -165,10 +178,19 @@ class Told:
     real: Real | None = None
 
     def parts(self, model) -> tuple[str, str, str, list[str]]:
-        """What the data set, what the book sets, the note, and the sources."""
-        facts = "; ".join(f"{model._keyword(i)} = {show(v)} is {v.what}" for i, v in self.facts.items())
-        book = f"From the book: {listed([f'{model._keyword(i)} = {show(model.of_data_all[i])}' for i in self.book])}." if self.book else ""
-        return f"{capital(the(self.country))}: {facts}.", book, self.note, [v.source for v in self.facts.values()]
+        """What the data set, what the book sets and what the student typed, the note, and the sources. A number that .change() moved is not the one of the data or of the book any more."""
+        now = {i: v for i, v in model._numbers.items() if i in model.of_data_all or i in self.facts}
+        moved = [i for i, v in now.items() if i in (at := model.of_data_all | model.of_data) and not same(v, at[i])]
+        facts = "; ".join(f"{model._keyword(i)} = {show(v)} is {v.what}" + (f", and it is {show(now[i])} here" if i in moved else "") for i, v in self.facts.items())
+        book = [f"{model._keyword(i)} = {show(now[i])}" for i in self.book if i in now and i not in moved]
+        typed = [f"{model._keyword(i)} = {show(v)}" for i, v in now.items() if i not in self.facts and i not in model.quiet and (i in moved or self.derived.get(i) == YOURS)]
+        words = [f"From the book: {listed(book)}."] if book else []
+        words += [f"Your number{'s' if len(typed) > 1 else ''}: {listed(typed)}."] if typed else []
+        return f"{capital(the(self.country))}: {facts}.", " ".join(words), self.note, [v.source for v in self.facts.values()]
+
+
+def same(a: float, b: float) -> bool:
+    return abs(a - b) < 1e-9 * max(1, abs(a))
 
 
 def sentence(models: list) -> str:
@@ -325,6 +347,18 @@ class Real:
 
     # The model ------------------------------------------------------------------------------------------------
 
+    def fits(self, kind: type, facts: dict[str, Fact | None]) -> None:
+        """A few countries have numbers that a model cannot take, such as a government that earns more interest than it pays."""
+        for i, v in facts.items():
+            low, high = kind.limits.get(i, (0, 1) if i in kind.parts else (None, None))[:2]
+            if v is None or ((low is None or v >= low) and (high is None or v <= high)):
+                continue
+            word = kind.arguments.get(i, i)
+            raise ValueError(
+                f"The model does not fit {the(self.country)} in these years. The data say {word} = {show(v)}, {v.what}, and the model takes only numbers from {show(low)} to {show(high)} for {word}. "
+                "Choose other years with start= and end=, or another country."
+            )
+
     def tell(self, model, facts: dict[str, Fact | None], note: str = "", derived: dict[str, str] | None = None):
         """Give the model its story. `facts` has the letters of the model that the data could set, and `derived` the ones that follow from others."""
         found = {i: v for i, v in facts.items() if isinstance(v, Fact)}
@@ -333,7 +367,8 @@ class Real:
             raise ValueError(f"This model uses no column of your table ({', '.join(needs)}). Look at the arguments of the function for the columns that it needs.")
         model.of_data_all = {i: model._numbers[i] for i in model._numbers}
         model.of_data = {i: model._numbers[i] for i in found if i in model._numbers}
-        model.true = Told(self.country, found, [i for i in model._numbers if i not in found and i not in model.quiet and i not in (derived or {})], derived or {}, note, self)
+        derived = {i: v for i, v in typed_beside(model).items() if i not in found} | (derived or {})
+        model.true = Told(self.country, found, [i for i in model._numbers if i not in found and i not in model.quiet and i not in derived], derived, note, self)
         return with_data_graph(model)
 
 
@@ -342,6 +377,14 @@ def with_data_graph(model):
     if model.called:
         model.graphs = model.graphs | {"data": "_draw_data"}
     return model
+
+
+def same_story(model, first, new: tuple[str, ...] = ()):
+    """`model` is `first` in another form, so its numbers come from the same data. `new` are letters that start where they change nothing."""
+    if first.true is None:
+        return model
+    model.true, model.of_data, model.of_data_all = first.true, first.of_data, first.of_data_all | {i: model._numbers[i] for i in new}
+    return with_data_graph(model)
 
 
 def refuse(country: object, data: object, **numbers: object) -> None:
@@ -360,7 +403,7 @@ def across(table: pd.DataFrame, start: int, end: int, make: dict[str, tuple[str,
     """One row for each country: make["s"] = ("investment_rate", "mean"), or "growth", "first", or "last".
 
     A country needs data for at least 90 percent of the years, and for the first and the last one when a growth rate needs them.
-    Countries with fewer than 1 million people at the end are left out, but not the ones in `keep`, and so are the ones of LEFT_OUT.
+    Countries with fewer than 1 million people at the end, or without data on their population, are left out, but not the ones in `keep`, and so are the ones of LEFT_OUT.
     """
     t = table[(table.year >= start) & (table.year <= end)]
     out = {}
@@ -376,7 +419,8 @@ def across(table: pd.DataFrame, start: int, end: int, make: dict[str, tuple[str,
     found = pd.DataFrame(out).replace([np.inf, -np.inf], np.nan).dropna()
     people = t.dropna(subset=["population"]).sort_values("year").groupby("country").population.last()
     small = people.index[people < large]
-    return found.drop(index=[i for i in found.index if (i in small and i not in keep) or i in _data.LEFT_OUT])
+    unknown = found.index.difference(people.index)  # without its population, nobody knows if a country is small
+    return found.drop(index=[i for i in found.index if ((i in small or i in unknown) and i not in keep) or i in _data.LEFT_OUT])
 
 
 def table_of_sources(model) -> Table:
@@ -387,11 +431,11 @@ def table_of_sources(model) -> Table:
         if i in model.quiet:
             continue
         fact = told.facts.get(i) if told else None
-        if fact is not None and abs(v - told_value(model, i)) < 1e-9 * max(1, abs(v)):
+        if fact is not None and same(v, told_value(model, i)):
             text, source = capital(fact.what), fact.source
         elif fact is not None:
             text, source = f"Your number. The data say {show(fact)}, {fact.what}", fact.source
-        elif told and i in model.of_data_all and abs(v - model.of_data_all[i]) < 1e-9 * max(1, abs(v)):
+        elif told and i in model.of_data_all and same(v, model.of_data_all[i]):
             text, source = capital(told.derived.get(i, "the value of the book")), ""
         else:
             text, source = "Your number" if told else "The value of the book, or your number", ""

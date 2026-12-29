@@ -237,6 +237,8 @@ def romer(z: float = 1, l: float = 0.1, gamma: float = 0.6, n: float = 0.05, N0:
 class SolowRomer(Growing):
     """Capital accumulation and ideas in one model."""
 
+    function = "solow_romer"
+    book_for_real = {"d": 0.05}
     keywords = ("s", "d", "z", "l", "γ", "n", "N", "A", "K")
     example = "ΔK = s Y − d K"
     positive = ("s", "d", "z", "n", "γ", "N", "A", "K")
@@ -352,6 +354,7 @@ def solow_romer(
                 "In this model, ideas come only from the researchers of the country itself, so without population growth it has no balanced growth path. A real country also uses the ideas of the rest of the world. "
                 "Choose other years with start= and end=, or another country."
             )
+        real.fits(SolowRomer, facts)
         d = 0.05 if isinstance(d, Usual) else d
         made = solow_romer(facts["s"] or s, d, z, l, gamma, facts["n"] or n, N0, A0, K0, name or real.country)
         derived = {i: "the balanced growth path, which follows from the other numbers" for i, v in (("A", A0), ("K", K0)) if v is None}

@@ -19,6 +19,7 @@ from build_site import COMMANDS, TOOLS, functions, slug
 from lessons import GROUPS, LESSONS
 from site_content import CHAPTERS, COLAB, MODELS, SITE
 from studies import STUDIES
+from true_data import TRUE_DATA
 
 import pymacro102 as pm
 
@@ -71,7 +72,7 @@ def everything_is_there() -> list[str]:
         bad += [f"lessons/{name}: chapter {n} is missing in its list" for n in homes - set(one.chapters)]
         bad += [f"lessons/{name}: there is no chapter {n}" for n in one.chapters if n not in NUMBERS]
     for name, page in MODELS.items():
-        code = "\n".join(source for _, _, source in page.graphs + page.real)
+        code = "\n".join(source for _, _, source in page.graphs + page.real + (TRUE_DATA[name].graphs if name in TRUE_DATA else []))
         made = [getattr(pm, name)()]
         if country := re.search(rf'pm\.{name}\(country="([^"]+)"', code):
             made.append(getattr(pm, name)(country=country[1]))

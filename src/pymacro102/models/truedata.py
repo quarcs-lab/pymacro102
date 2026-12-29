@@ -15,7 +15,7 @@ import pandas as pd
 
 from pymacro102._data import SMOOTH
 from pymacro102._draw import Drawing
-from pymacro102._facts import find
+from pymacro102._facts import find, listed
 from pymacro102._live import NAME, Graph, calc, if_positive, level, pick, when, words
 from pymacro102._look import BLUE, INK, axis
 from pymacro102._words import clean
@@ -94,17 +94,38 @@ def fitted(x: object, y: object) -> tuple[float, float, float]:
 
 # A break in a series ------------------------------------------------------------------------------------
 
-BREAKS = {"Bolivia": 2017}  # a new base of the national accounts: from here on, investment is the same share of GDP in both sources, and before it was not
+def breaks(prices: pd.DataFrame) -> dict[int, str]:
+    """The years of one country in which the GDP deflator and consumer prices are far apart, and why: "base" or "unclear".
+
+    A new base of the national accounts adds firms that no old survey counted, so nominal GDP jumps in one year and real growth does not. The
+    World Bank keeps such a jump in the deflator, as for Bolivia in 2017, Bangladesh in 2016, or Vietnam in 2010. It looks like this: more than 20
+    points above the inflation of consumer prices, while these rise by less than 15 percent, and at least three times as far apart as in each of
+    the five years before and after, and 1990 or later, because oil had new prices in 1974 and 1980. In a country that sells oil, the two are often far apart, because the price of its exports moves.
+    """
+    gap = (prices.deflator_inflation - prices.inflation).dropna()
+    found = {}
+    for year in gap.index[(gap.abs() > 20) & (prices.inflation[gap.index].abs() < 15)]:
+        before, after = (gap[(gap.index >= a) & (gap.index <= b)].abs() for a, b in ((year - 5, year - 1), (year + 1, year + 5)))
+        near = max([*before, *after], default=np.inf)
+        found[int(year)] = "base" if year >= 1990 and len(before) >= 3 and len(after) >= 3 and gap[year] >= 3 * near else "unclear"
+    return found
 
 
 def gdp_inflation(real, t: pd.DataFrame) -> tuple[pd.Series, str]:
-    """The inflation of the GDP deflator in the years of this table, and a note when consumer prices take the place of a year with a break."""
-    found, year = t.deflator_inflation, BREAKS.get(real.country)
-    if year not in t.index or real.country in real.mine:
+    """The inflation of the GDP deflator in the years of this table, and a note. In the year of a new base, consumer prices take its place."""
+    found, said = t.deflator_inflation, []
+    if real.country in real.mine:
         return found, ""
-    prices = float(real.all.set_index("year").inflation[year])
-    said = f"In {year}, the deflator of the World Bank jumps by {found[year]:.0f} percent, and consumer prices rose by {prices:.0f} percent. This looks like a new base of the national accounts, so consumer prices take its place in this year."
-    return found.where(t.index != year, prices), said
+    all_ = real.all.set_index("year")
+    odd = {year: why for year, why in breaks(all_).items() if year in t.index}
+    for year in (y for y, why in odd.items() if why == "base"):
+        prices = float(all_.inflation[year])
+        said.append(f"In {year}, the deflator of the World Bank jumps by {found[year]:.0f} percent, and consumer prices rose by {prices:.0f} percent. This looks like a new base of the national accounts, so consumer prices take its place in this year.")
+        found = found.where(t.index != year, prices)
+    if unclear := [y for y, why in odd.items() if why == "unclear"]:
+        years = listed([str(y) for y in unclear]) if len(unclear) < 4 else f"{len(unclear)} years between {unclear[0]} and {unclear[-1]}"
+        said.append(f"In {years}, the prices of GDP and consumer prices moved very differently. The price of exports, such as oil, or a new base of the accounts can be the reason.")
+    return found, " ".join(said)
 
 
 # Lists for the graphs ------------------------------------------------------------------------------------
@@ -260,4 +281,4 @@ def lines_of_country(
     return d.finish(title, d.story([], [], still, [], first(d, names) if callable(first) else first), [], [], subtitle, places=places, height=height)
 
 
-__all__ = ["fitted", "gdp_inflation", "lines_of_country", "natural_rate", "numbers", "own_gap", "path_beside_data", "points_of_years", "real_gdp", "short_run_output", "trend"]
+__all__ = ["breaks", "fitted", "gdp_inflation", "lines_of_country", "natural_rate", "numbers", "own_gap", "path_beside_data", "points_of_years", "real_gdp", "short_run_output", "trend"]

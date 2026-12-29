@@ -11,7 +11,7 @@ import re
 
 from pymacro102._draw import Drawing
 from pymacro102._equations import ALWAYS
-from pymacro102._facts import Real, Usual, refuse, yours
+from pymacro102._facts import Real, Usual, refuse, same_story, yours
 from pymacro102._live import NAME, START_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, is_at, minus, tenth
@@ -235,6 +235,7 @@ def is_curve(R: float = 5, a: float = 0, b: float = 2, r_bar: float = 5, x: floa
 class ISMP(Book):
     """The central bank sets the real interest rate, and the IS curve gives short-run output."""
 
+    function = "is_mp"
     keywords = ("i", "π", "a", "b", "r_bar", "f")
     arguments = {"π": "pi"}
     optional = {"f": 0.0}
@@ -271,10 +272,6 @@ class ISMP(Book):
 
     def _draw_data(self) -> Graph:
         return is_mp_beside_data(self)
-
-    def _elsewhere(self, country: str) -> ISMP:
-        year = self.true.real.chosen if self.true is not None else None
-        return is_mp(country=country, year=year)
 
     def _read(self, text: str) -> None:
         super()._read(text)
@@ -393,6 +390,7 @@ def is_mp(
 class PhillipsCurve(Lasting):
     """Short-run output changes inflation."""
 
+    function = "phillips_curve"
     lasts = "years of Y_tilde"
     keywords = ("Y_tilde", "ν", "o", "years of Y_tilde", "past π")
     arguments = {"ν": "nu", "past π": "pi_start", "years of Y_tilde": "years"}
@@ -437,7 +435,7 @@ class PhillipsCurve(Lasting):
             if m is not None:
                 other = type(self).make(m.name, **{i: v for i, v in m._numbers.items() if i != "years of Y_tilde"})
                 other.place, other.years, other._two = m.place, m.years, m._two
-                found.append(other)
+                found.append(same_story(other, m))
         found[0]._before = found[1] if len(found) > 1 else None
         return found[0]
 
@@ -614,6 +612,7 @@ def growth_words(d: Drawing, letter: str, who: str) -> tuple[dict, dict]:
 class OkunLaw(Book):
     """Short-run output and unemployment."""
 
+    function = "okun_law"
     keywords = ("Y_tilde", "u_bar", "slope", "g", "g_bar")
     example = "u = u_bar − slope × Y_tilde"
     limits = {"slope": (0, 2, "It is the rise of unemployment when output is one percent below potential. In the book it is 0.5."), "u_bar": (0, 50, "It is a rate in percent.")}

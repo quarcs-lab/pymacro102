@@ -53,6 +53,8 @@ GOLDEN = 1 / 3  # the exponent of capital is the investment rate with the highes
 class Solow(Model):
     """Capital that people build with their investment, and capital that depreciates."""
 
+    function = "solow"
+    book_for_real = {"d": 0.05}  # the rate with which the book estimates the capital of real countries
     keywords = ("s", "d", "A", "n", "k")
     arguments = {"k": "k0"}
     also = {"k0": "k", "k_0": "k"}
@@ -582,6 +584,7 @@ def solow(
         refuse(country, data, s=s, n=n)
         real = Real(country, start, end, data)
         facts = {"s": real.mean("investment_rate", 0.01), "n": real.growth("population", 0.01)}
+        real.fits(Solow, facts)
         d = 0.05 if isinstance(d, Usual) else d
         made = solow(facts["s"] or s, d, A, k0, facts["n"], name or real.country)
         return real.tell(made, facts, *(("", {}) if k0 is not None else ("The economy starts in its steady state.", {"k": "the steady state, which follows from the other numbers"})))

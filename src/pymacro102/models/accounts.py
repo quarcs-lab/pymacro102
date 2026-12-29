@@ -55,6 +55,8 @@ def _check_labor(labor: str) -> None:
 class GrowthAccounting(Book):
     """Growth of output, split into the parts of capital, labor, and productivity."""
 
+    function = "growth_accounting"
+    book_for_real = {"α": SHARE}
     keywords = ("g_Y", "g_K", "g_L", "α")
     arguments = {"α": "alpha"}
     example = "g_A = g_Y − α g_K − (1 − α) g_L"
@@ -273,6 +275,8 @@ def _own_accounting(real: Real, share: float, labor: str, name: str | None) -> G
 class DevelopmentAccounting(Book):
     """Output per worker compared with the United States, split into capital, human capital, and productivity."""
 
+    function = "development_accounting"
+    book_for_real = {"α": SHARE}
     keywords = ("y", "KY", "h", "α")
     arguments = {"α": "alpha"}
     example = "TFP = y / (capital × h)"

@@ -35,6 +35,7 @@ class AtOnce(Drawing):
 class DSGE(Book):
     """The labor market of a small DSGE model."""
 
+    function = "dsge"
     keywords = ("A", "ρ", "K", "τ", "ℓ", "c", "W_bar", "P", "ξ")
     arguments = {"ρ": "rho", "τ": "tau", "ℓ": "l", "ξ": "xi"}
     also = {"l": "ℓ", "l_bar": "ℓ", "xi_w": "ξ"}
@@ -98,9 +99,6 @@ class DSGE(Book):
 
     def _draw_data(self) -> Graph:
         return dsge_beside_data(self)
-
-    def _elsewhere(self, country: str) -> DSGE:
-        return dsge(country=country, year=self.true.real.chosen if self.true is not None else None)
 
     def _with(self, letters: set[str]):
         """A sticky wage needs a price level and the share of the wages that stay, and the other way round."""

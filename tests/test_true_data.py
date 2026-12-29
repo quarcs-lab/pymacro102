@@ -11,6 +11,7 @@ import pytest
 
 import pymacro102 as pm
 from pymacro102 import _data, _facts
+from pymacro102.models.truedata import breaks
 
 
 def rows(name: str) -> dict[str, dict[int, dict[str, float]]]:
@@ -201,7 +202,8 @@ def test_government_debt_takes_the_budget_of_the_file(country):
     assert years == list(range(years[0], years[-1] + 1))
     b, g, i, d = [fiscal[years[0]]["debt"]], [], [], []
     for y in years[1:]:
-        nominal = (1 + fiscal[y]["growth"] / 100) * (1 + prices[y]["deflator_inflation"] / 100)
+        new_base = (country, y) == ("Bolivia", 2017)  # the deflator jumps by 30 percent, and consumer prices rose by 3 percent
+        nominal = (1 + fiscal[y]["growth"] / 100) * (1 + prices[y]["inflation" if new_base else "deflator_inflation"] / 100)
         interest = fiscal[y]["primary_balance"] - fiscal[y]["budget_balance"]
         g.append(nominal - 1), i.append(interest * nominal / fiscal[y - 1]["debt"]), d.append(-fiscal[y]["primary_balance"])
         b.append(b[-1] * (1 + i[-1]) / nominal + d[-1])
@@ -209,6 +211,29 @@ def test_government_debt_takes_the_budget_of_the_file(country):
     assert (m.b, m.g, m.i, m.d) == tuple(pytest.approx(v, rel=1e-3) for v in (b[0], sum(g) / k, sum(i) / k, sum(d) / k))
     text = m.plot("data").text
     assert f"the equation of the model gives {round(b[-1] + 1e-9, 1):g} percent" in text and f"to {round(fiscal[years[-1]]['debt'] + 1e-9, 1):g} percent of GDP" in text
+
+
+def test_a_new_base_of_the_national_accounts_is_found_and_said():
+    """Bangladesh 2016 and Vietnam 2010 are known cases. Norway in 2022 is the price of gas, so its numbers stay, and the graph says it."""
+    for country, year in {"Bangladesh": 2016, "Vietnam": 2010, "Colombia": 2000, "Pakistan": 2000, "Bolivia": 2017}.items():
+        rows = _facts.world()[_facts.world().country == country].set_index("year")
+        assert breaks(rows).get(year) == "base", country
+        one = rows.loc[year]
+        assert one.deflator_inflation - one.inflation > 20
+    assert breaks(_facts.world()[_facts.world().country == "Norway"].set_index("year")) == {2022: "unclear"}
+    assert "In 2017, the deflator of the World Bank jumps by 30 percent" in pm.government_debt(country="Bolivia").plot()._picture.source
+    assert "In 2022, the prices of GDP and consumer prices moved very differently" in pm.foreign_debt(country="Norway").plot()._picture.source
+    assert "jumps by" not in pm.government_debt(country="Bolivia", start=2017).plot()._picture.source
+    for country in ("Japan", "United States", "Greece"):
+        assert "moved very differently" not in pm.government_debt(country=country).plot()._picture.source
+
+
+def test_a_country_that_a_model_cannot_take_gets_an_explanation():
+    with pytest.raises(ValueError, match="government of Norway received more interest than it paid"):
+        pm.government_debt(country="Norway")
+    for call in ('pm.foreign_debt(country="Lesotho")', 'pm.solow(country="Bermuda")', 'pm.convergence(country="Montserrat")'):
+        with pytest.raises(ValueError, match="The model does not fit .* in these years. The data say"):
+            eval(call, {"pm": pm})
 
 
 def test_the_graph_data_of_another_country():

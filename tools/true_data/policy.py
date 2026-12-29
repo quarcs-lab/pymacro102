@@ -24,7 +24,7 @@ The interest rate is what the government paid in a year, divided by its debt of 
 }
 pm.government_debt(data=my_city, country="My city").sources()""",
     own_words="This model needs all five columns, because each number of the model comes from two or three of them.",
-    care="The dotted line and the data agree when the budget explains the debt. The difference is the part that a budget does not show, such as a loss of the currency that makes foreign debt larger.",
+    care="The dotted line and the data agree when the budget explains the debt. The difference is the part that a budget does not show, such as a loss of the currency that makes foreign debt larger. When a statistical office counts more of the economy from one year on, as in Bolivia in 2017, the deflator of GDP jumps. The library finds such a year, uses consumer prices for it, and says so below the graph.",
 )
 
 PAGES["foreign_debt"] = TrueData(

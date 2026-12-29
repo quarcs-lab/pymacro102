@@ -110,8 +110,7 @@ def deficit_graph(country: str | None, real: Real | None = None, V: float = 12, 
     start, end = (RECENT, END) if real is None else real.window(*needs, first=RECENT, last=END)
     me = find(country or (real.country if real else "Bolivia"), table)
     t = across(table, start, end, {"balance": ("budget_balance", "mean"), "prices": ("inflation", "mean")}, keep=(me, *(real.mine if real else ())))
-    counted = {me, *(real.mine if real else ()), *table.dropna(subset=["population"]).country}  # without its population, nobody knows if a country is small
-    t = t[(t.prices > 0.05) & t.index.isin(list(counted))]  # a ratio scale has no place for zero
+    t = t[t.prices > 0.05]  # a ratio scale has no place for zero
     names = list(t.index)
     find(me, table, names, f" from {start} to {end}")
     d, places = cloud(me, names, {"V": V, "g_Y": g_Y}, None)

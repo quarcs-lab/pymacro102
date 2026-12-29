@@ -144,6 +144,7 @@ def rounded(x: object) -> dict:
 class Consumption(Bounded):
     """A household with income today and in the future chooses how much to consume today."""
 
+    function = "consumption"
     keywords = ("y_today", "y_future", "f_today", "R", "β", "b_max")
     arguments = {"β": "beta"}
     optional = {"b_max": lambda m: math.ceil(max(m["y_future"], m["y_future"] / (1 + m["R"])))}  # a loan that the future income can pay back
@@ -392,6 +393,7 @@ def consumption(
 class Investment(Bounded):
     """A firm invests until the marginal product of capital is equal to the user cost of capital."""
 
+    function = "investment"
     keywords = ("R", "d", "g_pk", "τ", "A", "L", "K", "g_K")
     arguments = {"τ": "tau", "g_pk": "gpk"}
     optional = {"τ": 0.0}
@@ -637,6 +639,7 @@ def investment(
 class StockPrice(Bounded):
     """The price of a share is the present value of its dividends."""
 
+    function = "stock_price"
     keywords = ("dividend", "R", "g", "payout")
     example = "p_s = dividend / (R − g)"
     positive = ("dividend", "R")

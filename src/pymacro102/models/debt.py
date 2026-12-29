@@ -7,7 +7,7 @@ import pandas as pd
 
 from pymacro102._data import data
 from pymacro102._draw import Drawing
-from pymacro102._facts import Fact, Real, Usual, refuse
+from pymacro102._facts import Fact, Real, Usual, refuse, span
 from pymacro102._live import NAN, Graph, calc, if_positive, level, words
 from pymacro102._look import GAP, GRAY
 from pymacro102._model import Check, Maths, Result
@@ -217,6 +217,7 @@ class Ratio(Book):
 class GovernmentDebt(Ratio):
     """The debt-GDP ratio of a government."""
 
+    function = "government_debt"
     keywords = ("i", "g", "d", "b")
     arguments = {"b": "b0"}
     also = {"b0": "b", "b_0": "b"}
@@ -295,21 +296,23 @@ class GovernmentDebt(Ratio):
 def debt_numbers(real: Real) -> tuple[dict[str, Fact], pd.DataFrame]:
     """The numbers of the model from the budget: the first debt, and averages of the later years. The table has the numbers of each year."""
     t = real.values("debt", "budget_balance", "primary_balance", "growth", "deflator_inflation", least=6)
+    prices, said = gdp_inflation(real, t)
     years = np.asarray(t.index)
     t = t[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]  # the last years without a gap
     if len(t) < 6:
         raise ValueError(f"The debt of {the(real.country)} has gaps in these years. Choose others with start= and end=.")
     before = t.debt.shift()
     t = t.assign(
-        g=(1 + t.growth / 100) * (1 + t.deflator_inflation / 100) - 1,  # growth of nominal GDP
-        i=(t.primary_balance - t.budget_balance) / 100 * ((1 + t.growth / 100) * (1 + t.deflator_inflation / 100)) / (before / 100),  # interest of this year / debt of last year
+        g=(1 + t.growth / 100) * (1 + prices / 100) - 1,  # growth of nominal GDP
+        i=(t.primary_balance - t.budget_balance) / 100 * ((1 + t.growth / 100) * (1 + prices / 100)) / (before / 100),  # interest of this year / debt of last year
         d=-t.primary_balance,
     )
     later = t.iloc[1:]
     span_ = f"{later.index[0]} to {later.index[-1]}"
+    nominal = ("growth", "deflator_inflation", *(["inflation"] if "take its place" in said else []))
     return {
         "i": real.fact(later.i.mean(), f"the average of net interest paid in a year, divided by the debt of the year before, {span_}", later.index, "budget_balance", "primary_balance", "debt"),
-        "g": real.fact(later.g.mean(), f"the average growth rate of nominal GDP, {span_}", later.index, "growth", "deflator_inflation"),
+        "g": real.fact(later.g.mean(), f"the average growth rate of nominal GDP, {span_}", later.index, *nominal),
         "d": real.fact(later.d.mean(), f"the average primary deficit, {span_}", later.index, "primary_balance"),
         "b": real.fact(t.debt.iloc[0], f"the government debt at the end of {t.index[0]}", [t.index[0]], "debt"),
     }, t  # fmt: skip
@@ -372,15 +375,23 @@ def government_debt(
         refuse(country, data, b0=b0, i=i, g=g, d=d)
         real = Real(country, start, end, data, since=2000)
         real.need("debt", "budget_balance", "primary_balance", "growth", "deflator_inflation")
-        facts, _ = debt_numbers(real)
+        facts, t = debt_numbers(real)
+        if facts["i"] < GovernmentDebt.limits["i"][0]:
+            raise ValueError(
+                f"The government of {the(real.country)} received more interest than it paid, so its net interest rate is {show(100 * facts['i'])} percent of its debt, {span(facts['i'].years)}. "
+                "This model is about a government that pays for its debt. Choose another country, or other years with start= and end=."
+            )
+        real.fits(GovernmentDebt, facts)
         made = GovernmentDebt.make(name or real.country, **facts)
-        return real.tell(made, facts, "Interest is net of the interest that the government receives.")
+        note = "Interest is net of the interest that the government receives."
+        return real.tell(made, facts, " ".join(i for i in (note, gdp_inflation(real, t.iloc[1:])[1]) if i))
     return GovernmentDebt.make(name or "Islandia", i=i, g=g, d=d, b=b0)
 
 
 class ForeignDebt(Ratio):
     """The net foreign assets of a country, compared with its GDP. A negative number is a foreign debt."""
 
+    function = "foreign_debt"
     keywords = ("nx", "g", "r", "f")
     arguments = {"f": "f0"}
     also = {"f0": "f", "f_0": "f"}
@@ -465,7 +476,9 @@ def foreign_numbers(real: Real) -> tuple[dict[str, Fact | None], pd.DataFrame]:
         if not owned.notna().all():
             raise ValueError(f"The net foreign assets of the United States begin in {int(data('united states').dropna(subset=['foreign_assets']).year.min())}. Choose a later start.")
     first, last = int(t.index[0]), int(t.index[-1])
-    g = (1 + t.growth / 100) * (1 + gdp_inflation(real, t)[0] / 100) - 1  # growth of nominal GDP
+    prices, said = gdp_inflation(real, t.iloc[1:])
+    nominal = ("growth", "deflator_inflation", *(["inflation"] if "take its place" in said else []))
+    g = (1 + t.growth / 100) * (1 + prices / 100) - 1  # growth of nominal GDP
     begin = owned.iloc[0] if owned.notna().all() else 0.0
     trade, account = [begin], [begin]
     for year in t.index[1:]:
@@ -475,7 +488,7 @@ def foreign_numbers(real: Real) -> tuple[dict[str, Fact | None], pd.DataFrame]:
     later, span_ = t.iloc[1:], f"{first + 1} to {last}"
     return {
         "nx": real.fact(later.net_exports.mean() / 100, f"the average of net exports divided by GDP, {span_}", later.index, "net_exports"),
-        "g": real.fact(later.g.mean(), f"the average growth rate of nominal GDP, {span_}", later.index, "growth", "deflator_inflation"),
+        "g": real.fact(later.g.mean(), f"the average growth rate of nominal GDP, {span_}", later.index, *nominal),
         "f": Fact(begin / 100, f"the net foreign assets at the end of {first}, divided by GDP", (first, first), 1, ("foreign_assets",), OWNED) if begin else None,
     }, t  # fmt: skip
 
@@ -561,9 +574,10 @@ def foreign_debt(
         real.need("net_exports", "current_account", "growth", "deflator_inflation")
         facts, t = foreign_numbers(real)
         refuse(country, data, nx=nx, g=g, **({"f0": f0} if facts["f"] is not None else {}))
+        real.fits(ForeignDebt, facts)
         made = ForeignDebt.make(name or real.country, nx=facts["nx"], g=facts["g"], r=r, f=f0 if facts["f"] is None else facts["f"])
         note = "" if facts["f"] is not None else "The data of this library have no net foreign assets of this country."
-        return real.tell(made, facts, " ".join(i for i in (note, gdp_inflation(real, t)[1]) if i))
+        return real.tell(made, facts, " ".join(i for i in (note, gdp_inflation(real, t.iloc[1:])[1]) if i))
     return ForeignDebt.make(name or "Islandia", nx=nx, g=g, r=r, f=f0)
 
 

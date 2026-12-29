@@ -212,6 +212,8 @@ class Model:
     no_guide = "This graph has no guide. Leave out guide=True, and move the sliders."
     guides: dict[str, str] = {}  # for each graph with a guide: what to write when the numbers do not fit its story
     when: int | str | None = None  # the usual moment of a prediction: a year, "steady state", or this year
+    function = ""  # the name of its function in the library, for a model that takes true data
+    book_for_real: dict[str, float] = {}  # the value of the book for a real country, where it is not the usual one of the function
     called = ""  # the name of its function, when only a model with a country has the graph "data", drawn by _draw_data
     true = None  # what a model with true data knows about its numbers: _facts.Told
     of_data: dict[str, float] = {}  # the numbers that come from the data, by letter
@@ -778,9 +780,24 @@ class Model:
         """The same function with another country, over the same years."""
         import pymacro102
 
-        real = self.true.real if self.true is not None else None
-        years = {} if real is None else {"start": real.start, "end": real.end}
-        return getattr(pymacro102, self.called)(country=country, **{i: v for i, v in years.items() if v is not None})
+        real, function = self.true.real if self.true is not None else None, getattr(pymacro102, self.called)
+        takes = inspect.signature(function).parameters
+        same = {} if real is None else {"start": real.start, "end": real.end, "year": getattr(real, "chosen", None), "partner": getattr(real, "chosen", None)}
+        same |= {self.arguments.get(i, i): v for i, v in self._typed_numbers().items()}
+        return function(country=country, **{i: v for i, v in same.items() if v is not None and i in takes})
+
+    def _typed_numbers(self) -> dict[str, float]:
+        """The numbers of the student that the data do not set: another country keeps them."""
+        from pymacro102._facts import YOURS, same
+
+        if self.true is not None:
+            at, derived = self.of_data_all, self.true.derived
+            return {i: v for i, v in self._numbers.items() if i not in self.true.facts and i in at and (derived.get(i) == YOURS or not same(v, at[i]))}
+        import pymacro102
+
+        usual = {i: p.default for i, p in inspect.signature(getattr(pymacro102, self.function or self.called)).parameters.items()}
+        book = {i: usual.get(self.arguments.get(i, i)) for i in self._numbers if i not in self.real_letters}
+        return {i: self._numbers[i] for i, v in book.items() if isinstance(v, (int, float)) and not same(self._numbers[i], float(v))}
 
     def sources(self) -> Table:
         """Where each number comes from: the data with their years, the value of the book, or your own number.
