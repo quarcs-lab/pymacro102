@@ -163,7 +163,7 @@ class Gap(Output):
         return f"actual GDP of {base} = 100" if self._together else super().unit
 
 
-NORWAY = "The potential output of Norway is about its mainland, without the oil in the sea, and its GDP is about the whole country, so the two do not fit together. pm.facts.short_run_output(\"Norway\") has the difference that the OECD calculates for the mainland."
+NORWAY = "The data have no numbers of potential GDP for Norway that fit its GDP. The potential output of Norway is about its mainland, without the oil in the sea, and its GDP is about the whole country, so the two do not fit together. pm.facts.short_run_output(\"Norway\") has the difference that the OECD calculates for the mainland."
 
 
 def _careful_years(f: Lines) -> str:

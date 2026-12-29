@@ -207,7 +207,7 @@ def test_no_change_goes_from_one_database_to_the_other():
 
 def test_two_indexes_of_shares_or_houses_are_two_graphs():
     for name, both in (("share_prices", ["S&P 500", "all shares"]), ("house_prices", ["Case-Shiller", "BIS"])):
-        with pytest.raises(ValueError, match="two indexes from two sources"):
+        with pytest.raises(ValueError, match="come from different sources"):
             call(name, measure=both)
     f = facts.share_prices()
     assert repr(f.compare(f.change(measure="all shares")))

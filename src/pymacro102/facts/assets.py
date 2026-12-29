@@ -632,7 +632,7 @@ def _one_index(measure: object, known: dict[str, What]) -> None:
     """Two indexes from two sources have two bases, so they do not belong on one axis."""
     if isinstance(measure, (list, tuple)) and len(measure) > 1:
         a, b = known
-        raise ValueError(f'"{a}" and "{b}" are two indexes from two sources, and each one has its own base, so one graph cannot show both. Choose one measure, and compare the growth of the two: facts.compare(facts.change(measure="{b}", form="growth")).')
+        raise ValueError(f'"{a}" and "{b}" come from different sources, and each index has its own base, so one graph cannot show both. Choose one measure, and compare the growth of the two: facts.compare(facts.change(measure="{b}", form="growth")).')
 
 
 PRICE_EARNINGS = What("price_earnings", "price-earnings ratio of shares", "years of profits", (File("ch14/fig14-7.csv", {"cape": "price_earnings"}, SHILLER, kept=False, country="United States"),), kind="ratio", note="The price of the S&P 500 divided by the average profit of the ten years before, both after inflation.")

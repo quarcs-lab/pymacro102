@@ -319,7 +319,7 @@ def price_level(countries=None, *, country=None, start=None, end=None, year=None
     """
     typed, word = locals(), form_typed({"form": form})
     if data is None and word in ("level", "log") and (year == 2012 or isinstance(year, list) and set(year) == {2012}):
-        raise ValueError("The price level is 100 in 2012 in every country, so this year says nothing. Choose another year, such as year=2020, and the number says how much prices rose since 2012.")
+        raise ValueError("The price level is 100 in 2012 in every country, because this is its base. Choose another year, such as year=2020, and the number says how much prices rose since 2012.")
     story = {"log": "On a ratio scale, a steeper line is more inflation. When was the line steep?", "growth": "When did prices rise fast?"}.get(word, "When did prices rise fast? Try form=\"log\": there, a steeper line is more inflation.")
     more = lambda f: "Every country has its own index, so a higher number means that prices rose more since 2012, and not that the country is more expensive." if len(f.levels_of) > 1 and f.form in ("level", "log") else ""  # noqa: E731
     return Careful("price_level", typed, PRICE_LEVEL, ["United States"], model='quantity_theory(country="Bolivia")', story=story if year is None else "Where did prices rise most since 2012?", tell=more)
