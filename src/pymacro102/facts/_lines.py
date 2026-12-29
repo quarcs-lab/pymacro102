@@ -54,10 +54,11 @@ class Lines(Facts):
 
     def __init__(
         self, function: str, typed: dict, what: What | dict[str, What], usual: list[str], start: object = None, end: object = None, *, year: object = None, several: list[str] | None = None, topic: str = "",
-        model: str = "", story: str = "", beside: tuple[Beside, ...] = (), shade: bool = True, usual_form: str = "level",
+        model: str = "", story: str = "", beside: tuple[Beside, ...] = (), shade: bool = True, projected: tuple[int, str] | None = None,
     ):  # fmt: skip
         """usual, start, end, year: what the figure of the book shows. They count only when the student types no countries and no years.
-        several: the measures that stand together in one graph of one country, when the student chooses none."""
+        several: the measures that stand together in one graph of one country, when the student chooses none.
+        projected: the first year that is a projection, and whose projection it is."""
         self.function, self.typed, self.model, self.story, self.topic = function, typed, model, story, topic
         self.whats = self._measures(what, typed.get("measure"), several, typed)
         self.what = self.whats[0]
@@ -80,14 +81,19 @@ class Lines(Facts):
         if self.average is not None and (isinstance(self.average, bool) or not isinstance(self.average, (int, np.integer)) or self.average < 1):
             raise ValueError(f"average is a number of years, such as average=10, and not {self.average!r}.")
         self.own = own is not None
-        self.file = None if self.own else choose(self.what, country, countries)
+        self.file = None if self.own else choose(self.what, country, countries, usual, typed.get("start"))
         table = own_table(own, country, self.whats) if self.own else self.file.table()
         self.people = who(country, countries, list(dict.fromkeys(table.country)) if self.own else usual, table)
         self.lines_of = "variables" if len(self.whats) > 1 else "countries"
-        if len(self.whats) > 1 and len(self.people.names) > 1:
+        if len(self.whats) > 1 and len(self.people.names) > 1 and self.years and len(self.years) == 1 and self.by is None:
+            self.lines_of = "both"  # one year: a bar for each measure of each country
+        elif len(self.whats) > 1 and len(self.people.names) > 1:
             names = listed([w.short for w in self.whats])
             raise ValueError(f"For one country, this graph shows {names} together. For {len(self.people.names)} countries, choose one of them with measure=, such as measure={self._first_measure!r}.")
+        self.projected = projected if not self.own and self.years is None and self.by is None else None
         self._read(table, start, end, as_book)
+        if self.projected and self.projected[0] > int(self.end if not self.dated else self.end.year):
+            self.projected = None
         self.beside = {b.name: b.make(self.path.iloc[:, 0].dropna()) for b in beside if self.years is None and self.by is None and self.path.shape[1] == 1 and self.form in b.forms and self.average is None}
         self.data = self.path.copy()
         self.worlds = (next(iter(self.graphs)),) if self._crowd else ()
@@ -128,6 +134,9 @@ class Lines(Facts):
     def _read(self, table: pd.DataFrame, start: object, end: object, as_book: bool) -> None:
         dated = isinstance(table.time.iloc[0], pd.Timestamp)
         names = [i for i in self.people.names if i in set(table.country)]
+        if self.lines_of == "both":
+            self._bars_of_measures(table, names, as_book)
+            return
         if self.lines_of == "variables":
             wide = table[table.country == self.people.names[0]].set_index("time")[[w.column for w in self.whats]].rename(columns={w.column: capital(w.short) for w in self.whats}).sort_index()
             names = list(wide)
@@ -136,7 +145,8 @@ class Lines(Facts):
             wide = table[table.country.isin(keep)].pivot(index="time", columns="country", values=self.what.column)
         wide = wide.dropna(how="all")
         if wide.empty:
-            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])}.")
+            alone = f" These numbers are about {the(self.file.country)} alone. For another country, use your own table with data=." if not self.own and self.file.country else ""
+            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])}.{alone}")
         if self.form == "relative" and "United States" not in wide:
             raise ValueError('form="relative" compares with the United States, and these data do not have it. Try form="index".')
         self.step = 1
@@ -260,6 +270,22 @@ class Lines(Facts):
         self.path, self.start, self.end = t, self.years[0][0], self.years[-1][1]
         self.graphs, self.tables = {"countries": "_draw_bars"}, {"countries": "_bars_table"}
 
+    def _bars_of_measures(self, table: pd.DataFrame, names: list[str], as_book: bool) -> None:
+        """One year, or the average of one period: for each country one number of each measure."""
+        out = {}
+        whats, people = self.whats, self.people
+        for w in whats:
+            self.what, self.lines_of = w, "countries"
+            self._read(table, None, None, as_book)
+            out[capital(w.short)] = self.path.iloc[:, 0]
+        self.years_said = self.path.columns[0]
+        self.what, self.lines_of = whats[0], "both"
+        t = pd.DataFrame(out).dropna(how="all")
+        t = t.loc[[i for i in names if i in t.index]] if as_book else t.sort_values(t.columns[0], ascending=False)
+        t.index.name, self.levels_of = "country", list(t.index)
+        self.missing = [i for i in people.asked if i not in t.index]
+        self.path = t
+
     # Words ---------------------------------------------------------------------------------------------
 
     def _time(self, t: object, long: bool = True) -> str:
@@ -327,7 +353,12 @@ class Lines(Facts):
 
     def _said(self) -> str:
         parts = []
-        if self.years:
+        if self.lines_of == "both":
+            parts.append(f"{capital(self._countries_said())}, {self.years_said}.")
+            named = [self.people.marked] if self.people.marked in self.path.index else list(self.path.index)[:3]
+            for i in named:
+                parts.append(f"{capital(the(i))}: {listed([f'{k[:1].lower() + k[1:]} {self._number(v)}' for k, v in self.path.loc[i].dropna().items()])}.")
+        elif self.years:
             last = self.path.columns[-1]
             s = self.path[last].dropna().sort_values(ascending=False)
             if len(s) > 1 and self.lines_of == "countries":
@@ -360,13 +391,14 @@ class Lines(Facts):
             parts.append("The group has its members of today in every year.")
         if self.shade and self._span <= 110:
             parts.append("Gray areas are recessions.")
-        if note := " ".join(dict.fromkeys(w.note for w in self.whats if w.note)):
-            parts.append(note)
+        if self.projected:
+            parts.append(f"From {self.projected[0]} on, the dashed line{'s are' if self.path.shape[1] > 1 else ' is'} a projection: {self.projected[1]}.")
+        parts += dict.fromkeys(n for n in (*(w.note for w in self.whats), "" if self.own else self.file.note) if n)
         parts += [i for i in (without(self.missing), small(self.levels.reset_index().rename(columns={self.levels.columns[0]: self.what.column}), [self.what]) if self.own and self.lines_of == "countries" else "") if i]
         return " ".join(parts)
 
     def _sources(self) -> list[dict]:
-        years = f"{self._time(self.start)} to {self._time(self.end)}" if not self.years else ", ".join(self.path.columns)
+        years = f"{self._time(self.start)} to {self._time(self.end)}" if not self.years else self.years_said if self.lines_of == "both" else ", ".join(self.path.columns)
         return [{"variable": w.short, "what it is": capital(w.name), "unit": w.unit, "years": years, "source": self.source} for w in self.whats]
 
     # Tables --------------------------------------------------------------------------------------------
@@ -497,6 +529,16 @@ class Lines(Facts):
             d.data.append({"type": "scatter", "mode": "lines+markers" if points else "lines", "x": x, "y": self._at(s), "customdata": numbers(s), "line": {"color": color, "width": wide}, "marker": {"size": 7, "color": color}, "connectgaps": self.by is None and not self.dated, "hovertemplate": self._hover(i)})
             if len(names) > 1 or self.beside:
                 d.legend.append({"mark": "line", "text": i, "color": color, "traces": [n]})
+        if self.projected:
+            begin = self.projected[0]
+            for n, i in enumerate(names):
+                s, solid = self.path[i], d.data[n]
+                past, later = s.where(self.path.index < begin), s.where(self.path.index >= begin - 1)
+                solid |= {"y": self._at(past), "customdata": numbers(past)}
+                d.data.append(solid | {"y": self._at(later), "customdata": numbers(later), "mode": "lines", "line": solid["line"] | {"dash": "dash"}, "hovertemplate": self._hover(f"{i} (projection)")})
+                for one in d.legend:
+                    if one.get("traces") == [n]:
+                        one["traces"] = [n, len(d.data) - 1]
         seen = self.path
         for name, line in self.beside.items():
             line = line.reindex(self.path.index)
@@ -568,7 +610,7 @@ class Lines(Facts):
             s = t[year]
             color = PALE if crowd else shades[n]
             each = color if crowd or self.people.marked not in names or t.shape[1] > 1 else [ALONG if i == self.people.marked else color for i in names]
-            d.data.append({"type": "bar", "x": names, "y": self._at(s) if self.form != "log" else numbers(s), "customdata": numbers(s), "name": year, "marker": {"color": each}, "hovertemplate": self._hover("%{x}").replace(", %{x}<br>", f", {year}<br>")})
+            d.data.append({"type": "bar", "x": names, "y": self._at(s) if self.form != "log" else numbers(s), "customdata": numbers(s), "name": year, "marker": {"color": each}, "hovertemplate": self._hover("%{x}").replace(", %{x}<br>", f", {f'{self.years_said}: {year[:1].lower() + year[1:]}' if self.lines_of == 'both' else year}<br>")})
             if t.shape[1] > 1 and not crowd:
                 d.legend.append({"mark": "bar", "text": year, "color": color, "traces": [n]})
         s = t.iloc[:, -1]
@@ -581,13 +623,14 @@ class Lines(Facts):
         d.layout["xaxis"] = axis(f"{len(names)} countries, from the largest number to the smallest" if crowd else "" if self.lines_of == "variables" else "Group" if self.by else "Country", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=-45 if len(names) > 9 else 0)
         d.layout["barmode"] = "overlay" if crowd else "group"
         d.layout["margin"] |= {"r": 24}
-        d.source = f"{capital(self._countries_said())}, {listed(list(t.columns))}. Data: {self.source}"
+        when_ = self.years_said if self.lines_of == "both" else listed(list(t.columns))
+        d.source = f"{capital(self._countries_said())}, {when_}. Data: {self.source}"
         more = {"places": places} if crowd else {}
         first = self.text
         if crowd:
             rank = s.rank(ascending=False, method="min").astype(int)
             first = words(pick(me, d.table("said", [f"{capital(the(i))}: {self._number(s[i])} in {t.columns[-1]}, number {rank[i]} of {len(s)} countries." for i in names])))
-        return d.finish(f"{self.title}, {listed(list(t.columns))}", d.story([], [], self.story, [], first), [], [], "", height=460, **more)
+        return d.finish(f"{self.title}, {when_}", d.story([], [], self.story, [], first), [], [], "", height=460, **more)
 
 
 __all__ = ["AVERAGE", "COLORS", "Beside", "Lines"]

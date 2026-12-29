@@ -145,7 +145,7 @@ class Points(Relationship, Facts):
     # Words ---------------------------------------------------------------------------------------------
 
     def _said(self) -> str:
-        parts = [super()._said(), *(dict.fromkeys(i.note for i in self.specs.values() if i.note)), self.note]
+        parts = [super()._said(), *(dict.fromkeys(i.note for i in [*self.specs.values(), *self.files.values()] if i.note)), self.note]
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)

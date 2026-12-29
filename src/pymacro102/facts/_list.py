@@ -17,7 +17,7 @@ def all_files() -> list[File]:
         if isinstance(x, File):
             found.append(x)
         elif isinstance(x, What):
-            found.extend(x.files)
+            found.extend(f for f in x.files if isinstance(f, File))
         elif isinstance(x, dict):
             for i in x.values():
                 look(i)

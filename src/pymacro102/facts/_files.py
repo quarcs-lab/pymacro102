@@ -18,6 +18,7 @@ from urllib.request import urlopen
 import pandas as pd
 
 from pymacro102 import _data
+from pymacro102._facts import world
 
 FOLDER = "https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/data/"
 NAMES = {"U.S.": "United States", "S. Korea": "South Korea", "U.K.": "United Kingdom", "UK": "United Kingdom", "USA": "United States"}
@@ -34,6 +35,7 @@ class File:
     country: str | None = None  # the whole file is about one country
     wide: dict[str, str] = field(default_factory=dict)  # a column for each country: the column, and the country. columns then has one entry, "": the name of the variable
     shape: Callable[[pd.DataFrame], pd.DataFrame] | None = None  # what has to happen to the file first
+    note: str = ""  # what is special about the measure in this file: the federal government, and not all levels
 
     def names(self) -> list[str]:
         """The countries of this file, without reading a file about one country."""
@@ -46,6 +48,28 @@ class File:
     @property
     def said(self) -> str:
         return self.source if self.kept else f"{self.source}, read from the data folder of the book"
+
+
+@dataclass(frozen=True, eq=False)
+class Library:
+    """The table of the library for all countries, pm.data("countries"), for a topic whose file has only a few of them."""
+
+    columns: dict[str, str]  # a column of the library, and its name here
+    source: str
+    note: str = ""
+    kept = True
+    country = None
+
+    def table(self) -> pd.DataFrame:
+        t = world().rename(columns={"year": "time"} | self.columns)[["country", "time", *self.columns.values()]]
+        return t.dropna(subset=list(self.columns.values()), how="all").reset_index(drop=True)
+
+    def names(self) -> list[str]:
+        return list(self.table().country.unique())
+
+    @property
+    def said(self) -> str:
+        return self.source
 
 
 @cache
@@ -103,4 +127,4 @@ def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = Fals
     return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape)
 
 
-__all__ = ["FOLDER", "File", "bolivia", "place", "raw"]
+__all__ = ["FOLDER", "File", "Library", "bolivia", "place", "raw"]
