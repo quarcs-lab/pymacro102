@@ -31,7 +31,7 @@ PAGES["foreign_debt"] = TrueData(
     call='usa = pm.foreign_debt(country="United States")',
     sets="""With `country=`, the data set the **trade balance** and the **growth rate of nominal GDP**. Both are averages of the years after the first one. For the United States, the data also set the **net foreign assets** of the first year.
 
-The return on foreign assets keeps the value of the book, zero. You can type another one, such as `r=0.02`. For other countries, this library has no data on net foreign assets that it may copy, so `f0` stays at zero and the graph shows the change since the first year.""",
+The return on foreign assets keeps the value of the book, zero. You can type another one, such as `r=0.02`. For other countries, this library has no data on net foreign assets that it may copy, so `f0` stays at zero and the graph shows the change since the first year. When you type another `f0`, the black line begins there, and the lines of the data still begin at zero.""",
     graphs=[
         ("The model and the net foreign assets of the United States", "The dotted line adds up the net exports of each year, and the dashed line adds up the current accounts. The blue line is the true number. It moves much more, because prices of shares and other assets change too.", 'usa.plot("data")'),
         ("A country with income from abroad", "The net exports of Japan are close to zero, but its current account has a large surplus. The difference is mostly income from the assets that Japan owns abroad.", 'pm.foreign_debt(country="Japan").plot("data")'),
@@ -46,7 +46,7 @@ The return on foreign assets keeps the value of the book, zero. You can type ano
 }
 pm.foreign_debt(data=my_country, country="My country").plot("data")""",
     own_words="This model needs all four columns, and at least six years without a gap.",
-    care="Current accounts that are added up are not the wealth of a country. They leave out new prices of assets and the exchange rate. In the United States, this part was more than 20 percent of GDP from 2000 to 2024.",
+    care="Current accounts that are added up are not the wealth of a country. They leave out new prices of assets and the exchange rate. In the United States, this part was more than 20 percent of GDP from 2000 to 2024. The growth rate of nominal GDP also holds the rise of prices. In a country with high inflation, such as Argentina, old debts seem to become small very fast. But most foreign debts are in dollars, and the dollar usually becomes more expensive too when prices at home rise so fast.",
 )
 
 PAGES["exchange_rate"] = TrueData(
@@ -68,7 +68,7 @@ So E is the number of US dollars for one unit of the currency. How long the diff
 }
 pm.exchange_rate(data=my_country, country="My country").sources()""",
     own_words="With the column `short_rate`, in percent a year, the data set the interest rates too.",
-    care="In the model, the same goods cost the same everywhere in the long run. In the data, they are often cheaper in poorer countries. So the graph compares changes since the first year, and the level of E in the model can be far from the true exchange rate.",
+    care="In the model, the same goods cost the same everywhere in the long run. In the data, they are often cheaper in poorer countries. So the graph compares changes since the first year, and the level of E in the model can be far from the true exchange rate. The text of the graph gives both numbers. In a country with high inflation, such as Argentina or Türkiye, a large part of the interest rate pays for inflation that people expect. The model takes it for a gain of investors, so its answer does not describe such years.",
 )
 
 PAGES["currency_peg"] = TrueData(
@@ -79,7 +79,7 @@ PAGES["currency_peg"] = TrueData(
     graphs=[
         ("Two interest rates and a fixed exchange rate", "From 2012 to 2023, the official exchange rate of Bolivia did not change, and the orange line stays close to zero. Its interest rate did not follow the American one.", 'bolivia.plot("data")'),
         ("The interest rate that defends this peg", "Move **fall** to zero. This is the interest rate for a peg that every investor trusts.", "bolivia.plot()"),
-        ("A currency that is not fixed", "The model says nothing about this country, and the text of the graph tells you so.", 'pm.currency_peg(country="Japan").plot("data")'),
+        ("A currency that is not fixed", "The yen was not fixed to the dollar, so the model does not describe these years, and the text of each graph tells you so.", 'pm.currency_peg(country="Japan").plot("data")'),
     ],
     own="""my_country = {
     "year": [2019, 2020, 2021, 2022, 2023],

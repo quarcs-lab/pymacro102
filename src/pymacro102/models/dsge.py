@@ -14,6 +14,7 @@ from pymacro102._live import THE_NAME, Graph, calc, if_positive, level, when, wo
 from pymacro102._look import BLUE, GAP, INK, axis
 from pymacro102._say import first_of, hundredth, tenth
 from pymacro102._steps import Steps, both, change, differ, goes, moves, neither, size, together
+from pymacro102._words import show
 from pymacro102.models._make import Book, dated
 from pymacro102.models.diagram import AGAIN, HELD, ORDER, Line, before_and_after, cross, path_steps
 from pymacro102.models.micro import rounded
@@ -145,6 +146,10 @@ class DSGE(Book):
         supply = Line("labor supply", "c L / ℓ", INK, {i: self.CAUSES[i] for i in ("ℓ", "c")}, ("The real wage is higher, so households want to work more.", "The real wage is lower, so households want to work less."), falls=False)
         return [demand, supply]
 
+    def _in_the_data(self) -> str:
+        fact = self.true.facts["A"]
+        return f" In the data, A was {fact:.4f} in {fact.years[0]}, so this shock of productivity {'is very small' if abs(fact - 1) < 0.005 else f'is {show(round(100 * abs(fact - 1), 1))} percent of its trend'}."
+
     def _draw_diagram(self) -> Graph:
         """Labor demand and labor supply: Figures 15.2 to 15.8."""
         d = Drawing(self)
@@ -159,7 +164,7 @@ class DSGE(Book):
         pairs = cross(d, work, wage, lines, box, names, titles=titles, on=("L", "w"), steps=not sticky)
         letters = [i for i in self.keywords if i in d.now_numbers and i not in ("ρ", "ξ")]  # these two count only in later quarters
         output = d.now("Y" if sticky else "Y*")
-        told = words(before_and_after(("employment", hundredth(d.start(work)), hundredth(d.now(work)), ""), ("the real wage", hundredth(d.start(wage)), hundredth(d.now(wage)), "")), if_positive(when("any", -1, 1), words("Employment is ", hundredth(d.now(work)), ", and the real wage is ", hundredth(d.now(wage)), ". "), ""), "Output is ", hundredth(output), ".")
+        told = words(before_and_after(("employment", hundredth(d.start(work)), hundredth(d.now(work)), ""), ("the real wage", hundredth(d.start(wage)), hundredth(d.now(wage)), "")), if_positive(when("any", -1, 1), words("Employment is ", hundredth(d.now(work)), ", and the real wage is ", hundredth(d.now(wage)), ". "), ""), "Output is ", hundredth(output), ".", *((self._in_the_data(),) if self.true is not None else ()))
         if sticky:
             none = calc("-", d.now("U"), 1e-3)
             short = calc("-", calc("-", d.now("L_d"), d.now("L_s")), 1e-3)
@@ -362,6 +367,11 @@ def _sticky_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> Non
     s.finish()
 
 
+ROOT = (
+    "The fourth root is an approximation: it is exact for the same moment of each year, and these data are averages of whole years."
+)
+
+
 def dsge(
     A: float = Usual(1), rho: float = Usual(0.958), K: float = 1, tau: float | None = None, l: float = 0.9, c: float = 0.6, W_bar: float | None = None, P: float | None = None, xi: float | None = None,  # noqa: E741
     name: str | None = None, country: str | None = None, year: int | None = None, data: object = None,
@@ -409,7 +419,9 @@ def dsge(
         real = Real(country, data=data)
         found, facts = productivity_shock(real, year)
         real.year, real.chosen = found, year
-        return real.tell(dsge(facts["A"], facts["ρ"], K, tau, l, c, W_bar, P, xi, name or real.country), facts)
+        made = dsge(facts["A"], facts["ρ"], K, tau, l, c, W_bar, P, xi, name or real.country)
+        made.meaning = made.meaning | {"A": f"total factor productivity ({1 + (facts['A'] - 1):.4f} in {found})"}
+        return real.tell(made, facts, ROOT)
     name = name or "Islandia"
     if W_bar is not None and P is None:
         P = 1

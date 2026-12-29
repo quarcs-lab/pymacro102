@@ -129,6 +129,7 @@ def signed(x: object) -> dict:
 
 
 SHARES = ("consumption", "investment", "government", "net_exports")
+FAR_FROM_ALL = 5  # points: when the four shares miss 100 by more than this, the text says so
 SOLD = {"C": "consumption", "I": "investment", "G": "government purchases", "NX": "net exports"}
 
 
@@ -184,7 +185,24 @@ class Expenditure(Book):
             "NX": Told("The country sells more abroad, or it buys less there", "The country sells less abroad, or it buys more there", ["NX"], same),
         }  # fmt: skip
 
+        def of_data(d: Drawing) -> object:
+            """The same for a real country. Its four shares do not always add to its GDP, so the text compares with their sum."""
+            c, i, g, nx, y, used = (d.now(k) for k in ("C", "I", "G", "NX", "Y", "used"))
+            whole = sum(self.true.facts.get(k, self[k]) for k in ("C", "I", "G", "NX"))
+            warning = f" In the data, the four shares add to {show(round(whole, 1))} and not to 100. So these numbers have a large error, and no share is exact." if abs(whole - 100) > FAR_FROM_ALL else ""
+            return words(
+                c, signed(i), signed(g), signed(nx), " = ", y, unit, ", the sum of the four shares. ",
+                first_of(
+                    (calc("-", minus(nx), 5e-4), words("Net exports are below zero, so the country buys more abroad than it sells there. It spends ", used, unit, ", which is more than the sum of ", y, unit, ".")),
+                    (calc("-", nx, 5e-4), words("Net exports are above zero, so the country sells more abroad than it buys there. It spends ", used, unit, ", which is less than the sum of ", y, unit, ".")),
+                    otherwise="Net exports are zero, so the country sells as much abroad as it buys there.",
+                ),
+                warning,
+            )  # fmt: skip
+
         def told(d: Drawing) -> object:
+            if real:
+                return of_data(d)
             c, i, g, nx, y, used = (d.now(k) for k in ("C", "I", "G", "NX", "Y", "used"))
             return words(
                 c, signed(i), signed(g), signed(nx), " = ", y, unit, ". ",
@@ -286,7 +304,7 @@ def gdp_expenditure(
         made = Expenditure.make(name or real.country, **facts)
         made.meaning = made.meaning | {"Y": "sum of the four shares (percent of GDP)", "used": "domestic spending (percent of GDP)", "G": "government consumption"}
         gap = made["Y"] - 100
-        note = "The four shares add to 100." if abs(gap) < 0.05 else f"In this source, the four shares add to {show(round(made['Y'], 1))} and not to 100, because they are measured in different ways."
+        note = "In the data, the four shares add to 100." if abs(gap) < 0.05 else f"In this source, the four shares add to {show(round(made['Y'], 1))} and not to 100, because they are measured in different ways."
         return real.tell(made, facts, f"{note} Public investment is a part of investment, and not of G.")
     return Expenditure.make(name or "Islandia", C=C, I=I, G=G, NX=NX)
 
@@ -296,6 +314,7 @@ def gdp_expenditure(
 
 ACCOUNT = ("national_saving", "total_investment", "current_account", "budget_balance")
 FROM_PARTS = {"S_private", "S_government"}
+MISSED = 2  # points of GDP: with a larger difference between S − I and the current account, the text goes by the current account
 
 
 class SavingAndInvestment(Book):
@@ -359,10 +378,19 @@ class SavingAndInvestment(Book):
             )  # fmt: skip
             if not real:
                 return words(begin, said)
-            account = self.current_account
-            gap = clean(round(account - self.of_data_all["S_private"] - self.of_data_all["S_government"] + self.of_data_all["I"], 2))
+            account = float(self.true.real.rows["current_account"].iloc[0])
+            rest = clean(round(self.true.facts["S_private"] + self.true.facts["S_government"] - self.true.facts["I"], 2))
+            gap = clean(round(account - rest, 2))
             how = "the two agree" if abs(gap) < 0.5 else f"the statistics leave {show(abs(round(gap, 1)))} points unexplained"
-            return words(begin, said, if_positive(d.left_the_data(), "", f" In the data, the current account is {show(round(account, 1))} percent, and {how}."))
+            flow = f"the current account is {show(round(account, 1)).replace('-', '−')} percent"
+            if abs(gap) > MISSED or (rest * account < 0 and abs(gap) >= 0.5):  # the numbers of saving and investment do not show where the money went
+                way = f"By this measure, {the(self.place)} {'lent more to them than it borrowed from them' if account > 0 else 'borrowed more from them than it lent to them'}." if account else ""
+                careful = (
+                    f"In these numbers, S − I is {show(round(rest, 1)).replace('-', '−')} percent, but {flow}, and {how}. "
+                    f"Both should be equal, so the statistics have errors. The current account is the better measure of what a country lends to other countries. {way}"
+                )  # fmt: skip
+                return words(begin, if_positive(d.left_the_data(), words("In the model: ", said), careful))
+            return words(begin, said, if_positive(d.left_the_data(), "", f" In the data, {flow}, and {how}."))
 
         still = "Move S_government to zero. What happens to S − I, when the other parts stay?" if set(self._numbers) >= FROM_PARTS else "Lower T by 5. Which bars change, and which ones do not?"
         return bridge(self, parts, causes, title="Saving and investment in ", still=still, told=told, result=("NX", rest), axis_title="Percent of GDP" if real else "In the unit of your numbers", equations=["S", "NX"], unit=unit)  # fmt: skip
@@ -457,9 +485,8 @@ def saving_and_investment(
         }  # fmt: skip
         made = SavingAndInvestment.make(name or real.country, S_private=facts["S_private"], S_government=facts["S_government"], I=facts["I"])
         made.meaning = made.meaning | {
-            "S_private": "private saving, with public investment", "S_government": "budget balance of the government", "NX": "S minus I, close to the current account", "I": "investment, private and public",
+            "S_private": "private saving, with public investment", "S_government": "budget balance of the government", "NX": "S minus I, which should be equal to the current account", "I": "investment, private and public",
         }  # fmt: skip
-        made.current_account = float(real.rows["current_account"].iloc[0])
         return real.tell(made, facts, "All numbers are in percent of GDP. The budget balance also pays for public investment, so it is lower than government saving, and the private part is higher by the same amount.")
     if typed:
         if len(typed) == 1:

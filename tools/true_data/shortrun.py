@@ -39,7 +39,7 @@ No data measure `a`, `b`, and `r_bar`, so they stay the ones of the book. You ca
 }
 pm.is_mp(data=my_country, country="My country").plot("data")""",
     own_words="The model needs the columns `short_rate` and `inflation`. The graph also needs `output_gap`.",
-    care="The distance between the two lines is not an error of the data. In the model, it is the demand shock of the year, which the interest rate alone does not show. The correlation of the lines can be negative, because the central bank lowers its rate in a recession.",
+    care="The distance between the two lines is not an error of the data. In the model, it is the demand shock of the year, which the interest rate alone does not show. The correlation of the lines can be negative, because the central bank lowers its rate in a recession. With the numbers of the book, the model can also be far from the data. In 2025, the real interest rate of Japan was far below r_bar = 5, so the model says that output is 15 percent above potential, and in the data it is close to potential. The text of each graph gives both numbers.",
 )
 
 PAGES["as_ad"] = TrueData(
@@ -61,7 +61,7 @@ All other numbers stay the ones of the book, also the shocks `o` and `a`, which 
 }
 pm.as_ad(data=my_country, country="My country").plot("data")""",
     own_words="The model starts from the inflation of your first year. The graph also needs the column `output_gap`.",
-    care="A loop that looks like the one of the model does not prove that the same shocks were at work. Different shocks can give similar loops. And short-run output is an estimate, which later data often revise.",
+    care="A loop that looks like the one of the model does not prove that the same shocks were at work. Different shocks can give similar loops. And short-run output is an estimate, which later data often revise. The straight lines of the model are made for small distances from potential. After an inflation of hundreds or thousands of percent, as in Bolivia in 1985, its numbers for output are no forecast, and the text of the graph says so.",
 )
 
 PAGES["deflationary_spiral"] = TrueData(
@@ -91,7 +91,7 @@ PAGES["open_economy"] = TrueData(
     call='japan = pm.open_economy(country="Japan", start=1981, end=1986)',
     sets=f"""With `country=`, the data set `pi_start`, the **inflation of the year before** `start`, and `R_w`, the **real interest rate abroad**. The country abroad is the United States. With `partner="Brazil"`, it is another one.
 
-In the steady state of the model, the interest rate abroad is equal to `r_bar`, the marginal product of capital. No data measure `r_bar`, so it stays the one of the book, and only the **change** abroad comes from the data. `R_w` is `r_bar` plus this change: the average real rate from `start` to `end`, minus the one of the year before. The shock lasts as long as the years that you choose.
+In the steady state of the model, the interest rate abroad is equal to `r_bar`, the marginal product of capital. No data measure `r_bar`, so it stays the one of the book, and only the **change** abroad comes from the data. `R_w` is `r_bar` plus this change: the average real rate from `start` to `end`, minus the one of the year before. The shock lasts as long as the years that you choose. For another marginal product of capital, type `r_bar` in the same call, and `R_w` moves with it. With `.change(r_bar=2)`, `R_w` stays where it is, so change both.
 
 {REAL_RATE}""",
     graphs=[
@@ -112,7 +112,7 @@ pm.open_economy(data=my_country, country="My country").plot("data")""",
 
 PAGES["dsge"] = TrueData(
     call='usa = pm.dsge(country="United States", year=2009)',
-    sets="""With `country=`, the data set two numbers. `A` is the **productivity** of one year, compared with its own trend: with A = 0.99, productivity is 1 percent below its trend. Without `year=`, you get the last year with data. `rho` is the **persistence** of such a distance. The data are yearly, and the model counts quarters. So the library takes the share of a distance that is left after one year, and then its fourth root.
+    sets="""With `country=`, the data set two numbers. `A` is the **productivity** of one year, compared with its own trend: with A = 0.99, productivity is 1 percent below its trend. Without `year=`, you get the last year with data. `rho` is the **persistence** of such a distance. The data are yearly, and the model counts quarters. So the library takes the share of a distance that is left after one year, and then its fourth root. This is an approximation: the fourth root is exact for the same moment of each year, and the data are averages of whole years.
 
 Productivity is total factor productivity of the Penn World Table, for 120 countries. The trend is the one of Hodrick and Prescott with the number 100, as in the book. All other numbers stay the ones of the book, or yours.""",
     graphs=[
@@ -127,5 +127,5 @@ Productivity is total factor productivity of the Penn World Table, for 120 count
 }
 pm.dsge(data=my_country, country="My country", year=2009).sources()""",
     own_words="A trend needs at least 15 years without a gap.",
-    care="This productivity is not a measure of technology alone. It is what is left of GDP when capital and hours of work are taken into account. In a recession, machines stand still and workers have less to do, so it falls also when technology stays the same. The correlation with GDP does not say which one moves the other. And another trend gives another A and another rho: this trend follows the data closely, so the distances from it do not last long, and rho is lower than in the book.",
+    care="This productivity is not a measure of technology alone. It is what is left of GDP when capital, hours of work, and the education of the workers are taken into account. In a recession, machines stand still and workers have less to do, so it falls also when technology stays the same. The correlation with GDP does not say which one moves the other. And another trend gives another A and another rho: this trend follows the data closely, so the distances from it do not last long, and rho is lower than in the book.",
 )

@@ -15,7 +15,16 @@ from pymacro102._steps import Steps, both, change, instead, moves, points
 from pymacro102._words import show
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.asadsteps import below_zero, shock_steps
-from pymacro102.models.shortrun import GAP_NAME, ZERO, Lasting, standing, two_rates
+from pymacro102.models.shortrun import (
+    FAR,
+    GAP_NAME,
+    TOO_FAR,
+    ZERO,
+    Lasting,
+    far_away,
+    standing,
+    two_rates,
+)
 from pymacro102.models.shortrundata import (
     as_ad_beside_data,
     first_of_years,
@@ -23,6 +32,7 @@ from pymacro102.models.shortrundata import (
     record,
     spiral_beside_data,
     stuck_from,
+    year_one,
 )
 
 DOTS = {"mode": "lines+markers", "marker": {"size": 7}}
@@ -212,14 +222,21 @@ class ASAD(Lasting):
 
     def _story(self, d: Drawing, letters: list[str], year: object, name: tuple) -> dict:
         def year_1(one: Drawing | Other, *opening: object) -> dict:
-            return words(*opening, "inflation is ", one.now("π", year=year), " percent, and ", _small(standing(one.now("Y_tilde", year=year))), ".")
+            gap = one.now("Y_tilde", year=year)
+            return words(*opening, "inflation is ", one.now("π", year=year), " percent, and ", _small(standing(gap)), ".", far_away(gap))
 
-        tests = (self._total, self._never, self._below)
+        tests = (self._total, self._never, self._below, *((self._made_with,) if self.true is not None else ()))
         if d.named:  # two economies: each one has a name, and its own sentences
             first, *rest = [text for one, who in ((d, NAME), (Other(d), START_NAME)) for text in (year_1(one, who, ": in year 1, "), *(f(one) for f in tests))]
             return d.story([], letters, self._question(d), [{"moved": "any", "text": text, "own": True} for text in rest], first)
         notes = [{"moved": self._noticed(), "text": f(d)} for f in tests]
-        return d.story([], letters, self._question(d), notes, year_1(d, *name))
+        if self.true is None:
+            return d.story([], letters, self._question(d), notes, year_1(d, *name))
+        return d.story([], letters, self._question(d), notes, words(year_1(d, *name[:-1], name[-1].replace(",", " of the model,").replace(": ", " of the model: ")), year_one(self)))
+
+    def _made_with(self, d: Drawing | Other, before: str = "") -> object:
+        """What a student has to know when some numbers of the data depend on others."""
+        return ""
 
     def _draw_diagram(self) -> Graph:
         """The AS and AD curves of one year, beside the paths of inflation and of short-run output: Figures 13.5 to 13.15."""
@@ -446,10 +463,6 @@ def as_ad(
 # A stuck interest rate -----------------------------------------------------------------------------
 
 
-FAR = 30  # percent: about the size of the Great Depression in the United States
-TOO_FAR = f"Numbers of more than {FAR} percent are no forecast. The straight lines of the model are made for small distances from potential, and long before this, economic policy would change."
-
-
 class Spiral(Book):
     """The nominal interest rate does not move, so falling inflation raises the real interest rate."""
 
@@ -543,12 +556,12 @@ class Spiral(Book):
             calm = calc("-", 1e-6, calc("size", gap))
             far = calc("most", *(calc("max", calc("size", one.years(n, y))) for y in ("Y_tilde", "π")))
             why = if_positive(gap, " Inflation rises, and the nominal rate does not move, so the real rate falls and the boom becomes larger", " Inflation falls, and the nominal rate does not move, so the real rate rises and the recession becomes deeper")
-            return words(*opening, f"n year 1, {paid} is ", of("R"), " percent, and ", _small(standing(gap)), ".", if_positive(
+            return words(*opening, "n year 1 of the model, " if self.true is not None else "n year 1, ", f"{paid} is ", of("R"), " percent, and ", _small(standing(gap)), ".", if_positive(
                 calm, " Inflation does not change, so the economy stays here. But any small shock would move it away.",
                 words(why, ": each year, the output gap is ", of("factor"), " times as large. In year 2, it is ", of("Y_tilde", year=1), " percent, and in year 3, ", of("Y_tilde", year=2), " percent."),
             ), if_positive(calc("-", far, FAR), " " + TOO_FAR, ""))  # fmt: skip
 
-        first = told(d.now, "I")
+        first = words(told(d.now, "I"), year_one(self)) if self.true is not None else told(d.now, "I")
         if d.named:
             first = words(told(d.now, NAME, ": i"), " ", told(d.start, START_NAME, ": i"))
         reasons = {

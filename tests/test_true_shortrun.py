@@ -129,8 +129,8 @@ def test_the_diagram_of_one_year(country, year):
 def test_the_last_year_is_the_usual_one():
     last = max(real_rate("Japan"))
     assert f"of {last}" in repr(pm.is_mp(country="Japan").sources())
-    assert f"For {last}" in pm.is_mp(country="United States").plot("data", country="Japan").text
-    assert "For 2000" in pm.is_mp(country="United States", year=2000).plot("data", country="Japan").text
+    assert f"the inflation of {last}, the model says" in pm.is_mp(country="United States").plot("data", country="Japan").text
+    assert "the inflation of 2000, the model says" in pm.is_mp(country="United States", year=2000).plot("data", country="Japan").text
 
 
 def test_a_rate_a_little_below_zero_is_possible_only_in_the_data():

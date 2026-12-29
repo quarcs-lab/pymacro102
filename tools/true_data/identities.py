@@ -8,7 +8,7 @@ PAGES["gdp_expenditure"] = TrueData(
     call='bolivia = pm.gdp_expenditure(country="Bolivia")',
     sets="""With `country=`, the data set all four numbers: **consumption**, **investment**, **government consumption**, and **net exports**, each in percent of GDP. They come from the World Development Indicators of the World Bank, for 186 countries. `year=` chooses the year. Without it, you get the last year with data.
 
-Two differences to the textbook matter. G is only what the government **consumes**, such as the work of teachers. A new public road is in the investment. And in some countries, the four shares do not add to 100, because statistical offices measure production and expenditure in different ways. `.sources()` says it when this happens.""",
+Two differences to the textbook matter. G is only what the government **consumes**, such as the work of teachers. A new public road is in the investment. And in some countries, the four shares do not add to 100, because statistical offices measure production and expenditure in different ways. `.sources()` says it when this happens, and the graph compares the spending of the country with the sum of the four shares.""",
     graphs=[
         ("The four parts of the GDP of Bolivia", "All numbers are in percent of GDP.", "bolivia.plot()"),
         ("The shares over the years", "Every country of the list works. Look at the years in which net exports change their sign.", 'bolivia.plot("data")'),
@@ -24,12 +24,12 @@ Two differences to the textbook matter. G is only what the government **consumes
 }
 pm.gdp_expenditure(data=my_region, country="My region").sources()""",
     own_words="Your table needs all four columns. Your region then also stands in the list of the graph \"data\".",
-    care="These are shares at the prices of each year. When the share of investment falls, investment can still grow: it only grew more slowly than GDP, or its prices rose less.",
+    care="These are shares at the prices of each year. When the share of investment falls, investment can still grow: it only grew more slowly than GDP, or its prices rose less. When the four shares are far from 100 together, as in Turkmenistan, the numbers have a large error, and the text of the graph warns you.",
 )
 
 PAGES["taylor_rule"] = TrueData(
     call='us = pm.taylor_rule(country="United States")',
-    sets="""With `country=`, the data set two numbers: **inflation** and **short-run output** of one year. `year=` chooses it, and without it you get the last year with data. The four numbers of the rule stay the ones of John Taylor. They are not the target or the response of a real central bank, so change them when you know better ones.
+    sets="""With `country=`, the data set two numbers: **inflation** and **short-run output** of one year. `year=` chooses it, and without it you get the last year that also has the interest rate of the central bank. For Germany, this is 1998, the year before the euro. The four numbers of the rule stay the ones of John Taylor. They are not the target or the response of a real central bank, so change them when you know better ones.
 
 - **Inflation:** core inflation, without food and energy, when the data have it for this country and this year. Otherwise, it is headline inflation. `inflation="headline"` or `inflation="core"` chooses one of them.
 - **Short-run output:** the estimate of the U.S. Congressional Budget Office or of the OECD. For other countries, the library compares real GDP with its own trend, and `.sources()` says so.
@@ -71,14 +71,14 @@ The budget balance is not exactly the government saving of the book. The governm
 }
 pm.saving_and_investment(data=my_country, country="My country").sources()""",
     own_words="Your table needs all four columns, because the graph compares S − I with the current account.",
-    care="In the data, S − I and the current account are not always equal, because saving, investment, and trade are measured in different ways. A jump in only one line can be a change of the statistics. And when two deficits rise in the same year, this does not show that one caused the other: a recession can raise the first one and lower the second one.",
+    care="In the data, S − I and the current account are not always equal, because saving, investment, and trade are measured in different ways. When they are far apart, as for Japan in 1981, the text goes by the current account, because it is the better measure of what a country lends to other countries. A jump in only one line can be a change of the statistics. And when two deficits rise in the same year, this does not show that one caused the other: a recession can raise the first one and lower the second one.",
 )
 
 PAGES["purchasing_power"] = TrueData(
     call='bolivia = pm.purchasing_power(country="Bolivia")',
     sets="""With `country=`, the data compare a country with the United States. Take a basket that costs **100 dollars** in the United States. P is the price of the same basket in the national currency, and E is the exchange rate. Both come from the Penn World Table, for 185 countries. `year=` chooses the year, up to 2023.
 
-**Look at the direction of the exchange rate.** The column `exchange_rate` of the data is the national currency for one dollar, 6.91 bolivianos in 2023. In the book and in this model, E is the foreign money for one unit of own money, so it is one divided by this number.""",
+**Look at the direction of the exchange rate.** The column `exchange_rate` of the data is the national currency for one dollar, 6.91 bolivianos in 2023. In the book and in this model, E is the foreign money for one unit of own money, so it is one divided by this number. For the countries with the euro, the data count in euros in all years, also in the ones when people still paid with marks or francs.""",
     graphs=[
         ("The basket in Bolivia", "At the exchange rate of the year, the same basket costs much less than 100 dollars.", "bolivia.plot()"),
         ("Prices and income around the world", "Each point is a country. Prices are higher in richer countries, but many countries are far from the line.", 'bolivia.plot("data")'),

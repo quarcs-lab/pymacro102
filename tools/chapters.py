@@ -792,7 +792,7 @@ $$\Delta \bar{W}_{t+1} = (1 - \xi_w)\,(P\,w^*_{t+1} - \bar{W}_t)$$
 
 **Predict:** which of the two lines moves more? Do they move together?""",
          'pm.dsge(country="United States", year=2009).plot("data")',
-         "Output moves about twice as much as productivity, and in most years they move in the same direction. In the model, this happens because people also work less when productivity is low. But the graph does not show that productivity moves output. This productivity is what is left of GDP after capital and hours. When firms have few customers, they use less of their machines and of the time of their workers, and measured productivity falls too."),
+         "Output moves about twice as much as productivity, and in most years they move in the same direction. In the model, this happens because people also work less when productivity is low. But the graph does not show that productivity moves output. This productivity is what is left of GDP after capital, hours, and the education of the workers. When firms have few customers, they use less of their machines and of the time of their workers, and measured productivity falls too."),
     ],
     ("The equilibrium is a short formula, and the shock is a loop:", "K, l, c, rho = 1, 0.9, 0.6, 0.958\nA = 0.97\n\nfor quarter in range(0, 21):\n    if quarter % 5 == 0:\n        L = (2 / 3 * A * K ** (1 / 3) * l / c) ** (3 / 4)\n        print(\"Quarter\", quarter, \" employment:\", round(L, 4), \" output:\", round(A * K ** (1 / 3) * L ** (2 / 3), 4))\n    A = 1 + rho * (A - 1)"),
     [

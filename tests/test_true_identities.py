@@ -123,7 +123,7 @@ def test_the_graph_of_saving_shows_averages_and_the_gap(imf):
 
 def test_a_difference_in_the_statistics_is_said():
     text = pm.saving_and_investment(country="Bolivia", year=2022).plot().text
-    assert "come from abroad" in text and "4.3 points unexplained" in text
+    assert "come from abroad" not in text and "4.3 points unexplained" in text and "the current account is 2.2 percent" in text
     assert "the two agree" in pm.saving_and_investment(country="Japan").plot().text
 
 

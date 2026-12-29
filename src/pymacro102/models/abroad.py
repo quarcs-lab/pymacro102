@@ -9,16 +9,19 @@ from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import Graph, calc, if_positive, level, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, hundredth, is_at, tenth
+from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.abroaddata import (
     BASKET,
     currency_beside_data,
     exchange_numbers,
+    in_the_data,
     peg_beside_data,
     peg_note,
     peg_numbers,
+    without_a_peg,
 )
-from pymacro102.models.asad import ASAD
+from pymacro102.models.asad import ASAD, Other
 from pymacro102.models.shortrun import GAP_NAME, ZERO, at_ends, ends_of, level_low, room
 from pymacro102.models.shortrundata import (
     first_of_years,
@@ -123,8 +126,9 @@ class ExchangeRate(Book):
         made = d.curve("i", "E", ends=ends, height=[calc("*", calc("least", low, 0.9 * base), 0.97), calc("*", calc("most", high, 1.1 * base), 1.03)], title=words("The exchange rate of ", d.place()), still=still, reasons=reasons)  # fmt: skip
         made._picture.layout["yaxis"]["title"]["text"] = E_AXIS
         gap = calc("*", calc("-", calc("/", d.now("E"), d.now("E_bar")), 1), 100)
-        told = if_positive(calc("-", calc("size", gap), 5e-3), words("The currency is ", about(calc("size", gap)), if_positive(gap, " percent stronger", " percent weaker"), " than in the long run."), if_positive(calc("-", 0.5, d.now("n")), NO_YEARS, "The two interest rates are equal, so the exchange rate is at its value of the long run."))
-        made._picture.story["first"] = told
+        begin, data_ = "In the model, the currency is " if self.true is not None else "The currency is ", in_the_data(self, d)
+        told = if_positive(calc("-", calc("size", gap), 5e-3), words(begin, about(calc("size", gap)), if_positive(gap, " percent stronger", " percent weaker"), " than in the long run."), if_positive(calc("-", 0.5, d.now("n")), NO_YEARS, "The two interest rates are equal, so the exchange rate is at its value of the long run."))
+        made._picture.story["first"] = words(told, data_) if data_ else told
         return made
 
     def _draw_data(self) -> Graph:
@@ -171,7 +175,9 @@ class ExchangeRate(Book):
         d.layout["yaxis"] = axis(E_AXIS, range=[calc("least", 0.96 * base, calc("*", least, 0.99)), calc("most", 1.04 * base, calc("*", most, 1.01))])
         d.note(-2.2, d.now("E_bar"), "long run", INK, xanchor="left", yanchor=if_positive(calc("-", d.now("E"), calc("-", d.now("E_bar"), 1e-9)), "top", "bottom"), yshift=if_positive(calc("-", d.now("E"), calc("-", d.now("E_bar"), 1e-9)), -3, 3))
         jump = calc("*", calc("-", calc("/", d.now("E"), d.now("E_bar")), 1), 100)
-        first = if_positive(calc("-", calc("size", jump), 5e-3), words("In year 0, the currency ", if_positive(jump, "appreciates", "depreciates"), " by ", about(calc("size", jump)), " percent. Then it ", if_positive(jump, "depreciates", "appreciates"), " by about ", about(calc("size", self._each_year(d))), " percent a year, until it is back at ", d.now("E_bar"), " in year ", d.now("n"), "."), words("The exchange rate stays at its value of the long run, ", d.now("E_bar"), "."))  # fmt: skip
+        first = if_positive(calc("-", calc("size", jump), 5e-3), words("In the model, the currency " if self.true is not None else "In year 0, the currency ", if_positive(jump, "appreciates", "depreciates"), " by ", about(calc("size", jump)), " percent in year 0. Then it " if self.true is not None else " percent. Then it ", if_positive(jump, "depreciates", "appreciates"), " by about ", about(calc("size", self._each_year(d))), " percent a year, until it is back at ", d.now("E_bar"), " in year ", d.now("n"), "."), words("The exchange rate stays at its value of the long run, ", d.now("E_bar"), "."))  # fmt: skip
+        if data_ := in_the_data(self, d):
+            first = words(first, data_)
         self._jump_steps(d, letters, n)
         gap, lasts = d.now("i − i_w"), calc("-", d.now("n"), 0.5)
         low = calc("-", 0.0599, calc("most", d.now("i"), d.now("i_w")))
@@ -227,7 +233,7 @@ class ExchangeRate(Book):
         d.layout["margin"] |= {"r": 24}
         change_ = calc("*", d.now("g_E"), 100)
         end = calc("*", calc("-", calc("/", now[-1], now[0]), 1), 100)
-        first = if_positive(calc("-", calc("size", change_), 5e-3), words("Inflation in this country is ", if_positive(change_, "lower", "higher"), " than abroad, so the currency ", if_positive(change_, "gains", "loses"), " about ", about(calc("size", change_)), f" percent of its value a year. After {n} years, it buys ", tenth(calc("size", end)), if_positive(end, " percent more", " percent less"), " foreign money."), "Inflation is the same in both countries, so the exchange rate stays the same.")  # fmt: skip
+        first = if_positive(calc("-", calc("size", change_), 5e-3), words("Inflation in this country is ", if_positive(change_, "lower", "higher"), " than abroad, so in the model the currency " if self.true is not None else " than abroad, so the currency ", if_positive(change_, "gains", "loses"), " about ", about(calc("size", change_)), f" percent of its value a year. After {n} years, it buys ", tenth(calc("size", end)), if_positive(end, " percent more", " percent less"), " foreign money."), "Inflation is the same in both countries, so the exchange rate stays the same.")  # fmt: skip
         from pymacro102._steps import Steps, change, instead, moves
 
         why = {"π": ("Inflation in this country is higher", "Inflation in this country is lower"), "π_w": ("Inflation abroad is higher", "Inflation abroad is lower"), "P": self.WHY["P"][:2], "P_w": self.WHY["P_w"][:2]}
@@ -341,9 +347,18 @@ class CurrencyPeg(Book):
         right = level(0.3, calc("most", d.now("fall"), d.start("fall")))
         d.line([0, right], [d.now("i_w")] * 2, INK, "interest rate abroad: %{y:.3~g}", width=1.4, dash="dot")
         d.note(right, d.now("i_w"), "interest rate abroad", INK, xanchor="right", yanchor="top", yshift=-2)
-        made = d.curve("fall", "i", ends=(0, right), height=[level_low(d.now("i_w")), level(0.6, calc("*", d.now("i", at={"fall": right}), 1.1))], title=words("The interest rate that defends the peg of ", d.place()), still="Move fall, the loss that investors expect. Which interest rate keeps them?", reasons=self.WHY)  # fmt: skip
+        made = d.curve("fall", "i", ends=(0, right), height=[level_low(d.now("i_w")), level(0.6, calc("*", d.now("i", at={"fall": right}), 1.1))], title=words("The interest rate that would fix the exchange rate of " if without_a_peg(self) else "The interest rate that defends the peg of ", d.place()), still="Move fall, the loss that investors expect. Which interest rate keeps them?", reasons=self.WHY)  # fmt: skip
         high = calc("*", calc("-", d.now("i"), d.now("i_w")), 100)
-        told = if_positive(calc("-", high, 5e-3), words("The central bank must pay ", about(high), if_positive(is_at(about(high), 1), " percentage point", " percentage points"), " more than abroad, or it loses its foreign reserves."), "Investors trust the peg, so the interest rate is the one abroad. The central bank has no monetary policy of its own.")
+        away = without_a_peg(self)
+        if away:
+            begin = f"The exchange rate of {the(self.true.country)} was not fixed to the US dollar in {away}. If it were, "
+            told = words(begin, if_positive(
+                calc("-", high, 5e-3), words("the central bank would have to pay ", about(high), if_positive(is_at(about(high), 1), " percentage point", " percentage points"), " more than abroad for investors who expect such a fall."),
+                "and if investors expected no fall of the currency, the interest rate would have to be the one abroad. The central bank would have no monetary policy of its own.",
+            ))  # fmt: skip
+            made._picture.story["first"] = told
+            return made
+        told = if_positive(calc("-", high, 5e-3), words("In the model, the central bank must pay " if self.true is not None else "The central bank must pay ", about(high), if_positive(is_at(about(high), 1), " percentage point", " percentage points"), " more than abroad, or it loses its foreign reserves."), "In the model, investors trust this peg, so the interest rate is the one abroad. The central bank has no monetary policy of its own." if self.true is not None else "Investors trust the peg, so the interest rate is the one abroad. The central bank has no monetary policy of its own.")
         made._picture.story["first"] = told
         return made
 
@@ -515,7 +530,7 @@ class OpenEconomy(ASAD):
         return words("The interest rates in ", d.place(), " and abroad"), "Interest rate (percent)"
 
     def _another_rate(self, d: Drawing) -> object:
-        return words(" The real rate abroad is ", d.now("R_w", year=1), " percent.")
+        return words(" The real rate abroad is ", d.now("R_w", year=1), " percent.", self._made_with(d, " "))
 
     def over(self, d: Drawing, at: dict, was: dict) -> object:
         far = lambda when_: calc("size", calc("-", d.now("R_w", **when_), d.now("r_bar")))  # noqa: E731
@@ -524,6 +539,16 @@ class OpenEconomy(ASAD):
 
     def _line(self) -> str:
         return "AD curve: Ỹ<sub>t</sub> = ā + b̄<sub>nx</sub> (R̄<sup>w</sup> − r̄) − (b̄<sub>i</sub> + b̄<sub>nx</sub>) m̄ (π<sub>t</sub> − π̄)"
+
+    def _made_with(self, d: Drawing | Other, before: str = "") -> object:
+        """R_w of the data is r_bar plus a change, so another r_bar without another R_w is also another shock from abroad."""
+        if self.true is None or "R_w" not in self.true.facts:
+            return ""
+        base = self.true.real.r_bar
+        return if_positive(
+            calc("-", calc("size", calc("-", d.now("r_bar"), base)), 1e-9),
+            words(f"{before}R_w was made from the data with r_bar = {show(base)}. With another r_bar, move R_w by the same number of points, or the shock from abroad changes too."), "",
+        )  # fmt: skip
 
     def _draw_is(self) -> Graph:
         """The IS curve with and without the channel of trade, Figure 20.4."""
@@ -601,6 +626,7 @@ def open_economy(
         real.need("inflation")
         real.chosen, real.partner, real.first = partner, partner_of(real, partner), first_of_years(real, "inflation", 2022)
         before = inflation_before(real, record(real), real.first)
+        real.r_bar = float(r_bar)  # R_w begins from this one
         rate, real.last_year = rate_abroad(real, real.partner, real.first, r_bar)
         lasts = real.last_year - real.first + 1
         refuse(country, data, R_w=R_w, pi_start=pi_start, **({} if years in (YEARS, lasts) else {"years": years}))

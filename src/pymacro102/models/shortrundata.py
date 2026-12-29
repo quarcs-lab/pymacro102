@@ -79,6 +79,19 @@ def record(real: Real) -> Record:
     return Record(t.sort_index(), note, source, early)
 
 
+def year_one(model) -> str:
+    """Inflation and short-run output of the real country in year 1 of the model, as a sentence."""
+    if model.true is None or getattr(model.true.real, "first", None) is None:
+        return ""
+    year, where = model.true.real.first, the(model.true.country)
+    t = record(model.true.real).t
+    inflation, gap = (t[i].get(year, np.nan) for i in ("π", "gap"))
+    output = "" if pd.isna(gap) else "output was at potential" if abs(gap) < 0.05 else f"output was {one(abs(gap))} percent {'above' if gap > 0 else 'below'} potential"
+    prices = "" if pd.isna(inflation) else f"inflation of {where} was {one(inflation)} percent"
+    told = ", and ".join(i for i in (prices, output) if i)
+    return f" Year 1 is {year}. In the data for this year, {told}." if told else f" Year 1 is {year}."
+
+
 def first_of_years(real: Real, column: str, usual: int) -> int:
     """The first year of the model: the one of the student, the second one of the table of the student, or the usual one."""
     if real.start is not None:
@@ -272,7 +285,8 @@ def is_mp_beside_data(model) -> Graph:
     d.layout["yaxis"] = axis("Percent", range=[calc("*", low, -1), top], **ZERO)
     d.layout["margin"] |= {"r": 24}
     together = -float(np.corrcoef(t.R, t.gap)[0, 1])
-    predicted = words(f"For {year}, the model says that short-run output is ", tenth(d.now("Y_tilde")), " percent", f", and in the data it is {one(t.gap[year])} percent. " if year in there else ". ")
+    here = pick(there.index(year), now) if year in there else d.now("Y_tilde")
+    predicted = words(f"With the interest rate and the inflation of {year}, the model says that short-run output is ", tenth(here), " percent", f", and in the data it is {one(t.gap[year])} percent. " if year in there else ". ")
     way = f"The correlation of the two lines is {two(together)}, over {len(t)} years. No slider changes this number, because a, b, and r_bar only move and stretch the black line. "
     rest = "A demand shock of each year, a, would have to explain the distance between the lines."
     first_ = words(predicted, way, rest)
@@ -325,7 +339,7 @@ def as_ad_beside_data(model) -> Graph:
         f"In the data, inflation of {where} went from {one(y[0])} percent in {years[0]} to {one(y[-1])} percent in {years[-1]}. Short-run output was lowest in {lowest}, at {one(t.gap[lowest])} percent. "
         f"Added up over the {n} years, it was {one(lost)} percent of the potential output of one year. "
     )
-    said = words("In the model with these numbers, inflation in ", str(years[-1]), " is ", tenth(calc("last", path[1])), " percent, and short-run output adds up to ", tenth(calc("sum", d.years(n, "Y_tilde", first=1))), " percent.")
+    said = words("In the model with these numbers, inflation in ", str(years[-1]), " is ", tenth(calc("last", path[1])), " percent, and short-run output adds up to ", tenth(calc("sum", d.years(n, "Y_tilde", first=1))), " percent.", if_positive(calc("-", calc("max", calc("size", path[0])), FAR), " " + NO_FORECAST, ""))
     rest = " The model knows no shock of these years until you move o or a."
     still = f"Move o, a, m, and nu until the black loop looks like the blue one. Which shocks of {years[1]} to {years[-1]} does the model need?"
     d.source = f"Year 0 of the model is {years[0]}, with output at potential. {notes_of(r, years[0])} {d_source(model, r, years[-1])}"
@@ -340,6 +354,7 @@ def as_ad_beside_data(model) -> Graph:
 
 NEAR_ZERO = 1.0  # percent
 FAR = 30  # percent, as in the graph "path" of this model
+NO_FORECAST = "Such numbers are no forecast, because the straight lines of the model are made for small distances from potential."
 
 
 def stuck_from(real: Real, r: Record) -> int:
@@ -379,7 +394,7 @@ def spiral_beside_data(model) -> Graph:
     key(d, [("line", "the data", BLUE), ("line", "the model", INK)], *before)
     said = words(
         "In the model, inflation goes from ", tenth(d.now("past π")), f" percent in {start - 1} to ", tenth(calc("last", d.years(n, "π"))), f" percent in {years[-1]}, and short-run output is ", tenth(calc("last", d.years(n, "Y_tilde"))), " percent in that year. ",
-        if_positive(calc("-", calc("most", *(calc("size", calc("last", d.years(n, i))) for i in ("π", "Y_tilde"))), FAR), "Such numbers are no forecast, because the straight lines of the model are made for small distances from potential. ", ""),
+        if_positive(calc("-", calc("most", *(calc("size", calc("last", d.years(n, i))) for i in ("π", "Y_tilde"))), FAR), NO_FORECAST + " ", ""),
     )  # fmt: skip
     data_ = f"In the data, inflation of {where} is {one(t['π'].iloc[-1])} percent in {years[-1]}, and short-run output is {one(t.gap.iloc[-1])} percent."
     need = calc("+", round(float(t.gap.iloc[0]), 2), d.now("b (R − r_bar)", year=0))
@@ -428,7 +443,7 @@ def rate_abroad(real: Real, partner: str, start: int, r_bar: float) -> tuple[Fac
     before, later = float(rate[start - 1]), float(rate.loc[start:last].mean())
     change = later - before
     then = f"{one(later)} percent in {start}" if last == start else f"on average {one(later)} percent in {start} to {last}"
-    what = f"the value of r_bar {'plus' if change >= 0 else 'minus'} {one(abs(change))} points, the change abroad: the real short-term interest rate of {who} was {one(before)} percent in {start - 1} and {then}"
+    what = f"{show(clean(float(r_bar)))}, the r_bar of the function, {'plus' if change >= 0 else 'minus'} {one(abs(change))} points, the change abroad: the real short-term interest rate of {who} was {one(before)} percent in {start - 1} and {then}"
     source = "; ".join(dict.fromkeys(source_of(c, partner, real.table) for c in ("short_rate", "inflation")))
     return Fact(r_bar + change, what, (start - 1, last), last - start + 2, ("short_rate", "inflation"), source), last
 
@@ -471,6 +486,7 @@ def open_economy_beside_data(model) -> Graph:
     change = float(nx.iloc[-1] - nx.iloc[0])
     how = "about the same" if abs(change) < 0.05 else f"a {'rise' if change > 0 else 'fall'} of {one(abs(change))} points"
     data_ = f"From {years[0]} to {years[-1]}, net exports of {where} went from {one(nx.iloc[0])} to {one(nx.iloc[-1])} percent of GDP, {how}. "
+    made_with = model._made_with(d, " ")
     told = words("In the model, they are ", tenth(calc("size", calc("last", now))), " percent of potential output ", if_positive(calc("last", now), "higher", "lower"), f" in {years[-1]} than in {years[0]}.")
     rest = " Net exports also move with the prices of exports, with growth at home and abroad, and with the exchange rate, and the model leaves these out."
     d.source = (
@@ -478,7 +494,7 @@ def open_economy_beside_data(model) -> Graph:
         f"{d_source(model, Record(r.t, '', real.source('net_exports')))}"
     )
     still = "Move b_nx. How strongly would net exports have to react to the interest rate abroad for the model to come close to the data?"
-    story = d.story([], letters, still, [{"moved": letters, "text": words(data_, told)}], words(data_, told, rest))
+    story = d.story([], letters, still, [{"moved": letters, "text": words(data_, told, made_with)}], words(data_, told, rest, made_with))
     return d.finish(f"Interest rates and net exports of {where}, {years[0]} to {years[-1]}", story, d.sliders(letters), d.equation("NX"), height=440)
 
 
@@ -531,7 +547,7 @@ def productivity_shock(real: Real, year: int | None) -> tuple[int, dict[str, Fac
     away = float(t.A[year])
     place = "very close to its own trend" if abs(away) < 0.05 else f"{one(abs(away))} percent {'above' if away > 0 else 'below'} its own trend"
     return int(year), {
-        "A": NearOne(1 + away / 100, f"the productivity of {year}, {place} of {years[0]} to {years[-1]}", (year, year), 1, ("productivity",), real.source("productivity")),
+        "A": NearOne(1 + away / 100, f"the productivity of {year}, {1 + away / 100:.4f} times its own trend of {years[0]} to {years[-1]}, so it was {place}", (year, year), 1, ("productivity",), real.source("productivity")),
         "ρ": real.fact(min(max(yearly, 0.0) ** 0.25, 0.999), how, years, "productivity"),
     }
 
@@ -555,10 +571,12 @@ def dsge_beside_data(model) -> Graph:
     d.layout["yaxis"] = axis("Distance from the own trend (percent)", range=[-size, size], **ZERO)
     d.layout["margin"] |= {"r": 24}
     together = two(np.corrcoef(t.A, t.Y)[0, 1])
+    mine = real.own and real.country in real.mine
+    rest = "" if mine else "This productivity is what is left of GDP when capital, hours of work, and years of education are taken into account. "
     first = (
         f"From {years[0]} to {years[-1]}, the standard deviation around the trend was {one(t.A.std())} percent for productivity of {where}, and {one(t.Y.std())} percent for real GDP. "
         f"The correlation of the two is {together}, over {len(t)} years. This does not say that productivity moves output. "
-        "This productivity is what is left of GDP when capital and hours of work are taken into account, so it also falls when machines stand still and workers have less to do."
+        f"{rest}Such a measure also falls when machines stand still and workers have less to do."
     )
     still = "In which years do both fall? What do you know about these years: was there a change of technology, or a fall in demand?"
     source = "; ".join(dict.fromkeys(real.source(c) for c in ("growth", "real_gdp") if real.has(c)))

@@ -25,7 +25,7 @@ LEAST = 10  # the number of years that the graph needs
 RATES = {"Bolivia": "short_rate"}  # its central bank has no policy rate in the data, so the interbank rate stands for it
 MEASURES = ("core", "headline")
 SOURCES = (
-    "The four numbers of the rule are the ones that John Taylor suggested, and not the ones of each central bank. Where the exchange rate is fixed, as in Hong Kong or Denmark, the interest rate follows another central bank. "
+    "John Taylor suggested r_bar = 2, pi_bar = 2, m = 0.5, and x = 0.5. A central bank can have other numbers. Where the exchange rate is fixed, as in Hong Kong or Denmark, the interest rate follows another central bank. "
     "Data: interest rates of the Bank for International Settlements, the Federal Reserve (via FRED), and the Banco Central de Bolivia (through the IMF); inflation of the OECD, the U.S. Bureau of Economic Analysis (via FRED), and the World Bank; "
     "short-run output of the OECD and the U.S. Congressional Budget Office (via FRED), or real GDP of the IMF and the Penn World Table compared with its trend"
 )
@@ -87,13 +87,17 @@ class TaylorRule(Book):
             if_positive(near, "about the same as the rate of the rule.", words(tenth(calc("size", gap)), if_positive(gap, " points above the rule.", " points below the rule."))),
         )  # fmt: skip
 
+    def _when(self, d: Drawing) -> object:
+        """The year of the data, as long as nobody moved its numbers."""
+        return "" if self.true is None else if_positive(d.left_the_data(), "", f", the numbers of {self.true.facts['π'].years[0]}")
+
     def _who(self) -> str:
         return "the interbank rate" if self.actual is not None and self.actual.columns == ("short_rate",) else "the policy rate"
 
     def _told(self, d: Drawing) -> object:
         real, normal = d.now("R"), d.now("r_bar")
         return words(
-            "With inflation at ", hundredth(d.now("π")), " percent and short-run output at ", hundredth(d.now("Y_tilde")), " percent, the rule sets a nominal interest rate of ", hundredth(d.now("i")), " percent. The real interest rate is ", hundredth(real), " percent, ",
+            "With inflation at ", hundredth(d.now("π")), " percent and short-run output at ", hundredth(d.now("Y_tilde")), " percent", self._when(d), ", the rule sets a nominal interest rate of ", hundredth(d.now("i")), " percent. The real interest rate is ", hundredth(real), " percent, ",
             first_of(
                 (calc("-", calc("-", real, normal), 5e-4), "above its value of the long run, so it slows spending down."),
                 (calc("-", calc("-", normal, real), 5e-4), "below its value of the long run, so it supports spending."),
@@ -275,7 +279,7 @@ def rule_beside_data(model: TaylorRule, country: str, real: Real | None = None) 
         ". The usual distance between the two lines is ", tenth(far), " points. The rule uses ", text(said), ". ", text(output), text(bank),
     )  # fmt: skip
     d.source = SOURCES
-    still = "Move x to zero: this is the rule of equation (10). Which numbers bring the two lines close to each other, and in which years does no number help?"
+    still = words(if_positive(calc("-", d.now("x"), 1e-9), "Move x to zero: this is the rule of equation (10). ", "With x = 0, this is the rule of equation (10). "), "Which numbers bring the two lines close to each other, and in which years does no number help?")
     return d.finish(words("The interest rate of ", THE_NAME, " and the policy rule"), d.story([], [], still, [], told), d.sliders(letters), [], "i = r̄ + π + m̄ (π − π̄) + x̄ Ỹ", places=places, height=460)
 
 
@@ -295,7 +299,7 @@ def taylor_rule(
 
     With true data:
 
-    us = pm.taylor_rule(country="United States")         inflation and short-run output of the last year with data
+    us = pm.taylor_rule(country="United States")         inflation and short-run output of the last year with a policy rate
     us.plot("data")                                      the rule beside the policy rate over the years, with a list of countries
     us.sources()                                         where each number comes from
 
@@ -309,7 +313,8 @@ def taylor_rule(
     x: response to short-run output. With x=0, the rule looks only at inflation.
     name: the name of the economy
     country: a real country, such as "Japan" or "JPN". Then the data set pi and Y_tilde. The four numbers of the rule stay.
-    year: the year of the data, such as 2022. Without it, the last year with data.
+    year: the year of the data, such as 2022. Without it, the last year that also has the interest rate of the central bank. For a
+        country with the euro, this is a year before the euro, such as 1998 for Germany.
     inflation: "core" for prices without food and energy, or "headline" for all consumer prices. Without it, the library takes
         core inflation when the data have it for this country and this year, and else headline inflation.
     data: your own table, with the columns year, inflation (percent a year), output_gap (percent), and policy_rate (percent)
@@ -344,6 +349,7 @@ def _of_country(numbers_: dict[str, float], name: str | None, country: str | Non
         raise ValueError(f"The data have too few years of real GDP for {the(real.country)}, so there is no short-run output.")
     if not len(ready):
         raise ValueError(f"No year of {the(real.country)} has both inflation and short-run output.")
+    chosen = year
     if year is None:
         rate_too = ready.intersection(one[column].dropna().index)
         year = int((rate_too if len(rate_too) else ready).max())
@@ -363,7 +369,8 @@ def _of_country(numbers_: dict[str, float], name: str | None, country: str | Non
     note = ""
     if real.has(column) and year in one[column].dropna().index:
         made.actual = real.fact(one[column][year], "", [year], column)
-        note = f"The central bank: {'the interest rate between banks, because the data have no policy rate' if column == 'short_rate' else 'the average policy rate of the year'}, from {made.actual.source}."
+        late = f"After {year}, the data have no such rate for {the(real.country)} alone. " if chosen is None and not own and year < int(ready.max()) else ""
+        note = f"{late}The central bank: {'the interest rate between banks, because the data have no policy rate' if column == 'short_rate' else 'the average policy rate of the year'}, from {made.actual.source}."
     return real.tell(made, facts, note)
 
 

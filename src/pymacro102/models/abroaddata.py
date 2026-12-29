@@ -81,6 +81,25 @@ def exchange_numbers(real: Real) -> tuple[dict[str, Fact | None], pd.DataFrame]:
     return facts, t
 
 
+FAR_APART = 0.10  # two inflation rates that differ by more than this: the interest rates then say more about prices than about the gain of investors
+
+
+def in_the_data(model, d) -> object:
+    """What one unit of the currency is worth in the model and in the data, and a warning when the two inflation rates are far apart."""
+    if model.true is None:
+        return ""
+    facts, t = exchange_numbers(model.true.real)
+    last, where = int(t.index[-1]), the(model.true.country)
+    told = f" US dollars in the model. In the data, it was worth {show(float(f'{1 / t.exchange_rate[last]:.3g}'))} US dollars in {last}, on average."
+    gap = facts["π"] - facts["π_w"]
+    if abs(gap) > FAR_APART and facts["i"] is not None:
+        told += (
+            f" From {t.index[1]} to {last}, inflation of {where} was {signed(100 * abs(gap))} points a year {'higher' if gap > 0 else 'lower'} than in the United States. "
+            "A large part of the difference between the interest rates then pays for inflation that people expect. This model leaves such inflation out, so its answer does not describe these years."
+        )
+    return words(f" One unit of the currency of {where} is worth ", d.now("E"), told)
+
+
 def currency_beside_data(model) -> Graph:
     """What one unit of the currency was worth in dollars, and what relative prices alone would give."""
     real = model.true.real
@@ -142,11 +161,19 @@ def peg_note(real: Real) -> str:
     gap = t.short_rate.mean() - t.short_rate_w.mean()
     if gap > 0:
         return "The number of fall is what investors would have to expect if only the exchange rate counted. The gap of the interest rates also pays for other risks, and it depends on rules for flows of money."
-    return f"The own interest rate was {points(gap, 2)} below the one of the United States on average, so these data show no fall that investors expect, and fall stays at the value of the book."
+    return f"The own interest rate was {points(gap, 2)} below the one of the United States on average, so these data show no fall that investors expect."
 
 
 def moved(t: pd.DataFrame) -> float:
     return float(100 * (t.exchange_rate.max() / t.exchange_rate.min() - 1))
+
+
+def without_a_peg(model) -> str:
+    """The years of the data, such as "2000 to 2023", when the exchange rate was not fixed in them. Without true data, or with a fixed exchange rate, nothing."""
+    if model.true is None:
+        return ""
+    _, t = peg_numbers(model.true.real)
+    return "" if moved(t) < PEGGED else span((int(t.index[0]), int(t.index[-1])))
 
 
 def peg_beside_data(model) -> Graph:
@@ -207,4 +234,4 @@ def trade_over_the_years(country: str | None) -> Graph:
     )  # fmt: skip
 
 
-__all__ = ["currency_beside_data", "exchange_numbers", "peg_beside_data", "peg_note", "peg_numbers", "trade_over_the_years"]
+__all__ = ["currency_beside_data", "in_the_data", "exchange_numbers", "peg_beside_data", "peg_note", "peg_numbers", "trade_over_the_years", "without_a_peg"]
