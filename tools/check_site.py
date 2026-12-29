@@ -18,7 +18,7 @@ from build_notebook import NOTEBOOKS, NUMBERS
 from build_site import COMMANDS, TOOLS, functions, slug
 from facts_pages import FACTS
 from facts_site import HOMES, PICTURES
-from figures import figures
+from figures import MORE, figures
 from lessons import GROUPS, LESSONS
 from site_content import CHAPTERS, COLAB, MODELS, SITE
 from studies import STUDIES
@@ -111,7 +111,7 @@ def pages_are_good() -> list[str]:
     if gallery := pages.get(SITE_FOLDER / "facts/gallery.html"):
         bad += [f"The gallery has no Figure {f.number}" for f in figures() if f"figure-{f.number.replace('.', '-').lower()}" not in gallery.names]
         bad += [f"The gallery has no notebook for {h.said}" for h in HOMES if f"{COLAB}/{h.notebook}.ipynb" not in gallery.links]
-        if sum(PICTURES in i for i in gallery.links) != len(figures()):
+        if sum(PICTURES in i for i in gallery.links) != len(figures()) + sum(map(len, MORE.values())):
             bad.append("The gallery has another number of pictures than of figures.")
     count = 0
     for file, page in pages.items():

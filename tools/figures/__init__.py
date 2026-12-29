@@ -27,6 +27,14 @@ class Figure:
     differs: str = ""  # where the library differs from the book on purpose, for the reader
 
 
+MORE = {  # figures of the library that belong to a chapter, and that the book does not have
+    "20": [
+        Figure("", 'pm.facts.big_mac_index(["Switzerland", "Japan", "Brazil", "United Kingdom"])', "the Big Mac index of four currencies against the dollar, since 2000"),
+        Figure("", 'pm.facts.big_mac_index(["Switzerland", "Japan", "Brazil", "United Kingdom"], measure="adjusted")', "the Big Mac index, adjusted for GDP per person"),
+    ],
+}
+
+
 def figures() -> list[Figure]:
     found = [f for part in PARTS for f in import_module(f"figures.{part}").FIGURES]
 

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from facts_pages import FACTS, TOPIC
-from figures import Figure, figures
+from figures import MORE, Figure, figures
 from site_content import BOOK, CHAPTERS, COLAB
 
 import pymacro102 as pm
@@ -79,9 +79,9 @@ def used_by(name: str) -> list[Figure]:
     return [f for f in figures() if re.match(rf"pm\.facts\.{name}\(", f.call)]
 
 
-def wide(source: str) -> str:
+def wide(source: str, room: int = 88) -> str:
     """A long call on several lines, so nobody has to move the code box to the side."""
-    if len(source) <= 88 or "\n" in source:
+    if len(source) <= room or "\n" in source:
         return source
     before, _, rest = source.partition("(")
     depth, parts, part = 0, [], ""
@@ -225,7 +225,8 @@ def gallery_card(site, f: Figure) -> str:
     name = re.match(r"pm\.(facts\.)?(\w+)\(", source)
     to, words = (f"{name[2]}.qmd", "Live graph and more examples") if name[1] else (f"../models/{name[2]}.qmd", "The model with this graph")
     differs = f"\n**Not the same as in the book:** {first_letter(f.differs.rstrip('.'))}.\n" if f.differs else ""
-    place = f.number.replace(".", "-").lower()
+    place = f.number.replace(".", "-").lower() or name[2].replace("_", "-") + ("-adjusted" if "adjusted" in f.call else "")
+    book = f"Figure {f.number} of the book." if f.number else "This figure is not in the book."
     return f"""::: {{.g-col-12 .g-col-lg-6 .pm-card .pm-figure #figure-{place}}}
 ### [{first_letter(f.shows)}]({to})
 
@@ -233,9 +234,9 @@ def gallery_card(site, f: Figure) -> str:
 <a class="pm-figure__picture" href="{to.replace('.qmd', '.html')}" tabindex="-1" aria-hidden="true"><img src="../{waiting(graph, 'small')}" alt="" loading="lazy"></a>
 ```
 
-{site.code(source)}
+{site.code(wide(source, 48))}
 {differs}
-[{words}]({to}). Figure {f.number} of the book.
+[{words}]({to}). {book}
 :::
 """
 
@@ -252,7 +253,7 @@ def gallery(site) -> str:
         links = [site.to_colab(h.notebook), site.button("In the book", f"{BOOK}/notebooks/{h.file}.html")]
         if h.number in chapters:
             links.insert(1, site.button("The models of this chapter", f"../chapters/{chapters[h.number]}.qmd"))
-        out.append(f"## {h.said}: {h.title} {{#{h.place}}}\n\n::: {{.pm-actions}}\n{' '.join(links)}\n:::\n\n" + site.grid([gallery_card(site, f) for f in h.figures]))
+        out.append(f"## {h.said}: {h.title} {{#{h.place}}}\n\n::: {{.pm-actions}}\n{' '.join(links)}\n:::\n\n" + site.grid([gallery_card(site, f) for f in [*h.figures, *MORE.get(h.number, [])]]))
     return "".join(out) + ":::\n"
 
 
