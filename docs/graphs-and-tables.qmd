@@ -212,6 +212,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 <!-- graphs: written by tools/graph_list.py -->
 
+### `pm.gdp_expenditure()` {#graphs-gdp_expenditure}
+
+`pm.gdp_expenditure()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"parts"` | The expenditure on GDP of Islandia | steps |
+| `"data"` | The expenditure on GDP of the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.growth()` {#graphs-growth}
 
 `pm.growth()`
@@ -400,6 +411,18 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.taylor_rule()` {#graphs-taylor_rule}
+
+`pm.taylor_rule()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"rule"` | The policy rule of Islandia | steps |
+| `"parts"` | The interest rate of the rule in Islandia | steps |
+| `"data"` | The interest rate of the United States and the policy rule | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.deflationary_spiral()` {#graphs-deflationary_spiral}
 
 `pm.deflationary_spiral()`
@@ -488,6 +511,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.saving_and_investment()` {#graphs-saving_and_investment}
+
+`pm.saving_and_investment()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"parts"` | Saving and investment in Islandia | steps |
+| `"data"` | Saving, investment, and the current account of the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.foreign_debt()` {#graphs-foreign_debt}
 
 `pm.foreign_debt()`
@@ -508,6 +542,18 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"interest rate"` | The exchange rate of Islandia | steps |
 | `"path"` | The exchange rate of Islandia over the years | steps |
 | `"long run"` | The exchange rate of Islandia in the long run | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.purchasing_power()` {#graphs-purchasing_power}
+
+`pm.purchasing_power()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"prices"` | Prices at home and abroad: Islandia | steps |
+| `"services"` | Productivity and prices: Islandia | steps |
+| `"data"` | Prices and income in 150 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
 

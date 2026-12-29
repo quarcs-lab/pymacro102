@@ -20,10 +20,11 @@ class World(Model):
     meaning = {
         "me": "the country with a name", "d": "depreciation rate", "α": "share of capital in income", "g_Y": "growth of real GDP (percent)",
         "ν": "sensitivity of inflation to short-run output", "slope": "rise of unemployment for each percent of lost output",
+        "r_bar": "real interest rate in the long run (percent)", "π_bar": "inflation target (percent)", "m": "response to inflation", "x": "response to short-run output",
     }  # fmt: skip
-    arguments = {"α": "alpha", "ν": "nu"}
-    shown = {"g_Y": bar("g", "Y"), "ν": bar("ν"), "slope": (r"\text{slope}", "slope")}
-    reach = {"d": (0.02, 0.2), "α": (0.2, 0.5), "g_Y": (0.0, 10.0), "ν": (0.0, 1.0), "slope": (0.0, 1.0)}
+    arguments = {"α": "alpha", "ν": "nu", "π_bar": "pi_bar"}
+    shown = {"g_Y": bar("g", "Y"), "ν": bar("ν"), "slope": (r"\text{slope}", "slope"), "r_bar": bar("r"), "π_bar": bar("π"), "m": bar("m"), "x": bar("x")}
+    reach = {"d": (0.02, 0.2), "α": (0.2, 0.5), "g_Y": (0.0, 10.0), "ν": (0.0, 1.0), "slope": (0.0, 1.0), "r_bar": (-1.0, 5.0), "π_bar": (0.0, 6.0), "m": (0.0, 2.0), "x": (0.0, 2.0)}
     parts = ("d", "α")
     positive = ("d", "α")
 

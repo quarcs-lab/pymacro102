@@ -9,6 +9,43 @@ PAGES: dict[str, Page] = {}
 TRIED: dict[str, Try] = {}
 LEARNED: dict[str, Learn] = {}
 
+# Chapter 2 ------------------------------------------------------------------------------------------
+
+PAGES["gdp_expenditure"] = Page(
+    "The expenditure on GDP",
+    "Who buys what a country produces?",
+    """Everything that a country produces is bought by somebody. So GDP is a sum of four parts: **consumption** of households, **investment**, **government purchases**, and **net exports**, which are exports minus imports.
+
+Imports are in the first three parts, because people at home bought them. But nobody at home produced them, so they have to go out again, and net exports do this. When net exports are below zero, a country spends more than it produces.
+
+This is an identity: it is true in every country and every year. It is not a theory. It does not say what happens to consumption when the government buys more.""",
+    [
+        ("The four parts and their sum", "Each bar starts where the one before it ended. Net exports are below zero here, so the last step goes down.", "pm.gdp_expenditure().plot()"),
+        ("A country without a trade deficit", "Net exports rise to zero, and the other three parts stay.", "pm.gdp_expenditure().change(NX=0).plot(steps=True)"),
+        ("Your own amounts", "The numbers can also be billions. The table gives the share of each part.", "pm.gdp_expenditure(C=1200, I=400, G=300, NX=100).table()"),
+        ("The shares of a real country over the years", "Consumption is the largest part in almost every country. Choose another country in the list.", 'pm.gdp_expenditure().plot("data", country="Japan")'),
+    ],
+)
+TRIED["gdp_expenditure"] = Try(
+    "C=70, I=20, G=15, NX=-5",
+    "I=25, NX=-10",
+    "Firms buy new machines for 5, and all of them come from abroad. What happens to GDP?",
+    "Nothing. Investment rises by 5, and net exports fall by 5, so GDP stays at ⟦new['Y'] : 0⟧. The country did not produce these machines. Domestic spending rises from ⟦old['used'] : 0⟧ to ⟦new['used'] : 0⟧.",
+)
+LEARNED["gdp_expenditure"] = Learn(
+    """C = 70                     # consumption
+I = 20                     # investment
+G = 15                     # government purchases
+NX = -5                    # net exports
+Y = C + I + G + NX         # GDP
+share_C = 100 C / Y        # share of consumption (percent)""",
+    "C = 80",
+    "Households buy more, and the other parts stay the same. What happens to the share of consumption?",
+    "It rises from ⟦old['share_C'] : 0⟧ to ⟦new['share_C'] : 1⟧ percent. It does not rise to 80, because GDP is larger now too.",
+    "Y = C + I + G",
+    "These three parts are the spending of the country, and some of it goes to goods from abroad. Net exports take them out, and they add what foreigners buy here.",
+)
+
 # Chapter 3 ------------------------------------------------------------------------------------------
 
 PAGES["growth"] = Page(
@@ -535,6 +572,45 @@ R = r_bar + m (pi - pi_bar)         # real interest rate""",
     "People expect the inflation of last year, and not the target. With the target in this place, inflation would be back at 2 percent one year after the shock.",
 )
 
+PAGES["taylor_rule"] = Page(
+    "The policy rule",
+    "Which interest rate should a central bank set?",
+    """A central bank can follow a rule. It looks at two numbers, **inflation** and **short-run output**. When inflation is above its target, or when output is above potential, the rule raises the **real** interest rate, and this slows spending down.
+
+The central bank sets the **nominal** rate, so the rule adds inflation. With a response of one half, one more point of inflation raises the nominal rate by one and a half points. It has to be more than one point. Otherwise, the real rate would fall when inflation rises.
+
+The usual numbers are the ones that John Taylor suggested: a real rate of 2 percent, a target of 2 percent, and two responses of one half. The simple rule of equation (10) looks only at inflation: write `x=0`.""",
+    [
+        ("The interest rate for each rate of inflation", "On the dotted line, the nominal rate rises just as much as inflation, so the real rate stays the same. The rule is steeper.", "pm.taylor_rule().plot()"),
+        ("Inflation rises, step by step", "Inflation is on the axis, so the economy moves along the rule.", "pm.taylor_rule().change(pi=6).plot(steps=True)"),
+        ("A recession, and the parts of the interest rate", "Output falls below potential. The part of output is now below zero, and the rule sets a lower rate.", 'pm.taylor_rule().change(Y_tilde=-4).plot("parts", steps=True)'),
+        ("A central bank that does not react", "With m = 0, the real rate does not react to inflation, so the rule lies on the dotted line.", "pm.taylor_rule().change(m=0).plot()"),
+    ],
+    [],
+    [("Figure 13.16", "the policy rate and the rule, here for whole years and with short-run output", 'pm.taylor_rule(x=0).plot("data", country="United States")')],
+)
+TRIED["taylor_rule"] = Try(
+    "pi=4, Y_tilde=0, r_bar=2, pi_bar=2, m=0.5, x=0.5",
+    "pi=6",
+    "Inflation rises from 4 to 6 percent. By how many points does the rule raise the nominal interest rate?",
+    "By 3 points, from ⟦old['i'] : 0⟧ to ⟦new['i'] : 0⟧ percent. Two points only follow inflation. The third one raises the real interest rate from ⟦old['R'] : 0⟧ to ⟦new['R'] : 0⟧ percent, and only this point slows spending down.",
+)
+LEARNED["taylor_rule"] = Learn(
+    """pi = 4                     # inflation (percent)
+Y_tilde = 0                # short-run output (percent)
+r_bar = 2                  # real interest rate in the long run (percent)
+pi_bar = 2                 # inflation target (percent)
+m = 0.5                    # response to inflation
+x = 0.5                    # response to short-run output
+R = r_bar + m (pi - pi_bar) + x Y_tilde   # real interest rate of the rule
+i = R + pi                 # nominal interest rate of the rule""",
+    "Y_tilde = -4",
+    "A recession begins: output is 4 percent below potential, and inflation is still 4 percent. Which nominal rate does the rule set now?",
+    "It falls from ⟦old['i'] : 0⟧ to ⟦new['i'] : 0⟧ percent. The recession takes away two points, because the response to output is one half.",
+    "i = r_bar + m (pi - pi_bar) + x Y_tilde",
+    "This is the real interest rate. The central bank sets the nominal one, so inflation has to be added.",
+)
+
 # Chapter 14 -----------------------------------------------------------------------------------------
 
 PAGES["deflationary_spiral"] = Page(
@@ -802,6 +878,44 @@ w_s = max(x_s, p z_s)      # wage in the South""",
     "The price of a computer is the number of apples that a worker gives up for it, so the apples stand above the line.",
 )
 
+PAGES["saving_and_investment"] = Page(
+    "Saving, investment, and the trade balance",
+    "Where does the money for a trade deficit come from?",
+    """A country saves what it does not consume. **Private saving** is income without taxes and consumption, and **government saving** is taxes minus government purchases. Together, they are **national saving**, S.
+
+Some of this money pays for investment at home. The rest goes abroad, and it is equal to net exports: NX = S − I. A country that invests more than it saves gets the difference from abroad, and it has a trade deficit. So a trade deficit is a fact about saving and investment, and not only about ships and tariffs.
+
+When the government has a larger deficit, and private saving and investment stay the same, the trade deficit rises too. These are the **twin deficits**. But this is an identity, so it does not say that the other two parts really stay the same.""",
+    [
+        ("From private saving to net exports", "Each bar starts where the one before it ended. The government has a deficit, so national saving is smaller than private saving.", "pm.saving_and_investment().plot()"),
+        ("The twin deficits, step by step", "The government buys more. Taxes, consumption, and investment stay the same.", "pm.saving_and_investment().change(G=20).plot(steps=True)"),
+        ("More taxes", "Consumption stays the same, so taxes only move saving from the households to the government.", "pm.saving_and_investment().change(T=17).plot(steps=True)"),
+        ("Saving and investment over the years", "All lines come from one source, so they fit together. Choose another country in the list.", 'pm.saving_and_investment().plot("data", country="United States")'),
+    ],
+)
+TRIED["saving_and_investment"] = Try(
+    "Y=100, C=70, I=20, G=15, T=12",
+    "I=25",
+    "Firms invest 5 more, and nobody saves more. What happens to net exports?",
+    "They fall from ⟦old['NX'] : 0⟧ to ⟦new['NX'] : 0⟧. The money for the new machines comes from abroad. This trade deficit is not a sign of a weak economy: good projects can be the reason for it.",
+)
+LEARNED["saving_and_investment"] = Learn(
+    """Y = 100                    # income of the country
+C = 70                     # consumption
+I = 20                     # investment
+G = 15                     # government purchases
+T = 12                     # taxes minus transfers
+S_private = Y - T - C      # private saving
+S_government = T - G       # government saving
+S = S_private + S_government   # national saving
+NX = S - I                 # net exports""",
+    "T = 7",
+    "The government lowers its taxes by 5, and households save all of it. What happens to the government deficit, and what happens to net exports?",
+    "The deficit rises from ⟦-old['S_government'] : 0⟧ to ⟦-new['S_government'] : 0⟧. Net exports stay at ⟦new['NX'] : 0⟧, because private saving rises by the same amount. So the two deficits are twins only when private saving does not react.",
+    "NX = I - S",
+    "This is the money that comes from abroad. Net exports have the other sign: a country with much saving and little investment sells more than it buys.",
+)
+
 PAGES["foreign_debt"] = Page(
     "Trade deficits and foreign debt",
     "What does it mean when a country buys more than it sells?",
@@ -870,6 +984,40 @@ E = E_bar ((1 + i) / (1 + i_w))^n   # exchange rate today""",
     "It depreciates: the exchange rate falls from ⟦old['E']⟧ to ⟦new['E'] : 3⟧. Investors now want the foreign currency.",
     "E_bar = P / P_w",
     "The exchange rate is the foreign money for one unit of the own currency. When prices at home rise, this unit buys less, so P has to stand below the line.",
+)
+
+PAGES["purchasing_power"] = Page(
+    "Prices in two countries",
+    "Why does the same basket cost less in some countries?",
+    """Take one basket of goods and services, and buy it in two countries. The exchange rate says what the basket at home costs in foreign money. The **real exchange rate** compares this price with the price abroad. When it is one, the two prices are equal.
+
+The exchange rate that makes the prices equal is called **purchasing power parity**. Goods that cross borders pull the exchange rate toward it, but this takes years.
+
+A haircut crosses no border. In a country that makes traded goods with high productivity, wages are high, also for hairdressers. So services cost more there, and the basket can stay more expensive forever. This is one explanation of high prices in rich countries.""",
+    [
+        ("The basket for each exchange rate", "The blue line is the price of the basket at home, in foreign money. Where it crosses the other line, the two prices are equal.", "pm.purchasing_power().plot()"),
+        ("A weaker currency", "The exchange rate falls. The economy moves along the blue line, and the basket at home becomes cheaper for foreigners.", "pm.purchasing_power().change(E=0.8).plot(steps=True)"),
+        ("Higher prices at home", "The blue line turns. The exchange rate that makes the prices equal is lower now.", "pm.purchasing_power().change(P=120).plot(steps=True)"),
+        ("Why prices are higher in rich countries", "a compares productivity in traded goods with productivity in services, here and abroad. The curve is the real exchange rate of the long run.", 'pm.purchasing_power().change(a=4).plot("services", steps=True)'),
+    ],
+)
+TRIED["purchasing_power"] = Try(
+    "P=100, P_w=92, E=1",
+    "P=110, E=0.9",
+    "Prices at home rise by 10 percent, and the own currency loses 10 percent of its value. Is the basket at home cheaper or more expensive for a foreigner?",
+    "Almost the same. The real exchange rate goes from ⟦old['RER'] : 2⟧ to ⟦new['RER'] : 2⟧. For the foreigner, the weaker currency takes away the higher price.",
+)
+LEARNED["purchasing_power"] = Learn(
+    """P = 100                    # price of the basket at home, in own money
+P_w = 92                   # price of the basket abroad, in foreign money
+E = 1                      # exchange rate, foreign money for one unit of own money
+RER = E P / P_w            # real exchange rate
+E_bar = P_w / P            # exchange rate that makes the prices equal""",
+    "P_w = 110",
+    "The basket abroad becomes more expensive. In which country is it cheaper now?",
+    "At home. The real exchange rate falls from ⟦old['RER'] : 2⟧ to ⟦new['RER'] : 2⟧, so it is below one. The exchange rate that makes the prices equal rises to ⟦new['E_bar'] : 1⟧.",
+    "RER = P / (E P_w)",
+    "E is the foreign money for one unit of own money. So E times P is the price at home in foreign money, and it can be compared with P_w.",
 )
 
 PAGES["currency_peg"] = Page(

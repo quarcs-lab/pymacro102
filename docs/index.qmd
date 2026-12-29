@@ -15,7 +15,7 @@ page-layout: full
 
 Move a model, and trace what happens.
 
-31 models, 20 lessons, and real data, in Python.
+35 models, 20 lessons, and real data, in Python.
 :::
 :::
 

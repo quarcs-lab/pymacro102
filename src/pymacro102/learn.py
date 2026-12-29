@@ -32,17 +32,20 @@ from pymacro102.models import catchup as _catchup
 from pymacro102.models import debt as _debt
 from pymacro102.models import dsge as _dsge
 from pymacro102.models import ideas as _ideas
+from pymacro102.models import identities as _identities
 from pymacro102.models import institutions as _institutions
 from pymacro102.models import labor as _labor
 from pymacro102.models import micro as _micro
 from pymacro102.models import money as _money
+from pymacro102.models import prices as _prices
 from pymacro102.models import production as _production
 from pymacro102.models import shortrun as _shortrun
 from pymacro102.models import solow as _solow
+from pymacro102.models import taylor as _taylor
 from pymacro102.models import trade as _trade
 from pymacro102.models._make import own_letters
 
-__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "currency_peg", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "model", "okun_law", "open_economy", "phillips_curve", "production", "quantity_theory", "romer", "seigniorage", "solow", "solow_romer", "stock_price", "trade"]
+__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "currency_peg", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "model", "okun_law", "open_economy", "phillips_curve", "production", "purchasing_power", "quantity_theory", "romer", "saving_and_investment", "seigniorage", "solow", "solow_romer", "stock_price", "taylor_rule", "trade"]
 
 
 def __dir__() -> list[str]:
@@ -546,3 +549,87 @@ def institutions(text: str, name: str = "the islands") -> Model:
     `.check()` compares each line with pm.institutions.
     """
     return _typed(_institutions.Institutions, text, name, _institutions.institutions)
+
+
+# Accounts that always add up, a policy rule, and the prices of two countries ---------------------------
+
+
+def gdp_expenditure(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
+    """GDP as expenditure, typed by you.
+
+    pm.learn.gdp_expenditure('''
+        C = 70, I = 20, G = 15, NX = -5
+        Y = C + I + G + NX
+    ''').plot()
+
+    `.check()` compares each line with pm.gdp_expenditure. Another line gives a share: share_C = 100 C / Y
+
+    With country="Japan", the data replace your four numbers. year and data choose the year or your own table, as in pm.gdp_expenditure.
+    """
+    return _typed(_identities.Expenditure, text, name, _identities.gdp_expenditure, country=country, year=year, data=data)
+
+
+def saving_and_investment(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
+    """Saving, investment, and net exports, typed by you.
+
+    pm.learn.saving_and_investment('''
+        Y = 100, C = 70, I = 20, G = 15, T = 12
+        S_private = Y - T - C
+        S_government = T - G
+        S = S_private + S_government
+        NX = S - I
+    ''').plot()
+
+    `.check()` compares each line with pm.saving_and_investment.
+
+    The data have no number for T. So with country="Japan", begin with the two parts of saving:
+    S_private = 18, S_government = -3, I = 20. The data replace these three numbers. year and data work as in pm.saving_and_investment.
+    """
+
+    def fast(**numbers) -> Model:
+        """With Y, C, G, and T, the two parts of saving are results and not numbers."""
+        if {"Y", "C", "G", "T"} & {i for i, v in numbers.items() if v is not None}:
+            numbers = {i: v for i, v in numbers.items() if i not in ("S_private", "S_government")}
+        return _identities.saving_and_investment(**numbers)
+
+    made = _typed(_identities.SavingAndInvestment, text, name, fast)
+    if (country is not None or year is not None or data is not None) and not {"S_private", "S_government", "I"} <= made._numbers.keys():
+        raise ValueError("The data set S_private, S_government, and I. Type these three as numbers, such as S_private = 18, S_government = -3, I = 20, and leave out Y, C, G, and T.")
+    return _typed(_identities.SavingAndInvestment, text, name, fast, country=country, year=year, data=data)
+
+
+def taylor_rule(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, inflation: str | None = None, data: object = None) -> Model:
+    """The policy rule of a central bank, typed by you.
+
+    pm.learn.taylor_rule('''
+        pi = 4, Y_tilde = 0
+        r_bar = 2, pi_bar = 2, m = 0.5, x = 0.5
+        R = r_bar + m (pi - pi_bar) + x Y_tilde
+        i = R + pi
+    ''').plot()
+
+    `.check()` compares each line with pm.taylor_rule.
+
+    With country="United States", the data replace your numbers for pi and Y_tilde. year, inflation, and data work as in pm.taylor_rule.
+    """
+    return _typed(_taylor.TaylorRule, text, name, _taylor.taylor_rule, country=country, year=year, inflation=inflation, data=data)
+
+
+def purchasing_power(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
+    """Purchasing power parity and the real exchange rate, typed by you.
+
+    pm.learn.purchasing_power('''
+        P = 100, P_w = 92, E = 1
+        RER = E P / P_w
+        E_bar = P_w / P
+    ''').plot()
+
+    `.check()` compares each line with pm.purchasing_power.
+
+    With country="Bolivia", the data replace your numbers for P and E. Then P_w = 100 is a basket for 100 dollars in the United States.
+    year and data work as in pm.purchasing_power.
+    """
+    made = _typed(_prices.PurchasingPower, text, name, _prices.purchasing_power, country=country, year=year, data=data)
+    if made.true is not None and made["P_w"] != 100:
+        raise ValueError("The price of the data is the one of a basket for 100 dollars in the United States, so type P_w = 100.")
+    return made

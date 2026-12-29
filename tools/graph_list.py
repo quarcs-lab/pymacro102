@@ -16,6 +16,7 @@ START, END = "<!-- graphs: written by tools/graph_list.py -->\n", "<!-- end of g
 
 # Each model, and its forms with other graphs. A graph that needs more letters stands with the form that has them.
 FORMS = {
+    "gdp_expenditure": ["pm.gdp_expenditure()"],
     "growth": ["pm.growth()"],
     "production": ["pm.production()"],
     "solow": ["pm.solow()"],
@@ -31,6 +32,7 @@ FORMS = {
     "is_curve": ["pm.is_curve()"],
     "is_mp": ["pm.is_mp()"],
     "as_ad": ["pm.as_ad()"],
+    "taylor_rule": ["pm.taylor_rule()"],
     "deflationary_spiral": ["pm.deflationary_spiral()"],
     "dsge": ["pm.dsge()"],
     "consumption": ["pm.consumption()"],
@@ -38,8 +40,10 @@ FORMS = {
     "stock_price": ["pm.stock_price()"],
     "government_debt": ["pm.government_debt()", 'pm.government_debt(country="Japan")'],
     "trade": ["pm.trade()"],
+    "saving_and_investment": ["pm.saving_and_investment()"],
     "foreign_debt": ["pm.foreign_debt()"],
     "exchange_rate": ["pm.exchange_rate()"],
+    "purchasing_power": ["pm.purchasing_power()"],
     "currency_peg": ["pm.currency_peg()"],
     "open_economy": ["pm.open_economy()"],
     "growth_accounting": ["pm.growth_accounting()"],

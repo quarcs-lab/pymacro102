@@ -16,7 +16,7 @@ Every model comes in two forms that give the same numbers and the same graphs:
 - **Learn:** type the equations in normal mathematics, and see each step.
 - **Simulate:** get the results in one line, with just a few arguments.
 
-The library has 31 models, from Chapter 3 to Chapter 20 and from Appendices D to G of the book. Names can still change.
+The library has 35 models, from Chapter 2 to Chapter 20 and from Appendices D to G of the book. Names can still change.
 
 The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/pymacro102/), with a live graph for every model.
 
@@ -26,6 +26,7 @@ There is nothing to install on your computer.
 
 **One notebook for each chapter:**
 
+- Chapter 2: [Measuring the macroeconomy](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch02-measuring-the-macroeconomy.ipynb)
 - Chapter 3: [An overview of long-run economic growth](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch03-an-overview-of-long-run-economic-growth.ipynb)
 - Chapter 4: [A model of production](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch04-a-model-of-production.ipynb)
 - Chapter 5: [The Solow growth model](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch05-the-solow-growth-model.ipynb)
@@ -101,6 +102,10 @@ You need Python 3.11 or newer. In Google Colab, put `%pip install -q` in the pla
 
 Each name opens the notebook of the function in Google Colab. The [website](https://quarcs-lab.github.io/pymacro102/models/) shows every model with live graphs.
 
+**Chapter 2: Measuring the macroeconomy**
+
+- [`pm.gdp_expenditure()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/gdp_expenditure.ipynb): the expenditure on GDP
+
 **Chapter 3: An overview of long-run economic growth**
 
 - [`pm.growth()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/growth.ipynb): constant growth
@@ -145,6 +150,7 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 **Chapter 13: Stabilization policy and the AS/AD framework**
 
 - [`pm.as_ad()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/as_ad.ipynb): the AS/AD framework
+- [`pm.taylor_rule()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/taylor_rule.ipynb): the policy rule of a central bank
 
 **Chapter 14: Financial crises and the short-run model**
 
@@ -170,11 +176,13 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 **Chapter 19: International trade**
 
 - [`pm.trade()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/trade.ipynb): the model of trade
+- [`pm.saving_and_investment()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/saving_and_investment.ipynb): saving, investment, and the trade balance
 - [`pm.foreign_debt()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/foreign_debt.ipynb): trade deficits and foreign debt
 
 **Chapter 20: Exchange rates and international finance**
 
 - [`pm.exchange_rate()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/exchange_rate.ipynb): the exchange rate
+- [`pm.purchasing_power()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/purchasing_power.ipynb): prices in two countries, and the real exchange rate
 - [`pm.currency_peg()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/currency_peg.ipynb): a fixed exchange rate
 - [`pm.open_economy()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/open_economy.ipynb): the open economy in the short run
 

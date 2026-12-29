@@ -28,6 +28,7 @@ CHAPTERS = [
 CHAPTERS = sorted([*CHAPTERS, *OTHERS], key=lambda c: (c.number[0] == "A", len(c.number), c.number))  # the appendices stand last
 
 PARTS = [  # the parts of the book: a name, a few words, and the chapters with a model
+    ("Preliminaries", "How to measure an economy.", ("2",)),
     ("The long run", "Growth, productivity, jobs, and inflation over decades.", ("3", "4", "5", "6", "7", "8")),
     ("The short run", "Recessions, interest rates, and shocks, year by year.", ("9", "11", "12", "13", "14", "15")),
     ("Applications", "Families, firms, governments, and the rest of the world.", ("16", "17", "18", "19", "20")),

@@ -537,7 +537,7 @@ def indexes() -> dict[str, str]:
     chapters = [
         front("Chapters", subtitle="One notebook for each chapter of the book that has a model.", toc=True),
         "Each chapter is a page to read and a notebook for Google Colab. They follow the order of the book. "
-        "Chapters 1, 2, 10, and 21 have no model of their own.\n\n",
+        "Chapters 1, 10, and 21 have no model of their own.\n\n",
         by_part(lambda c: [chapter_card(c, "../")]),
     ]
     pages = [
