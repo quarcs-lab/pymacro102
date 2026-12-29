@@ -20,6 +20,7 @@ RULE, LINE, TINT = "#191919", "#e8e8e8", "#eef4fc"
 ROWS = 12  # a longer table shows only some of its years
 TIMES = ("year", "month", "quarter", "week")
 STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500)
+IN_A_YEAR = {"month": 12, "quarter": 4}  # a table of many months has the same month of every year
 
 
 class Table:
@@ -277,19 +278,32 @@ def _some(t: pd.DataFrame, every: int | None) -> tuple[pd.DataFrame, str]:
     if every is None:
         if unit is None or len(t) <= ROWS + 1:
             return t, ""
-        every = next(s for s in STEPS if len(t) / s <= ROWS)
+        whole = IN_A_YEAR.get(unit, 1)
+        every = next(s for s in ((1, *(whole * i for i in STEPS)) if whole > 1 else STEPS) if len(t) / s <= ROWS)
     if every == 1 or len(t) <= every:
         return t, ""
     try:
         count = [int(i) for i in t.index]
     except (ValueError, TypeError):  # months and quarters
-        count = list(range(len(t)))
+        count = _calendar(t.index, IN_A_YEAR.get(unit)) or list(range(len(t)))
     here = [n for n, i in enumerate(count) if i % every == 0 or n in (0, len(t) - 1)]
     if len(here) > 2 and count[here[1]] - count[here[0]] < every / 2:  # 1995 and then 2000, but not 1999 and 2000
         here.pop(1) if len(here) > 3 else None
-    word = {2: "second", 5: "fifth", 10: "tenth", 20: "twentieth"}.get(every)
-    each = f"every {word} {unit or 'row'}" if word else f"one {unit or 'row'} of {every}"
+    ordinal = {2: "second", 5: "fifth", 10: "tenth", 20: "twentieth"}
+    each = f"every {ordinal[every]} {unit or 'row'}" if every in ordinal else f"one {unit or 'row'} of {every}"
+    if unit in IN_A_YEAR and every % IN_A_YEAR[unit] == 0:
+        years = every // IN_A_YEAR[unit]
+        each = f"one {unit} of {'each year' if years == 1 else f'every {ordinal[years]} year' if years in ordinal else f'{years} years'}, and the last {unit}"
     return t.iloc[here], f"The table shows {each}. With every=1, it shows all of them."
+
+
+def _calendar(index: pd.Index, parts: int | None) -> list[int] | None:
+    """The number of months or quarters since the first row, so that a missing month does not move the others: 2025-09 and 2025-11."""
+    found = [re.fullmatch(r"(\d{4})(?:-| Q)(\d{1,2})", str(i)) for i in index]
+    if parts is None or not all(found):
+        return None
+    count = [parts * int(i[1]) + int(i[2]) for i in found]
+    return [i - count[0] for i in count]
 
 
 def _is_text(column: pd.Series) -> bool:

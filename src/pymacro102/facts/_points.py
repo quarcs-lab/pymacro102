@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from pymacro102._facts import OWN, match, world
+from pymacro102._facts import OWN, find, world
 from pymacro102._groups import groups, members
 from pymacro102._look import BLUE, GRAY
 from pymacro102._regression import Fit
@@ -94,7 +94,6 @@ class Points(Relationship, Facts):
         cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y.
         takes_own: cross reads the table of the student too. forms: the forms that cross takes care of."""
         self.function, self.typed, self.model, self.story, self.equal, self.note, self.no_cause, self.topic, self.joined = function, typed, model, story, equal, note, no_cause, topic, joined
-        self.story_year, self.about_years = story_year, usual_country is not None and cross is None  # then story is a question about years
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
         if country is None and own is None and (isinstance(countries, str) and members(countries) is None or isinstance(countries, (list, tuple)) and len(countries) == 1 and members(countries[0]) is None):
             country, countries = countries if isinstance(countries, str) else countries[0], None  # one name is one country, as in the other functions
@@ -109,6 +108,9 @@ class Points(Relationship, Facts):
         when(first, last)
         self.mine = own is not None
         as_book = country is None and countries is None and not self.mine
+        if country is not None and not self.mine:
+            files = () if cross else (*x.files, *y.files)
+            country = next((i for i in (everyone(files) if files else []) if isinstance(country, str) and i.lower() == country.lower()), None) or find(country, world())
         self.period = None
         self.files = {}
         if self.mine and not takes_own:
@@ -119,8 +121,8 @@ class Points(Relationship, Facts):
             self.files = {i.column: i.files[0] for i in (x, y)}
         else:
             for i in (x, y):
-                if country is not None and countries is None and len(i.files) > 0 and (name := match(country, world())) and name not in everyone(i.files):
-                    raise ValueError(no_numbers(i, [name]))
+                if country is not None and countries is None and len(i.files) > 0 and country not in everyone(i.files):
+                    raise ValueError(no_numbers(i, [country]))
             self.files = {i.column: choose(i, country, countries, None, first if one is None else one, last) for i in (x, y)}
             x, y = (in_file(i, self.files[i.column]) for i in (x, y))
             table = self._joined(x, y)
@@ -157,6 +159,11 @@ class Points(Relationship, Facts):
             self.group = w.words if countries is not None and w.words and w.words != "countries" else "countries"
             self.added = bool(w.words) and w.added and countries is not None
             self.unknown = [i for i in w.asked if i not in self.points.index]
+        about_years = usual_country is not None and cross is None
+        if about_years and not self.over_time:
+            self.story = story_year or "Which countries lie far from the line? The line is no proof of a cause."
+        elif self.over_time and not about_years:
+            self.story = "Which years lie far from the line? The line is no proof of a cause."
         self.text = self._said()
 
     def _form(self, typed: object, x: What, y: What, good: tuple[str, ...]) -> str:
@@ -261,10 +268,8 @@ class Points(Relationship, Facts):
     def _draw_points(self, country: str | None = None):
         g = super()._draw_points(country)
         p = g._picture
-        if self.story and (self.over_time or not self.about_years):
+        if self.story:
             p.story["still"] = self.story
-        elif self.story_year:
-            p.story["still"] = self.story_year
         if self.joined and self.over_time:
             at = next(k for k, i in enumerate(p.data) if i.get("mode") == "markers")
             p.data.insert(at, {"type": "scatter", "mode": "lines", "x": p.data[at]["x"], "y": p.data[at]["y"], "line": {"color": BLUE, "width": 1}, "opacity": 0.45, "hoverinfo": "skip"})

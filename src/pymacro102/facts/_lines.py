@@ -96,11 +96,13 @@ class Lines(Facts):
     rows = "years"  # what stands on the horizontal axis
     projected = projection = None
     always_measures = False  # one measure alone is still a line with the name of the measure
+    several: tuple[str, ...] = ()
     lost: tuple = ()  # measures that one country does not have
     count: dict[str, int] = {}  # countries in each group
     small_groups: tuple[str, ...] = ()
     base_at = None  # the year with 100
     decades: tuple[str, ...] = ()  # what to know about decades with few years
+    asked_whats: tuple = ()
     averaged = ""  # why months became years
     asked_ends: tuple = (None, None)
     as_book = False
@@ -119,6 +121,7 @@ class Lines(Facts):
         if self.by in ("region", "income") and country is None and countries is None and own is None:
             countries = "all"
         self.whats = self._measures(what, typed.get("measure"), several, typed)
+        self.several = tuple(what[i].column for i in several) if several and isinstance(what, dict) else ()
         self.as_book = as_book = country is None and countries is None and own is None
         if typed.get("year") is None and typed.get("start") is None and typed.get("end") is None:
             year, start, end = (None if self.by or self.average else year, start, end) if as_book else (None, None, None)
@@ -143,6 +146,7 @@ class Lines(Facts):
         self.own = own is not None
         early = typed.get("start") if typed.get("start") is not None else min(a for a, _ in self.years) if self.years and not as_book else None
         self.file = None if self.own else self._choose(country, countries, usual, early)
+        self.asked_whats = tuple(self.whats)  # before a file changes their unit
         self.whats = [in_file(w, self.file) for w in self.whats]
         for w in self.whats:
             self.form = form_of(form, w)
@@ -389,10 +393,10 @@ class Lines(Facts):
             else:
                 rows[a] = w.mean().where(w.notna().sum() >= COVER * len(w))
             if 5 <= len(w) < 10:
-                few.append(f"the {a}s have only the years {w.index[0]} to {w.index[-1]}")
+                few.append(f"the {a}s ({w.index[0]} to {w.index[-1]})")
         if not rows:
             raise ValueError('by="decade" needs at least five years. Choose a longer period.')
-        self.decades = (*([f"{capital(listed(few))}."] if few else []), *([f"{capital(listed(gone))} {'is' if len(gone) == 1 else 'are'} left out, because {'it has' if len(gone) == 1 else 'they have'} fewer than five years with data."] if gone else []))
+        self.decades = (*([f"With fewer years: {listed(few)}."] if few else []), *([f"{capital(listed(gone))} are left out, because they have fewer than five years with data."] if gone else []))
         return pd.DataFrame(rows).T
 
     def _middles(self, t: pd.DataFrame, least: float = COVER) -> pd.DataFrame:
@@ -520,15 +524,27 @@ class Lines(Facts):
     @property
     def title(self) -> str:
         one = len(self.whats) == 1
-        topic = self.topic if self.topic and self.typed.get("measure") is None and not self.lost else ""
-        name = self.what.name if one else topic or (self.topic if len(self.whats) > 4 and self.topic else together([w.short for w in self.whats]))
+        name = self.what.name if one else self._topic_of_measures()
         if self.form in ("growth", "change"):
             name = named(name) if one else small_start(name)
         else:
             name = name.removeprefix("the ")
         t = {"growth": f"Growth of {name}", "change": f"Change of {name}", "relative": f"{capital(name)}, compared with the United States"}.get(self.form, capital(name))
         where = "" if not self.lines_country else " in your data" if self.lines_country == "My data" else f" in {the(self.lines_country)}"
-        return t + where + {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")
+        by = {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")
+        front, colon, measures = t.partition(": ")  # Money growth in Japan: M1 and M2
+        return front + where + by + colon + measures
+
+    def _topic_of_measures(self) -> str:
+        """The name of the topic, or for chosen measures their names, with the topic in front when they do not say it."""
+        names = together([w.short for w in self.whats])
+        if not self.topic:
+            return names
+        if self.typed.get("measure") is None and not self.lost or len(self.whats) > 4 or {w.column for w in self.whats} == set(self.several):
+            return self.topic
+        main = [i for i in re.findall(r"[a-z]{4,}", self.topic.lower()) if i not in ("with", "from", "their")]
+        gone = [i for i in main if i[:5] not in names.lower()]
+        return f"{self.topic}: {names}" if len(gone) > len(main) / 2 else names
 
     @property
     def _back(self) -> str:
@@ -567,9 +583,13 @@ class Lines(Facts):
             return f"{n - 1} {self.people.words}, and {the(self.people.marked)}"
         if n > 2 and "Euro area" in self.levels_of:  # it is no country
             return f"{n - 1} {self.people.words or 'countries'} and the euro area"
+        if n == 2 and not self.people.words:
+            return listed([the(i) for i in self.levels_of])
         return f"{n} {self.people.words or 'countries'}" if n > 1 else the(self.levels_of[0])
 
     def _span_said(self) -> str:
+        if self.start == self.end:
+            return f"the {self._time(self.start)}s" if self.by == "decade" else self._time(self.start)
         return f"the {self._time(self.start)}s to the {self._time(self.end)}s" if self.by == "decade" else f"{self._time(self.start)} to {self._time(self.end)}"
 
     @property
@@ -682,7 +702,7 @@ class Lines(Facts):
     def _limits_said(self) -> list[str]:
         """The student asked for earlier or later years than the data have."""
         start, end = self.asked_ends
-        if self.years or start is None and end is None:
+        if self.years or self.by == "decade" or start is None and end is None:
             return []
         have = self.levels.dropna(how="all").index
         told = []
@@ -713,7 +733,7 @@ class Lines(Facts):
         start = self.typed.get("start") if self.years is None else min(a for a, _ in self.years)
         for i in [i for i in self.people.asked if i in self.levels_of][:4] if not self.as_book else []:
             f = choose(every, i, None, None, start, self.typed.get("end"), columns)
-            if f is self.file or not f.kept or first.column not in f.columns.values() or in_file(first, f).unit != first.unit:
+            if f is self.file or not f.kept or first.column not in f.columns.values() or in_file(self._typed_what(first), f).unit != first.unit:
                 continue
             a, b = (self._by_year(t, i, first.column) for t in (f.table(), self.file.table()))
             both = a.index.intersection(b.index)
@@ -724,6 +744,9 @@ class Lines(Facts):
         for source, names in other.items():
             found.append(f"Alone, {listed([the(i) for i in names])} {'has' if len(names) == 1 else 'have'} other numbers here, from {source}.")
         return found
+
+    def _typed_what(self, w: What) -> What:
+        return next((i for i in self.asked_whats if i.column == w.column), w)
 
     @staticmethod
     def _by_year(t: pd.DataFrame, country: str, column: str) -> pd.Series:

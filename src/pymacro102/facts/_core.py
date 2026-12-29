@@ -109,6 +109,8 @@ class Facts(Study):
             years = [k for k in ("start", "end", "year") if k in differ]
             if years and all(f.typed.get(k) is None for k in ("start", "end", "year")):
                 parts.append("all years")
+            if not parts and all(f.typed.get(k) is None for k in ("countries", "country")):
+                parts.append("countries of the book")
             return ", ".join(parts) or "the first one"
 
         a, b = told(self), told(other)

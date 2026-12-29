@@ -86,7 +86,8 @@ def who(country: str | None, countries: object, usual: list[str], table: pd.Data
             names, text = found
             return Who(list(dict.fromkeys([*names, *([marked] if marked else [])])), text, marked, [marked] if marked else [], marked is not None and marked not in names)
         if countries.lower() not in here and match(countries, world()) is None:
-            raise ValueError(f"There is no country and no group {countries!r}.{suggest(countries, [*group_names(), *world().country.unique()])} The groups are: {', '.join(group_names())}.")
+            hint = suggest(countries, [*group_names(), *world().country.unique()])
+            raise ValueError(f"There is no country and no group {countries!r}.{hint or f' The groups are: {listed(group_names())}.'}")
         countries = [countries]
     try:
         typed = list(countries)
@@ -197,6 +198,9 @@ def no_numbers(what: What, names: list[str], own: list[str] | None = None) -> st
     if why := [what.about[i] for i in names if i in what.about]:
         return " ".join([told, *why])
     have = [i for i in everyone(what.files) if i not in names]
+    alone = [i for i in names if any((f.kept or getattr(f, "country", None)) and i.lower() in having(f, (what.column,)) for f in what.files)]
+    if alone and len(names) > 1:
+        return f"{told} {capital(listed([the(i) for i in alone[:3]]))} {'has' if len(alone) == 1 else 'have'} only another kind of number for this topic, so see {'it' if len(alone) == 1 else 'each of them'} alone, with country={alone[0]!r}."
     if len(have) == 0:
         return told
     if len(have) == 1:
