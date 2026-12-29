@@ -285,7 +285,7 @@ def _colonies(columns: list[str], base: bool) -> tuple[list[str], object]:
 def _level_or_log(form: object, scale: str) -> None:
     """One number for each country, so there is no growth and no change."""
     if " ".join(str(form).lower().split()) not in ("level", "levels", "log", "logs"):
-        raise ValueError(f'There is no form {form!r} here, because each country has one number. You can choose: "log", with a ratio scale for {scale}, or "level".')
+        raise ValueError(f'There is no form {form!r} here, because each country has one number. Here you can choose: level, log. log is a ratio scale for {scale}.')
 
 
 def institutions_and_income(countries=None, *, country=None, form="log", data=None) -> Cloud:

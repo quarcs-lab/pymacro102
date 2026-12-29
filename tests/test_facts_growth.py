@@ -233,8 +233,7 @@ def test_a_model_and_its_prediction_have_no_line_of_least_squares():
 
 
 def test_the_years_of_one_country_begin_when_the_capital_stock_is_sure():
-    made = f.predicted_and_actual_income("Bolivia")
-    assert made.data.index[0] == 1980 and "years above the dashed line" in made.plot().page()
+    made = f.productivity_and_income("Bolivia")
     assert f.productivity_and_income("Bolivia").data.index[0] == 1980
     early = f.productivity_and_income("Bolivia", start=1960)
     assert early.data.index[0] == 1960 and "guess of its first year" in early.text
@@ -270,6 +269,12 @@ def test_an_interval_without_an_upper_end():
 def test_one_name_marks_a_country_in_the_graph_of_people():
     a, b = f.population_by_income("Bolivia"), f.population_by_income(country="Bolivia")
     assert a.text == b.text and len(a.data) == 110
+
+
+def test_one_name_marks_a_country_and_the_years_of_an_own_table_are_points():
+    assert f.predicted_and_actual_income("Bolivia").text == f.predicted_and_actual_income(country="Bolivia").text
+    mine = f.predicted_and_actual_income(country="Bolivia", data={"year": range(2000, 2010), "income": range(10, 20), "predicted": range(20, 40, 2)})
+    assert mine.over_time and "Income was 50 percent of the prediction in 2000" in mine.text and "years above the dashed line" in mine.plot().page()
 
 
 def test_the_number_of_people_has_a_source():

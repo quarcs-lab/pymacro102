@@ -196,7 +196,7 @@ def test_institutions_have_one_number_for_each_country():
     f = pm.facts
     for name in ("institutions_and_income", "settler_mortality_and_institutions", "settler_mortality_and_income"):
         for form in ("growth", "change", "index"):
-            with pytest.raises(ValueError, match='"log".*"level"') as told:
+            with pytest.raises(ValueError, match="Here you can choose: level, log") as told:
                 getattr(f, name)(form=form)
             assert "Try form" not in str(told.value)
         assert "today" not in getattr(f, name)().story and "today" not in getattr(f, name).__doc__

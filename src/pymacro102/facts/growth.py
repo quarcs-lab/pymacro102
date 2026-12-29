@@ -869,13 +869,13 @@ def _regression_model(schooling: bool) -> pd.DataFrame:
 def predicted_and_actual_income(countries=None, *, country=None, year=None, form="log", model="production", data=None) -> Cloud:
     """The income that a model predicts for each country, and its true income.
 
-    countries: a group or a list. One name, such as "Bolivia", shows the years of this country since 1980, and country="Bolivia" marks it among the others.
+    countries: a group or a list. One name, such as "Bolivia", marks this country among all others, as country="Bolivia" does.
     form: "log" is a ratio scale, and "level" is not.
     model: "production" uses the capital per person of a country, "Solow" its investment rate and population growth, and "augmented Solow" also its schooling. The last two are for 1985.
     data: a table with the columns country, year, income, and predicted, both in one unit. It works with model="production".
 
-    pm.facts.predicted_and_actual_income("Latin America and Caribbean", country="Bolivia")
     pm.facts.predicted_and_actual_income("Bolivia")
+    pm.facts.predicted_and_actual_income("Latin America and Caribbean", country="Bolivia")
     pm.facts.predicted_and_actual_income(year=1980)
     pm.facts.predicted_and_actual_income(model="augmented Solow")
     """
@@ -890,10 +890,12 @@ def predicted_and_actual_income(countries=None, *, country=None, year=None, form
         about = {i: v for i, v in ABOUT.items() if (year if isinstance(year, int) else 2023) >= {"Venezuela": FIRST_BAD, "Ireland": FROM}[i]}
         x, y = (What(c, n, SHARE_OF_US, (PRODUCTION,), "ratio", about=about) for c, n in (("income", "actual income per person"), ("predicted", "predicted income per person")))
         note = "The prediction is the cube root of capital per person, with the same productivity in every country."
-        call, early = _from_1980(typed)
+        call = typed
+        if country is None and one_name(countries) and data is None:
+            country, countries = countries if isinstance(countries, str) else countries[0], None
         if country is not None and countries is None and data is None:  # one prediction for each country, so it is a marked point
-            call = typed | {"countries": _since_1960()}
-        made = Predictions("predicted_and_actual_income", call, x, y, usual=_since_1960(), year=2023, equal="the prediction is exact", model='production(country="Bolivia")', topic="Predicted and actual income per person", story=story, note=f"{note} {early}".strip() if data is None else "")
+            call = typed | {"country": country, "countries": _since_1960()}
+        made = Predictions("predicted_and_actual_income", call, x, y, usual=_since_1960(), year=2023, equal="the prediction is exact", model='production(country="Bolivia")', topic="Predicted and actual income per person", story=story, note=note if data is None else "")
         made.typed = typed
         return made
     if data is not None:
@@ -909,7 +911,7 @@ def predicted_and_actual_income(countries=None, *, country=None, year=None, form
 
 def _only_scales(form: object) -> None:
     if " ".join(str(form).lower().split()) not in ("level", "levels", "log", "logs"):
-        raise ValueError(f'There is no form {form!r} here. You can choose: "log", a ratio scale, or "level".')
+        raise ValueError(f"There is no form {form!r} here. Here you can choose: level, log. log is a ratio scale.")
 
 
 def productivity_and_income(countries=None, *, country=None, start=None, end=None, year=None, form="log", data=None) -> Cloud:
