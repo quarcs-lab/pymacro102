@@ -148,6 +148,49 @@ economy.plot(x="k", y=["s y", "d k"])''',
     x = -b (R - r_bar)      # short-run output
 """).equations()''',
     "data": "pm.data()",
-    "data-use": '''growth = pm.data("growth")
-growth[growth.country == "Bolivia"].plot("gdp_per_person")''',
+    # The lesson about real data, docs/data.qmd
+    "home-true": 'pm.solow(country="Bolivia").plot("data")',
+    "true-country": 'bolivia = pm.solow(country="Bolivia")\nbolivia.plot()',
+    "true-beside": 'bolivia = pm.solow(country="Bolivia")\nbolivia.plot("data")',
+    "true-sources": 'bolivia = pm.solow(country="Bolivia")\nbolivia.sources()',
+    "true-years": 'pm.solow(country="Bolivia", start=1970, end=1990).sources()',
+    "true-change": 'bolivia = pm.solow(country="Bolivia")\nbolivia.change(s=0.29).plot()      # the investment rate of Japan',
+    "true-conflict": '''try:
+    pm.solow(country="Bolivia", s=0.29)
+except ValueError as message:
+    print(message)''',
+    "true-compare": 'bolivia = pm.solow(country="Bolivia")\njapan = pm.solow(country="Japan")\nbolivia.compare(japan).table("s", "n", "k*", "y*")',
+    "true-list": 'pm.data("country list")',
+    "true-search": 'names = pm.data("country list")\nnames[names.country.str.contains("Korea")]',
+    "true-table": '''table = pm.data("countries")
+two = table[table.country.isin(["Bolivia", "Japan"])]
+two.plot("investment_rate")''',
+    "true-own": '''my_region = {
+    "year": [2015, 2016, 2017, 2018, 2019, 2020],
+    "investment_rate": [21.0, 22.5, 22.0, 23.1, 24.0, 19.5],   # percent of GDP
+    "population": [1.50, 1.52, 1.55, 1.57, 1.60, 1.62],        # millions of people
+}
+pm.solow(data=my_region, country="My region").sources()''',
+    "true-missing": '''my_region = {
+    "year": [2021, 2022, 2023],
+    "consumption": [66.0, 65.1, 64.8],     # percent of GDP
+    "investment": [19.2, 20.4, 21.0],      # percent of GDP
+}
+try:
+    pm.gdp_expenditure(data=my_region, country="My region")
+except ValueError as message:
+    print(message)''',
+    "true-partly": '''my_region = {
+    "year": [2021, 2022, 2023],
+    "investment_rate": [21.0, 22.5, 22.0],
+}
+pm.solow(data=my_region, country="My region").sources()''',
+    "true-units": '''my_region = {
+    "year": [2021, 2022, 2023],
+    "investment_rate": [0.21, 0.225, 0.22],
+}
+try:
+    pm.solow(data=my_region, country="My region")
+except ValueError as message:
+    print(message)''',
 }

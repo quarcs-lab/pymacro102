@@ -862,6 +862,11 @@ STORIES.append(Story(
 **Predict:** what happens to the ratio?""",
          "pm.government_debt().change(g=0.08).plot(steps=True)",
          "It falls, to ⟦after(pm.government_debt(g=0.08), 'b', 20) : 0⟧ percent after 20 years. The lenders pay for this, because they get back money that is worth less. But this works only as long as they are surprised. New loans will have a higher rate, and then the government is back where it began."),
+        ("Two real countries", """Now the data. Since the year 2000, the governments of Japan and of Bolivia had a primary deficit on average.
+
+**Predict:** in which of the two countries was the growth of GDP in money far above the interest rate?""",
+         'japan = pm.government_debt(country="Japan")\nbolivia = pm.government_debt(country="Bolivia")\njapan.compare(bolivia).table("i", "g", "d")',
+         "In Bolivia: GDP in money grew by ⟦100 * pm.government_debt(country='Bolivia')['g'] : 1⟧ percent a year, and the interest rate was ⟦100 * pm.government_debt(country='Bolivia')['i'] : 1⟧ percent. In Japan, the interest rate was very low, but growth was low too: ⟦100 * pm.government_debt(country='Japan')['i'] : 1⟧ and ⟦100 * pm.government_debt(country='Japan')['g'] : 1⟧ percent. So the old debt of Japan did not become smaller by itself, and each deficit came on top. Draw your own country with `pm.government_debt(country=\"...\").plot(\"data\")`."),
         ("Which way does the arrow point?", """The next graph shows the change of the ratio for every ratio, first with interest below growth, and then above it.
 
 **Predict:** in which case does the ratio return after a shock?""",
@@ -876,6 +881,8 @@ STORIES.append(Story(
     ],
     ("The debt of Japan is far above 200 percent of GDP, and its government paid very low interest rates for many years. Some countries had a crisis with a debt of 60 percent. Use the lesson to explain how both can be true. What could change the case of Japan?",
      "With an interest rate near or below growth, even a very large debt does not explode. Lenders at home who trust the government keep the rate low. A country with 60 percent can be in a crisis when investors ask for a high rate, when growth is low, or when the debt is in foreign money. In Japan, a lasting rise of the interest rate above growth would be expensive, because each point applies to a very large debt."),
+    "Japan and Bolivia since 2000",
+    ["Source: International Monetary Fund, World Economic Outlook Database, October 2026. The deflator of GDP: World Development Indicators of the World Bank, CC BY 4.0."],
 ))
 
 STORIES.append(Story(

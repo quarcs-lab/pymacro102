@@ -1,5 +1,41 @@
 # Changes
 
+## 0.7.0
+
+Not released yet. Real data can now set the numbers of a model. Name a country, and look at the model beside the data. The website explains it in [Real data in the models](https://quarcs-lab.github.io/pymacro102/data.html), and [Models with real data](https://quarcs-lab.github.io/pymacro102/models-with-data.html) lists what the data do in each model.
+
+**Real data in the models**
+
+- **`country=`:** 30 models accept a real country, such as `pm.solow(country="Bolivia")`. The data set some numbers, and all others keep the value of the book.
+- **`start=`, `end=`, and `year=`** choose the years. In `pm.convergence()`, the years have the name `period=`, because `start` means something else there.
+- **`data=`:** your own table, as a dictionary, a table of pandas, or the name of a CSV file. The library checks the names of the columns and their units.
+- **The graph "data":** 34 models show the model beside the data, with sliders. Four of them, `pm.romer()`, `pm.labor_market()`, `pm.is_curve()`, and `pm.trade()`, have this graph without `country=` in the function, because no data measure their numbers.
+- **`.sources()`:** a table that says which numbers come from the data, which ones from the book, and which ones follow from the others.
+- **When you move a slider,** the title and the texts say which number is yours and no longer the one of the data.
+
+**Four new models**
+
+- **`pm.gdp_expenditure()`**, Chapter 2: consumption, investment, government consumption, and net exports.
+- **`pm.taylor_rule()`**, Chapter 13: the policy rule beside the interest rate of a real central bank.
+- **`pm.saving_and_investment()`**, Chapter 19: saving, investment, and the trade balance.
+- **`pm.purchasing_power()`**, Chapter 20: the price of the same basket in two countries.
+
+**Three functions for data analysis**
+
+- **`pm.country_profile()`:** the key numbers of one country beside another one.
+- **`pm.business_cycle()`:** real GDP, its trend, and short-run output, also for countries without an official estimate.
+- **`pm.relationship()`:** two variables, a line, and how sure we can be about its slope.
+
+**Data**
+
+- **`pm.data("countries")`:** 43 variables for 217 countries, from the Penn World Table 11.0, the World Development Indicators, the World Economic Outlook of October 2026, the OECD, and the Bank for International Settlements. `latest=True` reads the newest files of the book.
+- **`pm.data("variables")`** has the unit and the source of each variable, `pm.data("country list")` has the names of the countries and their years, and `pm.data("schooling")` has the data of Appendix F.
+- The notes on the data name the license of each file. The data of the International Monetary Fund need its permission for commercial reuse.
+
+**Lessons and notebooks**
+
+- Almost every chapter notebook has a part with real data and a task about your own country.
+
 ## 0.6.0
 
 Eleven choices after the audit. Six of them make the library go further than the book, and each page, graph, or table says so where a student meets it. Each choice has a test in `tests/test_choices.py`. Issue 26 has the reasons.

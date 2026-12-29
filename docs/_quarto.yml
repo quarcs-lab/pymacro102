@@ -34,6 +34,18 @@ website:
         file: models/index.qmd
       - text: "Reference"
         file: reference/index.qmd
+      - text: "Data"
+        menu:
+          - text: "Real data in the models"
+            file: data.qmd
+          - text: "Models with real data"
+            file: models-with-data.qmd
+          - text: "A profile of one country"
+            file: models/country_profile.qmd
+          - text: "The business cycle of a country"
+            file: models/business_cycle.qmd
+          - text: "Two variables and a line"
+            file: models/relationship.qmd
       - text: "More"
         menu:
           - text: "For teachers"
@@ -42,8 +54,6 @@ website:
             file: graphs-and-tables.qmd
           - text: "How to write an equation"
             file: equations.qmd
-          - text: "Data"
-            file: data.qmd
           - text: "For AI / LLMs"
             file: use-with-llms.qmd
           - text: "Changelog"

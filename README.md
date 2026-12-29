@@ -9,6 +9,7 @@ import pymacro102 as pm
 
 pm.solow(k0=2.7).plot()          # the Solow diagram
 pm.as_ad().change(o=2).plot()    # an oil shock in the AS/AD framework, year by year
+pm.solow(country="Bolivia").plot("data")    # the numbers of a real country, and the model beside the data
 ```
 
 Every model comes in two forms that give the same numbers and the same graphs:
@@ -16,7 +17,7 @@ Every model comes in two forms that give the same numbers and the same graphs:
 - **Learn:** type the equations in normal mathematics, and see each step.
 - **Simulate:** get the results in one line, with just a few arguments.
 
-The library has 35 models, from Chapter 2 to Chapter 20 and from Appendices D to G of the book. Names can still change.
+The library has 35 models, from Chapter 2 to Chapter 20 and from Appendices D to G of the book, and three functions for data analysis. Most models accept a real country, with data for 217 countries. Names can still change.
 
 The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/pymacro102/), with a live graph for every model.
 
@@ -203,7 +204,7 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 
 - [`pm.institutions()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/institutions.ipynb): institutions and income
 
-Chapters 1, 2, 10, and 21 have no model of their own, so they have no function.
+Chapters 1, 10, and 21 have no model of their own, so they have no function.
 
 **Data analysis**
 
@@ -218,6 +219,40 @@ pm.country_profile("Bolivia")                                                   
 pm.business_cycle("Bolivia").plot("last years")                                  # the end of a trend is not reliable
 pm.relationship("investment_rate", "gdp_per_person", year=2019, log="y").plot()  # each point is a country
 ```
+
+## Real data in the models
+
+Name a country, and the data set some numbers of the model. All others keep the value of the book.
+
+```python
+bolivia = pm.solow(country="Bolivia")            # investment and population growth of Bolivia since 1990
+bolivia.plot()                                   # the Solow diagram with these numbers
+bolivia.plot("data")                             # the model beside the data of 149 countries
+bolivia.sources()                                # where each number comes from
+bolivia.change(s=0.29).plot()                    # what if Bolivia invested as much as Japan?
+
+pm.growth(country="Japan", start=1970, end=1990).plot("data")    # other years
+pm.gdp_expenditure(country="Bolivia", year=2000).table()         # one year
+pm.taylor_rule(country="United States").plot("data")             # the central bank beside the rule
+pm.government_debt(country="Japan").plot("data")                 # the debt beside the budget constraint
+```
+
+Your own table works too, with the names and the units of `pm.data("variables")`:
+
+```python
+my_region = {
+    "year": [2015, 2016, 2017, 2018, 2019, 2020],
+    "investment_rate": [21.0, 22.5, 22.0, 23.1, 24.0, 19.5],   # percent of GDP
+    "population": [1.50, 1.52, 1.55, 1.57, 1.60, 1.62],        # millions of people
+}
+pm.solow(data=my_region, country="My region").sources()        # also a DataFrame, or the name of a CSV file
+
+pm.data("country list")    # the names of all countries, and their years
+pm.data("variables")       # 43 variables with their units and sources
+```
+
+- [Real data in the models](https://quarcs-lab.github.io/pymacro102/data.html) explains all of this step by step, with live graphs.
+- [Models with real data](https://quarcs-lab.github.io/pymacro102/models-with-data.html) says what the data set in each model, and what its graph "data" shows.
 
 ## Comparative statics, traced from before to after
 
@@ -287,17 +322,18 @@ islandia.simulate(s=[0.2, 0.4, 0.6]).table()   # three investment rates
 islandia.compare(pm.solow(A=2, name="Mainland")).table()
 
 pm.data()                                      # the list of data tables
-pm.production().plot("productivity", country="Bolivia")    # a real country among 110
-pm.data("growth")                              # GDP per person and investment in 185 countries
-pm.growth_accounting(country="China").plot()   # the growth of a real country, split into its parts
+pm.data("countries")                           # the table behind country=, one row for each country and year
 pm.save(islandia.plot(), "solow.html")         # a web page that keeps the sliders
 ```
 
-The graphs with real data are in Chapters 4, 5, 8, and 9, and in Appendices D and E. The data come from these sources:
+The library holds a copy of the data, so every graph keeps its numbers and works without the internet. `pm.data("countries", latest=True)` reads newer ones from the website of the book. The data come from these sources:
 
 - **Income, capital, and productivity:** the Penn World Table, versions [11.0](https://doi.org/10.34894/FABVLR) and [10.0](https://doi.org/10.15141/S5Q94M) (CC BY 4.0).
-- **Money growth and inflation:** the [World Development Indicators](https://datacatalog.worldbank.org/search/dataset/0037712) of the World Bank (CC BY 4.0).
-- **The United States since 1929:** the Bureau of Economic Analysis, the Congressional Budget Office, and the Bureau of Labor Statistics, through [FRED](https://fred.stlouisfed.org/series/GDPC1).
+- **Prices, money, the parts of GDP, and trade:** the [World Development Indicators](https://datacatalog.worldbank.org/search/dataset/0037712) of the World Bank (CC BY 4.0).
+- **Growth, unemployment, the government, and the current account:** the [World Economic Outlook](https://data.imf.org/en/datasets/IMF.RES:WEO). Source: International Monetary Fund, World Economic Outlook Database, October 2026. Commercial reuse of these data needs the permission of the IMF.
+- **Short-run output, interest rates, core inflation, share prices, household saving, and corporate taxes:** the [OECD](https://data-explorer.oecd.org/), with a citation.
+- **Policy rates of central banks:** the [Bank for International Settlements](https://data.bis.org/topics/CBPOL), with a citation.
+- **The United States since 1929:** the Bureau of Economic Analysis, the Congressional Budget Office, the Bureau of Labor Statistics, and the Federal Reserve, through [FRED](https://fred.stlouisfed.org/series/GDPC1).
 
 [The notes on the data](src/pymacro102/datasets/README.md) name every source and every change.
 

@@ -15,7 +15,7 @@ page-layout: full
 
 Move a model, and trace what happens.
 
-35 models, 20 lessons, and real data, in Python.
+35 models, 20 lessons, and data of 217 countries.
 :::
 :::
 
@@ -41,9 +41,19 @@ Capital per person starts below its steady state. **Predict:** where does the ec
 
 {{< include _live/topics.md >}}
 
+## Put your country into a model
+
+Write the name of a country, and the data set the numbers of the model. **Predict:** the model knows only how much each country invests, and how fast its population grows. Is this enough to explain why some countries are rich?
+
+{{< include _live/home-true.md >}}
+
+- [Real data in the models](data.qmd): how to choose a country and its years, and how to use your own table
+- [Models with real data](models-with-data.qmd): what the data do in each model, at a glance
+- [`pm.country_profile("Bolivia")`](models/country_profile.qmd), [`pm.business_cycle("Bolivia")`](models/business_cycle.qmd), and [`pm.relationship()`](models/relationship.qmd): data analysis without a model
+
 ## Or follow the book
 
-There is one notebook for [each chapter of the book](chapters/index.qmd) that has a model. You type its equations, draw its figures with sliders, and compare the model with real data.
+There is one notebook for [each chapter of the book](chapters/index.qmd) that has a model. You type its equations, draw its figures with sliders, and compare the model with real data. Four models put numbers from the news into order: [the expenditure on GDP](models/gdp_expenditure.qmd), [the policy rule of a central bank](models/taylor_rule.qmd), [saving and investment](models/saving_and_investment.qmd), and [prices in two countries](models/purchasing_power.qmd).
 
 ## Two ways to work
 

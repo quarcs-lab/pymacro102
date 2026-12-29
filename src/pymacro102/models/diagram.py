@@ -135,7 +135,7 @@ def name_lines(d: Drawing, line: Line, pair: Pair, across: tuple, up: tuple) -> 
 
     for key in ("now", "old"):
         away = calc("*", if_positive(pair.moved, pair.gap(part(0.8)), line.side), 1 if key == "now" else -1)
-        text = d.names_of(pair, " " + d.word)[key == "old"]
+        text = d.names_of(pair, ("<br>" if len(pair.name) > 11 else " ") + d.word)[key == "old"]  # a long name needs two lines on a phone
         if line.turned:
             spot = [pair.at(key, part(line.tag)), part(line.tag)]
             more = {"xanchor": if_positive(away, "left", "right"), "yanchor": "middle", "xshift": if_positive(away, 6, -6)}

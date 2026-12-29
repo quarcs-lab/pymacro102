@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "pymacro102"
 version = "0.6.0"
-description = "Models of intermediate macroeconomics, the companion library of the book Data Science and Macroeconomic Models: type the equations to learn, or simulate in one line."
+description = "Models of intermediate macroeconomics, the companion library of the book Data Science and Macroeconomic Models: type the equations to learn, simulate in one line, and compare the models with real data of 217 countries."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "src/pymacro102/datasets/README.md"]
 requires-python = ">=3.11"
 authors = [{ name = "Carlos Mendez" }]
-keywords = ["macroeconomics", "economic growth", "Solow model", "economics", "education", "simulation", "plotly"]
+keywords = ["macroeconomics", "economic growth", "Solow model", "economics", "education", "simulation", "plotly", "open data", "Penn World Table", "World Development Indicators"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Education",

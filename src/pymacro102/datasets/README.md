@@ -2,6 +2,55 @@
 
 The files come from public databases. `tools/build_data.py` writes them from the data of the book *Data Science and Macroeconomic Models* (Macro 102), with short English names of the countries.
 
+There are two kinds of files:
+
+- **The table behind `country=`:** `penn.csv`, `world_bank.csv`, `imf.csv`, `rates.csv`, and the columns of `united_states.csv`. The library puts them together as `pm.data("countries")`, with one row for each country and year. `pm.data("variables")` lists the 43 variables with their units and sources.
+- **Tables for one figure or one model:** all other files.
+
+`src/pymacro102/_sources.py` makes the first kind, and `pm.data("countries", latest=True)` uses the same code with the newest files of the book. All numbers of these four files have five significant digits. The last whole year is 2025, and forecasts are left out. A year without a number stays empty.
+
+## penn.csv
+
+- **What it holds:** 13 variables for 185 countries, from 1950 to 2023: population, GDP per person, the investment rate, human capital, the price level, the exchange rate, productivity over the years (`productivity`), productivity compared with the United States (`productivity_level`), the labor share, real GDP, the capital stock, workers, and capital per person.
+- **Which prices:** `real_gdp`, `real_capital`, and `productivity` are in national prices, for the growth of one country. `gdp_per_person`, `capital_per_person`, and `productivity_level` are in purchasing power parities (PPPs), for comparing countries. Amounts are in US dollars of 2021.
+- **Used in:** `pm.growth()`, `pm.production()`, `pm.solow()`, `pm.romer()`, `pm.solow_romer()`, `pm.dsge()`, `pm.consumption()`, `pm.investment()`, `pm.exchange_rate()`, `pm.purchasing_power()`, `pm.currency_peg()`, `pm.convergence()`, `pm.augmented_solow()`, the three functions for data analysis, and others.
+- **Source:** Penn World Table 11.0, as below.
+- **License:** CC BY 4.0, as below.
+- **What was calculated:** the price level of each country is divided by the one of the United States in the same year. `capital_per_person` is an estimate of the book, by perpetual inventory with a depreciation rate of 5 percent, and not the capital stock of the Penn World Table.
+
+## world_bank.csv
+
+- **What it holds:** inflation of consumer prices, inflation of the GDP deflator, the growth of broad money, the shares of consumption, investment, government consumption, net exports, exports, and imports in GDP, and the employment rate, for up to 213 countries, from 1960 to 2025. Money growth begins in 1990, and the employment rate in 1991.
+- **Used in:** `pm.gdp_expenditure()`, `pm.quantity_theory()`, `pm.fisher()`, `pm.phillips_curve()`, `pm.as_ad()`, `pm.labor_market()`, `pm.trade()`, `pm.open_economy()`, `pm.government_debt()`, `pm.foreign_debt()`, and others.
+- **Source:** World Bank, World Development Indicators. https://datacatalog.worldbank.org/search/dataset/0037712 . The employment rate is an estimate of the International Labour Organization in the same database.
+- **License:** CC BY 4.0, as below.
+- **What was calculated:** nothing but the rounding. The yearly money growth is the series of `money.csv`, with the same four values left out. When the deflator of a country jumps because of a new base of its national accounts, the models use consumer prices in that year, and `.sources()` says so. The file keeps the number of the source.
+
+## imf.csv
+
+- **What it holds:** the growth of real GDP, the unemployment rate, the budget balance, the primary balance, revenue, spending, gross and net debt of the general government, the current account, national saving, and total investment, for up to 197 countries, from 1980 to 2025. All of them are in percent, and most of them in percent of GDP.
+- **Used in:** `pm.bathtub()`, `pm.okun_law()`, `pm.seigniorage()`, `pm.government_debt()`, `pm.saving_and_investment()`, `pm.foreign_debt()`, `pm.country_profile()`, and others.
+- **Source:** International Monetary Fund, World Economic Outlook Database, October 2026. https://data.imf.org/en/datasets/IMF.RES:WEO
+- **License:** the terms of the IMF. When you use these data, write "Source: International Monetary Fund, World Economic Outlook Database, October 2026". **Commercial reuse needs the permission of the IMF.** The MIT license of the code does not change this.
+- **What was calculated:** nothing but the rounding. Forecasts, groups of countries, and estimates that the book adds for Bolivia are left out.
+
+## rates.csv
+
+- **What it holds:** short-run output (`output_gap`), the short-term interest rate, the policy rate, core inflation, the saving rate of households, the corporate tax rate, real share prices, and base money. Few countries have them: 51 have a short-term rate, 39 have short-run output, and two have base money.
+- **Used in:** `pm.taylor_rule()`, `pm.is_curve()`, `pm.is_mp()`, `pm.fisher()`, `pm.consumption()`, `pm.investment()`, `pm.stock_price()`, `pm.seigniorage()`, `pm.deflationary_spiral()`, `pm.open_economy()`, and others.
+- **Sources:** OECD, Economic Outlook 119 (June 2026), for short-run output and short-term rates. Bank for International Settlements, central bank policy rates, for the policy rate. OECD, consumer prices without food and energy, for core inflation. OECD, National Accounts at a Glance, for the saving of households. OECD, Corporate Tax Statistics, for the tax rate of the central government. OECD, Main Economic Indicators, for share prices, divided by the consumer prices of the BIS. Board of Governors of the Federal Reserve System, through FRED, for the currency of the United States. Banco Central de Bolivia, through the International Monetary Fund, for the interest rate between banks and the base money of Bolivia.
+- **License:** the OECD and the BIS allow the use of their data with a citation. The data of the Federal Reserve are in the public domain. The ones of Bolivia follow the terms of the IMF, as above.
+- **What was calculated:** averages of months or quarters, and only for whole years. Base money is in percent of GDP: currency in the United States, as the average of the year, and base money at the end of the year in Bolivia.
+- **The United States:** `pm.data("countries")` takes short-run output, unemployment, and the natural rate of unemployment from `united_states.csv`, because these series are longer. Its interest rates come from the Federal Reserve, and its core inflation from the Bureau of Economic Analysis.
+
+## schooling.csv
+
+- **What it holds:** the investment rate, the growth of the population, the share of the people of working age who are in secondary school, and GDP per person in the first and the last year, for two periods: 1960 to 1985 and 1990 to 2023. Two columns mark oil producers and countries with fewer than 1 million people.
+- **Used in:** the graph "data" of `pm.augmented_solow()`, and its investment rate in human capital, Appendix F of the book.
+- **Sources:** Penn World Table 11.0, as below, and the World Development Indicators for the students in secondary schools.
+- **License:** CC BY 4.0, as below.
+- **What was calculated:** averages over each period. The measure of schooling follows N. G. Mankiw, D. Romer, and D. N. Weil (1992).
+
 ## production.csv
 
 - **What it holds:** GDP per person (`income`) and capital per person (`capital`), both relative to the United States in the same year, for the 111 countries with data since 1960, from 1980 to 2023. `pm.data("production")` adds `productivity`, which is income / capital^(1/3).
@@ -21,9 +70,9 @@ The files come from public databases. `tools/build_data.py` writes them from the
 
 ## united_states.csv
 
-- **What it holds:** actual and potential GDP in trillions of US dollars of 2022, short-run output, inflation and its change, the unemployment rate, and the natural rate of unemployment, by year, from 1929 to 2025. The rates of prices and unemployment start in 1960.
-- **Used in:** the graphs "united states" and "actual and potential" of `pm.okun_law()`, and the graph "united states" of `pm.phillips_curve()`, Figures 9.2, 9.3, 9.7, and 9.8 of the book.
-- **Sources, all through FRED, Federal Reserve Bank of St. Louis:** U.S. Bureau of Economic Analysis, real GDP (GDPCA, GDPC1) and the GDP deflator (A191RD3A086NBEA). U.S. Congressional Budget Office, potential GDP (GDPPOT) and the short-term natural rate of unemployment (NROUST). U.S. Bureau of Labor Statistics, consumer prices (CPIAUCSL) and the unemployment rate (UNRATE).
+- **What it holds:** actual and potential GDP in trillions of US dollars of 2022, short-run output, inflation and its change, the unemployment rate, and the natural rate of unemployment, by year, from 1929 to 2025. The rates of prices and unemployment start in 1960. More columns hold nominal GDP and currency in billions of US dollars, inflation of the GDP deflator, broad money (M2) in billions of US dollars, and net foreign assets in percent of GDP at the end of the year.
+- **Used in:** the graphs "united states" and "actual and potential" of `pm.okun_law()`, and the graph "united states" of `pm.phillips_curve()`, Figures 9.2, 9.3, 9.7, and 9.8 of the book. Also in all models with `country="United States"` that need short-run output or unemployment, in `pm.seigniorage()` for the velocity of currency, and in `pm.foreign_debt()` for the net foreign assets.
+- **Sources, all through FRED, Federal Reserve Bank of St. Louis:** U.S. Bureau of Economic Analysis, real GDP (GDPCA, GDPC1) and the GDP deflator (A191RD3A086NBEA). U.S. Congressional Budget Office, potential GDP (GDPPOT) and the short-term natural rate of unemployment (NROUST). U.S. Bureau of Labor Statistics, consumer prices (CPIAUCSL) and the unemployment rate (UNRATE). Board of Governors of the Federal Reserve System, currency and M2. U.S. Bureau of Economic Analysis, net international investment position.
 - **License:** public domain, as FRED states for each series. It asks for a citation.
 - **What was calculated:** since 1960, short-run output is the average of the four quarters. The values of October 2025 do not exist, because the government was closed, and they lie between the two months beside it. Potential GDP before 1949 is an estimate of the book, a smooth trend, and its first years are not reliable.
 
@@ -59,6 +108,13 @@ The files come from public databases. `tools/build_data.py` writes them from the
 
 - **What it holds:** the 38 members of the OECD, the year in which each one joined, and a mark for the 24 members of Figure 5.8.
 - **Source:** OECD, Members and partners, https://www.oecd.org/en/about/members-partners.html
+
+## What is left out
+
+- **Global Macro Database:** its terms do not allow a copy inside another product.
+- **Jordà-Schularick-Taylor Macrohistory Database:** CC BY-NC-SA 4.0 does not allow commercial use, and a library with an open license cannot promise this.
+- **External Wealth of Nations, the Big Mac index of The Economist, and the data of Acemoglu, Johnson, and Robinson (2001):** we found no license that allows a copy.
+- **Forecasts** of the World Economic Outlook: the library shows only years that are over.
 
 ## Changes to the sources
 

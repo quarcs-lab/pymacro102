@@ -35,6 +35,7 @@ from reference_content import TOOLS as TOOL_WORDS
 from site_content import CHAPTERS, COLAB, LIVE, MODELS, PARTS, Chapter
 from studies import STUDIES
 from true_data import TRUE_DATA
+from true_data.glance import GLANCE
 
 import pymacro102 as pm
 from pymacro102._live import Graph
@@ -117,7 +118,8 @@ def run(source: str, names: dict, root: str) -> str:
             print(value if isinstance(value, str) else repr(value))
             value = None
     text = printed.getvalue().rstrip()
-    return (raw(f'<pre class="pm-printed">{html.escape(text)}</pre>') if text else "") + shown(value, root)
+    words = "" if re.search(r"\S {2,}\S", text) else " pm-printed--words"  # a sentence can go to the next line, and a table cannot
+    return (raw(f'<pre class="pm-printed{words}">{html.escape(text)}</pre>') if text else "") + shown(value, root)
 
 
 def cell(source: str, names: dict, root: str) -> str:
@@ -540,6 +542,52 @@ def functions() -> list[str]:
     return models + list(STUDIES) + TOOLS + ["learn." + m for m in [*models, "model"] if hasattr(pm.learn, m)]
 
 
+def glance_list() -> str:
+    """Every model with real data under the parts of the book: what the data set, and what the graph "data" shows."""
+    out = []
+    for name, _, numbers in PARTS:
+        rows = []
+        for c in CHAPTERS:
+            for m in c.models if c.number.split()[1] in numbers else []:
+                if m not in GLANCE:
+                    continue
+                sets, shows = GLANCE[m]
+                there, home = "#with-true-data" if m in TRUE_DATA else "", c.number.replace(" ", "\u00a0")
+                rows.append(
+                    f"::: {{.pm-glance}}\n[**{MODELS[m].title}**](models/{m}.qmd{there}) [`pm.{m}()`]{{.pm-call}}, [{home}](chapters/{c.notebook}.qmd)\n\n"
+                    f"- **Numbers from the data:** {sets}.\n- **Graph \"data\":** {shows}.\n:::\n"
+                )
+        if rows:
+            out.append(f"### {name}\n\n" + "\n".join(rows) + "\n")
+    return "".join(out)
+
+
+SHORT = {  # the headings of the list of variables
+    "Penn World Table": "Income, capital, and prices",
+    "World Bank": "Inflation, money, and the parts of GDP",
+    "International Monetary Fund": "The government, unemployment, and the current account",
+}
+
+
+def variables_list() -> str:
+    """The variables of the table of countries, under their sources. A list, because a table of six columns is too wide for a phone."""
+    table, groups = pm.data("variables"), {}
+    for row in table.itertuples():
+        owner = next((x for x in SHORT if row.source.startswith(x)), "")
+        groups.setdefault(owner, []).append(row)
+    out = []
+    for owner in [*SHORT, ""]:
+        rows = groups[owner]
+        source = "" if not owner else re.sub(r", https://\S+$", "", rows[0].source)
+        out.append(f"### {SHORT.get(owner, 'Short-run output, interest rates, and other series')}\n\n" + (f"Source: {source}.\n\n" if source else "Each one has its own source.\n\n"))
+        for r in rows:
+            where = f"{r.countries} countries" if r.countries > 1 else "United States"
+            end = "" if source else f" Source: {r.source}."
+            out.append(f"- **`{r.variable}`:** {r[2]}. Unit: {r.unit}. {where}, {r.first_year} to {r.last_year}.{end}\n")
+        out.append("\n")
+    return "".join(out)
+
+
 def indexes() -> dict[str, str]:
     """The pages that list lessons, chapters, models, and functions."""
     models = [m for c in CHAPTERS for m in c.models]
@@ -583,7 +631,8 @@ def indexes() -> dict[str, str]:
     pages = [
         front("Models", subtitle="Each model opens with one line of code.", toc=True),
         "All models share the same commands. `.plot()` draws a graph with sliders, `.table()` shows the numbers, and "
-        "[more commands](../reference/commands.qmd) let you predict, change, and compare.\n\n",
+        "[more commands](../reference/commands.qmd) let you predict, change, and compare.\n\n"
+        "Most models accept a real country, such as `pm.solow(country=\"Bolivia\")`. [Models with real data](../models-with-data.qmd) says what the data do in each of them.\n\n",
         by_part(lambda c: [model_card(m, "../") for m in c.models]),
         "## Data analysis\n\nThese functions have no equations. They show what the data say, for any country, with the same graphs and tables.\n\n" + grid([study_card(x, "../") for x in STUDIES]),
     ]
@@ -616,6 +665,9 @@ def indexes() -> dict[str, str]:
         "reference/index.qmd": "".join(reference),
         "_live/topics.md": grid(topics),
         "_live/order.md": "".join(order),
+        "_live/variables.md": variables_list(),
+        "_live/glance.md": glance_list(),
+        "_live/studies.md": grid([study_card(x, "") for x in STUDIES]),
     }
 
 

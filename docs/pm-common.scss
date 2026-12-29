@@ -711,6 +711,15 @@ p code, li code, td code {
   border-radius: 0.45rem;
   font-size: 0.85rem;
 }
+.pm-printed--words {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pm-glance {
+  margin: 0 0 1.35rem;
+  > p { margin-bottom: 0.35rem; }
+  ul { margin-bottom: 0; }
+}
 .pm-small {
   font-size: 0.86rem;
 }

@@ -195,3 +195,46 @@ def test_the_files_for_assistants_know_every_argument():
 def test_every_page_leads_to_the_guide(page):
     found = next(f for f in (ROOT / "docs").glob(f"{page}.*") if f.suffix in (".qmd", ".yml"))
     assert "graphs-and-tables.qmd" in found.read_text(encoding="utf-8")
+
+
+# The page about models with real data ----------------------------------------------------------------
+
+from true_data import TRUE_DATA  # noqa: E402
+from true_data.glance import GLANCE  # noqa: E402
+
+LETTERS = {"π": "pi", "past π": "pi_start", "π_w": "pi_w", "σ": "sigma", "ρ": "rho", "τ": "tau", "b": "b0", "f": "f0", "u": "u0"}
+MORE = {"production": {"L"}, "growth": set(), "open_economy": {"R_w", "years"}}  # L is one for each person, and the last two are arguments and no letters
+
+
+def test_the_page_lists_every_model_with_real_data():
+    with_country = {m for m in graph_list.FORMS if m not in graph_list.STUDIES and "country" in arguments(getattr(pm, m))}
+    assert with_country == {m for m, (sets, _) in GLANCE.items() if not sets.startswith("none")}
+    assert set(TRUE_DATA) <= set(GLANCE)
+    for name in GLANCE:
+        assert "data" in {g for k in kinds(Model) for g in k.graphs}, name
+
+
+@pytest.mark.parametrize("name", [m for m, (sets, _) in GLANCE.items() if not sets.startswith("none")])
+def test_the_page_names_the_numbers_that_the_data_set(name):
+    found = set()
+    for country in ("United States", "Japan", "Bolivia"):
+        try:
+            found |= set(getattr(pm, name)(country=country).true.facts)
+        except ValueError:  # this country has no data for the model
+            continue
+    if name in TRUE_DATA:
+        found |= set(eval(TRUE_DATA[name].call.split(" = ")[1], {"pm": pm}).true.facts)  # noqa: S307
+    found = {LETTERS.get(i, i) for i in found} - MORE.get(name, set())
+    if name == "growth":
+        found = {"y0" if i == "y" else i for i in found}
+    told = set(re.findall(r"`(\w+)`", GLANCE[name][0])) - MORE.get(name, set())
+    assert told == found
+
+
+def test_the_lesson_about_data_runs():
+    page = (ROOT / "docs" / "data.qmd").read_text(encoding="utf-8")
+    from site_content import LIVE
+
+    wanted = set(re.findall(r"_live/(true-\w+)\.md", page))
+    assert wanted == {x for x in LIVE if x.startswith("true-")}
+    assert "Commercial reuse needs the permission of the IMF" in page and "{#variables}" in page

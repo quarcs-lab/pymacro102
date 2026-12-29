@@ -1,0 +1,41 @@
+"""Models with real data at a glance: what country= sets, and what the graph "data" shows. The page docs/models-with-data.qmd has this list.
+
+`tests/test_docs.py` compares the letters with the code.
+"""
+
+GLANCE: dict[str, tuple[str, str]] = {  # the letters and what they mean, and the graph "data"
+    "gdp_expenditure": ("`C`, `I`, `G`, and `NX`: the four parts of GDP, for one year", "the four shares of GDP over the years"),
+    "growth": ("`y0`, GDP per person in the first year, and `g`, its growth rate", "GDP per person beside the line of constant growth"),
+    "production": ("`K`, capital per person, and `A`, productivity, compared with the United States, for one year", "the income that the model predicts from capital alone, beside the income in the data"),
+    "solow": ("`s`, the investment rate, and `n`, the growth of the population", "the steady state of each country beside its income"),
+    "romer": ("none, because no data measure the ideas of one country", "GDP per person on a ratio scale, beside a straight line"),
+    "solow_romer": ("`s`, the investment rate, and `n`, the growth of the population", "GDP per person beside the path of the model"),
+    "labor_market": ("none, because no data measure the two curves", "the share of the people who work, over the years"),
+    "bathtub": ("`u0`, the unemployment rate at the start", "the unemployment rate beside the natural rate of the model"),
+    "quantity_theory": ("`g_M`, the growth of money, and `g_Y`, the growth of real GDP", "money growth, predicted inflation, and actual inflation"),
+    "seigniorage": ("`g_Y`, the growth of real GDP. For Bolivia and the United States also `sigma` and `V`, from the base money", "budget deficits and inflation in all countries"),
+    "fisher": ("`i`, the nominal interest rate, and `pi`, the inflation rate", "the interest rate and inflation over the years, with the real rate between them"),
+    "okun_law": ("`Y_tilde`, short-run output, `u_bar`, the natural rate, `g` and `g_bar`, two growth rates, and `slope`, from a regression", "growth and the change of unemployment, one point for each year"),
+    "phillips_curve": ("`Y_tilde`, short-run output, and `pi_start`, the inflation of the year before", "short-run output and the change of inflation, one point for each year"),
+    "is_curve": ("none, because the curve needs numbers that no data measure", "the real interest rate and short-run output, one point for each year"),
+    "is_mp": ("`i`, the nominal interest rate, and `pi`, the inflation rate, for one year", "short-run output in the data and in the model"),
+    "as_ad": ("`pi_start`, the inflation of the year before the first one", "inflation and short-run output beside the path of the model"),
+    "taylor_rule": ("`pi`, the inflation rate, and `Y_tilde`, short-run output, for one year", "the interest rate of the central bank beside the rule"),
+    "deflationary_spiral": ("`i_bar`, the interest rate that is stuck, and `pi_start`, the inflation of the year before", "inflation and short-run output beside the spiral of the model"),
+    "dsge": ("`A`, the productivity shock, and `rho`, how long it lasts, for one year", "productivity and real GDP, as distances from their trends"),
+    "consumption": ("`y_future`, income after ten years, and `R`, the real interest rate over ten years", "the growth of income and the saving rate of households in many countries"),
+    "investment": ("`R`, the real interest rate, `tau`, the corporate tax rate, and `g_K`, the growth of capital", "the user cost of capital and the investment rate over the years"),
+    "stock_price": ("`g`, the growth of real GDP per person", "real share prices beside GDP per person"),
+    "government_debt": ("`b0`, the debt at the start, `i`, the interest rate on it, `g`, the growth of nominal GDP, and `d`, the primary deficit", "the debt of the data beside the debt of the budget constraint"),
+    "trade": ("none, because the model has two imaginary countries", "exports and imports in percent of GDP, over the years"),
+    "saving_and_investment": ("`S_private`, private saving, `S_government`, the budget balance, and `I`, investment, for one year", "national saving, investment, and the current account over the years"),
+    "foreign_debt": ("`nx`, net exports, and `g`, the growth of nominal GDP. For the United States also `f0`, the net foreign assets", "the net foreign assets beside the sum of the current accounts"),
+    "exchange_rate": ("`P`, the price of the basket, `pi` and `pi_w`, inflation here and in the United States, and `i` and `i_w`, the two interest rates", "the value of the currency beside the prediction from inflation"),
+    "purchasing_power": ("`P`, the price of a basket of 100 dollars, and `E`, the exchange rate, for one year", "price levels and income in all countries"),
+    "currency_peg": ("`E_fix`, the fixed exchange rate, `i_w`, the interest rate of the United States, and `fall`, the expected loss of value", "the exchange rate and the two interest rates over the years"),
+    "open_economy": ("`R_w`, the rise of the real interest rate abroad, `years`, how long it lasts, and `pi_start`, the inflation of the year before", "interest rates in two countries, and net exports"),
+    "growth_accounting": ("`g_Y`, `g_K`, and `g_L`: the growth of output, capital, and labor", "the parts of growth, decade by decade"),
+    "development_accounting": ("`y`, output per worker, `KY`, the capital-output ratio, and `h`, human capital, compared with the United States, for one year", "the gap of each country, and the part that productivity explains"),
+    "convergence": ("`n`, the growth of the population, with the years in `period=`", "income in the first year and growth since then, in many countries"),
+    "augmented_solow": ("`s_K`, the investment rate, `n`, the growth of the population, and `s_H`, investment in schooling", "the prediction with and without human capital, beside the income in the data"),
+}

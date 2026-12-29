@@ -91,7 +91,7 @@ def pages_are_good() -> list[str]:
     wanted += [f"chapters/{c.notebook}" for c in CHAPTERS] + [f"models/{x}" for x in [*MODELS, *STUDIES]]
     alone = [slug(x) for x in functions()] + [f"command-{x}" for x in COMMANDS]
     wanted += [f"reference/{x}" for x in alone]
-    wanted += ["index", "data", "equations", "graphs-and-tables", "use-with-llms", "changelog", "reference/commands"]
+    wanted += ["index", "data", "models-with-data", "equations", "graphs-and-tables", "use-with-llms", "changelog", "reference/commands"]
     bad += [f"The page {w} is missing." for w in wanted if SITE_FOLDER / f"{w}.html" not in pages]
     for name in alone:  # each function has a notebook of its own, on its page and in the list of all functions
         button = f"{COLAB}/reference/{name}.ipynb"

@@ -113,11 +113,23 @@ The second part is the **Rule of 70**.
 **Predict:** how many years does a doubling take with a growth rate of 2 percent, and with 7 percent?""",
          'pm.growth().plot("doubling time")',
          "It takes ⟦pm.growth()['t_double'] : 1⟧ years with 2 percent, and ⟦pm.growth(g=0.07)['t_double'] : 1⟧ years with 7 percent. The Rule of 70 says 35 and 10. For small growth rates, the rule is almost exact."),
+        ("A real country", """Real countries do not grow at the same rate in each year. The model draws one line with the average growth rate, from the first year to the last one. All amounts are real GDP per person, in thousands of US dollars of 2021.
+
+**Predict:** in which years was the income of Bolivia above the line? What happened after them?""",
+         'bolivia = pm.growth(country="Bolivia")\nbolivia.plot("data")',
+         "Income grew by ⟦100 * pm.growth(country='Bolivia')['g'] : 1⟧ percent a year on average. It was below the line from 2000 to 2010, and above it from 2011 to 2019. In 2020, the year of the pandemic, it fell below the line again. So a constant rate describes the long run, and not each decade."),
+        ("", "**Predict:** the next graph shows Japan since 1970. Is one constant growth rate a good description of this country?",
+         'pm.growth(country="Japan", start=1970, end=2023).plot("data")',
+         "No. From 1970 to 1991, GDP per person grew by ⟦100 * pm.growth(country='Japan', start=1970, end=1991)['g'] : 1⟧ percent a year, and since then by only ⟦100 * pm.growth(country='Japan', start=1991, end=2023)['g'] : 1⟧ percent. One average hides this change. Chapter 5 gives a reason for growth that is fast first and slow later."),
     ],
     ("Each year multiplies income by the same factor, so a power replaces the loop:", "y0, g = 6, 0.02\nprint(\"Income after 100 years:\", round(y0 * (1 + g) ** 100, 1))\n\nimport math\n\nprint(\"Doubling time:\", round(math.log(2) / math.log(1 + g), 1))"),
     [
         ("**Two countries.** The first one starts with an income of 10 and grows by 1 percent a year. The second one starts with 5 and grows by 3 percent. After how many years are they equally rich? Use `pm.growth(g=0.01, y0=10).compare(pm.growth(g=0.03, y0=5, name=\"Mainland\")).plot()`.", "After about 35 years. The ratio of the two incomes changes by about 2 percent a year, so it doubles in 35 years."),
         ("**A falling income.** Income shrinks by 1 percent a year. How long does it take until half of it is gone? Predict first, and then use `pm.growth(g=-0.01).table(years=80, every=10)`.", "About 70 years: the Rule of 70 works for a fall too."),
+        ("""**Your own country.** Run `pm.growth(country="...").plot("data")` with your country. Then choose other years with `start=` and `end=`. How much does the growth rate change?""", """There is no single answer. When the first or the last year is a crisis year, the average can change a lot. This is why a report always names the years. `pm.data("country list")` has the names of all countries."""),
+    ],
+    [
+        """The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0.""",
     ],
 ))
 
@@ -181,12 +193,21 @@ $$\bar{A} = \frac{y^*}{\bar{k}^{1/3}}$$
         ("", """**Predict:** which countries have a higher productivity than the United States? And is productivity more important for the income gap of poor countries than capital?""",
          'pm.production().plot("productivity", country="Burundi")',
          "In 2023, five of the 110 countries had a higher productivity: Ireland, Luxembourg, Norway, Singapore, and Switzerland. The five richest countries were 82 times as rich as the five poorest ones. Capital explains a factor of about 5, and productivity a factor of about 16."),
+        ("The numbers of one country", """With `country=`, the data set the numbers of the model. All of them are per person and relative to the United States. `K` is capital per person. `A` is the productivity with which the model gives exactly the GDP per person of the data.
+
+**Predict:** Bolivia gets the capital per person of the United States, and its productivity stays the same. Which part of the American income does it reach?""",
+         'bolivia = pm.production(country="Bolivia")\nbolivia.change(K=1).plot("per person")',
+         "Only ⟦100 * pm.production(country='Bolivia').change(K=1)['Y*'] : 0⟧ percent, and before it was ⟦100 * pm.production(country='Bolivia')['Y*'] : 0⟧ percent. This is also the productivity of Bolivia, because $1^{1/3} = 1$. So with the same capital, a person in Bolivia would still produce about one third of the output of a person in the United States."),
     ],
     ("The model is three lines of Python:", "A, K, L = 1, 8, 64\nY = A * K ** (1 / 3) * L ** (2 / 3)\nprint(\"Output:\", round(Y, 2))\nprint(\"Rental price of capital:\", round(Y / 3 / K, 3))\nprint(\"Wage:\", round(2 * Y / 3 / L, 3))"),
     [
         ("**Twice as much of everything.** Double both K and L with `pm.production(K=8, L=64).change(K=16, L=128).table()`. What happens to output, and what happens to the wage?", "Output doubles, and the wage stays the same. These are constant returns to scale."),
         ("**An epidemic.** One third of the workers die, and the capital stays. Use `pm.production().change(L=2/3).plot(\"labor market\")`. Does the wage of the others rise or fall?", "It rises, because each worker now has more capital. Total output falls."),
         ("**Another share of capital.** Set `alpha=0.5` with `pm.production(alpha=0.5, A=4, K=8).table()`. How much richer is Mainland now?", "Output per person is ⟦pm.production(alpha=0.5, A=4, K=8)['y*'] : 1⟧, so it is richer than with an exponent of 1/3. With a larger exponent, capital explains more of the difference."),
+        ("""**Your own country.** Run `pm.production(country="...").sources()` with your country, and then again with `year=1990`. Which of the two moved closer to the United States: capital or productivity?""", "There is no single answer. A number that rises means that the country came closer in this respect. Productivity is what is left, so mistakes in the data are in it too."),
+    ],
+    [
+        """The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0. Capital per person is an estimate of the book, with a depreciation rate of 5 percent.""",
     ],
 ))
 
@@ -237,12 +258,26 @@ This is an approximation for small rates. In whole years, the exact rate is $(1+
 **Predict:** are the two paths parallel in the end?""",
          "pm.solow_romer().change(s=0.15).plot()",
          "Yes. On a ratio scale, the new path becomes parallel to the old one. It is ⟦pm.solow_romer(s=0.15)['y*'] / pm.solow_romer()['y*'] : 2⟧ times higher, the square root of 3, because the capital-output ratio is three times as large."),
+        ("Constant growth in real countries", """In the long run, output per person of the model grows at a constant rate. On a ratio scale, this is a straight line.
+
+**Predict:** look at the United States since 1970. Does its GDP per person stay close to a straight line?""",
+         'pm.romer().plot("data", country="United States")',
+         "It stays quite close, but growth was not the same in both halves: ⟦100 * pm.growth(country='United States', start=1970, end=1997)['g'] : 1⟧ percent a year until 1997, and ⟦100 * pm.growth(country='United States', start=1997, end=2023)['g'] : 1⟧ percent after that. Now choose Japan in the list. Its line bends: ⟦100 * pm.growth(country='Japan', start=1970, end=1997)['g'] : 1⟧ percent first, and then ⟦100 * pm.growth(country='Japan', start=1997, end=2023)['g'] : 1⟧ percent."),
+        ("Bolivia beside the model", """The model with capital and ideas can take the investment rate and the population growth of a real country. The numbers of the ideas stay as in the book.
+
+**Predict:** the population of Bolivia grew by about ⟦100 * pm.solow_romer(country='Bolivia')['n'] : 1⟧ percent a year. How fast does output per person grow in the model in the long run?""",
+         'pm.solow_romer(country="Bolivia").plot("data")',
+         "At the same rate as the population, because of the numbers of the book for ideas: more people find more ideas. The line is close to the data, but this is no proof. The model has only the ideas of one country, and real countries use the ideas of the whole world."),
     ],
     ("The heart of the program is a loop. Each year, it adds the new ideas and the new people:", "z, l, gamma, n = 1, 0.1, 0.6, 0.05\nA, N = 2, 1\n\nfor year in range(100):\n    A, N = A + z * l * N, N * (1 + n)\n\nprint(\"Output per person after 100 years:\", round((1 - l) * A**gamma, 1))\nprint(\"With the library:\", round(mine.simulate(years=100).data[\"y\"].iloc[-1], 1))"),
     [
         ("**The best research share.** Which research share gives the highest balanced growth path? Use `pm.romer().plot(\"research share\")`.", "The share γ / (1 + γ), which is ⟦0.6 / 1.6 : 3⟧ with γ = 0.6. With more researchers, too few people produce output."),
         ("**Slower population growth.** What happens to growth when the population grows by only 1 percent a year? Predict first, and use `pm.romer().change(n=0.01).plot(\"growth\")`.", "Growth of output per person falls slowly, and in the long run it is about 0.6 percent a year. The stock of ideas still grows, but more and more slowly in percent."),
         ("**A war.** Half of the capital is gone. Compare `pm.solow_romer()` with an economy that has half of its capital. Is the loss permanent?", "No. The economy grows faster for some decades, and it returns to the same balanced growth path. This is the principle of transition dynamics."),
+        ("""**Your own country.** Use `pm.romer().plot("data", country="...")`. Is the line straight, or does it bend? What does the model of Chapter 5 say about a line that bends?""", "In the Solow model, a country far below its steady state grows fast, and its growth becomes slower later. So a line that becomes flatter can be the way to a steady state. A crisis or a new policy can also bend it, and the graph alone cannot say which one it was."),
+    ],
+    [
+        """The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0.""",
     ],
 ))
 
@@ -291,6 +326,16 @@ $$\Delta u_{t+1} = \bar{s}\,(1 - u_t) - \bar{f}\,u_t$$
         ("", """**Predict:** a new website helps people to find a job. Each month, 30 percent of the unemployed find one, and not 20 percent. Which line moves, and what happens to the natural rate?""",
          "pm.bathtub(u0=None).change(f=0.3).plot(steps=True)",
          "The outflow line turns up. The natural rate falls from ⟦100 * pm.bathtub()['u*'] : 1⟧ to ⟦100 * pm.bathtub(f=0.3)['u*'] : 1⟧ percent. The change needs only a few months, because the flows are large."),
+        ("Unemployment in a real country", """The bathtub model has a natural rate that depends only on s and f. The data have the unemployment rate of each year.
+
+**Predict:** is the unemployment rate of Bolivia constant, as in the steady state of the model?""",
+         'pm.bathtub(country="Bolivia").plot("data")',
+         """No. It was ⟦pm.data('countries').query("country == 'Bolivia' and year >= 2000").unemployment.mean() : 1⟧ percent on average since 2000, but it was much higher in 2003 and in 2020 than in the years around 2012. The model gives ⟦100 * 0.01 / 0.21 : 1⟧ percent with the numbers of the book. The bathtub model explains why the average is not zero, and Chapter 9 explains why the rate moves around it. Be careful with one point: many people in Bolivia have informal work, and they count as employed."""),
+        ("", """The next graph has another number: the share of all people of 15 years and older who work.
+
+**Predict:** did this share rise or fall in Japan since 1991?""",
+         'pm.labor_market().plot("data", country="Japan")',
+         "It fell for about twenty years, and then it rose again. Two changes work against each other: the population became older, and more women and more older people work. The line shows only the sum. In the model, a change of labor demand or of labor supply could stand behind it, and the line alone does not say which one."),
     ],
     ("The bathtub model is a short loop:", "s, f, u = 0.01, 0.2, 0.1\n\nfor month in range(24):\n    u = u + s * (1 - u) - f * u\n\nprint(\"Unemployment after two years:\", round(100 * u, 2), \"percent\")\nprint(\"Natural rate:\", round(100 * s / (s + f), 2), \"percent\")"),
     [
@@ -298,6 +343,10 @@ $$\Delta u_{t+1} = \bar{s}\,(1 - u_t) - \bar{f}\,u_t$$
         ("**A very high tax.** For which tax rate is employment only half of 45? Use `pm.labor_market().plot(\"tax\")`, and move the point.", "For a tax rate of about 58 percent."),
         ("**A higher labor supply.** More people want to work at every wage, so `a_s` falls from 10 to 0. Trace the change with `pm.labor_market().change(a_s=0).plot(steps=True)`.", "Labor supply shifts down and to the right. Employment rises to ⟦pm.labor_market(a_s=0)['L*']⟧, and the wage falls to ⟦pm.labor_market(a_s=0)['w*']⟧."),
         ("**Two countries.** In Europe, people lose their job less often, and they need more time to find a new one. Compare s = 0.01 and f = 0.1 with s = 0.02 and f = 0.3.", "The natural rates are ⟦100 * pm.bathtub(f=0.1)['u*'] : 1⟧ and ⟦100 * pm.bathtub(s=0.02, f=0.3)['u*']⟧ percent. A country can have low flows and still have more unemployment."),
+        ("""**Your own country.** Draw the unemployment rate of your country with `pm.bathtub(country="...").plot("data")`. Move s and f until the natural rate meets the average of the data. Is there only one such pair?""", "No. The natural rate is s/(s + f), so it depends only on the ratio of the two. Twice as many separations and twice as many hires give the same rate. To know s and f, one has to count the people who lose and find a job."),
+    ],
+    [
+        "The unemployment rate: International Monetary Fund, World Economic Outlook Database, October 2026. The employment rate: International Labour Organization, in the World Development Indicators of the World Bank, CC BY 4.0.",
     ],
 ))
 
@@ -364,12 +413,24 @@ This is an approximation that is good for low rates. Exactly, $1 + R = (1 + i)/(
 **Predict:** the nominal rate rises one for one with inflation, so the real rate before tax stays the same. Does the real return after tax stay the same too? Move **pi** and **i** together.""",
          'pm.fisher(tau=0.25).plot("after tax")',
          "No, it falls. With i = 4 and π = 2, the return after tax is ⟦4 * 0.75 - 2⟧ percent. With i = 10 and π = 8, it is ⟦10 * 0.75 - 8 : 1⟧ percent. The tax also takes a part of the interest that only makes up for inflation."),
+        ("The quantity theory for one country", """With `country=`, the data set the growth of money and of real GDP. The model then predicts inflation, and the graph compares it with actual inflation.
+
+**Predict:** the money supply of Bolivia grew by about ⟦pm.quantity_theory(country='Bolivia')['g_M'] : 0⟧ percent a year since 1990, and real GDP by about ⟦pm.quantity_theory(country='Bolivia')['g_Y'] : 1⟧ percent. Which inflation does the quantity theory predict? Was actual inflation higher or lower?""",
+         'pm.quantity_theory(country="Bolivia").plot("data")',
+         "The prediction is ⟦pm.quantity_theory(country='Bolivia')['π*'] : 1⟧ percent, and actual inflation was much lower. So velocity was not constant: it fell, because people and firms held more money for each unit of GDP. After the hyperinflation of 1985, people slowly began to trust their money and their banks again. This is one possible reason, and the graph does not prove it."),
+        ("The real interest rate of a country", "**Predict:** the nominal interest rate of Japan was close to zero for many years. Was the real interest rate also close to zero, or was it far below?",
+         'pm.fisher(country="Japan").plot("data")',
+         "It was ⟦pm.fisher(country='Japan')['i'] - pm.fisher(country='Japan')['π'] : 1⟧ percent on average, because inflation was also very low for most of the time. When prices rose quickly after 2021, the nominal rate stayed near zero, and the real rate was far below zero. This was good for borrowers and bad for lenders."),
     ],
     ("Both models are one line each:", "g_M, g_Y = 5, 3\nprint(\"Inflation:\", g_M - g_Y, \"percent\")\n\ni, pi = 4, 8\nprint(\"Real interest rate:\", i - pi, \"percent\")"),
     [
         ("**Hyperinflation.** A government prints money to pay its bills, and the money supply grows by 100 percent a year. What does the quantity theory say about inflation? Use `pm.quantity_theory(g_M=100)`.", "The rule gives 97 percent a year, so prices almost double each year. With such large numbers, the rule for growth rates is only an approximation. Exactly, inflation is ⟦100 * (2 / 1.03 - 1) : 0⟧ percent."),
         ("**Faster money.** People pay with their phones, and velocity grows by 1 percent a year. Is the same money growth more or less inflationary? Use `g_V=1`.", "More. Inflation rises by one point, from 2 to ⟦pm.quantity_theory(g_V=1)['π*']⟧ percent."),
         ("**A loan for a house.** You have a loan with a fixed nominal rate. Do you hope for more or for less inflation than expected?", "For more. Your payments stay the same in money, and they are worth less in goods. Your bank hopes for the opposite."),
+        ("""**Your own country.** Run `pm.quantity_theory(country="...").plot("data")` for your country. Is actual inflation close to the prediction? In which direction did velocity move?""", "When actual inflation is lower than the prediction, velocity fell. The prediction is best over many years and for countries with fast money growth."),
+    ],
+    [
+        "The data: World Development Indicators of the World Bank, CC BY 4.0. The growth of real GDP: International Monetary Fund, World Economic Outlook Database, October 2026. The interest rate of Japan: OECD, Economic Outlook 119 (June 2026).",
     ],
 ))
 
@@ -432,11 +493,20 @@ In the code, `past pi` is the inflation of last year.
 **Predict:** do all years lie close to a line, as with the law of Okun? Move **nu** until the squared misses are as small as possible, and find the years that stay far away.""",
          'pm.phillips_curve().plot("united states")',
          "The points rise, but they are far from any line. The squared misses are smallest with a nu of about 0.35. In 1974, after the jump of the price of oil, inflation rose by almost 5 points, although output was below potential. In 2023, inflation fell by almost 4 points, while output was above potential. Inflation shocks move the points away from the line, and this is why the equation has $\\bar{o}$."),
+        ("The two laws in other countries", """The numbers of the book come from the United States. With `country=`, the function draws the points of another country, and `slope` comes from the line of least squares.
+
+**Predict:** output falls by the same percentage in the United States and in Japan. In which country does unemployment rise more?""",
+         'pm.okun_law(country="Japan").plot("data")',
+         "In the United States. There, unemployment was ⟦pm.okun_law(country='United States')['slope'] : 2⟧ points higher for each percent of output below potential, and in Japan only ⟦pm.okun_law(country='Japan')['slope'] : 2⟧ points. Japanese firms often keep their workers in a recession and reduce their hours. So one half is not a law of nature. It describes one country."),
     ],
     ("The inflation of each year is the one of last year, plus the effect of the boom:", "pi, nu, output = 2, 0.5, 2\n\nfor year in range(1, 6):\n    pi = pi + nu * output\n    print(\"Year\", year, \" inflation:\", pi, \"percent\")"),
     [
         ("**The cost of lower inflation.** Inflation is 6 percent, and a government wants 2 percent. Output is 2 percent below potential each year. How many years does it take? Use `pm.phillips_curve(pi_start=6, Y_tilde=-2).plot(\"path\")`, and move **years**.", "Four years, because inflation falls by one point each year. The economy loses 8 percent of one year of output."),
         ("**Unemployment and inflation.** Combine the two laws. In which direction does inflation move when unemployment is below its natural rate?", "It rises. Unemployment below the natural rate means that output is above potential. This is the Phillips curve with unemployment on the horizontal axis."),
+        ("""**Your own country.** Run `pm.okun_law(country="...").plot("data")` and `pm.phillips_curve(country="...").plot("data")`. How close are the points to the lines? When your country has no official estimate of short-run output, the function says how it was calculated.""", "In most countries, the points of the Phillips curve lie far from the line, because oil prices and other shocks move inflation too. With few years, one single crisis can decide the slope."),
+    ],
+    [
+        "The data of other countries: OECD, Economic Outlook 119 (June 2026), and International Monetary Fund, World Economic Outlook Database, October 2026.",
     ],
 ))
 
@@ -474,11 +544,20 @@ $$\tilde{Y}_t = \frac{1}{1-\bar{x}}\,\big(\bar{a} - \bar{b}\,(R_t - \bar{r})\big
 **Predict:** $\bar{x}$ is one third. Without the multiplier, a rise of the interest rate to 6 percent takes away 2 percent of output. How large is the loss with it?""",
          'pm.is_curve(x=1/3).change(R=6).plot("multiplier")',
          "The loss is ⟦-pm.is_curve(x=1/3, R=6)['Y_tilde']⟧ percent. The first round takes 2 percent, the second one a third of it, and each later round is again a third of the one before."),
+        ("Can we see the IS curve in the data?", """Each point of the next graph is one year in the United States. The horizontal axis shows short-run output, and the vertical axis shows the real interest rate.
+
+**Predict:** the IS curve falls. Do the points also fall from the left to the right?""",
+         'pm.is_curve().plot("data", country="United States")',
+         "No. There is almost no pattern, and the line of least squares even rises a little. This does not say that the IS curve is wrong. A demand shock moves the whole curve, and the central bank raises its interest rate when output is high. So each point lies on another IS curve. The points show both the curve and the answer of the central bank, and one graph cannot separate them."),
     ],
     ("The curve is one line of Python. With the multiplier, a loop adds all rounds:", "R, a, b, r_bar, x = 6, 0, 2, 5, 1 / 3\nfirst = a - b * (R - r_bar)\ntotal = sum(first * x**k for k in range(50))\nprint(\"Without the multiplier:\", first, \"percent\")\nprint(\"With the multiplier:\", round(total, 2), \"percent\")"),
     [
         ("**Along or shift?** Say for each case whether the economy moves along the IS curve or the curve shifts: the government builds roads; the central bank lowers its rate; a new technology raises the marginal product of capital.", "The curve shifts, the economy moves along the curve, and the curve shifts."),
         ("**A more sensitive economy.** Set `b=4` and raise R to 6 with `pm.is_curve(b=4).change(R=6).plot()`. Is the curve flatter or steeper?", "It is flatter: the same change of the interest rate moves output twice as far, to ⟦pm.is_curve(b=4, R=6)['Y_tilde']⟧ percent."),
+        ("""**Your own country.** Choose your country in the list of `pm.is_curve().plot("data")`. Do the points fall or rise? Give one reason why they do not show the IS curve.""", "One reason is the central bank: it reacts to output. Another one is a demand shock, such as a boom of exports or a crisis abroad. A third one is the choice of the years. When your country is not in the list, the data have no short-term interest rate or no short-run output for it."),
+    ],
+    [
+        "The data: short-run output of the U.S. Congressional Budget Office, the interest rate of the Federal Reserve, and inflation from the World Development Indicators of the World Bank, CC BY 4.0. For other countries, OECD, Economic Outlook 119 (June 2026).",
     ],
 ))
 
@@ -522,11 +601,20 @@ An oil shock raises $\bar{o}$ by 2 points for one year.
 **Predict:** does inflation fall at once, or year by year? What is the total cost in output?""",
          'pm.phillips_curve(pi_start=10).change(Y_tilde=-2).plot("path")',
          "It falls by one point each year: 9, 8, 7, 6, and then ⟦after(pm.phillips_curve(pi_start=10, Y_tilde=-2), 'π', 5)⟧ percent. The economy loses 2 percent of output in each of five years, so the total is 10 percent of the output of one year."),
+        ("The model and real years", """The next graph takes the nominal interest rate and the inflation rate of each year in the United States. The black line is the short-run output of the model with these numbers, and the blue line is short-run output in the data.
+
+**Predict:** the model has no demand shocks here. In which years is the distance between the two lines large?""",
+         'pm.is_mp(country="United States", year=2007).plot("data")',
+         "In most years. For example, interest rates were low in the years after 2008, and the model without shocks predicts a boom. In the data, output was below potential, because demand had fallen during the financial crisis. The central bank had lowered its rate for this reason. So the distance between the lines shows the demand shocks that the model needs."),
     ],
     ("The whole chain fits in a small loop. The central bank holds the real rate at 6 percent for five years:", "pi, R, b, r_bar, nu = 10, 6, 2, 5, 0.5\n\nfor year in range(1, 6):\n    output = -b * (R - r_bar)        # the IS curve\n    pi = pi + nu * output            # the Phillips curve\n    print(\"Year\", year, \" output:\", output, \" inflation:\", pi, \" nominal rate:\", R + pi)"),
     [
         ("**Behind the curve.** Inflation rises to 4 percent, and the central bank leaves its nominal rate at 7 percent. Is policy tighter or looser now? Use `pm.is_mp().change(pi=4).plot(steps=True)`.", "It is looser. The real rate falls to ⟦pm.is_mp(pi=4)['R']⟧ percent, and output rises to ⟦pm.is_mp(pi=4)['Y_tilde']⟧ percent, which adds more inflation. A central bank has to raise its nominal rate by more than the rise of inflation."),
         ("**Faster or slower?** The central bank can end the inflation in two years with an output of −5 percent, or in five years with −2 percent. Compare both paths. Is the total loss different?", "The total loss is the same, 10 percent, because each point of inflation costs 1/ν = 2 percent of output. The fast way has a deeper recession, and the slow way a longer one."),
+        ("""**Your own country.** Use `pm.is_mp(country="...", year=...).table()` for a year that you know well. What does the model say about short-run output? Find a demand shock `a` with `.change(a=...)` that brings the model close to the data.""", """Compare your number with the graph "data". A large negative a is a year of weak demand, such as 2009 or 2020. The numbers b and r_bar keep the values of the book, so a also holds everything that they get wrong for your country."""),
+    ],
+    [
+        "The data: short-run output of the U.S. Congressional Budget Office, the interest rate of the Federal Reserve, and inflation from the World Development Indicators of the World Bank, CC BY 4.0. For other countries, OECD, Economic Outlook 119 (June 2026).",
     ],
 ))
 
@@ -584,12 +672,21 @@ The full rule of John Taylor also adds a part for short-run output, $\bar{x}\,\t
 **Predict:** the next graph shows the interest rate of the central bank of the United States beside the full rule. In which years was the rate far below the rule?""",
          'pm.taylor_rule(country="United States").plot("data")',
          "In the 1970s, when inflation was high, in the years after the crisis of 2008, when the rate could not go much below zero, and in 2021 and 2022, when inflation rose fast. In the early 1980s, the rate was far above the rule, and inflation fell. A distance is not a mistake by itself: a central bank knows more than two numbers, and it does not know the corrected data of today. Set **x** to zero to see equation (10)."),
+        ("The disinflation of the 1980s", """In 1979, inflation in the United States was high, and the central bank decided to end it. The model starts with the inflation of 1978 and with a target of 2 percent. The blue loop is what happened.
+
+**Predict:** was the recession in the data deeper or milder than in the model?""",
+         'pm.as_ad(country="United States", start=1979, end=1986).plot("data")',
+         "It was much deeper. Both loops end near 2 percent, but added up over the years, the loss of output was almost three times as large as in the model. The model knows only the inflation of 1978. In the data, an oil shock in 1979 raised inflation further. Move `o` and `m`: a shock and a stricter central bank bring the two loops closer to each other."),
     ],
     ("Two curves give one equation for inflation in each year. The loop below traces the oil shock:", "pi, target, m, nu, b = 2, 2, 0.5, 1, 2\nshock = {1: 2}\n\nfor year in range(1, 7):\n    o = shock.get(year, 0)\n    pi = (pi + o + nu * b * m * target) / (1 + nu * b * m)    # AS and AD together\n    output = -b * m * (pi - target)\n    print(\"Year\", year, \" inflation:\", round(pi, 3), \" output:\", round(output, 3))"),
     [
         ("**A strict central bank.** Compare m = 0.5 with m = 2 after the oil shock. Which economy has less inflation, and which one has the smaller recession? Use `pm.as_ad(m=2).change(o=2).plot(\"path\")`.", "With m = 2, inflation in year 1 is ⟦after(pm.as_ad(m=2, o=2), 'π', 1) : 1⟧ percent, and not 3. The recession is deeper in year 1, ⟦after(pm.as_ad(m=2, o=2), 'Y_tilde', 1) : 1⟧ percent, but it ends sooner. The total loss is the same."),
         ("**A good shock.** The price of oil falls, so o is −1 for one year. Predict each year, and check with `steps=True`.", "Inflation falls below the target and output rises above potential in year 1. Then both return to the steady state year by year."),
         ("**The limit of the policy rule.** Demand falls by 4 percent for one year. What does the rule say about the nominal rate? Use `pm.as_ad().change(a=-4).plot(\"interest rate\")`.", "The rule asks for a nominal rate of ⟦after(pm.as_ad(a=-4), 'i', 1) : 0⟧ percent, not far above the lower limit of zero. With a larger shock, the central bank could not follow its rule. Chapter 14 continues here."),
+        ("""**Your own country.** Run `pm.taylor_rule(country="...").plot("data")`. In which years was the interest rate far below the rule? Then change `pi_bar` to the inflation target of your central bank.""", "Many central banks were far below the rule in 2021 and 2022, because inflation rose quickly. This does not mean that they made a mistake: they did not know the later numbers, and they look at more than two variables. A country with a fixed exchange rate cannot follow such a rule."),
+    ],
+    [
+        "The data for 1979 to 1986: short-run output of the U.S. Congressional Budget Office, and consumer prices of the World Development Indicators of the World Bank, CC BY 4.0.",
     ],
 ))
 
@@ -631,11 +728,20 @@ Here is a simple picture of the years after 1929: demand falls by 3 percent, and
         ("", """**Predict:** the central bank cuts the rate to zero at once, and the government raises its purchases by 2 percent. Is the spiral over?""",
          "pm.deflationary_spiral(i_bar=5, a=-3).change(i_bar=0, a=-1).plot()",
          "Yes. Output is now ⟦pm.deflationary_spiral(i_bar=0, a=-1)['Y_tilde']⟧ percent in year 1, so inflation rises, and the real rate falls. The same mechanism now works in the other direction, so the central bank has to raise its rate again in time."),
+        ("Japan: a stuck interest rate without a spiral", """The interest rate of Japan has been near zero since the end of the 1990s. The next graph gives the model the interest rate of Japan and the inflation of 1997.
+
+**Predict:** the model has a spiral. Does it go up or down here? What happened in the data?""",
+         'pm.deflationary_spiral(country="Japan", start=1998, end=2003).plot("data")',
+         "In the model, it goes up. The stuck real rate is below the long-run rate of the book, so output is above potential, and inflation rises faster and faster. In the data, neither spiral happened: inflation fell a little below zero and stayed there. Two things are different in reality. Demand was weak after the crisis of the banks, so `a` was below zero. And people did not expect that the inflation of the last year simply goes on. Move `a` to about −5, and look at the first years."),
     ],
     ("The spiral is a loop in which nothing pulls the economy back:", "i_bar, a, b, nu, r_bar, pi = 5, -3, 1, 0.5, 2, 0\n\nfor year in range(1, 5):\n    R = i_bar - pi                 # people expect the inflation of last year\n    output = a - b * (R - r_bar)\n    pi = pi + nu * output\n    print(\"Year\", year, \" real rate:\", R, \" output:\", output, \" inflation:\", pi)"),
     [
         ("**The balance sheet of a bank.** A bank has assets of 100 and owes 95 to others. Its assets lose 4 percent of their value. How large is the loss of its own capital, in percent?", "Its capital falls from 5 to 1, which is a loss of 80 percent. With high leverage, a small fall of the assets is enough to make a bank fail."),
         ("**Higher expected inflation.** Start the spiral with an inflation of 4 percent: `pm.deflationary_spiral(i_bar=0, a=-3, pi_start=4).plot()`. Why does this help?", "The real rate is −4 percent, so output is ⟦pm.deflationary_spiral(i_bar=0, a=-3, pi_start=4)['Y_tilde']⟧ percent in year 1 and not below zero. This is a reason for a target above zero."),
+        ("""**Your own country.** Did your country have an interest rate near zero after 2008 or in 2020? Try `pm.deflationary_spiral(country="...", start=2009, end=2014).plot("data")`. Was there a spiral?""", "In most countries, there was none. Central banks promised to keep inflation near their target, and governments spent more. When you see a message about missing data, choose another country, such as the United States."),
+    ],
+    [
+        "The data of Japan: OECD, Economic Outlook 119 (June 2026), and consumer prices of the World Development Indicators of the World Bank, CC BY 4.0.",
     ],
 ))
 
@@ -682,11 +788,20 @@ $$\Delta \bar{W}_{t+1} = (1 - \xi_w)\,(P\,w^*_{t+1} - \bar{W}_t)$$
 **Predict:** how long does the monetary expansion raise employment?""",
          'pm.dsge(W_bar=0.75).change(P=1.05).plot("impulse response")',
          "Compare the solid lines with the dashed ones, the same economy without the expansion. In quarter 0, employment is higher by ⟦pm.dsge(W_bar=0.75, P=1.05)['L'] - pm.dsge(W_bar=0.75)['L'] : 2⟧. After two years, most of the difference is gone, and in the long run money is neutral again. The solid and the dashed lines both rise, because a wage of 0.75 was too high from the beginning."),
+        ("Productivity and output in the data", """The idea of the model is that shocks to productivity move output. The next graph shows both for the United States, as distances from their trends.
+
+**Predict:** which of the two lines moves more? Do they move together?""",
+         'pm.dsge(country="United States", year=2009).plot("data")',
+         "Output moves about twice as much as productivity, and in most years they move in the same direction. In the model, this happens because people also work less when productivity is low. But the graph does not show that productivity moves output. This productivity is what is left of GDP after capital and hours. When firms have few customers, they use less of their machines and of the time of their workers, and measured productivity falls too."),
     ],
     ("The equilibrium is a short formula, and the shock is a loop:", "K, l, c, rho = 1, 0.9, 0.6, 0.958\nA = 0.97\n\nfor quarter in range(0, 21):\n    if quarter % 5 == 0:\n        L = (2 / 3 * A * K ** (1 / 3) * l / c) ** (3 / 4)\n        print(\"Quarter\", quarter, \" employment:\", round(L, 4), \" output:\", round(A * K ** (1 / 3) * L ** (2 / 3), 4))\n    A = 1 + rho * (A - 1)"),
     [
         ("**A lasting shock.** Compare rho = 0.958 with rho = 0.5. Which economy is back in its steady state first? Use `pm.dsge(A=0.97, rho=0.5).plot(\"impulse response\")`.", "The one with rho = 0.5. Half of the shock is gone after one quarter."),
         ("**A sticky wage in a recession.** Productivity falls to 0.95 while the nominal wage stays at 0.75. Is employment lower than with a flexible wage? Use `pm.dsge(W_bar=0.75).change(A=0.95).plot()`.", "Yes. Employment is ⟦pm.dsge(W_bar=0.75, A=0.95)['L'] : 2⟧, and with a flexible wage it is ⟦pm.dsge(A=0.95)['L*'] : 2⟧. It was ⟦pm.dsge(W_bar=0.75)['L'] : 2⟧ before the recession, because a wage of 0.75 is above the market-clearing wage. So the recession lowers employment by ⟦100 * (1 - pm.dsge(W_bar=0.75, A=0.95)['L'] / pm.dsge(W_bar=0.75)['L']) : 0⟧ percent with the sticky wage, and by only ⟦100 * (1 - pm.dsge(A=0.95)['L*']) : 0⟧ percent with a flexible one. The wage cannot fall, so firms employ fewer people."),
+        ("""**Your own country.** Run `pm.dsge(country="...", year=2009).plot("data")`. In which years did productivity and output fall together? Look for a reason that is not technology.""", "A financial crisis, a war, a drought, or a pandemic are such reasons. The data have productivity for about 120 countries."),
+    ],
+    [
+        """The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0. The trends come from the filter of Hodrick and Prescott.""",
     ],
 ))
 
@@ -726,12 +841,21 @@ The second equation is the **Euler equation**.
         ("", """**Predict:** the household that cannot borrow gets one more unit of income today, for example from the government. How much of it does it consume?""",
          "pm.consumption(b_max=0).change(y_today=2).plot(steps=True)",
          "All of it: consumption today rises from ⟦pm.consumption(b_max=0)['c_today']⟧ to ⟦pm.consumption(b_max=0, y_today=2)['c_today']⟧. For this household, the marginal propensity to consume is one. So a payment to people who cannot borrow has a much larger effect on spending than a payment to people who can."),
+        ("Income growth and saving in the data", """The model says something that data can show: a household that expects fast growth of its income borrows from its future, so it saves less. Each point of the next graph is a country.
+
+**Predict:** do the households of countries with fast growth save less?""",
+         'pm.consumption(country="Japan").plot("data")',
+         "No, the points do not fall. The one country with very fast growth, China, has a very high saving rate. Without China, there is almost no pattern. A country is not one household: its saving also depends on the ages of its people, on pensions, and on risk. And growth can depend on saving, so the direction is not clear. The model is about one household, and this graph is not a test of it."),
     ],
     ("The whole model is a few lines:", "y_today, y_future, f_today, R, beta = 1, 5, 0, 0.05, 1\nX = f_today + y_today + y_future / (1 + R)\nc_today = X / (1 + beta)\nc_future = (1 + R) * (f_today + y_today - c_today) + y_future\nprint(\"Today:\", round(c_today, 3), \" Future:\", round(c_future, 3))\nprint(\"Euler equation holds:\", round(c_future / c_today, 4) == round(beta * (1 + R), 4))"),
     [
         ("**A lottery ticket.** The household wins 2 today, so `f_today` is 2. How much of it does the household consume today?", "One half, which is 1. It does not matter whether the money is labor income or financial wealth."),
         ("**An impatient household.** Set beta to 0.5. What happens to consumption in both periods? Use `pm.consumption().change(beta=0.5).plot(steps=True)`.", "It consumes ⟦pm.consumption(beta=0.5)['c_today'] : 2⟧ today and ⟦pm.consumption(beta=0.5)['c_future'] : 2⟧ in the future. It borrows even more."),
         ("**A temporary tax cut.** The government lowers taxes by 1 today and raises them by 1 + R in the future. What happens to consumption?", "Nothing, because total wealth is the same. The household saves the tax cut to pay the future tax. This is **Ricardian equivalence**, and it fails for a household that cannot borrow."),
+        ("""**Your own country.** Run `pm.consumption(country="...").sources()`. How large is the income of the future in the model? Would a young household in your country save or borrow?""", "When `y_future` is above 1, income is expected to grow, and the household of the model borrows. With beta = 1, it consumes half of its total wealth today. In reality, many households cannot borrow, as in the section above."),
+    ],
+    [
+        """The data: OECD, National Accounts at a Glance, for the saving rates of households, and the Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0.""",
     ],
 ))
 
@@ -778,11 +902,25 @@ $$p_s = \frac{\text{dividend}}{R - g}$$
 **Predict:** is its q above or below one? Should it invest?""",
          'pm.investment().change(K=0.5).plot("tobin q")',
          "It is ⟦pm.investment(K=0.5)['q'] : 1⟧, far above one. A machine is worth more inside the firm than it costs, so the firm invests. When it has all the capital that it wants, q is one. The book writes q without a tax. The library takes the tax into account, q = ((1 − τ) MPK − d) / R, so q is one at the desired capital with a tax too: try `pm.investment(tau=0.1).plot(\"tobin q\")`."),
+        ("The user cost of a real country", """The next graph calculates the user cost for each year, with the interest rate, the inflation, and the tax rate of the United States. The blue line is investment in percent of GDP.
+
+**Predict:** does investment fall in the years in which the user cost rises?""",
+         'pm.investment(country="United States").plot("data")',
+         "Not clearly. The two lines even move a little in the same direction. This does not show that the interest rate has no effect. In good years, firms want more machines, and the central bank raises its rate, so both rise together. To see the effect of the user cost alone, one would need a change that has nothing to do with the state of the economy."),
+        ("Share prices and growth", """In the model, the price of a share grows as fast as its dividend.
+
+**Predict:** real GDP of Japan has grown slowly since 1990. Did real share prices follow it closely?""",
+         'pm.stock_price(country="Japan").plot("data")',
+         "Only over the whole period, and not at all in between. Prices fell by more than half after 1990, and they came back to the level of 1990 only in 2024. A small change in the expected growth of dividends or in the interest rate moves the price a lot, because the price is the dividend divided by their difference."),
     ],
     ("Both formulas in plain Python:", "R, d, A, L = 0.02, 0.08, 0.3, 1\nuser_cost = R + d\nprint(\"Desired capital:\", round(L * (A / (3 * user_cost)) ** 1.5, 2))\n\ndividend, R, g = 3, 0.05, 0.02\nprice = sum(dividend * (1 + g) ** t / (1 + R) ** (t + 1) for t in range(2000))\nprint(\"Present value of all dividends:\", round(price, 1), \" Formula:\", dividend / (R - g))"),
     [
         ("**A house.** A house costs 200,000. The interest rate is 5 percent, repairs cost 2 percent a year, and the price of the house grows by 3 percent a year. What is a fair rent?", "The user cost is 5 + 2 − 3 = 4 percent, so the fair rent is 8,000 a year."),
         ("**News about interest rates.** The interest rate rises from 5 to 6 percent, and the dividend grows by 2 percent. How large is the fall of the price of a share? Use `pm.stock_price(g=0.02).change(R=0.06).plot()`.", "It falls from 100 to ⟦pm.stock_price(g=0.02, R=0.06)['p_s']⟧, which is 25 percent. Shares of firms with much growth react strongly to the interest rate."),
+        ("""**Your own country.** Run `pm.investment(country="...").plot("data")`. In which year was the user cost highest: because of the interest rate, or because of low inflation?""", "Look at `.sources()` and at the numbers of the year. A high nominal rate with high inflation can still be a low real rate. In the United States, the user cost was lowest in 2021 and 2022, when prices rose much faster than the interest rate."),
+    ],
+    [
+        "The data: OECD, Economic Outlook 119 (June 2026), for the interest rate. OECD, Corporate Tax Statistics. World Development Indicators of the World Bank, CC BY 4.0, for investment and the deflator. OECD, Main Economic Indicators, for share prices.",
     ],
 ))
 
@@ -824,11 +962,23 @@ $$\text{surplus} = \frac{i - \bar{g}}{1 + \bar{g}}\,b_t$$
 **Predict:** how fast does the ratio fall?""",
          "pm.government_debt().change(d=0).plot(steps=True)",
          "Slowly. After 60 years, it is still ⟦after(pm.government_debt(d=0), 'b', 60) : 0⟧ percent of GDP. Growth takes away about 1 percent of the debt each year. A fast fall needs a surplus or much more growth."),
+        ("The debt of Japan", """With `country=`, the data set the debt at the start, the interest rate, the growth of nominal GDP, and the primary deficit. The black line puts the numbers of each year into the budget constraint.
+
+**Predict:** interest rates in Japan were very low. Why did the debt-GDP ratio still rise so much?""",
+         'japan = pm.government_debt(country="Japan")\njapan.plot("data")',
+         "The primary deficit was ⟦pm.government_debt(country='Japan')['d'] : 1⟧ percent of GDP on average, and there was a deficit in every year. And nominal GDP grew by only ⟦100 * pm.government_debt(country='Japan')['g'] : 1⟧ percent a year, so growth did not make the old debt much smaller. The budget constraint comes close to the data. What is left are changes that are not in it, such as assets that the government bought or sold."),
+        ("Where do the numbers come from?", "**Predict:** the interest rate in this table is lower than the one that you read in the news. Why?",
+         'japan.sources()',
+         "It is the average interest on the whole debt, after the interest that the government receives. New bonds pay another rate than old ones. This is the right number for the budget constraint, because the government pays interest on all of its debt."),
     ],
     ("The loop of the debt-GDP ratio:", "b, i, g, d = 99.5, 0.03, 0.04, 2\n\nfor year in range(60):\n    b = b * (1 + i) / (1 + g) + d\n\nprint(\"Debt after 60 years:\", round(b, 1), \"percent of GDP\")\nprint(\"Steady state:\", round((1 + 0.04) * d / (g - i), 1), \"percent of GDP\")"),
     [
         ("**Growth or austerity?** Start with i = 0.03. Compare a growth rate of 5 percent with a deficit of 1 percent. Which one gives the lower steady state?", "They are almost the same: ⟦pm.government_debt(g=0.05)['b*'] : 0⟧ percent with more growth, and ⟦pm.government_debt(d=1)['b*'] : 0⟧ percent with a smaller deficit."),
         ("**Japan.** The debt is about 250 percent of GDP, the interest rate is 1 percent, and GDP grows by 1 percent. What happens to the ratio with a deficit of 3 percent? Use `pm.government_debt(b0=250, i=0.01, g=0.01, d=3).plot()`.", "It rises by 3 points each year. When the interest rate is equal to growth, the old debt does not matter, and each new deficit adds to the ratio."),
+        ("""**Your own country.** Run `pm.government_debt(country="...").plot("data")` and then `.sources()`. Was the interest rate above or below the growth of GDP? What does this mean for a government with a primary deficit?""", "When growth is above the interest rate, the ratio can stay stable with a small primary deficit. When it is below, the government needs a primary surplus. High inflation raises the growth of nominal GDP, so it makes old debt in the money of the country smaller. Debt in foreign money does not become smaller in this way."),
+    ],
+    [
+        "Source: International Monetary Fund, World Economic Outlook Database, October 2026. The deflator of GDP: World Development Indicators of the World Bank, CC BY 4.0.",
     ],
 ))
 
@@ -881,11 +1031,20 @@ $$\Delta f_{t+1} = \frac{\bar{r} - \bar{g}}{1 + \bar{g}}\,f_t + \overline{nx}$$
         ("", """**Predict:** foreign lenders now ask for a return of 5 percent, which is more than the growth of GDP. What happens?""",
          "pm.foreign_debt().change(r=0.05).plot(steps=True)",
          "The foreign debt grows faster every year. The country cannot have a trade deficit forever: at some time it needs surpluses. In present value, the trade deficits of today are paid with the surpluses of the future."),
+        ("The foreign debt of the United States", """The United States had a trade deficit in every year since 2000. The next graph shows its net foreign assets, and the line that one would expect from the current accounts alone.
+
+**Predict:** is the debt in the data larger or smaller than the sum of the deficits?""",
+         'pm.foreign_debt(country="United States").plot("data")',
+         "In 2024, it is larger. Until about 2018, it was the other way around: the foreign assets of Americans gained more in value than the assets that foreigners hold in the United States. After 2010, American share prices rose fast, and foreigners own many of these shares. So net foreign assets change with prices too, and not only with trade."),
     ],
     ("The equilibrium in plain Python:", "x_n, z_n, L_n = 160, 16, 100\nx_s, z_s, L_s = 100, 2, 400\n\np = L_s * x_s / (L_n * z_n)                    # both spend half of their income on each good\np = max(x_n / z_n, min(x_s / z_s, p))          # the price lies between the two old prices\nprint(\"Price of a computer:\", p, \"apples\")\nprint(\"North:\", p * z_n / 2, \"apples and\", z_n / 2, \"computers per person\")\nprint(\"South:\", x_s / 2, \"apples and\", x_s / 2 / p, \"computers per person\")"),
     [
         ("**The same ratios.** Give the South 80 apples and 8 computers per worker. Is there still a gain from trade? Use `pm.trade(x_s=80, z_s=8).table()`.", "No. The price of a computer is 10 apples in both countries, so nobody has a comparative advantage. The North is richer, but trade does not help."),
         ("**Wages.** With trade, are the wages in both countries the same?", "No. The wage is ⟦pm.trade()['w_n']⟧ apples in the North and ⟦pm.trade()['w_s']⟧ in the South. Workers in the North are more productive. If the workers could move, many of them would go to the North."),
+        ("""**Your own country.** Run `pm.trade().plot("data", country="...")` and `pm.saving_and_investment(country="...").plot("data")`. Does your country lend to the world or borrow from it? Is saving or investment the reason for the change over the years?""", "A country with a current account above zero lends to the world. The difference between saving and investment is the same number, but it does not say which of the two is the cause. Small countries often trade much more in percent of GDP than large ones."),
+    ],
+    [
+        "Source: International Monetary Fund, World Economic Outlook Database, October 2026. Exports, imports, and net exports: World Development Indicators of the World Bank, CC BY 4.0. The net foreign assets of the United States: U.S. Bureau of Economic Analysis.",
     ],
 ))
 
@@ -949,12 +1108,26 @@ $$\tilde{Y}_t = \bar{a} - \bar{b}_i\,(R_t - \bar{r}) + \bar{b}_{nx}\,(\bar{R}^w 
         ("", """**Predict:** the next graph shows net exports in each year. Are they above zero during all nine years?""",
          'pm.open_economy().change(R_w=7).plot("net exports")',
          "They are highest in year 1, and then they fall a little, because the interest rate at home rises too. They stay above zero as long as the rate abroad is higher. After year 9, they are below zero for some time."),
+        ("The exchange rate of Japan and the two inflation rates", """Prices rose more slowly in Japan than in the United States. In the long run, the currency of the country with less inflation should gain value.
+
+**Predict:** did one yen buy more or fewer US dollars in 2023 than in 2000?""",
+         'pm.exchange_rate(country="Japan").plot("data")',
+         "Fewer. The model expects a gain of value. Until 2012, the yen did gain value, but after that it lost more than it had gained. So the real exchange rate changed: Japan became cheap for Americans. One possible reason for the last years is the interest rate, which rose in the United States and stayed near zero in Japan. The law of one price needs a very long time, and many goods and services are never traded."),
+        ("A real peg", """From 2012 to 2023, one US dollar cost 6.91 bolivianos in every year at the official exchange rate.
+
+**Predict:** with a fixed exchange rate and free flows of money, the interest rates of the two countries should be equal. Are they?""",
+         'pm.currency_peg(country="Bolivia", start=2012).plot("data")',
+         "No. The rate in Bolivia was higher in most years. In the model, investors then expect that the currency will lose value one day. But in the data, other reasons are possible too: Bolivia is not fully open to flows of money, and a loan there has other risks. The gap alone does not say which reason is right."),
     ],
     ("The two rules for the exchange rate:", "P, P_w = 100, 92\nE_bar = P_w / P\nprint(\"Long run:\", E_bar)\n\ni, i_w, years = 0.06, 0.05, 5\nE = E_bar * ((1 + i) / (1 + i_w)) ** years\nprint(\"Today:\", round(E, 4))\n\nfor year in range(1, years + 1):\n    E = E * (1 + i_w) / (1 + i)\n    print(\"Year\", year, \" exchange rate:\", round(E, 4))"),
     [
         ("**A strong currency.** The exchange rate is 1.10, and the law of one price says 0.92. In which country is the basket cheaper?", "Abroad. The own currency buys more there than at home. The real exchange rate is 1.10 / 0.92 = 1.2, so goods at home cost 20 percent more."),
         ("**The policy trilemma.** A country wants a fixed exchange rate and free flows of capital. What happens to its own interest rate?", "It has to be equal to the one abroad. A country can have two of three things: a stable exchange rate, its own monetary policy, and free flows of capital."),
         ("**A closed economy.** Set b_nx to zero with `pm.open_economy(b_nx=0).change(R_w=7).plot()`. What does the interest rate abroad do now?", "Nothing. It works only through net exports."),
+        ("""**Your own country.** Run `pm.exchange_rate(country="...").plot("data")` and `pm.purchasing_power(country="...").plot()`. Did your currency follow the difference in inflation? Is your country cheap or expensive compared with the United States?""", "Look first at the direction of the exchange rate: in this book, it is the foreign money for one unit of own money. In countries with high inflation, the exchange rate usually follows prices closely. In countries with low inflation, the real exchange rate moves a lot from year to year."),
+    ],
+    [
+        "The interest rates: OECD, Economic Outlook 119 (June 2026), the Federal Reserve, and Banco Central de Bolivia, through the International Monetary Fund.",
     ],
 ))
 
@@ -1048,13 +1221,21 @@ $$\beta = (1-\alpha)\,(\bar{n} + \bar{g} + \bar{d})$$
 **Predict:** did the spread become smaller since 1960? And since 2000? **Try this:** press **Play**, and stop at 2000.""",
          'pm.convergence().plot("dispersion")',
          "Since 1960, it became much larger: the variance almost doubled, from 0.92 to 1.76. Since 2000, it fell a little, from 1.89 to 1.76. Is this fall clear? Both years have the same 84 countries, so a paired test compares them (the test of Pitman and Morgan). Its p value is 0.21, so the fall is not statistically clear. From 2006, the year with the highest variance, p is 0.035. But this year was chosen after a look at the data, and this makes a fall look clearer than it is. The book compares the two intervals of 95 percent, which is a weaker test, and it calls the fall not yet clear. Without new shocks, the variance would have fallen to 1.65, but the shocks in each country added 0.11. So faster growth of poor countries is necessary for a smaller spread, and it is not sufficient."),
+        ("The speed of a real country", """The speed of convergence depends on the growth of the population. With `country=`, the data set this number.
+
+**Predict:** the population of Japan hardly grew after 1990, and the one of Bolivia grew by about ⟦100 * pm.convergence(country='Bolivia')['n'] : 1⟧ percent a year. Which country comes closer to its steady state faster?""",
+         'japan = pm.convergence(country="Japan")\nbolivia = pm.convergence(country="Bolivia")\njapan.compare(bolivia)',
+         "Bolivia: ⟦100 * pm.convergence(country='Bolivia')['β'] : 1⟧ percent of the gap closes each year, and in Japan ⟦100 * pm.convergence(country='Japan')['β'] : 1⟧ percent. With fast population growth, capital per person falls quickly when a country has too much of it. But its steady state is also lower. So fast convergence does not mean a high income."),
     ],
     ("The regression in plain Python. The slope gives the speed of convergence:", "import numpy as np\n\ntable = pm.data(\"catching up\").pivot(index=\"country\", columns=\"year\", values=\"gdp_per_person\")\n\nfor start in (1960, 2000):\n    years = 2019 - start\n    growth = np.log(table[2019] / table[start]) / years\n    slope, constant = np.polyfit(np.log(table[start]), growth, 1)\n    print(start, \" slope:\", round(slope, 5), \" speed:\", round(-100 * np.log(1 + slope * years) / years, 2), \"percent a year\")"),
     [
         ("**A country that starts above its steady state.** Use `pm.convergence(start=1.3).plot()`. Does it grow?", "Output per effective worker falls back to its steady state. Output per person can still grow, because technology grows."),
         ("**No population growth.** Set n to zero. Is convergence faster or slower?", "Slower. The speed falls from ⟦100 * pm.convergence()['β'] : 1⟧ to ⟦100 * pm.convergence(n=0)['β'] : 1⟧ percent a year."),
+        ("""**Your own country.** Find your country with `pm.convergence().plot("countries", country="...")`. Did it grow faster or more slowly than its income in 1960 suggests? Press **Play** for later starting years.""", "A point above the line grew faster than the typical country with the same income. The sample leaves out oil producers and small countries. When your country is not in it, the library says why."),
     ],
-    ["The data: Penn World Table 10.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, \"The Next Generation of the Penn World Table\", American Economic Review 105, 2015), CC BY 4.0.", "The method: R. J. Barro and X. Sala-i-Martin, \"Convergence\", Journal of Political Economy 100, 1992."],
+    ["The data: Penn World Table 10.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, \"The Next Generation of the Penn World Table\", American Economic Review 105, 2015), CC BY 4.0.", "The method: R. J. Barro and X. Sala-i-Martin, \"Convergence\", Journal of Political Economy 100, 1992.",
+        """The growth of the population: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0.""",
+    ],
 ))
 
 LESSONS.append(Lesson(
@@ -1093,13 +1274,21 @@ $$\lambda = (1 - \alpha - \beta)\,(\bar{n}+\bar{g}+\bar{d})$$
 **Predict:** is convergence faster or slower than without human capital?""",
          'pm.augmented_solow().plot("speed")',
          "Slower: ⟦100 * pm.augmented_solow()['λ'] : 0⟧ percent a year, and not ⟦100 * pm.augmented_solow()['λ_S'] : 0⟧. The half-life of the log gap is ⟦pm.augmented_solow()['half_life'] : 0⟧ years. This is close to the usual estimate of conditional convergence, 2 percent a year."),
+        ("Does human capital help to explain incomes?", """Each point of the next graph is a country. The horizontal axis shows what the model predicts from investment, population growth, and schooling. The vertical axis shows the income in the data.
+
+**Predict:** move beta to zero, so that human capital leaves the model. Do the points come closer to the dotted line, or do they move away from it?""",
+         'pm.augmented_solow(country="Bolivia").plot("data")',
+         "They move away. With schooling, the model describes a larger part of the differences between countries. But most poor countries are still below the line. For Bolivia, the model predicts more than half of the American income, and the data show ⟦100 * pm.production(country='Bolivia')['Y*'] : 0⟧ percent. So productivity still matters. And this is a correlation: rich countries can also afford more schools."),
     ],
     ("The loop now has two stocks:", "s_K, s_H, n, g, d, a, b = 0.2, 0.1, 0.01, 0.02, 0.03, 1 / 3, 1 / 3\nk, h = 10, 5\n\nfor year in range(150):\n    y = k**a * h**b\n    k, h = k + s_K * y - (n + g + d) * k, h + s_H * y - (n + g + d) * h\n\nprint(\"Output after 150 years:\", round(k**a * h**b, 2))\nprint(\"Steady state:\", round(pm.augmented_solow()[\"y*\"], 2))"),
     [
         ("**Population growth.** It rises from 1 to 2 percent. Is the effect on output larger than in the Solow model without human capital? Use `pm.augmented_solow().change(n=0.02).plot()`.", "Yes. Both kinds of capital have to be spread over more people. Output falls by ⟦100 * (1 - pm.augmented_solow(n=0.02)['y*'] / pm.augmented_solow()['y*']) : 0⟧ percent. Without human capital, it would fall by 7 percent."),
         ("**Back to Solow.** Set beta to zero. Which model do you get?", "The Solow model with population growth and technology. The two curves of the graph \"speed\" are then the same."),
+        ("""**Your own country.** Run `pm.augmented_solow(country="...").plot("data")` and `.sources()`. How far is your country from the dotted line? Then use `.change(s_H=...)` with the value of South Korea. How much would the steady state change?""", "The distance from the line is what productivity has to explain. The change of `s_H` is a what-if of the model. It does not say how a country gets more students into its schools, or how good these schools are."),
     ],
-    ["The model: N. G. Mankiw, D. Romer, and D. N. Weil, \"A Contribution to the Empirics of Economic Growth\", Quarterly Journal of Economics 107, 1992."],
+    ["The model: N. G. Mankiw, D. Romer, and D. N. Weil, \"A Contribution to the Empirics of Economic Growth\", Quarterly Journal of Economics 107, 1992.",
+        """The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0. Schooling: World Development Indicators of the World Bank, CC BY 4.0.""",
+    ],
 ))
 
 LESSONS.append(Lesson(

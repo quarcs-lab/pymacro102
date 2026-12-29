@@ -1,0 +1,40 @@
+---
+title: "Models with real data"
+subtitle: "What the data do in each model, at a glance."
+description-meta: "A list of all models of pymacro102 that accept a real country: the numbers that come from the data, and what the graph with the data shows."
+toc-depth: 3
+---
+
+Name a country in the call, and the data set some numbers of the model. [Real data in the models](data.qmd) explains how this works, step by step.
+
+```python
+bolivia = pm.solow(country="Bolivia")    # the numbers of Bolivia
+bolivia.plot("data")                     # the model beside the data
+bolivia.sources()                        # where each number comes from
+```
+
+Every entry below leads to the page of the model, with live graphs and with a table that shows how to use your own data.
+
+Three words are useful here:
+
+- **Numbers from the data:** the letters that `country=` sets. All other numbers keep the value of the book.
+- **None:** the model accepts no `country=` in the function, because no data measure its numbers. It still has a graph with real data, such as `pm.trade().plot("data", country="Bolivia")`.
+- **For one year:** choose the year with `year=`. The other models take an average or a path, with `start=` and `end=`.
+
+## The models {#models}
+
+{{< include _live/glance.md >}}
+
+`pm.institutions()` has no real data, because we found no license that allows a copy of them.
+
+## Data analysis {#data-analysis}
+
+Three functions have no equations. They answer questions about the data themselves, for any country:
+
+{{< include _live/studies.md >}}
+
+They work without a model, so they also fit chapters that have none, and a project at the end of a course.
+
+## More graphs with real data {#more}
+
+Some models have other graphs with real countries too, such as `pm.solow().plot("convergence")` or `pm.phillips_curve().plot("united states")`. They show figures of the book. [The list of all graphs](graphs-and-tables.qmd#names) has them, with the word "country" or "year".

@@ -1,30 +1,199 @@
 ---
-title: "Data"
-subtitle: "The data behind the figures of the book."
-description-meta: "The tables of pymacro102, their sources, and their licenses."
+title: "Real data in the models"
+subtitle: "Name a country, and the data set the numbers of the model."
+description-meta: "How to use real data in the models of pymacro102: countries, years, variables, your own table, sources, and licenses."
+toc-depth: 2
 ---
 
-The graphs with real countries use the data of the book. You can also use the tables yourself. This is the list:
+Most models of the library accept a real country. This page explains it once, with one example. All other models work in the same way, and [the list of models with real data](models-with-data.qmd) says what the data do in each of them.
+
+You will learn to:
+
+- put a country into a model, and compare the model with the data
+- choose the years, and find a country or a variable
+- use your own table
+- name the source of each number
+
+## One country in a model {#country}
+
+Write `country=` in the call. Then the data set some of the numbers. In the Solow model, these are the investment rate and the growth rate of the population.
+
+**Predict:** Japan invests a larger part of its GDP than Bolivia. Which of the two has more capital per person in its steady state?
+
+{{< include _live/true-country.md >}}
+
+This is an ordinary model. All sliders work, and so do `.table()`, `.change()`, `.compare()`, and the other [commands](reference/commands.qmd). When you move a slider that came from the data, the title says so.
+
+## The model beside the data {#beside}
+
+Almost every model with `country=` has a graph with the name "data". It shows what the model says and what the data say, in one picture.
+
+{{< include _live/true-beside.md >}}
+
+Read such a graph in three steps:
+
+1. **What is the model, and what are the data?** The text below the graph says it.
+2. **Where are they close, and where are they far apart?** A large distance is not a mistake. It shows what the model leaves out.
+3. **Which number of the model matters for the distance?** Move its slider, and look again.
+
+Be careful with the word "because". When two series move together, this does not show that one of them moves the other.
+
+## Where does each number come from? {#sources-of-a-model}
+
+Every number of a model with a country is either from the data, from the book, or a result of the other numbers. `.sources()` says which one it is:
+
+{{< include _live/true-sources.md >}}
+
+No statistic measures the productivity of the Solow model, so `A` keeps the value of the book. This is important when you interpret a result: only `s` and `n` are from Bolivia here.
+
+Some numbers stay from the book in every model:
+
+- **Shares and exponents**, such as the share of capital, 1/3. The two accounting functions use 0.33 for real countries, as the book does.
+- **Responses of people and firms**, such as the response of investment to the interest rate, or the slope of the Phillips curve. The data can show a pattern, but a pattern is not such a response.
+- **Targets and rules**, such as an inflation target of 2 percent.
+
+## Other years {#years}
+
+Each model takes the years that fit its question. An average for the long run begins in 1990 in most models, and in 2000 in the models of debt and exchange rates. You can choose other years:
+
+{{< include _live/true-years.md >}}
+
+There are three forms:
+
+- **`start=` and `end=`** for a model with an average or a path, such as `pm.growth(country="Japan", start=1970, end=1990)`
+- **`year=`** for a model of one moment, such as `pm.gdp_expenditure(country="Bolivia", year=2000)`. Without it, you get the last year with data.
+- **`period=`** in `pm.convergence()` only, because `start` means something else there: `period=(1960, 1990)`
+
+The data have one number for each year. The last full year is 2025, and for the Penn World Table it is 2023. Forecasts are left out.
+
+## What if? {#what-if}
+
+First take the country, and then change one number with `.change()`. The graph shows the start and the end.
+
+{{< include _live/true-change.md >}}
+
+You cannot write `pm.solow(country="Bolivia", s=0.29)`, because then two numbers would compete for `s`. The library tells you what to write:
+
+{{< include _live/true-conflict.md >}}
+
+A number that stays from the book is different. You can write it in the call: `pm.solow(country="Bolivia", A=2)`.
+
+## Two countries {#compare}
+
+{{< include _live/true-compare.md >}}
+
+## Which countries are there? {#countries}
+
+Write the English name of a country, or its code of three letters, such as `"BOL"`. This table has all names, and the years for which each country has data:
+
+{{< include _live/true-list.md >}}
+
+Search for a part of a name when you are not sure how to write it:
+
+{{< include _live/true-search.md >}}
+
+A country can have data for one model and none for another. Then the library says what is missing. Below a graph with many countries, there is a list, and you can choose a country there too.
+
+## Which variables are there? {#variables}
+
+All models take their numbers from one large table, `pm.data("countries")`. It has one row for each country and year, and these 43 variables. `pm.data("variables")` gives the same list as a table.
+
+{{< include _live/variables.md >}}
+
+Two words in this list matter for every comparison:
+
+- **National prices** are right for the growth of one country over the years.
+- **International prices** (purchasing power parities, PPPs) are right for comparing the levels of countries. A haircut in La Paz then counts as much as the same haircut in New York.
+
+## Draw the data themselves {#draw}
+
+Take the rows that you need, and name a column:
+
+{{< include _live/true-table.md >}}
+
+For more than one graph, there are three functions for data analysis. They have no equations, and they describe the data with words and numbers too:
+
+- [`pm.country_profile("Bolivia")`](models/country_profile.qmd): the key numbers of one country
+- [`pm.business_cycle("Bolivia")`](models/business_cycle.qmd): real GDP, its trend, and short-run output
+- [`pm.relationship("investment_rate", "gdp_per_person")`](models/relationship.qmd): two variables, a line, and how sure we can be about its slope
+
+## Your own table {#your-table}
+
+Do you have data for a region, a city, or a newer year? Give them to the model with `data=`:
+
+{{< include _live/true-own.md >}}
+
+`data=` accepts three forms:
+
+- **a dictionary** of lists, as above
+- **a table of pandas**, which is called a DataFrame
+- **the name of a CSV file**, such as `data="my_region.csv"`
+
+Three rules help:
+
+1. **The names of the columns** are the ones of the [list of variables](#variables), with a column `year`. Each model page shows a table that fits the model.
+2. **The units** are the ones of the same list. An investment rate of 21 percent is `21.0`, and not `0.21`.
+3. **`country=`** is then the name that you give to your economy.
+
+**What happens when a column is missing?** Some models need all of their columns, and they say which ones are not there:
+
+{{< include _live/true-missing.md >}}
+
+Other models use what your table has, and the rest keeps the value of the book. So always look at `.sources()`. This table has no population:
+
+{{< include _live/true-partly.md >}}
+
+The library also stops when a unit looks wrong:
+
+{{< include _live/true-units.md >}}
+
+## The newest data {#latest}
+
+The library has its own copy of the data. So a notebook gives the same graph today and next year, and it works without the internet. For the newest numbers of the website of the book, load the table with `latest=True`:
+
+```python
+newest = pm.data("countries", latest=True)              # needs the internet
+pm.solow(country="Bolivia", data=newest).plot("data")
+```
+
+One series, the growth of money, comes from the copy of the library in both cases. New numbers can differ from old ones also for past years, because statistical offices correct them. When you write a report, say which version you used and the day on which you loaded it.
+
+## The other tables {#tables}
+
+These are all tables of the library. Some are small ones for one figure of the book:
 
 {{< include _live/data.md >}}
 
-Each table loads as a table of pandas. It also has `.table()` and `.plot()`:
+Each table loads as a table of pandas, and it also has `.table()` and `.plot()`. Without an argument, `.table()` shows the first 12 rows, and `.table(every=1)` shows all. The source of a table is in `.attrs["source"]`. [Graphs and tables](graphs-and-tables.qmd#table) has more examples.
 
-{{< include _live/data-use.md >}}
+## Sources and licenses {#sources}
 
-Without an argument, `.table()` shows the first 12 rows, and `.table(every=1)` shows all. `.plot()` takes the names of the columns. The source of a table is in `.attrs["source"]`. [Graphs and tables](graphs-and-tables.qmd#table) has more examples.
+When you show a graph to others, name its source. The last line of each graph has it.
 
-## Sources
+**The MIT license of pymacro102 covers the code, and not the data. The data keep their own licenses:**
 
-- **GDP per person and investment:** [Penn World Table 11.0](https://doi.org/10.34894/FABVLR), by Robert C. Feenstra, Robert Inklaar, and Marcel P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105(10), 2015. The license is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- **Income, capital, and productivity relative to the United States:** also from the Penn World Table 11.0. Capital is an estimate of the book, and productivity is what is left, A = y / k^(1/3).
-- **Money growth and inflation:** [World Development Indicators](https://datacatalog.worldbank.org/search/dataset/0037712) of the World Bank, series `FM.LBL.BMNY.ZG` and `FP.CPI.TOTL.ZG`, simple averages of the yearly rates of 1990 to 2025. A few years of very high inflation count a lot in such an average. The license is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Both averages of a country use the same years: the ones with a value for money growth and for inflation. The table has the 147 countries with at least 20 such years, and the number of years stands in the table. The book uses all years of each series, so some of its averages differ. For Angola, the money series begins in 1996, after the very high inflation of the early 1990s: inflation is 194 percent here, and 320 percent with all years. Four values that the World Bank added or changed later are left out, and two of them, for Grenada, are a break in the series. The book also shows countries such as Argentina, with a second database that has no license of its own.
-- **The United States since 1929:** real GDP of the [Bureau of Economic Analysis](https://fred.stlouisfed.org/series/GDPC1), [potential GDP](https://fred.stlouisfed.org/series/GDPPOT) and the natural rate of unemployment of the Congressional Budget Office, and [prices](https://fred.stlouisfed.org/series/CPIAUCSL) and unemployment of the Bureau of Labor Statistics. These are public data of the United States government, read through FRED. Potential GDP before 1949 is an estimate of the book.
-- **Growth and development accounting:** output, capital, workers, hours, and human capital, also from the Penn World Table 11.0. All amounts are in US dollars of 2021. Comparisons of countries use purchasing power parities (PPPs).
-- **Catching up:** GDP per person in 84 countries with complete data from 1960 to 2019, without oil producers and without countries of fewer than 1 million people, from the [Penn World Table 10.0](https://doi.org/10.15141/S5Q94M), with the same license.
-- **Capital-output ratio:** an estimate of the book, from the investment data of the Penn World Table. It uses the perpetual inventory method, with a depreciation rate of 5 percent for every country. It is not the capital stock of the Penn World Table.
-- **Members of the OECD:** [OECD, Members and partners](https://www.oecd.org/en/about/members-partners.html).
+- **Penn World Table 11.0:** income, capital, workers, human capital, price levels, and exchange rates. By Robert C. Feenstra, Robert Inklaar, and Marcel P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105(10), 2015. [doi.org/10.34894/FABVLR](https://doi.org/10.34894/FABVLR), license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The graph of catching up uses [version 10.0](https://doi.org/10.15141/S5Q94M), with the same license.
+- **World Development Indicators:** prices, money, the parts of GDP, trade, and employment. By the World Bank. [datacatalog.worldbank.org](https://datacatalog.worldbank.org/search/dataset/0037712), license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **World Economic Outlook:** growth, unemployment, the budget, government debt, saving, and the current account. The credit is "Source: International Monetary Fund, World Economic Outlook Database, October 2026". [data.imf.org](https://data.imf.org/en/datasets/IMF.RES:WEO). The terms of the IMF allow other uses, such as teaching and research, with this credit. **Commercial reuse needs the permission of the IMF.**
+- **OECD:** short-run output, short-term interest rates, core inflation, share prices, the saving of households, and corporate taxes. [data-explorer.oecd.org](https://data-explorer.oecd.org/). The OECD asks for a citation.
+- **Bank for International Settlements:** the policy rates of central banks, and consumer prices for the real share prices. [data.bis.org](https://data.bis.org/topics/CBPOL). The BIS asks for a citation.
+- **United States since 1929:** GDP of the Bureau of Economic Analysis, potential GDP and the natural rate of unemployment of the Congressional Budget Office, prices and unemployment of the Bureau of Labor Statistics, and money and interest rates of the Federal Reserve. These are public data, read through [FRED](https://fred.stlouisfed.org/series/GDPC1).
 
-The [notes on the data](https://github.com/quarcs-lab/pymacro102/blob/main/src/pymacro102/datasets/README.md) say what each number measures, and they list every change that the library makes. When you show the data to others, name the source. The graphs do this in their last line.
+Some numbers are estimates of the book or of the library, and `.sources()` says so:
 
-The MIT license of pymacro102 covers the code. The data keep their own licenses.
+- **Capital per person and the capital-output ratio** come from the investment data of the Penn World Table, with a depreciation rate of 5 percent for every country. They are not the capital stock of the Penn World Table.
+- **Short-run output** of a country without an official estimate is the distance between real GDP and its own trend.
+- **Potential GDP of the United States before 1949** is a smooth trend.
+- **Averages of money growth and inflation** in the table `"money growth"` are simple averages of 1990 to 2025, so a few years of very high inflation count a lot. Both averages of a country use the same years.
+
+The [notes on the data](https://github.com/quarcs-lab/pymacro102/blob/main/src/pymacro102/datasets/README.md) list every file, every change, and every number that differs from the book.
+
+## What is left out, and why {#left-out}
+
+A library can only hold data that others are allowed to copy. So some useful databases are not here. You can still download them from their own websites, and use them with `data=`:
+
+- **Global Macro Database:** its terms do not allow a copy inside another product.
+- **Jordà-Schularick-Taylor Macrohistory Database:** its license does not allow commercial use, and a library with an open license cannot promise this.
+- **External Wealth of Nations**, **the Big Mac index of The Economist**, and **the data on colonial institutions** behind Appendix G: we found no license that allows a copy.
+- **Years without a number:** Argentina, for example, has no inflation rate before 2018 in the World Development Indicators. Such years stay empty here, and the library does not fill them from other sources.
+- **Forecasts:** the World Economic Outlook also looks into the future. This library shows only years that are over.

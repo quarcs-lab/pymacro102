@@ -104,7 +104,18 @@ islandia.compare(mainland, pm.solow(s=0.2, name="Third island")).plot("y*")    #
 
 ### Real data beside a model
 
-Some models also have graphs with real data. They stand in the list below with the word "country" or "year". Choose a country in the call, or later in the list under the graph:
+There are two ways to see real data. In the first one, the data set the numbers of the model:
+
+```python
+bolivia = pm.solow(country="Bolivia")    # investment and population growth of Bolivia
+bolivia.plot()                           # the diagram with these numbers
+bolivia.plot("data")                     # the model beside the data
+bolivia.sources()                        # where each number comes from
+```
+
+Here, the sliders change the prediction of the model, and the data stay where they are. [Real data in the models](data.qmd) explains the years, your own table, and the sources. [Models with real data](models-with-data.qmd) says what the graph "data" shows for each model.
+
+In the second way, a graph shows real countries, and the model keeps the numbers of the book. These graphs stand in the list below with the word "country" or "year". Choose a country in the call, or later in the list under the graph:
 
 ```python
 pm.production().plot("capital and income", country="Bolivia")   # Chapter 4: capital and productivity
@@ -113,9 +124,9 @@ pm.phillips_curve().plot("united states")                         # Chapter 9: o
 pm.okun_law().plot("actual and potential")                        # Chapter 9: GDP since 1929
 ```
 
-The numbers of your own model do not change these graphs. Their last line names the source and the years of the data.
+Most of these graphs show a figure of the book, and the numbers of your own model do not change them. The last line of a graph names the source and the years of the data.
 
-A table of real data has a graph too: `pm.data("capital output").head(10).plot("investment_rate")`. Write the names of its columns.
+A table of real data has a graph too: `pm.data("capital output").head(10).plot("investment_rate")`. Write the names of its columns. For the data of one country, or for two variables and a line, use the [functions for data analysis](models-with-data.qmd#data-analysis).
 
 ### Keep a graph
 

@@ -35,10 +35,20 @@ The order follows the book. It is a suggestion, and each lesson also works alone
 - **Go through a change step by step.** `pm.as_ad().change(o=2).plot(steps=True)` traces an oil shock. Ask before each **Next**: which curve shifts, and where is the economy next year?
 - **Put the prediction into the graph.** `pm.solow().predict(s=0.6, y=3, after="steady state")` draws what the class expects beside the answer.
 - **Keep only the sliders that you need.** `pm.solow(k0=2.7).plot(sliders=["s"])` leaves one.
-- **Use a country that students know.** Many graphs with real data take a country, such as `pm.production().plot("productivity", country="Peru")`.
+- **Use a country that students know.** `pm.solow(country="Peru").plot("data")` puts Peru into the model and marks it among all countries. [Models with real data](models-with-data.qmd) lists what is possible in each chapter.
+- **Give each student another country.** All of them run the same line with another name, and then they compare. Ask for `.sources()` in every report, so that they know which numbers come from the data.
 - **Go back.** The button **Back to the start** brings back the picture that the graph opened with.
 
 Every [model page](models/index.qmd) has all graphs of one model. You can project it without any code.
+
+## Real data in a course
+
+Almost every chapter notebook has a part with real data and a task about the country of the student. These ideas work in class:
+
+- **Model and data in one picture.** Ask first where the model will be wrong, and then draw `.plot("data")`. The distance is a better topic for a discussion than a perfect fit.
+- **A small project.** Students choose a country, begin with `pm.country_profile()`, and then use two models of the course. One page is enough.
+- **Data of your region.** Every model with `country=` also takes a table of your own. [The page about real data](data.qmd#your-table) shows how.
+- **Statistics.** `pm.relationship()` reports the slope, its standard error, and the number of countries. It is a good place to say that a line between two variables is not a cause.
 
 ## Graphs for slides, handouts, and exams
 

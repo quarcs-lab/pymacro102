@@ -227,6 +227,24 @@ The points do not lie on one line. Depreciation is not the reason, because it is
 
 Be careful with one point: this estimate of capital comes from the same investment data, so the graph is not an independent test of the model."""
     ),
+    """**The steady state of a real country.** With `country=`, the data set two numbers of the model: the investment rate and the growth rate of the population, as averages since 1990. No data measure productivity here, so it stays at 1 for every country. Each point of the graph is a country, with the prediction of the model on the horizontal axis and the income in the data on the vertical axis.
+
+**Predict:** on the dotted line, the model is right. Is Bolivia on the line, above it, or below it?""",
+    code('bolivia = pm.solow(country="Bolivia")\nbolivia.plot("data")'),
+    told(
+        say(
+            """Far below it. From its investment and its population growth alone, the model predicts a much higher income than the data show. The same is true for almost all poor countries. The model gives every country the same productivity, so the distance from the line is what productivity has to explain.
+
+Move **d**: another depreciation rate does not close the gap."""
+        )
+    ),
+    """**Where does each number come from?** This command says which numbers come from the data and which ones stay from the book. Look at it before you interpret a result.""",
+    code("bolivia.sources()"),
+    told(
+        say(
+            """The investment rate of ⟦100 * pm.solow(country='Bolivia')['s'] : 0⟧ percent and the population growth of ⟦100 * pm.solow(country='Bolivia')['n'] : 1⟧ percent are from the data. Depreciation and productivity are from the book. The first capital stock follows from the other numbers, because the economy starts in its steady state."""
+        )
+    ),
     """**Investment in three countries.** In 1960, the GDP per person of the Philippines was higher than that of South Korea. The next graph shows the share of GDP that three countries invested.
 
 **Predict:** what does a rising investment rate do to the steady state of a country, and to its growth?""",
@@ -270,13 +288,15 @@ You can skip this part. It shows that the library hides nothing. This command wr
 2. **Two shocks.** An earthquake destroys half of the capital, and people answer with an investment rate of 0.6. Predict the path of output per person first. Then run `pm.solow().change(k0=4, s=0.6).plot("transition")`.
 3. **A temporary rise.** The investment rate is 0.6 for one year only. Is the steady state different? Use `pm.solow().simulate(years=30, s={1: 0.6}).plot("k")`.
 4. **More powerful capital.** Replace the production function with `y = A k^(1/2)`, and the steady state with `k* = (s A / d)^2`, in your equations of Section 1. How large is $k^*$ now?
-5. **A new case.** Two countries have the same investment rate and the same depreciation rate, but the first one has twice the productivity. How many times richer is it in the steady state?""",
+5. **A new case.** Two countries have the same investment rate and the same depreciation rate, but the first one has twice the productivity. How many times richer is it in the steady state?
+6. **Your own country.** Run `pm.solow(country="...").plot("data")` with your country, and then `.sources()`. What would the investment rate of South Korea change? Use `.change(s=...)`, and find its value with `pm.solow(country="South Korea").sources()`. `pm.data("country list")` has the names of all countries.""",
     "<details>\n<summary><b>Answers</b></summary>\n\n"
     r"""1. Every pair with $\bar{s}/\bar{d} = 4$ works, such as 0.2 and 0.05, because $k^* = (\bar{s}\bar{A}/\bar{d})^{3/2}$ depends only on the ratio.
 2. Output per person falls to 1.59 at once. Then it grows to the higher steady state of 2.45, and not back to 2.
 3. No. Capital per person rises above 8 for some time, and then the economy converges back to $k^* = 8$.
 4. $k^* = (0.4/0.1)^2 = 16$, and $y^* = 4$. With an exponent of $1/2$, the diminishing returns are weaker.
-5. It is $2^{3/2} = 2.83$ times richer: twice from the direct effect of productivity, and 1.41 times more from the additional capital."""
+5. It is $2^{3/2} = 2.83$ times richer: twice from the direct effect of productivity, and 1.41 times more from the additional capital.
+6. There is no single answer. A higher investment rate raises the steady state, but by less than most students expect: twice the rate gives 1.41 times the output per person. For a poor country, this closes only a small part of the gap. The rest is productivity."""
     + "\n\n</details>",
     """## Sources
 

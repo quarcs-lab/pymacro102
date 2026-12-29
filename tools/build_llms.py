@@ -56,6 +56,13 @@ Rules:
 - years= counts the periods of a model: months in bathtub, and quarters in dsge.
 - In equations, a space means "times", and AK is one name. Powers need parentheses: k^(1/3).
 - A wrong name gives a message that lists the right ones. Read it, and do not guess again.
+- country= puts real data into most models: pm.solow(country="Bolivia"). The data set some letters, and the others keep the value of
+  the book. .sources() says where each number comes from, and .plot("data") draws the model beside the data.
+- Years: start= and end=, or year= in a model of one moment. pm.convergence has period=. A letter that comes from the data cannot
+  stand in the same call: write pm.solow(country="Bolivia").change(s=0.3).
+- data= takes the table of a user: a dictionary, a DataFrame, or a CSV file, with the names and units of pm.data("variables").
+  pm.data("country list") has the names of the countries. pm.data("countries", latest=True) reads newer data from the internet.
+- Do not invent data for a country. Name the source that the graph names. A correlation is not a cause.
 - For students: ask for a prediction before you show a result.
 """
 
@@ -76,7 +83,8 @@ def short() -> str:
         f"- [Commands]({SITE}/reference/commands.html): .plot(), .table(), .predict(), .change(), and the others",
         f"- [Graphs and tables]({SITE}/graphs-and-tables.html): every argument of .plot() and .table(), and all graphs",
         f"- [How to write an equation]({SITE}/equations.html)",
-        f"- [Data]({SITE}/data.html): tables, sources, and licenses",
+        f"- [Real data in the models]({SITE}/data.html): countries, years, variables, your own table, sources, and licenses",
+        f"- [Models with real data]({SITE}/models-with-data.html): what the data set in each model, and what the graph \"data\" shows",
         f"- [Changelog]({SITE}/changelog.html)",
         f"- [The help of every function in one file]({SITE}/llms-full.txt)",
         f"- [Source code]({REPO})",
