@@ -1,0 +1,33 @@
+"""The data figures of the book, and the call that draws each one. This is the only place with the numbers of the figures.
+
+When the book gets a new number, change it here: the gallery of the website and the tests read this list.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from importlib import import_module
+
+PARTS = ("growth", "capital", "work", "prices", "assets", "shortrun", "households", "government", "abroad")
+
+
+@dataclass(frozen=True)
+class Figure:
+    number: str  # 8.1, or F.6
+    call: str  # pm.facts.inflation()
+    shows: str  # what the picture shows, in a few words
+    file: str = ""  # of the data folder of the book, for the test
+    columns: dict[str, str] = field(default_factory=dict)  # a column of this file, and the column of .data with the same numbers
+    index: str = ""  # the column of the file that has the rows of .data. Without it: year, date, or country
+    near: float = 0.006  # the largest difference, as a share of the usual size of the numbers
+    differs: str = ""  # where the library differs from the book on purpose, for the reader
+
+
+def figures() -> list[Figure]:
+    found = [f for part in PARTS for f in import_module(f"figures.{part}").FIGURES]
+
+    def place(f: Figure) -> tuple:
+        chapter, _, n = f.number.partition(".")
+        return (0, int(chapter), int(n)) if chapter.isdigit() else (1, ord(chapter[0]), int(n) if n.isdigit() else 99)
+
+    return sorted(found, key=place)
