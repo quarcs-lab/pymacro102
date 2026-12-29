@@ -1,5 +1,39 @@
 # Changes
 
+## 0.8.0
+
+The library now draws the data figures of the book. `pm.facts` has 73 functions, one for each topic. Without an argument, a function draws the figure of the book. With arguments, it draws your countries and your years.
+
+```python
+pm.facts.inflation().plot()                                         # the figure of the book
+pm.facts.inflation(["Bolivia", "Peru", "Japan"], start=1990).plot()  # other countries and years
+pm.facts.investment_rate("all", by="region", start=1980).plot()      # the median country of each region
+```
+
+**The functions**
+
+- **The names are the topics:** `income_per_person()`, `unemployment_rate()`, `government_debt_ratio()`, `trade_balance()`, and many more. When a figure of the book gets another number, the code stays the same. [The list](https://quarcs-lab.github.io/pymacro102/facts/) has all of them.
+- **Countries:** one name, a list, a group such as `"OECD"`, `"South Asia"`, or `"low income"`, or `"all"`. `country=` marks one country in a group.
+- **Years:** `start=`, `end=`, and `year=`. `year=(2003, 2007)` is the average of a period, and `year=[2000, 2020]` compares two years.
+- **Forms:** `form="growth"`, `"log"`, `"index"`, `"relative"`, or `"change"`, where they make sense.
+- **Groups and decades:** `by="region"`, `by="income"`, or `by="decade"`.
+- **The same commands for all of them:** `.plot()`, `.table()`, `.change()`, `.compare()`, `.sources()`, `.python()`, `.data`, and `.text`.
+- **`data=`:** your own table.
+- **`pm.facts.big_mac_index()`:** the price of a Big Mac in 55 countries and the euro area since 2000, compared with the United States. It also has the index that takes GDP per person into account, and other base currencies.
+
+**The website**
+
+- [A gallery](https://quarcs-lab.github.io/pymacro102/facts/gallery.html) with every data figure of the book, chapter by chapter, and the line of code for each one.
+- [Countries, years, and forms](https://quarcs-lab.github.io/pymacro102/choose-data.html), a guide to the arguments that all functions share.
+- A page and a notebook for each function, and a notebook with the data figures of each chapter.
+
+**Good to know**
+
+- **Two topics have a model with a real country already,** so they have no second function: `pm.gdp_expenditure()` and `pm.taylor_rule()`.
+- **Three figures of the book are not here,** or only in part, because they show results of regressions: Figures F.9 and G.5, and two of the three pictures of Figure F.6.
+- **Some data are read from the internet.** Their owners do not allow a copy, or do not say so. The function then reads the public data folder of the book. It says so when there is no connection.
+- **`pm.data("groups")`** has the region and the income level of each country, and the clubs that it belongs to.
+
 ## 0.7.0
 
 Real data can now set the numbers of a model. Name a country, and look at the model beside the data. The website explains it in [Real data in the models](https://quarcs-lab.github.io/pymacro102/data.html), and [Models with real data](https://quarcs-lab.github.io/pymacro102/models-with-data.html) lists what the data do in each model.

@@ -35,6 +35,8 @@ Three functions have no equations. They answer questions about the data themselv
 
 They work without a model, so they also fit chapters that have none, and a project at the end of a course.
 
+For one topic in many countries, such as inflation or government debt, there are [73 more functions](facts/index.qmd), and [a gallery](facts/gallery.qmd) of what they draw.
+
 ## More graphs with real data {#more}
 
 Some models have other graphs with real countries too, such as `pm.solow().plot("convergence")` or `pm.phillips_curve().plot("united states")`. They show figures of the book. [The list of all graphs](graphs-and-tables.qmd#names) has them, with the word "country" or "year".

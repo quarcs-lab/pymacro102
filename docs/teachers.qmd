@@ -64,6 +64,10 @@ A picture needs Google Chrome and two more packages: `pip install "pymacro102[pr
 
 `pm.solow(k0=2.7).python()` writes the same calculation in plain Python. This is useful for a class that also learns to program.
 
+## Data figures for your slides
+
+[The gallery](facts/gallery.qmd) has every data figure of the book with its line of code. Change the countries, and you have a figure for your own course: `pm.facts.inflation(["Bolivia", "Peru"], start=1990)`. Each chapter has a notebook with all of its data figures.
+
 ## Your course keeps its numbers
 
 Every notebook loads a fixed version of the library, and not the newest one. So a graph shows the same numbers in each class, also after the library changes. In your own notebook, copy the first cell of the lesson that you use.

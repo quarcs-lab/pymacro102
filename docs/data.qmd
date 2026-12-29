@@ -179,6 +179,9 @@ When you show a graph to others, name its source. The last line of each graph ha
 - **World Economic Outlook:** growth, unemployment, the budget, government debt, saving, and the current account. The credit is "Source: International Monetary Fund, World Economic Outlook Database, October 2026". [data.imf.org](https://data.imf.org/en/datasets/IMF.RES:WEO). The terms of the IMF allow other uses, such as teaching and research, with this credit. **Commercial reuse needs the permission of the IMF.**
 - **OECD:** short-run output, short-term interest rates, core inflation, share prices, the saving of households, and corporate taxes. [data-explorer.oecd.org](https://data-explorer.oecd.org/). The OECD asks for a citation.
 - **Bank for International Settlements:** the policy rates of central banks, and consumer prices for the real share prices. [data.bis.org](https://data.bis.org/topics/CBPOL). The BIS asks for a citation.
+- **The Economist:** the prices of a Big Mac in `pm.facts.big_mac_index()`. [github.com/TheEconomist/big-mac-data](https://github.com/TheEconomist/big-mac-data), license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Maddison Project Database 2023:** income per person before 1950 in `pm.facts`. By Jutta Bolt and Jan Luiten van Zanden, 2024, license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **The data figures of `pm.facts`** have more sources, and `.sources()` names the ones of each figure.
 - **United States since 1929:** GDP of the Bureau of Economic Analysis, potential GDP and the natural rate of unemployment of the Congressional Budget Office, prices and unemployment of the Bureau of Labor Statistics, and money and interest rates of the Federal Reserve. These are public data, read through [FRED](https://fred.stlouisfed.org/series/GDPC1).
 
 Some numbers are estimates of the book or of the library, and `.sources()` says so:
@@ -192,10 +195,10 @@ The [notes on the data](https://github.com/quarcs-lab/pymacro102/blob/main/src/p
 
 ## What is left out, and why {#left-out}
 
-A library can only hold data that others are allowed to copy. So some useful databases are not here. You can still download them from their own websites, and use them with `data=`:
+A library can only hold data that others are allowed to copy. So some useful databases are not here. You can still download them from their own websites, and use them with `data=`. Some [figures of the book](facts/gallery.qmd) need such data. Then the function reads them from the public data folder of the book, and the website shows a picture:
 
 - **Global Macro Database:** its terms do not allow a copy inside another product.
 - **Jordà-Schularick-Taylor Macrohistory Database:** its license does not allow commercial use, and a library with an open license cannot promise this.
-- **External Wealth of Nations**, **the Big Mac index of The Economist**, and **the data on colonial institutions** behind Appendix G: we found no license that allows a copy.
+- **External Wealth of Nations** and **the data on colonial institutions** behind Appendix G: we found no license that allows a copy.
 - **Years without a number:** Argentina, for example, has no inflation rate before 2018 in the World Development Indicators. Such years stay empty here, and the library does not fill them from other sources.
 - **Forecasts:** the World Economic Outlook also looks into the future. This library shows only years that are over.

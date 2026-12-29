@@ -657,7 +657,7 @@ HOUSES = {
     "Case-Shiller": What("house_price", "real house prices", "index, average of 1953 = 100", (File("ch10/fig10-1.csv", {"real_home_price_index": "house_price"}, f"{SHILLER.replace('stock market data', 'home price data')}, and S&P CoreLogic Case-Shiller index", kept=False, country="United States"),), kind="index", note="House prices after inflation."),
     "BIS": What("house_price", "real house prices", "index, 2010 = 100", (
         File("ch10/house_prices_panel.csv", {"real_house_price": "house_price"}, f"{BIS}, residential property prices"),
-    ), kind="index", note="House prices after inflation. Each country has its own index, so the lines compare growth and not levels."),
+    ), kind="index", note="Inflation is taken out of these prices. Each country has its own index, so the lines compare growth and not levels."),
 }  # fmt: skip
 
 

@@ -51,6 +51,16 @@ Write the name of a country, and the data set the numbers of the model. **Predic
 - [Models with real data](models-with-data.qmd): what the data do in each model, at a glance
 - [`pm.country_profile("Bolivia")`](models/country_profile.qmd), [`pm.business_cycle("Bolivia")`](models/business_cycle.qmd), and [`pm.relationship()`](models/relationship.qmd): data analysis without a model
 
+## Draw the data
+
+The library also draws the data figures of the book, for the countries and the years that you choose. **Predict:** which of these two countries came closer to the income of the United States?
+
+{{< include _live/home-facts.md >}}
+
+- [Gallery of data figures](facts/gallery.qmd): every data figure of the book, with its line of code
+- [Figures with real data](facts/index.qmd): 73 functions, from income per person to the Big Mac index
+- [Countries, years, and forms](choose-data.qmd): how to choose what a figure shows
+
 ## Or follow the book
 
 There is one notebook for [each chapter of the book](chapters/index.qmd) that has a model. You type its equations, draw its figures with sliders, and compare the model with real data. Four models put numbers from the news into order: [the expenditure on GDP](models/gdp_expenditure.qmd), [the policy rule of a central bank](models/taylor_rule.qmd), [saving and investment](models/saving_and_investment.qmd), and [prices in two countries](models/purchasing_power.qmd).

@@ -65,13 +65,13 @@ def test_the_guide_names_no_argument_that_does_not_exist():
 
 @pytest.mark.parametrize("name", pm.__all__)
 def test_every_model_is_in_the_list(name):
-    if name not in ("data", "table", "save", "learn"):
+    if name not in ("data", "table", "save", "learn", "facts"):  # the functions of pm.facts have pages of their own
         assert f"`pm.{name}()`" in LIST
 
 
 def test_every_graph_of_the_code_is_in_the_list():
     listed = set(re.findall(r'^\| `"([\w ]+)"`', LIST, re.M))
-    known = {g for k in [*kinds(Model), *kinds(Study)] for g in k.graphs}
+    known = {g for k in [*kinds(Model), *kinds(Study)] for g in k.graphs if not k.__module__.startswith("pymacro102.facts")}
     assert known == listed
     assert listed <= known
 

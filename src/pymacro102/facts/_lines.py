@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import math
 import re
 from collections.abc import Callable
@@ -315,6 +316,10 @@ class Lines(Facts):
         if not good:
             mine = wide[[i for i in names if i in wide]].dropna(how="all")
             who_ = listed([the(i) for i in self.people.names[:3]]) if len(self.people.names) < 4 else f"these {len(self.people.names)} countries"
+            if start is not None and len(inside.dropna(how="all")) == 1:
+                when_ = self._time(inside.dropna(how="all").index[0])
+                bars = self.step == 1 and "year" in inspect.signature(self._call(self.function)).parameters
+                raise ValueError(f"A line needs more than one {UNITS[self.step].removesuffix('s')}, and here is only {when_}. {f'For bars of one year, write year={when_}.' if bars else 'Choose a longer period.'}")
             why = " ".join(w.about[i] for w in self.whats for i in self.people.asked if i in w.about)
             raise ValueError(f"The data have too few {numbers_of(self.what.name)} for {who_} in this period. They begin {self._on(mine.index[0])} and end {self._on(mine.index[-1])}." + (f" {why}" if why else ""))
         self.levels = wide[good]
@@ -613,6 +618,8 @@ class Lines(Facts):
         name = the if self.by not in ("region", "income") else lambda i: f"the {small_start(i)} group" if self.by == "income" else i
         if self._number(s.iloc[0]) == self._number(s.iloc[-1]):
             return f"all numbers are {self._number(s.iloc[0])}."
+        if self._is_index:  # each country has its own index, so a high number is much growth, and not a high level
+            return f"the index of {name(s.index[0])} is the highest, {self._number(s.iloc[0])}, and the index of {name(s.index[-1])} the lowest, {self._number(s.iloc[-1])}. A higher index means more growth since the base year, and not a higher level."
         return f"{name(s.index[0])} has the largest number, {self._number(s.iloc[0])}, and {name(s.index[-1])} the smallest, {self._number(s.iloc[-1])}."
 
     def _groups_said(self) -> list[str]:
@@ -659,7 +666,7 @@ class Lines(Facts):
                 parts.append(f"{capital(self._countries_said())}.")
                 parts.append(f"{self._in_years(last)}, {self._most_and_least(s)}")
             marked = self.people.marked if self.people.marked in s.index else s.index[0] if len(s) == 1 else None
-            if marked:
+            if marked and not (self.path.shape[1] == 1 and len(s) > 1 and marked in (s.index[0], s.index[-1])):  # it stands in the sentence before
                 parts.append(f"{marked if self.by else capital(the(marked))}: {listed([f'{self._number(v)} {told(k)}' for k, v in self.path.loc[marked].dropna().items()])}.")
         if self.form in ("growth", "change") and any(a == b for a, b in self.years):
             word = "rate of growth" if self.form == "growth" else "change"
@@ -776,7 +783,10 @@ class Lines(Facts):
             end = self.file.table().time.max()
             seen = [b for _, b in self.years] if self.years else [self._last_year]
             last = last if (end.year if isinstance(end, pd.Timestamp) else int(end)) in seen else ""
-        return once(*(w.note_change if self.form == "change" and w.note_change else w.note for w in self.whats), file, last, *(text for w in self.whats for i, text in w.about.items() if i in self.people.asked))
+        notes = [w.note_change if self.form == "change" and w.note_change else w.note for w in self.whats]
+        if self.lines_of == "countries" and len(self.people.names) == 1:  # a sentence about a comparison of countries
+            notes = [re.sub(r"(Each|Every) country has its own index[^.]*\. ?", "", i) for i in notes]
+        return once(*notes, file, last, *(text for w in self.whats for i, text in w.about.items() if i in self.people.asked))
 
     def _said(self) -> str:
         parts = self._bars_said() if self.years else self._lines_said()
@@ -895,6 +905,16 @@ class Lines(Facts):
         whole = f"{name} ({unit})"
         return whole if name and len(whole) <= LONGEST else capital(unit)  # the title of the graph has the name too
 
+    def _short_axis(self, names: list[str]) -> str:
+        """Long names below the bars leave less room beside the vertical axis."""
+        text = self._axis_name
+        if len(text) > 30 and (len(names) > 14 or slope(names)):
+            text = capital(short_unit(self.unit))
+        if len(text) > 34 and names:
+            half = min((abs(k - len(text) / 2), k) for k, c in enumerate(text) if c == " ")[1]
+            text = f"{text[:half]}<br>{text[half + 1 :]}"
+        return text
+
     def _y_axis(self, d, seen: pd.DataFrame, zero: bool = True) -> None:
         low, high = float(seen.min().min()), float(seen.max().max())
         if self.form == "log":
@@ -918,6 +938,10 @@ class Lines(Facts):
         else:
             room = max(1, round(0.02 * (x[-1] - x[0])))
             d.layout["xaxis"] = axis("Decade" if self.by == "decade" else "Year", range=[int(x[0]) - room, int(x[-1]) + room], zeroline=False)
+            if self.by == "decade":
+                every = math.ceil(len(x) / 7)  # a phone has room for seven names
+                shown = x[::-every][::-1]
+                d.layout["xaxis"] |= {"tickvals": [int(i) for i in shown], "ticktext": [f"{i}s" for i in shown]}
 
     def _hover(self, name: str) -> str:
         front = "$" if self.form in ("level", "log") and (self.what.money or self._size and self._size[1]) else ""
@@ -1096,7 +1120,7 @@ class Lines(Facts):
             d.data.append({"type": "bar", "x": [pick(me, d.table("name", names))], "y": [pick(me, d.table("mine", numbers(s)))], "marker": {"color": BLUE}, "customdata": [pick(me, d.table("mine", numbers(s)))], "hovertemplate": self._hover("%{x}").replace(", %{x}<br>", f", {t.columns[-1]}<br>")})
             d.legend = [{"mark": "bar", "text": words(NAME), "color": BLUE, "traces": [1]}]
         low, high = min(0.0, float(t.min().min())), max(0.0, float(t.max().max()))
-        d.layout["yaxis"] = axis(self._axis_name, range=[digits(1.08 * low), digits(1.08 * high)], tickprefix="$" if self.what.money and self.form == "level" else "", tickformat=",", zerolinewidth=1.6)
+        d.layout["yaxis"] = axis(self._short_axis(names if not crowd else []), range=[digits(1.08 * low), digits(1.08 * high)], tickprefix="$" if self.what.money and self.form == "level" else "", tickformat=",", zerolinewidth=1.6)
         self._x_of_bars(d, names, crowd)
         d.layout["barmode"] = "overlay" if crowd else "group"
         when_ = self.years_said if self.lines_of == "both" else listed(list(t.columns))

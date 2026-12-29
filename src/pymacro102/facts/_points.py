@@ -116,6 +116,8 @@ class Points(Relationship, Facts):
         if self.mine and not takes_own:
             table = own_table(own, country, [x, y], years=cross is None).rename(columns={"time": "year"})
             x, y = of_own(x), of_own(y)
+            if country is None and countries is None and "year" in table and table.country.nunique() == 1 and table.year.nunique() > 1:
+                country = table.country.iloc[0]  # one country with many years: each year is a point
         elif cross:
             table, self.period = cross(typed)
             self.files = {i.column: i.files[0] for i in (x, y)}
@@ -225,6 +227,8 @@ class Points(Relationship, Facts):
     def title(self) -> str:
         if not self.topic:
             return super().title
+        if self.over_time and self.country == "My data":
+            return f"{self.topic} in your data"
         where = the(self.country) if self.over_time else self._count() if hasattr(self, "fit") else ""
         form = {"growth": ", growth from year to year,", "change": ", changes from year to year,"}.get(self.x.form, "")
         return f"{self.topic}{form} in {where}"

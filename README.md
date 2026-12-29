@@ -254,6 +254,24 @@ pm.data("variables")       # 43 variables with their units and sources
 - [Real data in the models](https://quarcs-lab.github.io/pymacro102/data.html) explains all of this step by step, with live graphs.
 - [Models with real data](https://quarcs-lab.github.io/pymacro102/models-with-data.html) says what the data set in each model, and what its graph "data" shows.
 
+## The data figures of the book
+
+`pm.facts` has 73 functions, one for each topic. Without an argument, a function draws the figure of the book. With arguments, it draws your countries and your years.
+
+```python
+pm.facts.inflation().plot()                                              # the figure of the book
+pm.facts.inflation(["Bolivia", "Peru", "Japan"], start=1990).plot()      # three countries since 1990
+pm.facts.inflation("OECD", country="Japan", start=2000).plot()           # one country in a group
+pm.facts.income_per_person(["South Korea", "Bolivia"], form="log").plot()    # a ratio scale
+pm.facts.investment_rate("all", by="region", start=1980).plot()          # the median country of each region
+pm.facts.government_debt_ratio(["Bolivia", "Japan"], year=2023).table()  # one year, as a table
+pm.facts.big_mac_index(["Japan", "Switzerland"]).plot()                  # is a currency cheap or expensive?
+```
+
+- [The gallery](https://quarcs-lab.github.io/pymacro102/facts/gallery.html) shows every data figure of the book with its line of code.
+- [Countries, years, and forms](https://quarcs-lab.github.io/pymacro102/choose-data.html) explains the arguments that all functions share.
+- [All functions](https://quarcs-lab.github.io/pymacro102/facts/) by topic. Each one has a page and a notebook.
+
 ## Comparative statics, traced from before to after
 
 ```python

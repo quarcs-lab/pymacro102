@@ -16,6 +16,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_notebook import LESSONS as LESSON_NOTEBOOKS
 from build_notebook import NOTEBOOKS, NUMBERS
 from build_site import COMMANDS, TOOLS, functions, slug
+from facts_pages import FACTS
+from facts_site import HOMES, PICTURES
+from figures import figures
 from lessons import GROUPS, LESSONS
 from site_content import CHAPTERS, COLAB, MODELS, SITE
 from studies import STUDIES
@@ -55,7 +58,7 @@ def graph_names(model: object) -> list[str]:
 def everything_is_there() -> list[str]:
     bad = []
     listed = [m for c in CHAPTERS for m in c.models]
-    if sorted(listed + list(STUDIES) + TOOLS + ["learn"]) != sorted(pm.__all__) or sorted(listed) != sorted(MODELS):
+    if sorted(listed + list(STUDIES) + TOOLS + ["learn", "facts"]) != sorted(pm.__all__) or sorted(listed) != sorted(MODELS):
         bad.append("The chapters do not hold every function of the library exactly once.")
     chapters = [c.notebook for c in CHAPTERS]
     files = [f.stem for f in (ROOT / "notebooks").glob("*.ipynb")]
@@ -91,6 +94,7 @@ def pages_are_good() -> list[str]:
     wanted += [f"chapters/{c.notebook}" for c in CHAPTERS] + [f"models/{x}" for x in [*MODELS, *STUDIES]]
     alone = [slug(x) for x in functions()] + [f"command-{x}" for x in COMMANDS]
     wanted += [f"reference/{x}" for x in alone]
+    wanted += [f"facts/{x}" for x in FACTS] + ["facts/index", "facts/gallery", "choose-data"]
     wanted += ["index", "data", "models-with-data", "equations", "graphs-and-tables", "use-with-llms", "changelog", "reference/commands"]
     bad += [f"The page {w} is missing." for w in wanted if SITE_FOLDER / f"{w}.html" not in pages]
     for name in alone:  # each function has a notebook of its own, on its page and in the list of all functions
@@ -99,6 +103,16 @@ def pages_are_good() -> list[str]:
             page = pages.get(SITE_FOLDER / f"{place}.html")
             if page and button not in page.links:
                 bad.append(f"{place} has no button for the notebook of {name}")
+    if set(FACTS) != set(pm.facts.__all__):
+        bad.append("A function of pm.facts has no page.")
+    for name in FACTS:
+        button = f"{COLAB}/reference/facts-{name}.ipynb"
+        bad += [f"{place} has no button for the notebook of facts-{name}" for place in (f"facts/{name}", "reference/index") if (page := pages.get(SITE_FOLDER / f"{place}.html")) and button not in page.links]
+    if gallery := pages.get(SITE_FOLDER / "facts/gallery.html"):
+        bad += [f"The gallery has no Figure {f.number}" for f in figures() if f"figure-{f.number.replace('.', '-').lower()}" not in gallery.names]
+        bad += [f"The gallery has no notebook for {h.said}" for h in HOMES if f"{COLAB}/{h.notebook}.ipynb" not in gallery.links]
+        if sum(PICTURES in i for i in gallery.links) != len(figures()):
+            bad.append("The gallery has another number of pictures than of figures.")
     count = 0
     for file, page in pages.items():
         short = file.relative_to(SITE_FOLDER)

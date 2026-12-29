@@ -7,6 +7,7 @@ import inspect
 import re
 from pathlib import Path
 
+from facts_pages import FACTS
 from lessons import GROUPS, LESSONS
 from site_content import CHAPTERS, MODELS, REPO, SITE
 from studies import STUDIES
@@ -62,6 +63,11 @@ Rules:
   stand in the same call: write pm.solow(country="Bolivia").change(s=0.3).
 - data= takes the table of a user: a dictionary, a DataFrame, or a CSV file, with the names and units of pm.data("variables").
   pm.data("country list") has the names of the countries. pm.data("countries", latest=True) reads newer data from the internet.
+- pm.facts has a function for each topic with data, and no model: pm.facts.inflation(["Bolivia", "Japan"], start=1990).plot(). Without
+  arguments, it draws the figure of the book. The first argument is a country, a list, a group such as "OECD", "South Asia", or
+  "low income", or "all". country= marks one country in a group. start=, end=, and year= choose the years: year=(2003, 2007) is an average, and
+  year=[2000, 2020] has two bars. form= is "level", "growth", "log", "index", "relative" (United States = 100), or "change". by= is "region",
+  "income", or "decade". Not every function has every argument, so read its help.
 - Do not invent data for a country. Name the source that the graph names. A correlation is not a cause.
 - For students: ask for a prediction before you show a result.
 """
@@ -73,6 +79,8 @@ def short() -> str:
         out += [f"- [pm.{m}]({SITE}/models/{m}.html): {MODELS[m].title}, {c.number}. {MODELS[m].question}" for m in c.models]
     out.append("\n## Data analysis\n\nThese functions have no equations. They have .plot(), .table(), .sources(), .data, and .text, and no .change(), .predict(), or .steps().\n")
     out += [f"- [pm.{x}]({SITE}/models/{x}.html): {one.title}. {one.question}" for x, one in STUDIES.items()]
+    out.append("\n## Facts: figures with real data\n\nThey have .plot(), .table(), .change(), .compare(), .sources(), .python(), .data, and .text.\n")
+    out += [f"- [pm.facts.{x}]({SITE}/facts/{x}.html): {one.title}. {one.question}" for x, one in FACTS.items()]
     out.append("\n## Lessons\n\nEach one begins with a question. The graphs come first, and the equations second.\n")
     out += [f"- [{LESSONS[x].title}]({SITE}/lessons/{x}.html): {LESSONS[x].card}" for g in GROUPS for x in g.lessons]
     out.append("\n## Chapters\n")
@@ -85,6 +93,8 @@ def short() -> str:
         f"- [How to write an equation]({SITE}/equations.html)",
         f"- [Real data in the models]({SITE}/data.html): countries, years, variables, your own table, sources, and licenses",
         f"- [Models with real data]({SITE}/models-with-data.html): what the data set in each model, and what the graph \"data\" shows",
+        f"- [Gallery of data figures]({SITE}/facts/gallery.html): every data figure of the book, by chapter, with the code",
+        f"- [Countries, years, and forms]({SITE}/choose-data.html): how to choose the data in pm.facts",
         f"- [Changelog]({SITE}/changelog.html)",
         f"- [The help of every function in one file]({SITE}/llms-full.txt)",
         f"- [Source code]({REPO})",
@@ -111,6 +121,8 @@ def full() -> str:
     out += [entry(f"pm.learn.{m}", getattr(pm.learn, m)) for m in [*models, "model"] if hasattr(pm.learn, m)]
     out.append("\n## Data analysis\n")
     out += [entry(f"pm.{x}", getattr(pm, x)) for x in STUDIES]
+    out.append("\n## Facts: figures with real data\n")
+    out += [entry(f"pm.facts.{x}", getattr(pm.facts, x)) for x in FACTS]
     out.append("\n## Data, tables, and files\n")
     out += [entry(f"pm.{m}", getattr(pm, m)) for m in ["data", "table", "save"]]
     tables = pm.data()

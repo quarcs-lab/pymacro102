@@ -43,6 +43,112 @@ There are two kinds of files:
 - **What was calculated:** averages of months or quarters, and only for whole years. Base money is in percent of GDP: currency in the United States, as the average of the year, and base money at the end of the year in Bolivia.
 - **The United States:** `pm.data("countries")` takes short-run output, unemployment, and the natural rate of unemployment from `united_states.csv`, because these series are longer. Its interest rates come from the Federal Reserve, and its core inflation from the Bureau of Economic Analysis.
 
+## big_mac.csv
+
+- **What it holds:** the price of a Big Mac in the currency of each country, the exchange rate, and GDP per person in dollars, for 55 countries and the euro area, from April 2000 to July 2026, once or twice a year.
+- **Used in:** `pm.facts.big_mac_index()`.
+- **Source:** The Economist, Big Mac index. https://github.com/TheEconomist/big-mac-data
+- **License:** CC BY 4.0, as below.
+- **What was calculated:** nothing in the file. The library calculates the index itself. The adjusted index is the one of The Economist.
+
+## groups.csv
+
+- **What it holds:** the region and the income level of each country, and whether it is a member of the OECD, the G7, the G20, and the euro area. `pm.data("groups")` shows it.
+- **Source:** World Bank, list of economies with their regions and income levels, and the member lists of the four clubs, for the year 2026.
+- **License:** CC BY 4.0 for the list of the World Bank, as below.
+
+## book
+
+The folder `book` has copies of files from [the data folder of the book](https://github.com/quarcs-lab/macro102-site/tree/main/data), for the functions of `pm.facts`. `tools/build_facts.py` makes the copies, and nothing in them is changed. The README of each chapter in that folder says how the file was made. The sources:
+
+- Bank for International Settlements, central bank policy rates; for the United States, Board of Governors of the Federal Reserve System, through FRED: `ch12/policy_rates_monthly.csv`
+- Bank for International Settlements, central bank total assets; for Bolivia, Banco Central de Bolivia, through the International Monetary Fund, and World Bank, World Development Indicators, CC BY 4.0: `ch14/cb_assets_world.csv`
+- Bank for International Settlements, consumer prices; OECD Data Explorer; Eurostat; International Monetary Fund, Consumer Price Index; and U.S. Bureau of Labor Statistics, through FRED: `ch12/cpi_monthly.csv`
+- Bank for International Settlements, residential property prices: `ch10/house_prices_panel.csv`
+- Bank for International Settlements, total credit statistics: `ch16/household_debt.csv`
+- Board of Governors of the Federal Reserve System, through FRED: `ch12/fig12-2.csv`, `ch14/fig14-6.csv`, `ch14/fig14-9.csv`, `ch16/fig16-5.csv`, `ch20/fx_monthly.csv`
+- Board of Governors of the Federal Reserve System, through FRED, and U.S. Bureau of Economic Analysis: `ch16/fig16-3.csv`
+- Board of Governors of the Federal Reserve System, through FRED, three-month Treasury bills; and U.S. Bureau of Labor Statistics, through FRED, consumer prices: `ch08/fig8-5.csv`
+- Board of Governors of the Federal Reserve System, through FRED; the forecasts are calculated from the interest rates of U.S. Treasury bonds: `ch14/fig14-10.csv`
+- Eurostat; OECD Data Explorer; International Monetary Fund, Consumer Price Index; and U.S. Bureau of Labor Statistics, through FRED: `ch10/inflation_panel.csv`
+- International Labour Organization, modelled estimates, through the World Bank, World Development Indicators, CC BY 4.0: `ch01/employment_world.csv`
+- International Monetary Fund, Fiscal Monitor: `ch12/government_spending.csv`
+- International Monetary Fund, World Economic Outlook: `ch20/current_account_imf.csv`
+- International Monetary Fund, World Economic Outlook; World Bank, World Development Indicators, CC BY 4.0: `ch19/twin_deficits_world.csv`
+- Maddison Project Database 2023 (Bolt and van Zanden 2024), CC BY 4.0: `ch03/maddison_longrun.csv`, `ch03/maddison_world.csv`
+- OECD Data Explorer, Government at a Glance: `ch18/gov_spending.csv`
+- OECD Data Explorer, financial balance sheets: `ch18/net_debt.csv`
+- OECD Data Explorer, financial balance sheets, and OECD, Economic Outlook, for Japan before 2005: `ch18/fig18-4.csv`
+- OECD Data Explorer, financial market statistics: `ch10/interbank_spreads_panel.csv`
+- OECD Data Explorer, harmonised unemployment rates, through FRED: `ch07/unemployment_countries_monthly.csv`
+- OECD Data Explorer, health statistics: `ch18/fig18-8.csv`, `ch18/health_spending.csv`
+- OECD Data Explorer, household dashboard: `ch12/household_quarterly.csv`
+- OECD Data Explorer, national accounts: `ch16/household_wealth.csv`, `ch16/saving_rates.csv`, `ch17/investment_components.csv`, `ch18/gov_finance.csv`
+- OECD Data Explorer, share prices; and International Monetary Fund, consumer prices: `ch10/share_prices_panel.csv`
+- OECD, Economic Outlook: `ch09/employment_quarterly.csv`, `ch13/output_gaps_oecd.csv`, `ch20/debt.csv`
+- OECD, Economic Outlook; for Bolivia World Bank, World Development Indicators, CC BY 4.0: `ch14/potential_world.csv`
+- OECD, Education at a Glance: `ch07/college_premium_countries.csv`
+- OECD, Main Economic Indicators, share prices, through FRED; and Bank for International Settlements, consumer prices: `ch04/share_prices.csv`
+- OECD, Main Economic Indicators, through FRED: `ch20/fig20-9.csv`
+- OECD, Main Economic Indicators, through FRED; and Eurostat: `ch20/yields_monthly.csv`
+- OECD, Productivity Database: `ch20/ulc_oecd.csv`
+- OECD, Quarterly National Accounts: `ch10/gdp_quarterly_panel.csv`
+- Our World in Data, from the World Health Organization, CC BY 4.0; OECD, Quarterly National Accounts: `ch10/fig10-5.csv`
+- Penn World Table 10.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0: `appE/pwt100_convergence.csv`
+- Penn World Table 11.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0: `appD/pwt_accounting.csv`, `ch02/labor_share_world.csv`, `ch03/pwt_income.csv`, `ch05/fig5-10.csv`, `ch05/fig5-3.csv`, `ch05/pwt_panel.csv`, `ch06/gdp_pc_countries.csv`, `ch19/pwt_trade_world.csv`, `ch20/rer_pwt.csv`, `ch20/tfp_pwt.csv`
+- Penn World Table 11.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0, with the capital stock of the book: `ch04/pwt_production.csv`
+- U.S. Bureau of Economic Analysis, through FRED: `ch02/fig2-3.csv`, `ch02/fig2-4.csv`, `ch02/fig2-5.csv`, `ch11/spending_quarterly.csv`, `ch12/fig12-17.csv`, `ch16/fig16-4.csv`, `ch17/fig17-4.csv`, `ch18/fig18-5.csv`, `ch19/fig19-1.csv`, `ch19/fig19-2.csv`, `ch19/fig19-5.csv`, `ch19/fig19-6.csv`
+- U.S. Bureau of Economic Analysis, through FRED, and before 1929 Maddison Project Database 2023 (Bolt and van Zanden 2024), CC BY 4.0: `ch03/fig3-2.csv`, `ch03/fig3-9.csv`
+- U.S. Bureau of Economic Analysis, through FRED, and before 1929 Maddison Project Database 2023 (Bolt and van Zanden 2024), CC BY 4.0. Potential income: U.S. Congressional Budget Office, and before 1949 a trend: `ch01/fig1-7.csv`
+- U.S. Bureau of Economic Analysis, through FRED; U.S. Congressional Budget Office: `ch09/fig9-2.csv`, `ch09/fig9-3.csv`, `ch14/fig14-5.csv`
+- U.S. Bureau of Economic Analysis, through FRED; U.S. Congressional Budget Office; U.S. Bureau of Labor Statistics, through FRED: `ch09/fig9-8.csv`, `ch13/fig13-17.csv`
+- U.S. Bureau of Labor Statistics, through FRED: `ch07/fig7-1.csv`, `ch07/fig7-10.csv`, `ch07/fig7-2.csv`, `ch08/fig8-1.csv`, `ch09/fig9-4.csv`, `ch09/payroll_employment.csv`, `ch14/fig14-11.csv`
+- U.S. Bureau of Labor Statistics, through FRED; U.S. Congressional Budget Office, letter of February 11, 2009: `ch11/fig11-6.csv`
+- U.S. Department of the Treasury, daily par yield curve rates: `ch12/fig12-6.csv`, `ch12/yield_curves_monthly.csv`
+- U.S. Office of Management and Budget, Historical Tables: `ch18/fig18-1.csv`, `ch18/fig18-2.csv`
+- U.S. Office of Management and Budget, Historical Tables, and U.S. Congressional Budget Office: `ch18/fig18-6.csv`, `ch18/fig18-7.csv`
+- U.S. Office of Management and Budget, through FRED: `ch12/fig12-16.csv`
+- World Bank, Global Financial Development Database, CC BY 4.0; and World Bank, World Development Indicators, CC BY 4.0: `ch20/credit_wdi.csv`
+- World Bank, World Development Indicators, CC BY 4.0: `appD/nat_res_rents.csv`, `ch02/deflator_world.csv`, `ch13/inflation_annual.csv`, `ch14/money_world.csv`, `ch14/potential_world.csv`, `ch16/bolivia.csv`, `ch17/investment_components.csv`, `ch19/wdi_trade.csv`
+- World Bank, World Development Indicators, CC BY 4.0; for the United States, U.S. Bureau of Labor Statistics, through FRED: `ch12/inflation_annual.csv`
+
+These files have no copy here, because we found no permission for one. `pm.facts` reads them from the data folder of the book when a function needs them:
+
+- Acemoglu, Johnson, and Robinson (2001): `appG/ajr2001.csv`
+- Banco Central de Bolivia, through the IMF: `ch20/bolivia.csv`
+- Banco Central de Bolivia, through the International Monetary Fund: `ch12/bolivia.csv`
+- Banco Central de Bolivia, through the International Monetary Fund; and World Bank, World Development Indicators, CC BY 4.0: `ch08/bolivia.csv`
+- Bank of England, A Millennium of Macroeconomic Data; UK Office for National Statistics; Jordà, Schularick, and Taylor, Macrohistory Database; and World Bank, World Development Indicators: `ch13/inflation_long_annual.csv`
+- Economic Policy Institute, State of Working America Data Library: `ch07/fig7-8.csv`
+- External Wealth of Nations (Lane and Milesi-Ferretti): `ch19/niip_world.csv`
+- Federal Reserve Bank of Philadelphia, Survey of Professional Forecasters; U.S. Bureau of Labor Statistics, through FRED: `ch13/fig13-18.csv`
+- Federal Reserve Bank of St. Louis, TED spread; and Board of Governors of the Federal Reserve System, commercial paper, through FRED: `ch10/fig10-3.csv`
+- Instituto Nacional de Estadistica of Bolivia: `ch10/bolivia.csv`
+- Instituto Nacional de Estadistica of Bolivia, through ILOSTAT: `ch07/bolivia.csv`
+- International Labour Organization, ILOSTAT, modelled estimates: `ch07/manufacturing_countries.csv`
+- International Monetary Fund, Public Finances in Modern History: `ch18/bolivia.csv`, `ch18/gross_debt.csv`
+- International Monetary Fund, exchange rates: `ch20/fx_crises.csv`
+- Jacks (2019), and World Bank, commodity prices, since 2021: `ch06/commodity_prices.csv`, `ch06/fig6-5.csv`
+- John Fernald, Federal Reserve Bank of San Francisco: `ch15/fig15-1.csv`
+- Jordà, Schularick, and Taylor, Macrohistory Database; MeasuringWorth, U.S. consumer prices; and Federal Reserve, M2, through FRED: `ch08/money_prices_panel.csv`
+- Macrohistory Database (Jordà, Schularick, and Taylor): `ch20/fx_history.csv`
+- Maddison Project Database 2023 (Bolt and van Zanden 2024), and for the first centuries Maddison (2010): `ch03/fig3-1.csv`
+- Mankiw, Romer, and Weil (1992), data of their appendix: `appF/mrw1992.csv`
+- Mankiw, Romer, and Weil (1992), table of their appendix, from the Penn World Table 4.0: `appF/mrw1992.csv`
+- MeasuringWorth, dollar-pound exchange rate: `ch20/fig20-6.csv`
+- Moody's, corporate bonds with the grade Baa; and Board of Governors of the Federal Reserve System, through FRED: `ch14/fig14-1.csv`
+- National Statistics Institute of Bolivia, through the International Monetary Fund, Consumer Price Index: `ch10/bolivia.csv`
+- Numbers of 1960 to 1985 from the Penn World Table 11.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0: `appF/pwt_mrw.csv`
+- OECD, Economic Outlook and financial market statistics; World Bank, World Development Indicators, CC BY 4.0; and World Bank, Global Database of Inflation: `ch08/interest_rates_panel.csv`
+- Piketty, Saez, and Zucman (2018), Distributional National Accounts: `ch07/fig7-12.csv`
+- Robert Shiller, home price data, and S&P CoreLogic Case-Shiller index: `ch10/fig10-1.csv`
+- Robert Shiller, stock market data: `ch14/fig14-7.csv`
+- S&P 500 index: Robert Shiller, stock market data, and FRED; consumer prices: U.S. Bureau of Labor Statistics, through FRED: `ch04/fig4-3.csv`
+- U.S. Bureau of Labor Statistics, through FRED; OECD Data Explorer; European Commission, AMECO database: `ch07/fig7-7.csv`
+- World Bank, World Development Indicators, CC BY 4.0; earlier years: World Bank, Global Database of Inflation (Ha, Kose, and Ohnsorge): `ch08/inflation_panel.csv`
+- World Health Organization, through the World Bank, World Development Indicators, CC BY 4.0: `ch18/bolivia.csv`
+- World Inequality Database: `ch07/bolivia.csv`, `ch07/fig7-11.csv`, `ch07/percentile_growth_countries.csv`, `ch07/top01_share_countries.csv`
+
 ## schooling.csv
 
 - **What it holds:** the investment rate, the growth of the population, the share of the people of working age who are in secondary school, and GDP per person in the first and the last year, for two periods: 1960 to 1985 and 1990 to 2023. Two columns mark oil producers and countries with fewer than 1 million people.
@@ -121,7 +227,7 @@ There are two kinds of files:
 
 - **Global Macro Database:** its terms do not allow a copy inside another product.
 - **Jordà-Schularick-Taylor Macrohistory Database:** CC BY-NC-SA 4.0 does not allow commercial use, and a library with an open license cannot promise this.
-- **External Wealth of Nations, the Big Mac index of The Economist, and the data of Acemoglu, Johnson, and Robinson (2001):** we found no license that allows a copy.
+- **External Wealth of Nations, and the data of Acemoglu, Johnson, and Robinson (2001):** we found no license that allows a copy.
 - **Forecasts** of the World Economic Outlook: the library shows only years that are over.
 
 ## Changes to the sources

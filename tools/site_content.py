@@ -149,6 +149,7 @@ economy.plot(x="k", y=["s y", "d k"])''',
 """).equations()''',
     "data": "pm.data()",
     # The guide to the data figures, docs/choose-data.qmd
+    "home-facts": 'pm.facts.income_per_person(["South Korea", "Bolivia"], start=1960, form="relative").plot()',
     "facts-group": 'pm.facts.inflation("OECD", country="Japan", start=1980).plot()',
     "facts-groups": 'pm.data("groups")',
     "facts-wrong": '''try:

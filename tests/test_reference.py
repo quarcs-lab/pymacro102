@@ -27,11 +27,11 @@ def last(model, letter, **span):
 
 
 def test_every_function_and_every_command_has_its_own_notebook():
-    assert {f.stem for f in FOLDER.glob("*.ipynb")} == {slug(n) for n in functions()} | {f"command-{c}" for c in COMMANDS}
+    assert {f.stem for f in FOLDER.glob("*.ipynb")} == {slug(n) for n in functions()} | {f"command-{c}" for c in COMMANDS} | {f"facts-{n}" for n in pm.facts.__all__}
     public = {n for n in vars(Model) if not n.startswith("_") and callable(getattr(Model, n))}
     assert public - {"solve", "share_limit"} == set(COMMANDS)  # these two are for the graphs, and not for students
     listed = {n for n in functions() if not n.startswith("learn.")}
-    assert listed | {"learn"} == set(pm.__all__)
+    assert listed | {"learn", "facts"} == set(pm.__all__)
     assert {n.removeprefix("learn.") for n in functions() if n.startswith("learn.")} == set(pm.learn.__all__)
 
 
