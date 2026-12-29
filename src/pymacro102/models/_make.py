@@ -7,6 +7,7 @@ from collections.abc import Iterator
 
 from pymacro102 import _equations as eq
 from pymacro102._draw import Drawing
+from pymacro102._facts import with_data_graph
 from pymacro102._live import Graph, words
 from pymacro102._model import Model, Result, _neighbors, _theirs
 from pymacro102._words import typed
@@ -181,6 +182,9 @@ class Book(Model):
                     return None
             other = self._as_long_as(m, other)
             other.name, other.place, other.years, other._two = m.name, m.place, m.years, m._two
+            if m.true is not None:  # the numbers of a real country keep their story
+                other.true, other.of_data, other.of_data_all = m.true, m.of_data, m.of_data_all
+                with_data_graph(other)
             found.append(other)
         made = found[0]
         if before is not None:  # without a change, an economy with a shock starts from the calm one, as in the short form

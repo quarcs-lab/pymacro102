@@ -8,12 +8,14 @@ import pandas as pd
 
 from pymacro102._data import LEFT_OUT, PENN, data, find_country
 from pymacro102._draw import Drawing
+from pymacro102._facts import OWN as MINE
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import NAME, THE_NAME, Graph, calc, if_positive, level, pick, words
 from pymacro102._look import ALONG, BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, tenth
 from pymacro102._steps import Steps, change, goes, moves
 from pymacro102._steps import grows as growth_of
-from pymacro102._words import clean, show
+from pymacro102._words import show, the
 from pymacro102.models._make import Book
 from pymacro102.models.ideas import grows
 from pymacro102.models.realdata import cloud, named_points
@@ -29,27 +31,6 @@ def _share_of(model: Book) -> float:
     """The share of capital in the graph of all countries: 0.33 as in the book, or the one that the student gave."""
     own = model._values.get("α", SHARE)
     return SHARE if own == getattr(model, "usual", None) else own
-
-
-def _only_with(country: str, given: dict[str, object], usual: dict[str, object]) -> None:
-    """With a real country, the numbers come from the data, so a number in the same call would be lost without a word."""
-    lost = [i for i, v in given.items() if v != usual[i]]
-    if lost:
-        raise ValueError(f"With country={country!r}, {' and '.join(lost)} would come from the data. For a what-if, change it afterwards: .change({lost[0]}={given[lost[0]]}).")
-
-
-def _moved(d: Drawing, numbers: dict[str, float]) -> dict:
-    """Positive when a number of a real country is not the one of the data any more."""
-    far: object = 0
-    for i, v in numbers.items():
-        far = calc("+", far, calc("size", calc("-", d.now(i), v)))
-    return calc("-", far, 1e-9)
-
-
-def _place(d: Drawing, model: Book) -> object:
-    """The name of the economy, with a word when the numbers of a real country are not its data any more."""
-    data_ = getattr(model, "of_data", None)
-    return d.place() if data_ is None else words(d.place(), if_positive(_moved(d, data_), ", with other numbers", ""))
 
 
 def _all_years(years: list[int]) -> str:
@@ -92,8 +73,9 @@ class GrowthAccounting(Book):
     rows = ["from capital = α g_K", "from labor = (1 − α) g_L", "g_A = g_Y − from capital − from labor", "g_y = g_Y − g_L"]
     axes = (("g_K", "g_A"), ("g_L", "g_A"), ("α", "g_A"), ("g_Y", "g_A"))
     reach = {"g_Y": (-4.0, 12.0), "g_K": (-2.0, 14.0), "g_L": (-3.0, 6.0), "α": (0.2, 0.5)}
-    graphs = {"contributions": "_draw_parts", "countries": "_draw_world"}
-    worlds = ("countries",)
+    graphs = {"contributions": "_draw_parts", "data": "_draw_data", "countries": "_draw_world"}
+    real_letters = ("g_Y", "g_K", "g_L")
+    worlds = ("data", "countries")
     main = "g_A"
     shape = "line"
 
@@ -130,12 +112,18 @@ class GrowthAccounting(Book):
             s.step("plain", "The parts", words(cause, goes("The contribution of capital", old[0], now[0]), ", and ", goes("the contribution of labor", old[1], now[1]), "."), again="Now the next change.")
             s.step("end", "Productivity", words(why[i][-1], " ", goes("Growth of productivity", old[2], now[2], " percent"), "."))
         s.finish()
-        d.source = getattr(self, "told", "")
-        return d.finish(words("Where does growth come from in ", _place(d, self), "?"), d.story([], letters, "Raise g_K. Output grows as before. What happens to productivity?", [], told), d.sliders(letters), [*d.equation("from capital"), *d.equation("from labor"), *d.equation("g_A")])  # fmt: skip
+        return d.finish(words("Where does growth come from in ", d.place(), "?"), d.story([], letters, "Raise g_K. Output grows as before. What happens to productivity?", [], told), d.sliders(letters), [*d.equation("from capital"), *d.equation("from labor"), *d.equation("g_A")])  # fmt: skip
 
     def _draw_world(self, country: str = "China") -> Graph:
         """The contributions in one real country, decade by decade."""
         return accounting_by_decade(country, _share_of(self))
+
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The same graph as "countries", with the country of the model."""
+        real = self.true.real if self.true is not None else None
+        if country is None and real is not None and real.own:
+            raise ValueError('This graph compares the decades since 1970, and your table stands in the graph "contributions". Name a country of the list for this one, such as .plot("data", country="China").')
+        return accounting_by_decade(country or (real.country if real is not None else "China"), _share_of(self))
 
 
 def _residual(capital: object, labor: object, rest: object, output: object) -> dict:
@@ -194,39 +182,52 @@ def accounting_by_decade(country: str, alpha: float = SHARE) -> Graph:
     return d.finish(words("Growth accounting in ", THE_NAME), d.story([], [], "In which decade did productivity give the most? Move the share of capital: do the answers change?", [], first), slider, [], "g_A = g_Y − α g_K − (1 − α) g_L", places=places, height=460)
 
 
-def growth_accounting(g_Y: float = 3, g_K: float = 3, g_L: float = 1.5, alpha: float | None = None, country: str | None = None, start: int = 1990, end: int = 2023, labor: str = "persons", name: str | None = None) -> GrowthAccounting:
+def growth_accounting(
+    g_Y: float = Usual(3), g_K: float = Usual(3), g_L: float = Usual(1.5), alpha: float | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, labor: str | None = None, name: str | None = None, data: object = None,
+) -> GrowthAccounting:  # fmt: skip
     """Growth accounting, Appendix D: the growth of output that capital and labor do not explain is growth of total factor productivity.
 
     pm.growth_accounting().plot()                                       the contributions of capital, labor, and productivity
     pm.growth_accounting(country="China").plot()                        a real country, from 1990 to 2023
     pm.growth_accounting(country="Japan", start=1971, end=1990).plot()
-    pm.growth_accounting().plot("countries", country="South Korea")     decade by decade
+    pm.growth_accounting(country="China").plot("data")                  decade by decade, with a list of countries
+    pm.growth_accounting(country="China").sources()                     where each number comes from
 
     g_Y, g_K, g_L: growth of output, of capital, and of labor, in percent a year
     alpha: share of capital in income. Without it: 1/3 for your own numbers, and 0.33 for a real country, as in the book.
     country: a real country. Then the three growth rates are averages of the Penn World Table.
-    start, end: the first and the last year of these averages, from 1971 to 2023. The growth of 1990 is the growth from
-        1989 to 1990, so the growth between 1990 and 2023 begins with start=1991. The same year twice gives this one year.
-    labor: "persons" for workers, "hours" for hours of work, or "quality" for hours weighted with human capital
+    start, end: the first and the last year of these averages, from 1971 to 2023. Without them: 1990 and 2023. The growth of 1990
+        is the growth from 1989 to 1990, so the growth between 1990 and 2023 begins with start=1991. The same year twice gives
+        this one year.
+    labor: "persons" for workers, "hours" for hours of work, or "quality" for hours weighted with human capital. Without it: "persons".
     name: the name of the economy
+    data: your own table, with the columns year, real_gdp, real_capital (both without inflation), and workers. Its first growth rate
+        is the one from its first year to the second one.
 
-    The graphs are "contributions" and "countries".
+    The graphs are "contributions", "data", and "countries". The last two show the same: the contributions of each decade.
     """
-    if country is None:
-        if (start, end, labor) != (1990, 2023, "persons"):
+    if country is None and data is None:
+        if (start, end, labor) != (None, None, None):
             raise ValueError('start, end, and labor choose the data of a real country, for example pm.growth_accounting(country="Japan", start=1971, end=1990).')
         made = GrowthAccounting.make(name or "Islandia", g_Y=g_Y, g_K=g_K, g_L=g_L, α=OWN if alpha is None else alpha)
         if alpha is None:
             made.usual = made["α"]
         return made
-    _only_with(country, {"g_Y": g_Y, "g_K": g_K, "g_L": g_L}, {"g_Y": 3, "g_K": 3, "g_L": 1.5})
+    refuse(country, data, g_Y=g_Y, g_K=g_K, g_L=g_L)
+    labor = "persons" if labor is None else labor
     _check_labor(labor)
+    real = Real(country, start, end, data)
+    share = SHARE if alpha is None else alpha
+    if real.own and real.country in real.mine:
+        return _own_accounting(real, share, labor, name)
+    start, end = 1990 if start is None else start, LAST if end is None else end
     t = _rates(labor)
     if not FIRST <= start <= end <= LAST:
         raise ValueError(f"Choose years between {FIRST + 1} and {LAST}, and start is not later than end.")
     if end == FIRST:
         raise ValueError(f"The first growth rate is the one from {FIRST} to {FIRST + 1}, so choose {FIRST + 1} or a later year.")
-    me, start = find_country(country, sorted(set(t.country)), "accounting"), max(start, FIRST + 1)
+    me, start = find_country(real.country, sorted(set(t.country)), "accounting"), max(start, FIRST + 1)
     mine = t[t.country == me]
     one = mine[(mine.year >= start) & (mine.year <= end)]
     if len(one) < end - start + 1:
@@ -235,11 +236,35 @@ def growth_accounting(g_Y: float = 3, g_K: float = 3, g_L: float = 1.5, alpha: f
         without = f", without {_all_years(holes)}" if holes else ""
         raise ValueError(f'{me} has no complete data for these years with labor="{labor}". It has growth rates from {first} to {last}{without}.')
     numbers = {i: round(float(one[i].mean()), 3) for i in ("g_Y", "g_K", "g_L")}
-    made = GrowthAccounting.make(name or me, **numbers, α=SHARE if alpha is None else alpha)
-    years = f"Growth rates of {start}" if start == end else f"Averages of the yearly growth rates from {start} to {end}"
-    made.of_data = {i: clean(v) for i, v in numbers.items()}
-    made.told = f"{years}: g_Y = {show(made['g_Y'])}, g_K = {show(made['g_K'])}, and g_L = {show(made['g_L'])}. Data: {PENN}"
-    return made
+    return _told_accounting(real, numbers, [int(i) for i in one.year], share, labor, name)
+
+
+WORK = {"persons": "the number of workers", "hours": "the hours of work", "quality": "the hours of work, weighted with human capital"}
+
+
+def _told_accounting(real: Real, numbers: dict[str, float], years: list[int], share: float, labor: str, name: str | None) -> GrowthAccounting:
+    """The model, with the story of its three growth rates."""
+    made = GrowthAccounting.make(name or real.country, **numbers, α=share)
+    first = "the growth rate of" if len(years) == 1 else "the average of the yearly growth rates of"
+    when = str(years[0]) if len(years) == 1 else f"{years[0]} to {years[-1]}"
+    what = {"g_Y": ("real GDP", ("real_gdp",)), "g_K": ("the capital stock", ("real_capital",)), "g_L": (WORK[labor], ("workers", *(("human_capital",) if labor == "quality" else ())))}
+    facts = {i: real.fact(v, f"{first} {what[i][0]}, {when}", years, *what[i][1]) for i, v in numbers.items()}
+    return real.tell(made, facts)
+
+
+def _own_accounting(real: Real, share: float, labor: str, name: str | None) -> GrowthAccounting:
+    """Growth accounting with the table of a student. Every growth rate needs the year before it."""
+    if labor != "persons":
+        raise ValueError(f'Your own table has no hours of work, so labor={labor!r} does not work with data=. Leave out labor.')
+    needs = ("real_gdp", "real_capital", "workers")
+    real.need(*needs)
+    t = real.all.dropna(subset=[*needs]).set_index("year")[[*needs]]
+    rates = (100 * t.pct_change(fill_method=None))[[False, *(t.index[1:] - t.index[:-1] == 1)]] if len(t) else t
+    rates = rates.loc[(rates.index >= (real.start or 0)) & (rates.index <= (real.end or 9999))]
+    if rates.empty:
+        raise ValueError("A growth rate needs two years in a row, and your table has none in these years.")
+    numbers = {i: round(float(rates[c].mean()), 3) for i, c in zip(("g_Y", "g_K", "g_L"), needs, strict=True)}
+    return _told_accounting(real, numbers, [int(i) for i in rates.index], share, labor, name)
 
 
 # Development accounting ----------------------------------------------------------------------------
@@ -281,8 +306,9 @@ class DevelopmentAccounting(Book):
     ]
     axes = (("y", "TFP"), ("KY", "TFP"), ("h", "TFP"), ("α", "TFP"), ("α", "share_TFP"), ("α", "log_TFP"))
     reach = {"y": (0.02, 1.5), "KY": (0.2, 1.8), "h": (0.3, 1.2), "α": (0.2, 0.5)}
-    graphs = {"parts": "_draw_parts", "countries": "_draw_world"}
-    worlds = ("countries",)
+    graphs = {"parts": "_draw_parts", "data": "_draw_data", "countries": "_draw_world"}
+    real_letters = ("y", "KY", "h")
+    worlds = ("data", "countries")
     main = "TFP"
     TWO_WAYS = "The shares follow the measure of the book, for parts below one, and it jumps when a part reaches one. The log shares are not in the book. The three parts multiply to y, so their logs add up to the log of y. A log share below zero means that this part makes the gap smaller, because it is above one. When y is close to one, there is almost no gap, and the log shares become very large numbers without much meaning."
     shares = ("share_TFP", "share_K", "share_h", "log_TFP", "log_K", "log_h")
@@ -343,16 +369,24 @@ class DevelopmentAccounting(Book):
             s.step("end", "Productivity", words(why[i][2], " ", goes("The part of productivity", was[3], ys[3]), "."))
         s.finish()
         logs = "The share in logs is ln(part of productivity) / ln(output per worker). It is not in the book, and it does not jump when a part reaches one."
-        d.source = " ".join(i for i in (logs, getattr(self, "told", "")) if i)
+        d.source = " ".join(i for i in (logs, d.source) if i)
         still = first_of(
             (calc("-", d.start("y"), 1 + 5e-4), "Which parts are above one?"),
             (calc("-", 0.995, d.start("h")), "Raise h to 1. Output per worker stays the same. What happens to the part of productivity?"),
             otherwise="Lower h to 0.7. Output per worker stays the same. What happens to the part of productivity?")  # fmt: skip
-        return d.finish(words("Output per worker in ", _place(d, self), ", compared with the United States"), d.story([], letters, still, [], told), d.sliders(letters), [*d.equation("capital"), *d.equation("TFP")])  # fmt: skip
+        return d.finish(words("Output per worker in ", d.place(), ", compared with the United States"), d.story([], letters, still, [], told), d.sliders(letters), [*d.equation("capital"), *d.equation("TFP")])  # fmt: skip
 
     def _draw_world(self, country: str = "Mexico") -> Graph:
         """Output per worker and productivity in all countries of the table."""
-        return development_world(country, alpha=_share_of(self))
+        return self._draw_data(country)
+
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The same graph as "countries". It has the year of the model, and without a country also the country of the model."""
+        real = self.true.real if self.true is not None else None
+        if real is None:
+            return development_world(country or "Mexico", alpha=_share_of(self))
+        mine = {real.country: {i: self.of_data[i] for i in ("y", "KY", "h")}} if real.own and set(self.of_data) >= {"y", "KY", "h"} else None
+        return development_world(country or real.country, real.start, _share_of(self), mine)
 
 
 def relative_to_us(year: int, hours: bool = False) -> pd.DataFrame:
@@ -365,12 +399,14 @@ def relative_to_us(year: int, hours: bool = False) -> pd.DataFrame:
     return out / out.loc["United States"]
 
 
-def development_world(country: str, year: int = LAST, alpha: float = SHARE) -> Graph:
+def development_world(country: str, year: int = LAST, alpha: float = SHARE, mine: dict[str, dict[str, float]] | None = None) -> Graph:
     """Is a country poor because of its inputs, or because of its productivity?"""
     t = relative_to_us(year)
+    if mine:  # the table of a student
+        t = pd.concat([t.drop(index=[*mine], errors="ignore"), pd.DataFrame(mine).T])
     names = [i for i in t.index if i != "United States"]
     t = t.loc[names]
-    me = find_country(country, names, "accounting", f" in {year}")
+    me = country if mine and country in mine else find_country(country, names, "accounting", f" in {year}")
     capital = t.KY ** (alpha / (1 - alpha))
     tfp = t.y / (capital * t.h)
     d, places = cloud(me, names, {}, None)
@@ -378,24 +414,28 @@ def development_world(country: str, year: int = LAST, alpha: float = SHARE) -> G
     inputs = d.table("inputs", [round(float(v), 3) for v in capital * t.h])
     d.line([-6.5, 1], [-6.5, 1], INK, "", width=1.3, dash="dot")
     d.note(-5.2, -5.2, "all of the gap is productivity", INK, xanchor="left", yanchor="top", xshift=8, yshift=-4)
-    mine = [pick(d.now("me"), i) for i in (xs, ys, inputs)]
-    named_points(d, calc("log2", xs), calc("log2", ys), names, xs, "output per worker: %{customdata:.3~g} times the United States", words("<b>", NAME, "</b><br>output per worker: ", mine[0], "<br>capital and human capital: ", mine[2], "<br>productivity: ", mine[1]))
+    here = [pick(d.now("me"), i) for i in (xs, ys, inputs)]
+    named_points(d, calc("log2", xs), calc("log2", ys), names, xs, "output per worker: %{customdata:.3~g} times the United States", words("<b>", NAME, "</b><br>output per worker: ", here[0], "<br>capital and human capital: ", here[2], "<br>productivity: ", here[1]))
     labels = ["1/64", "1/32", "1/16", "1/8", "1/4", "1/2", "1", "2"]
     for one, title in (("xaxis", "Output per worker (United States = 1, ratio scale)"), ("yaxis", "Productivity (United States = 1, ratio scale)")):
         d.layout[one] = axis(title, range=[-6.5, 1.4], tickvals=[-6, -5, -4, -3, -2, -1, 0, 1], ticktext=labels, zeroline=False)
     d.layout["margin"] |= {"r": 24}
-    first = words("In ", str(year), ", output per worker of ", THE_NAME, " was ", mine[0], " times the one of the United States. Capital and human capital together explain a factor of ", mine[2], ", and productivity a factor of ", mine[1], ".")
-    d.source = f"The share of capital is {show(alpha)}. Venezuela is left out, because {LEFT_OUT['Venezuela']}. Data: {PENN}"
+    first = words("In ", str(year), ", output per worker of ", THE_NAME, " was ", here[0], " times the one of the United States. Capital and human capital together explain a factor of ", here[2], ", and productivity a factor of ", here[1], ".")
+    d.source = f"The share of capital is {show(alpha)}. Venezuela is left out, because {LEFT_OUT['Venezuela']}. Data: {f'{MINE} for {the(next(iter(mine)))}; the other countries: ' if mine else ''}{PENN}"
     return d.finish(f"Why are some countries poor? {len(names)} countries", d.story([], [], "On the dotted line, productivity explains the whole gap. Which countries are far from it?", [], first), [], [], "output per worker = capital part × human capital × productivity", places=places, height=480)
 
 
-def development_accounting(y: float = 0.25, KY: float = 0.8, h: float = 0.7, alpha: float | None = None, country: str | None = None, year: int = 2023, name: str | None = None) -> DevelopmentAccounting:
+def development_accounting(
+    y: float = Usual(0.25), KY: float = Usual(0.8), h: float = Usual(0.7), alpha: float | None = None,
+    country: str | None = None, year: int | None = None, name: str | None = None, data: object = None,
+) -> DevelopmentAccounting:  # fmt: skip
     """Development accounting, Appendix D: why output per worker is lower than in the United States.
 
     pm.development_accounting().plot()                                   the parts of capital, human capital, and productivity
     pm.development_accounting(country="Mexico").plot()                   a real country in 2023
     pm.development_accounting(country="Bolivia", year=1990).plot()
-    pm.development_accounting().plot("countries", country="India")       all countries of the table
+    pm.development_accounting(country="Mexico").plot("data")             Mexico among all countries of the table
+    pm.development_accounting(country="Mexico").sources()                where each number comes from
 
     Every number compares the economy with the United States: 0.25 is one quarter of the American value.
 
@@ -404,28 +444,68 @@ def development_accounting(y: float = 0.25, KY: float = 0.8, h: float = 0.7, alp
     h: human capital of a worker
     alpha: share of capital in income. Without it: 1/3 for your own numbers, and 0.33 for a real country, as in the book.
     country: a real country. Then the three numbers come from the Penn World Table.
-    year: the year of these numbers, from 1970 to 2023
+    year: the year of these numbers, from 1970 to 2023. Without it: 2023.
     name: the name of the economy
+    data: your own table, with the columns year, gdp_per_person and capital_per_person (US dollars of 2021, PPPs), population and
+        workers (millions of people), and human_capital (the index of the Penn World Table). Without year=, its last year counts.
 
-    The graphs are "parts" and "countries".
+    The graphs are "parts", "data", and "countries". The last two show the same: every country of the table in one year.
     """
-    if country is None:
-        if year != LAST:
+    if country is None and data is None:
+        if year is not None:
             raise ValueError('year chooses the data of a real country, for example pm.development_accounting(country="Bolivia", year=1990).')
         made = DevelopmentAccounting.make(name or "Islandia", y=y, KY=KY, h=h, α=OWN if alpha is None else alpha)
         if alpha is None:
             made.usual = made["α"]
         return made
-    _only_with(country, {"y": y, "KY": KY, "h": h}, {"y": 0.25, "KY": 0.8, "h": 0.7})
+    refuse(country, data, y=y, KY=KY, h=h)
+    share = SHARE if alpha is None else alpha
+    if (own := _own_development(country, year, data, share, name)) is not None:
+        return own
+    year = LAST if year is None else year
     t = relative_to_us(year)
     me = find_country(country, [i for i in t.index], "accounting", f" in {year}")
     if me == "United States":
         raise ValueError("The United States is the country of comparison, so it has no gap to itself. Choose another country.")
     numbers = {i: round(float(t.loc[me, i]), 4) for i in ("y", "KY", "h")}
-    made = DevelopmentAccounting.make(name or me, **numbers, α=SHARE if alpha is None else alpha)
-    made.of_data = {i: clean(v) for i, v in numbers.items()}
-    made.told = f"The numbers of {year}: y = {show(made['y'])}, KY = {show(made['KY'])}, and h = {show(made['h'])}. Data: {PENN}"
-    return made
+    return _told_development(Real(me, year, year, data), numbers, share, name)
+
+
+def _told_development(real: Real, numbers: dict[str, float], share: float, name: str | None) -> DevelopmentAccounting:
+    """The model, with the story of its three numbers."""
+    year, us = real.start, "compared with the United States"
+    what = {"y": ("output per worker", ("gdp_per_person", "workers")), "KY": ("capital-output ratio", ("real_capital",)), "h": ("human capital of a worker", ("human_capital",))}
+    if real.own:
+        what["KY"] = (what["KY"][0], ("capital_per_person",))
+    made = DevelopmentAccounting.make(name or real.country, **numbers, α=share)
+    return real.tell(made, {i: real.fact(v, f"the {what[i][0]} of {year}, {us}", [year], *what[i][1]) for i, v in numbers.items()})
+
+
+def _own_development(country: str | None, year: int | None, data: object, share: float, name: str | None) -> DevelopmentAccounting | None:
+    """Development accounting with the table of a student. The numbers of the United States come from the library, or from this table too."""
+    needs = ["gdp_per_person", "capital_per_person", "population", "workers", "human_capital"]
+    real = Real(country, year, year, data)
+    if not real.own or real.country not in real.mine:
+        return None
+    real.need(*needs)
+    if year is None:
+        have = real.all.dropna(subset=needs).year
+        if have.empty:
+            raise ValueError("Your table needs one year with all of its columns.")
+        real = Real(country, int(have.max()), int(have.max()), data)
+    year = real.start
+    mine = real.values(*needs).iloc[0]
+    us = real.table[(real.table.country == "United States") & (real.table.year == year)].dropna(subset=needs)
+    if us.empty:
+        raise ValueError(f"The data have no numbers of the United States for {year}, and every number here is compared with them.")
+    if real.country == "United States":
+        raise ValueError("The United States is the country of comparison, so it has no gap to itself. Choose another country.")
+
+    def made(t) -> list[float]:
+        return [float(t.gdp_per_person * t.population / t.workers), float(t.capital_per_person / t.gdp_per_person), float(t.human_capital)]
+
+    numbers = {i: round(a / b, 4) for i, a, b in zip(("y", "KY", "h"), made(mine), made(us.iloc[0]), strict=True)}
+    return _told_development(real, numbers, share, name)
 
 
 __all__ = ["DevelopmentAccounting", "GrowthAccounting", "development_accounting", "growth_accounting"]

@@ -118,7 +118,7 @@ def solow(text: str, name: str = "Islandia", country: str | None = None, start: 
 # The models of the other chapters ------------------------------------------------------------------
 
 
-def growth(text: str, name: str = "Islandia") -> Model:
+def growth(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The constant growth rule, typed by you.
 
     pm.learn.growth('''
@@ -127,11 +127,14 @@ def growth(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.growth. Another line gives the doubling time: t_double = ln(2) / ln(1 + g)
+
+    With country="Japan", the data replace your numbers for g and y0. `.plot("data")` compares constant growth with GDP per person in the
+    data, and `.sources()` says where each number comes from. start, end, and data work as in pm.growth.
     """
-    return _typed(_money.Growth, text, name, _money.growth)
+    return _typed(_money.Growth, text, name, _money.growth, country=country, start=start, end=end, data=data)
 
 
-def production(text: str, name: str = "Islandia") -> Model:
+def production(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
     """The production model, typed by you.
 
     pm.learn.production('''
@@ -142,8 +145,11 @@ def production(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.production. With another share of capital, add alpha = 0.4, and write it in the place of 1/3.
+
+    With country="Bolivia", the data replace your numbers for A, K, and L: everything is per person and compared with the United States.
+    `.plot("data")` shows the prediction beside the income in the data. year and data work as in pm.production.
     """
-    return _typed(_production.Production, text, name, _production.production)
+    return _typed(_production.Production, text, name, _production.production, country=country, year=year, data=data)
 
 
 def romer(text: str, name: str = "Islandia") -> Model:
@@ -157,11 +163,12 @@ def romer(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.romer. The growth rate on the balanced growth path is one more line: g_y* = gamma n
+    No data measure these numbers for one country. `.plot("data", country="Japan")` shows whether a real country grows at a constant rate.
     """
     return _typed(_ideas.Romer, text, name, _ideas.romer)
 
 
-def solow_romer(text: str, name: str = "Islandia") -> Model:
+def solow_romer(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The Solow and the Romer model in one, typed by you.
 
     pm.learn.solow_romer('''
@@ -174,8 +181,11 @@ def solow_romer(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.solow_romer.
+
+    With country="Bolivia", the data replace your numbers for s and n. A0 and K0 stay yours, so the economy can start away from its balanced
+    growth path. `.plot("data")` shows GDP per person beside the model. start, end, and data work as in pm.solow_romer.
     """
-    return _typed(_ideas.SolowRomer, text, name, _ideas.solow_romer)
+    return _typed(_ideas.SolowRomer, text, name, _ideas.solow_romer, country=country, start=start, end=end, data=data)
 
 
 def labor_market(text: str, name: str = "Islandia") -> Model:
@@ -478,7 +488,7 @@ def dsge(text: str, name: str = "Islandia") -> Model:
     return _typed(_dsge.DSGE, text, name, _dsge.dsge)
 
 
-def growth_accounting(text: str, name: str = "Islandia") -> Model:
+def growth_accounting(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, labor: str | None = None, data: object = None) -> Model:
     """Growth accounting, typed by you.
 
     pm.learn.growth_accounting('''
@@ -487,11 +497,14 @@ def growth_accounting(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.growth_accounting.
+
+    With country="China", the data replace your three growth rates. `.sources()` lists them, and `.plot("data")` shows each decade.
+    start, end, labor, and data work as in pm.growth_accounting.
     """
-    return _typed(_accounts.GrowthAccounting, text, name, _accounts.growth_accounting)
+    return _typed(_accounts.GrowthAccounting, text, name, _accounts.growth_accounting, country=country, start=start, end=end, labor=labor, data=data)
 
 
-def development_accounting(text: str, name: str = "Islandia") -> Model:
+def development_accounting(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
     """Development accounting, typed by you.
 
     pm.learn.development_accounting('''
@@ -500,11 +513,14 @@ def development_accounting(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.development_accounting.
+
+    With country="Mexico", the data replace your numbers for y, KY, and h. `.sources()` lists them, and `.plot("data")` shows all countries.
+    year and data work as in pm.development_accounting.
     """
-    return _typed(_accounts.DevelopmentAccounting, text, name, _accounts.development_accounting)
+    return _typed(_accounts.DevelopmentAccounting, text, name, _accounts.development_accounting, country=country, year=year, data=data)
 
 
-def convergence(text: str, name: str = "Islandia") -> Model:
+def convergence(text: str, name: str = "Islandia", country: str | None = None, period: tuple[int, int] | None = None, data: object = None) -> Model:
     """The speed of convergence, typed by you.
 
     pm.learn.convergence('''
@@ -514,11 +530,14 @@ def convergence(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.convergence.
+
+    With country="Japan", the data replace your number for n. `.plot("data")` shows Japan among 84 countries. period and data work as in
+    pm.convergence.
     """
-    return _typed(_catchup.Convergence, text, name, _catchup.convergence)
+    return _typed(_catchup.Convergence, text, name, _catchup.convergence, country=country, period=period, data=data)
 
 
-def augmented_solow(text: str, name: str = "Islandia") -> Model:
+def augmented_solow(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The Solow model with human capital, typed by you.
 
     pm.learn.augmented_solow('''
@@ -529,8 +548,11 @@ def augmented_solow(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.augmented_solow.
+
+    With country="Bolivia", the data replace your numbers for s_K, s_H, and n. `.plot("data")` compares the model with the income in the data,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.augmented_solow.
     """
-    return _typed(_catchup.AugmentedSolow, text, name, _catchup.augmented_solow)
+    return _typed(_catchup.AugmentedSolow, text, name, _catchup.augmented_solow, country=country, start=start, end=end, data=data)
 
 
 def institutions(text: str, name: str = "the islands") -> Model:

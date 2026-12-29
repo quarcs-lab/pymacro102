@@ -8,12 +8,15 @@ import numpy as np
 
 from pymacro102._data import PENN10, data, find_country
 from pymacro102._draw import Drawing
+from pymacro102._facts import Fact, Real, Usual, refuse
 from pymacro102._live import CLOCK, NAME, THE_NAME, Graph, calc, digits, if_positive, level, pick, when, words
 from pymacro102._look import BLUE, GAP, GRAY, INK, SHIFT, axis
 from pymacro102._say import first_of, is_at, percent, tenth
 from pymacro102._steps import instead, moves, size
+from pymacro102._words import the
 from pymacro102.models._make import Book, bar
 from pymacro102.models.diagram import path_steps
+from pymacro102.models.growthdata import SCHOOLING, human_capital_graph, schooling_of
 from pymacro102.models.ideas import grows
 from pymacro102.models.realdata import cloud, named_points
 
@@ -83,8 +86,9 @@ class Convergence(Meeting):
     ]
     axes = (("α", "β"), ("α", "half_life"), ("n", "β"), ("g", "β"), ("d", "β"), ("n", "half_life"), ("d", "half_life"), ("y", "exact_half_life"))
     reach = {"α": (0.2, 0.9), "n": (0.0, 0.04), "g": (0.0, 0.04), "d": (0.01, 0.12), "y": (0.1, 1.5)}
-    graphs = {"path": "_draw_path", "speed": "_draw_speed", "countries": "_draw_world", "dispersion": "_draw_spread"}
-    worlds = ("countries", "dispersion")
+    graphs = {"path": "_draw_path", "speed": "_draw_speed", "data": "_draw_data", "countries": "_draw_world", "dispersion": "_draw_spread"}
+    real_letters = ("n",)
+    worlds = ("data", "countries", "dispersion")
     path_graph = "path"
     main = "y"
     years = 60
@@ -131,6 +135,10 @@ class Convergence(Meeting):
     def _draw_world(self, country: str = "Bolivia") -> Graph:
         """Do poor countries grow faster? 84 countries, with every starting year."""
         return catching_up(country)
+
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The same graph as "countries", with the country of the model."""
+        return catching_up(country or (self.true.country if self.true is not None else "Bolivia"))
 
     def _draw_spread(self) -> Graph:
         """Do the average incomes of countries move closer together? The variance of log GDP per person of 84 countries."""
@@ -259,7 +267,10 @@ def spread_of_incomes() -> Graph:
                     clock={"last": last_start - first_year, "zero": first_year, "unit": "from", "pace": 300}, height=460)  # fmt: skip
 
 
-def convergence(alpha: float = 1 / 3, n: float = 0.01, g: float = 0.02, d: float = 0.05, start: float = 0.75, name: str = "Islandia") -> Convergence:
+def convergence(
+    alpha: float = 1 / 3, n: float = Usual(0.01), g: float = 0.02, d: float = 0.05, start: float = 0.75, name: str | None = None,
+    country: str | None = None, period: tuple[int, int] | None = None, data: object = None,
+) -> Convergence:  # fmt: skip
     """The speed of convergence, Appendix E: how fast an economy closes the gap to its steady state.
 
     pm.convergence().plot()                                the gap over the years, and its half-life
@@ -269,16 +280,40 @@ def convergence(alpha: float = 1 / 3, n: float = 0.01, g: float = 0.02, d: float
     pm.convergence().plot("countries", country="Japan")    do poor countries grow faster? Press Play.
     pm.convergence().plot("dispersion")                    do the average incomes of countries move closer together?
 
+    With true data:
+
+    japan = pm.convergence(country="Japan")                population growth of Japan, 1990 to 2023
+    japan.plot()                                           the speed of convergence with this number
+    japan.plot("data")                                     Japan among 84 countries: did the poorer ones grow faster?
+    japan.sources()                                        where each number comes from
+
     alpha: share of capital in income
     n: population growth rate
     g: growth rate of technology
     d: depreciation rate
     start: output per effective worker in year 0, compared with its steady state. 0.75 is three quarters of it.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set n. No data measure the distance to a steady state,
+        so start is still your number.
+    period: the first and the last year of the data, such as period=(1960, 1990). Without it, all years since 1990.
+        In the other models, these are start= and end=. Here, start is the output of year 0.
+    data: your own table, with the columns year and population (millions of people)
 
-    The graphs are "path", "speed", "countries", and "dispersion".
+    The graphs are "path", "speed", "data", "countries", and "dispersion". "data" is the graph "countries" with your country.
     """
-    return Convergence.make(name, α=alpha, n=n, g=g, d=d, y=start)
+    if country is not None or data is not None or period is not None:
+        refuse(country, data, n=n)
+        if period is not None and (not isinstance(period, (tuple, list)) or len(period) != 2):
+            raise ValueError(f"period needs two years, such as period=(1960, 1990), and not {period!r}.")
+        if isinstance(start, int) and start > 1000:
+            raise ValueError(f"In this model, start is the output of year 0, compared with the steady state. For the years of the data, write period=({start}, 2023).")
+        if country is None and data is None:
+            raise ValueError('period chooses the data of a real country, for example pm.convergence(country="Bolivia", period=(1960, 1990)).')
+        real = Real(country, *(period or (None, None)), data)
+        facts = {"n": real.growth("population", 0.01)}
+        made = Convergence.make(name or real.country, α=alpha, n=facts["n"] if facts["n"] is not None else n, g=g, d=d, y=start)
+        return real.tell(made, facts, "No data measure the distance to a steady state.")
+    return Convergence.make(name or "Islandia", α=alpha, n=n, g=g, d=d, y=start)
 
 
 # Human capital --------------------------------------------------------------------------------------
@@ -348,7 +383,9 @@ class AugmentedSolow(Meeting):
     ]
     axes = (("s_K", "y*"), ("s_H", "y*"), ("n", "y*"), ("s_K", "k*"), ("s_H", "h*"), ("s_K", "h*"), ("β", "λ"), ("α", "λ"), ("n", "λ"), ("d", "λ"), ("k", "y"), ("h", "y"))
     reach = {"s_K": (0.05, 0.4), "s_H": (0.02, 0.25), "n": (0.0, 0.04), "g": (0.0, 0.04), "d": (0.01, 0.08), "α": (0.2, 0.45), "β": (0.0, 0.39), "k": 3.0, "h": 3.0}
-    graphs = {"path": "_draw_path", "investment rate": "_draw_rate", "speed": "_draw_speed"}
+    graphs = {"path": "_draw_path", "investment rate": "_draw_rate", "speed": "_draw_speed", "data": "_draw_data"}
+    real_letters = ("s_K", "s_H", "n")
+    worlds = ("data",)
     path_graph = "path"
     main = "y"
     years = 150
@@ -431,14 +468,35 @@ class AugmentedSolow(Meeting):
         letters = ["α", "β", "n", "g", "d"]
         return d.finish(words("How fast does ", d.place(), " converge?"), d.story([], letters, first_of((is_at(d.start("β"), 0), "With beta = 0, the two models are the same. Raise beta to 0.3. Which of the two converges faster?"), otherwise="The usual estimate of conditional convergence is 2 percent a year. Which of the two models is closer to it?"), [], first), d.sliders(letters), [*d.equation("λ"), *d.equation("λ_S")])
 
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The steady state of the model beside the income of many countries, with and without human capital."""
+        real = self.true.real if self.true is not None else None
+        v = self._numbers
+        return human_capital_graph(country, real, v.get("α", 1 / 3), v.get("β", 1 / 3), v.get("g", 0.02) + v.get("d", 0.03))
 
-def augmented_solow(s_K: float = 0.2, s_H: float = 0.1, n: float = 0.01, g: float = 0.02, d: float = 0.03, alpha: float = 1 / 3, beta: float = 1 / 3, k0: float | None = None, h0: float | None = None, name: str = "Islandia") -> AugmentedSolow:
+
+def school_fact(row, period: tuple[int, int]) -> Fact:
+    """s_H of a country: the average share of the people of working age who were in secondary school."""
+    return Fact(row.schooling / 100, f"the average share of the people of working age who were in secondary school, {period[0]} to {period[1]}", period, period[1] - period[0] + 1, ("schooling",), SCHOOLING)
+
+
+def augmented_solow(
+    s_K: float = Usual(0.2), s_H: float = Usual(0.1), n: float = Usual(0.01), g: float = 0.02, d: float = 0.03, alpha: float = 1 / 3, beta: float = 1 / 3, k0: float | None = None, h0: float | None = None, name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> AugmentedSolow:  # fmt: skip
     """The Solow model with human capital, Appendix F: the economy invests in machines and in people.
 
     pm.augmented_solow().change(s_K=0.3).plot()         the transition after a rise in the investment rate
     pm.augmented_solow().change(s_H=0.15).plot()        more investment in human capital
     pm.augmented_solow().plot("investment rate")        why the investment rate matters more with human capital
     pm.augmented_solow().plot("speed")                  why convergence is slower with human capital
+
+    With true data:
+
+    bolivia = pm.augmented_solow(country="Bolivia")     investment, schooling, and population growth of Bolivia, 1990 to 2023
+    bolivia.plot("investment rate")                     the steady state for every investment rate
+    bolivia.plot("data")                                the income that the model predicts, beside the one in the data
+    bolivia.sources()                                   where each number comes from
 
     s_K: investment rate in physical capital
     s_H: investment rate in human capital
@@ -449,9 +507,30 @@ def augmented_solow(s_K: float = 0.2, s_H: float = 0.1, n: float = 0.01, g: floa
     beta: share of human capital in income
     k0, h0: physical and human capital per effective worker in year 0. Without them, the economy starts in its steady state.
     name: the name of the economy
+    country: a real country, such as "Bolivia" or "BOL". Then the data set s_K, s_H, and n. s_H is the share of the people of
+        working age who are in secondary school, the measure of the authors of this model. The data have it for two periods, 1960 to
+        1985 and 1990 to 2023, and the function takes the period that shares most years with yours. When a country has no schooling
+        data, as Japan before 1990, s_H stays yours.
+    start, end: the first and the last year of the data for s_K and n. Without them, all years since 1990.
+    data: your own table, with the columns year, investment_rate (percent of GDP), and population (millions of people). Schooling is
+        no column of it, so write s_H= yourself. With gdp_per_person, a country of the list also stands in the graph "data".
 
-    The graphs are "path", "investment rate", and "speed".
+    The graphs are "path", "investment rate", "speed", and "data".
     """
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, s_K=s_K, n=n)
+        real = Real(country, start, end, data)
+        row, period = schooling_of(real.country, start, end) if not real.own or real.country not in real.mine else (None, (0, 0))
+        facts = {"s_K": real.mean("investment_rate", 0.01), "n": real.growth("population", 0.01)}
+        if row is not None:
+            refuse(country, data, s_H=s_H)
+            facts["s_H"] = school_fact(row, period)
+        numbers = {"s_K": s_K, "s_H": s_H, "n": n} | {i: v for i, v in facts.items() if v is not None}
+        made = augmented_solow(**numbers, g=g, d=d, alpha=alpha, beta=beta, k0=k0, h0=h0, name=name or real.country)
+        derived = {i: "the steady state, which follows from the other numbers" for i, v in (("k", k0), ("h", h0)) if v is None}
+        note = " ".join(i for i in ("The economy starts in its steady state." if len(derived) == 2 else "", "" if row is not None or real.own else f"The data have no schooling of {the(real.country)} for {period[0]} to {period[1]}.") if i)
+        return real.tell(made, facts, note, derived)
+    name = name or "Islandia"
     first = AugmentedSolow.make(name, s_K=s_K, s_H=s_H, n=n, g=g, d=d, α=alpha, β=beta, k=1, h=1)
     return AugmentedSolow.make(name, s_K=s_K, s_H=s_H, n=n, g=g, d=d, α=alpha, β=beta, k=first["k*"] if k0 is None else k0, h=first["h*"] if h0 is None else h0)
 

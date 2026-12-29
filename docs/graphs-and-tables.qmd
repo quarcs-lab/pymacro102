@@ -223,6 +223,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+`pm.growth(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Constant growth in Japan | steps |
+| `"doubling time"` | The doubling time in Japan | steps |
+| `"data"` | GDP per person of Japan, 1990 to 2023 |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.production()` {#graphs-production}
 
 `pm.production()`
@@ -234,6 +244,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"capital market"` | The market for capital in Islandia | steps |
 | `"labor market"` | The market for labor in Islandia | steps |
 | `"shares"` | Who earns the GDP of Islandia? |  |
+| `"data"` | Can capital alone explain incomes? 110 countries | country |
 | `"predicted income"` | Can capital alone explain incomes? 110 countries | country |
 | `"capital and income"` | Capital and productivity of China | country |
 | `"productivity"` | Productivity and income in 110 countries | country |
@@ -267,6 +278,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"path"` | Output per person in Islandia | steps |
 | `"growth"` | The growth rate of output per person in Islandia | steps |
 | `"research share"` | The research share and the level of output in Islandia | steps |
+| `"data"` | Does the United States grow at a constant rate? | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -279,6 +291,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"path"` | Output per person in Islandia | steps |
 | `"growth"` | The growth rate of output per person in Islandia | steps |
 | `"capital output"` | The capital-output ratio of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.solow_romer(country="Bolivia")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Output per person in Bolivia | steps |
+| `"growth"` | The growth rate of output per person in Bolivia | steps |
+| `"capital output"` | The capital-output ratio of Bolivia | steps |
+| `"data"` | GDP per person of Bolivia beside the model with ideas, 1990 to 2023 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -544,6 +567,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | Name | What it shows | |
 |:---|:---|:---|
 | `"contributions"` | Where does growth come from in Islandia? | steps |
+| `"data"` | Growth accounting in China | country |
 | `"countries"` | Growth accounting in China | country |
 
 : {tbl-colwidths="[20,60,20]"}
@@ -555,6 +579,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | Name | What it shows | |
 |:---|:---|:---|
 | `"parts"` | Output per worker in Islandia, compared with the United States | steps |
+| `"data"` | Why are some countries poor? 142 countries | country |
 | `"countries"` | Why are some countries poor? 142 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
@@ -567,6 +592,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"path"` | The way of Islandia to its steady state | steps |
 | `"speed"` | The speed of convergence in Islandia | steps |
+| `"data"` | Do poor countries grow faster? 84 countries | country |
 | `"countries"` | Do poor countries grow faster? 84 countries | country |
 | `"dispersion"` | Do the average incomes of countries move closer together? 84 countries |  |
 
@@ -581,6 +607,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"path"` | The transition of Islandia | steps |
 | `"investment rate"` | Investment and income in Islandia |  |
 | `"speed"` | How fast does Islandia converge? |  |
+| `"data"` | Does human capital help to explain incomes? 123 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
