@@ -176,7 +176,7 @@ class Lines(Facts):
         self.shade = shade and self.lines_country == "United States" and self.years is None and self.by is None
         self.text = self._said()
         if self.years and not as_book:
-            self.story = story_year or (LARGEST if len(self.levels_of) > 1 else WHEN if len(self.path.columns) > 1 else "Is this number large or small? Compare it with other countries or with other years.")
+            self.story = "Which group has the largest number, and how large are the differences between the groups?" if self.by else story_year or (LARGEST if len(self.levels_of) > 1 else WHEN if len(self.path.columns) > 1 else "Is this number large or small? Compare it with other countries or with other years.")
         elif story_one and self.lines_country:  # a question for one country, and not for a comparison
             self.story = story_one
         self.story = self._fitting(self.story)
@@ -626,6 +626,18 @@ class Lines(Facts):
             found.append(f"Too few countries with data: {listed([name(i) for i in self.small_groups])}.{' A later start, such as start=1990, has more countries.' if later else ''}")
         return found
 
+    @property
+    def _front(self) -> str:
+        """The text above a graph. The sizes of the groups go below it, because a phone has little room."""
+        text = self.text
+        for i in self._groups_said():
+            text = text.replace(f" {i}", "", 1)
+        return text
+
+    @property
+    def _below(self) -> str:
+        return " ".join([f"{capital(self._countries_said())}.", *self._groups_said()])
+
     def _bars_said(self) -> list[str]:
         parts, last = [], self.path.columns[-1]
         s = self.path[last].dropna().sort_values(ascending=False)
@@ -966,8 +978,8 @@ class Lines(Facts):
         self._y_axis(d, seen, zero=float(seen.min().min()) < 0.4 * float(seen.max().max()))
         self._x_axis(d)
         d.layout["margin"] |= {"r": 24}
-        d.source = f"{capital(self._countries_said())}. Data: {self.source}"
-        return d.finish(self.title, d.story([], [], self.story, [], self.text), [], [], self._form_said(), height=440)
+        d.source = f"{self._below} Data: {self.source}"
+        return d.finish(self.title, d.story([], [], self.story, [], self._front), [], [], self._form_said(), height=440)
 
     def _form_said(self) -> str:
         return {"log": "on a ratio scale, a straight line is constant growth", "relative": "the United States is 100 in each year"}.get(self.form, "")
@@ -1031,7 +1043,7 @@ class Lines(Facts):
             if k > 1:
                 d.legend.append({"mark": "point", "text": str(c), "color": color, "traces": [n]})
         more = {}
-        first: object = self.text
+        first: object = self._front
         if crowd:
             me = d.now("me")
             here, value = d.table("at", [self._at(t.loc[i]) for i in t.index]), d.table("mine", [numbers(t.loc[i]) for i in t.index])
@@ -1053,14 +1065,14 @@ class Lines(Facts):
             d.layout["yaxis"] = axis(self._axis_name, range=[digits(1.08 * low), digits(1.08 * high)], tickprefix="$" if self.what.money and self.form == "level" else "", tickformat=",", zerolinewidth=1.6)
         self._x_of_bars(d, names, crowd)
         when_ = when_ or listed(list(t.columns))
-        d.source = f"{capital(self._countries_said())}, {when_}. Data: {self.source}"
+        d.source = f"{' '.join([f'{capital(self._countries_said())}, {when_}.', *self._groups_said()])} Data: {self.source}"
         return d.finish(f"{self.title}, {when_}", d.story([], [], self.story, [], first), [], [], self._form_said() if self.form == "relative" else "", height=460, **more)
 
     def _x_of_bars(self, d, names: list[str], crowd: bool) -> None:
-        by_first = self.lines_of == "both"
-        name = f"{len(names)} countries, from the largest number to the smallest" if crowd else "Type" if self.lines_of == "variables" else "Group" if self.by else "Country"
-        angle = -90 if len(names) > 14 else slope(names)
-        d.layout["xaxis"] = axis(name if not (crowd and by_first) else f"{len(names)} countries, in the order of {small_start(str(self.path.columns[0]))}", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=angle, **({} if crowd else {"tickmode": "linear", "dtick": 1}))
+        order = "from the largest number to the smallest" if self.path.shape[1] == 1 else f"in the order of {small_start(str(self.path.columns[0 if self.lines_of == 'both' else -1]))}"
+        name = f"{len(names)} countries, {order}" if crowd else "Type" if self.lines_of == "variables" else "Group" if self.by else "Country"
+        more = {"showgrid": False} if crowd else {"tickmode": "linear", "dtick": 1}  # every name, also on a phone
+        d.layout["xaxis"] = axis(name, zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=-90 if len(names) > 14 else slope(names), **more)
         d.layout["margin"] |= {"r": 24}
 
     def _draw_bars(self, country: str | None = None) -> Graph:
@@ -1088,9 +1100,9 @@ class Lines(Facts):
         self._x_of_bars(d, names, crowd)
         d.layout["barmode"] = "overlay" if crowd else "group"
         when_ = self.years_said if self.lines_of == "both" else listed(list(t.columns))
-        d.source = f"{capital(self._countries_said())}, {when_}. Data: {self.source}"
+        d.source = f"{' '.join([f'{capital(self._countries_said())}, {when_}.', *self._groups_said()])} Data: {self.source}"
         more = {"places": places} if crowd else {}
-        first = self.text
+        first = self._front
         if crowd:
             rank = s.rank(ascending=False, method="min")
             when_said = self._in_years(str(t.columns[-1]))

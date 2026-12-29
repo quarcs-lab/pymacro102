@@ -345,7 +345,9 @@ class Relationship(Study):
         for i, c in (("x", self.x), ("y", self.y)):
             if c.log and (t[i] <= 0).any():
                 bad = [str(k) for k in t.index[t[i] <= 0]]
-                raise ValueError(f"A logarithm needs numbers above zero, and {c.what} is zero or less in {listed([the(i) for i in bad]) if len(bad) < 4 else f"{len(bad)} {what}, such as {listed([the(i) for i in bad[:3]])}"}. Leave out log= for {i}.")
+                some = listed([the(i) for i in bad[:3]])
+                where = some if len(bad) < 4 else f"{len(bad)} {what}, such as {some}"
+                raise ValueError(f"A logarithm needs numbers above zero, and {c.what} is zero or less in {where}. Leave out log= for {i}.")
         return t
 
     def _enough(self, n: int, what: str) -> None:

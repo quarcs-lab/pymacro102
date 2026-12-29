@@ -223,6 +223,14 @@ def test_every_function_keeps_its_name_its_arguments_and_its_help(name):
     assert len(re.findall(r"^year: ", told, re.M)) <= 1
 
 
+@pytest.mark.parametrize("name", F.__all__)
+def test_every_example_of_the_help_works(name):
+    calls = [i for i in inspect.getdoc(getattr(F, name)).splitlines() if i.startswith("pm.facts.")]
+    assert calls
+    for i in calls:
+        assert eval(i)._repr_html_()
+
+
 def test_wrong_calls_get_a_sentence():
     wrong(lambda: F.inflation("Bolivia", "Japan"), "square brackets", "['Bolivia', 'Japan']", kind=TypeError)
     wrong(lambda: F.inflation("Bolivia", 1990), "start=1990", kind=TypeError)
@@ -407,6 +415,8 @@ def test_an_index_in_its_own_base_year():
 def test_groups_name_their_countries():
     f = F.inflation("all", by="region", start=1990)
     assert "Countries in each group: " in f.text and all(str(n) in f.text for n in f.count.values())
+    assert "Countries in each group" not in f._front and "Countries in each group" in f.plot()._picture.source  # below the graph, because a phone has little room
+    assert "Which group" in F.labor_share(by="income", year=2010).story
     assert "Too few countries with data: North America." in F.number_of_jobs("all", by="region", measure="manufacturing share").text
 
 
