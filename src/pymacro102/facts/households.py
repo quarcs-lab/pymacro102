@@ -144,7 +144,9 @@ def investment_by_type(countries=None, *, country=None, start=None, end=None, ye
     pm.facts.investment_by_type(["Australia", "Ireland", "United States"], measure="houses", start=1990)
     pm.facts.investment_by_type("Bolivia")
     """
-    return Told("investment_by_type", locals(), KINDS, [US], several=["total", "buildings and machines", "houses", "stocks"], topic="Private investment by type", model='investment(country="United States")', story="Which kind of investment falls most in a recession?", story_year="Which countries invest much, and in what?")
+    typed = locals()
+    story = "Which kind of investment falls most in a recession?" if not isinstance(measure, str) else "In which years did it fall, and how fast did it come back?"
+    return Told("investment_by_type", typed, KINDS, [US], several=["total", "buildings and machines", "houses", "stocks"], topic="Private investment by type", model='investment(country="United States")', story=story, story_year="Which countries invest much, and in what?")
 
 
 __all__ = ["household_income_and_consumption", "household_saving_rate", "household_debt", "household_wealth", "investment_by_type"]

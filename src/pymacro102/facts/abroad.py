@@ -266,7 +266,8 @@ class Currency(Careful):
         if self.own and self.levels_of == ["My data"]:
             what = f"{'value of the currency' if self.for_value else f'price of one {self._other_word}'} in your data"
             return f"Growth of the {what}" if self.form == "growth" else f"The {what}"
-        name = "The value of the currency" if self.for_value else f"The price of one {self._other_word} in the currency"
+        currency = "currency" if len(self.levels_of) == 1 else "currencies"
+        name = f"The value of the {currency}" if self.for_value else f"The price of one {self._other_word} in the {currency}"
         t = {"growth": f"Growth of {name[:1].lower() + name[1:]}"}.get(self.form, name)
         places = f" of {listed([the(i) for i in self.levels_of])}" if len(self.levels_of) <= 3 else f" of {len(self.levels_of)} countries"
         return t + places + (f" in {self._other_word}s" if self.for_value else "") + {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")
@@ -327,7 +328,7 @@ def currency_value(countries=None, *, country=None, start=None, end=None, year=N
     if not files:
         raise ValueError(f"These data have no currency of {the(other)}. Try against=\"dollar\".")
     whats = {"price": replace(CURRENCY["price"], files=files, name=f"price of one {name}", unit=f"national currency for one {name}"), "value": replace(CURRENCY["value"], unit=f"{name}s for one unit of the currency")}
-    story = "When did the currency become weaker, and how fast?" if year is None else "How much of the currency does one unit of the other one cost in these years?"
+    story = "When did the currency become weaker, and how fast?" if year is None else "Which currencies became weaker, and which ones stronger?" if str(form).lower() == "growth" else "How much of the currency does one unit of the other one cost in these years?"
     return Currency("currency_value", typed, whats, ["Japan", "Euro area"], 1971, model='exchange_rate(country="Japan")', story=story, shade=False, against=other, measure=kind, out={"Zimbabwe": ZIMBABWE}, tell=_old_or_new)
 
 

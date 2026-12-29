@@ -5,7 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from pymacro102._words import suggest
-from pymacro102.facts._ask import What
+from pymacro102.facts._ask import What, plain_year
 from pymacro102.facts._careful import Careful, Cloud
 from pymacro102.facts._files import File, alone_and_with
 from pymacro102.facts._lines import Lines
@@ -18,7 +18,6 @@ AGENCIES = f"{BEA}; {CBO}"
 FEWEST = 15  # years for a trend
 
 
-QUARTERS_OF_A_YEAR = "A quarter is written at a yearly rate: four times the output of its three months."
 PPP = "These are dollars at purchasing power (PPP): one of them buys in every country what a dollar bought in the United States in 2021. In a country with low prices, the number is larger than GDP at the exchange rate. The changes from year to year are the ones at national prices."
 
 
@@ -27,7 +26,7 @@ def _trillions(t: pd.DataFrame) -> pd.DataFrame:
 
 
 REAL_OUTPUT = What("real_output", "real GDP", "trillions of dollars of 2017, at a yearly rate", (
-    File("ch11/spending_quarterly.csv", {"gdp": "real_output"}, BEA, country=US, shape=_trillions, note=QUARTERS_OF_A_YEAR),
+    File("ch11/spending_quarterly.csv", {"gdp": "real_output"}, BEA, country=US, shape=_trillions),
     File("penn.csv", {"billions": "real_output"}, PENN, library=True, shape=lambda t: t.assign(billions=t.real_gdp / 1000), unit="billions of dollars of 2021 at PPP", note=PPP),
     File("ch10/gdp_quarterly_panel.csv", {"gdp_index": "real_output"}, "OECD, Quarterly National Accounts", unit="2019 Q4 = 100", kind="index"),
 ), "amount")  # fmt: skip
@@ -40,7 +39,7 @@ def _no_mainland(t: pd.DataFrame) -> pd.DataFrame:
 POTENTIAL = "Potential output cannot be seen. It is an estimate, and it changes when new data come."
 OF_BOLIVIA = "The potential output of Bolivia is an estimate of the book, a smooth trend of its GDP."
 WORLD = File("ch14/potential_world.csv", {"gdp": "actual", "potential_gdp": "potential"}, f"{OUTLOOK}; for Bolivia {WDI}", shape=_no_mainland, unit="actual GDP of 2007 = 100", kind="index")
-TWO_VIEWS = File("ch14/fig14-5.csv", {"gdp_actual": "actual", "gdp_potential_latest": "potential", "gdp_potential_2007": "potential_2007"}, AGENCIES, country=US, unit="trillions of dollars of 2017, at a yearly rate", note=f"{QUARTERS_OF_A_YEAR} The estimate of 2007 was made before the Great Recession, and it ends in 2017.")  # fmt: skip
+TWO_VIEWS = File("ch14/fig14-5.csv", {"gdp_actual": "actual", "gdp_potential_latest": "potential", "gdp_potential_2007": "potential_2007"}, AGENCIES, country=US, unit="trillions of dollars of 2017, at a yearly rate", note="The estimate of 2007 was made before the Great Recession, and it ends in 2017.")  # fmt: skip
 SINCE_1929 = File("ch09/fig9-2.csv", {"gdp_actual": "actual", "gdp_potential": "potential"}, AGENCIES, country=US)
 UNIT = "trillions of dollars of 2022"
 OUTPUT = {
@@ -117,9 +116,7 @@ class Output(Careful):
         text = super()._said()
         if self.own or self.form in ("level", "log", "relative"):
             return text
-        for note in (QUARTERS_OF_A_YEAR, PPP):
-            text = text.replace(note, "")
-        return " ".join(text.split())
+        return " ".join(text.replace(PPP, "").split())
 
 
 def real_output(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, average=None, data=None) -> Lines:
@@ -136,7 +133,9 @@ def real_output(countries=None, *, country=None, start=None, end=None, year=None
     pm.facts.real_output("all", form="growth", year=2020, country="Bolivia")
     """
     typed = locals()
-    story = "How deep was the recession, and when was output back at its old level?" if year is None else "Which economies are large, and which ones are small?" if str(form).lower() == "level" else "Which countries had a deep recession in this year?"
+    first = plain_year(start)
+    long = str(form).lower() in ("log", "index", "relative") and isinstance(first, int) and first < 2005 or by is not None  # a graph about growth, and not about one recession
+    story = "Where did output grow fast, and in which years did it slow down?" if long and year is None else "How deep was the recession, and when was output back at its old level?" if year is None else "Which economies are large, and which ones are small?" if str(form).lower() == "level" else "Which countries had a deep recession in this year?"
     return Output("real_output", typed, REAL_OUTPUT, [US], 2015, model='business_cycle(country="Bolivia")', story=story)
 
 
@@ -190,7 +189,8 @@ def actual_and_potential_output(countries=None, *, country=None, start=None, end
     pm.facts.actual_and_potential_output(["Japan", "Spain", "Germany"], measure="potential", form="growth")
     """
     typed = locals()
-    story = "When was output far below its potential?" if year is None else "Is output above its potential, or below?"
+    one = str(measure).lower() if isinstance(measure, str) else ""
+    story = {"actual": "In which years did real GDP fall?", "": "When was output far below its potential?" if year is None else "Is output above its potential, or below?"}.get(one, "When did potential GDP grow fast, and when did it slow down?")
     return Gap("actual_and_potential_output", typed, OUTPUT, [US], None, several=["actual", "potential"], topic="actual and potential GDP", model='business_cycle(country="Bolivia")', story=story, out={"Norway": NORWAY}, tell=_careful_years)
 
 

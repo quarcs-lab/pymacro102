@@ -255,7 +255,7 @@ def test_the_first_years_of_the_trend_are_no_measure():
 def test_dollars_at_purchasing_power_and_yearly_rates_are_said():
     assert "purchasing power (PPP)" in facts.real_output("Bolivia").text and "PPP" in facts.real_output("Bolivia").unit
     assert "PPP" not in facts.real_output("Bolivia", form="growth").text
-    assert "four times the output" in facts.real_output().text and "four times" not in facts.real_output(form="growth").text
+    assert facts.real_output().text.count("yearly rate") == 1 and "yearly rate, as if" not in facts.real_output(form="growth").text  # once, and not in two ways
 
 
 def test_the_slope_of_the_pandemic_has_one_unit():
@@ -388,3 +388,34 @@ def test_the_rate_of_bolivia_has_its_own_name():
 def test_bars_have_a_question_of_their_own():
     assert facts.health_spending("OECD", year=2020).story.startswith("Where is the share high")
     assert facts.current_account(["Japan", "Germany"], year=2020).story.startswith("Which countries lend")
+
+
+def test_federal_spending_explains_only_what_it_shows():
+    text = facts.government_spending_by_type(measure="medicare and medicaid", end=2025).text
+    assert "health insurance" in text and "pensions" not in text and "interest" not in text
+    assert facts.government_spending_by_type().text.count("fiscal years") == 1 and "without the interest" in facts.government_spending_by_type().text
+    assert "projections" not in facts.government_spending_by_type(end=2025, by="decade").text
+    assert "projections" in facts.government_spending_by_type(by="decade").text
+
+
+def test_several_countries_have_several_currencies():
+    assert "in the currencies of Bolivia, Peru, and Japan" in facts.currency_value(["Bolivia", "Peru", "Japan"], form="index", start=2000).title
+    assert facts.currency_value("Bolivia").title.endswith("in the currency of Bolivia")
+
+
+@pytest.mark.parametrize(
+    "call_, word",
+    [
+        ('real_output(["Bolivia", "Peru"], start=1990, form="index")', "grow fast"), ('real_output(["United States", "Spain"], start="2019 Q4")', "recession"), ('actual_and_potential_output(["Japan", "Spain"], measure="actual")', "real GDP fall"),
+        ('actual_and_potential_output(["Japan", "Spain"], measure="potential", form="growth")', "potential GDP grow"), ('investment_by_type(["Ireland", "United States"], measure="houses")', "did it fall"), ('government_spending("all", by="income", start=2000)', "over the years"),
+        ('government_spending_by_type(measure="other")', "grow fast"), ('debt_and_budget_balance("Latin America and Caribbean", measure="debt", year=2019)', "owe much"), ('currency_value("OECD", form="growth", year=2022)', "weaker, and which"),
+    ],
+)  # fmt: skip
+def test_the_question_below_a_graph_fits_what_it_shows(call_, word):
+    assert word in eval(f"facts.{call_}", {"facts": facts}).plot()._repr_html_()  # noqa: S307
+
+
+def test_early_estimates_have_the_last_year_with_data():
+    text = facts.health_spending(["United States", "Japan"], by="decade").text
+    assert "2029" not in text and "are early estimates" in text
+    assert "Government spending by type in My country" in facts.government_spending_by_type(country="My country", data={"year": [2000, 2010], "social_security": [3.0, 4.0], "medicare_and_medicaid": [2.0, 3.0], "other_spending": [14.0, 15.0]}).title
