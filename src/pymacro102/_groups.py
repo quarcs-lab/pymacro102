@@ -34,7 +34,7 @@ def members(name: object) -> tuple[list[str], str] | None:
     g, word = groups(), " ".join(name.lower().replace("&", "and").replace("_", " ").replace("-", " ").split())
     if word in ("all", "all countries", "world"):
         return list(g.country), "countries"
-    word = {"eurozone": "euro area", "the euro area": "euro area"}.get(word, word)
+    word = {"eurozone": "euro area", "the euro area": "euro area", "latin america": "latin america and caribbean", "latin america and the caribbean": "latin america and caribbean", "subsaharan africa": "sub saharan africa"}.get(word, word)
     if word in CLUBS:
         return list(g[g["euro" if word == "euro area" else word]].country), CLUBS[word]
     word = word.removesuffix(" countries")

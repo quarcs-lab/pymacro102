@@ -37,7 +37,7 @@ class File:
     shape: Callable[[pd.DataFrame], pd.DataFrame] | None = None  # what has to happen to the file first
     plus: File | None = None  # its rows join the ones of this file: Bolivia beside the countries of the OECD
     few: tuple[str, ...] = ()  # countries with only a few years here. When a student names one of them, a file with more years comes first
-    note: str = ""  # what a reader has to know about these numbers, but not about the ones of the other files of a topic
+    note: str | dict[str, str] = ""  # what a reader has to know about these numbers, but not about the ones of the other files of a topic. {column: text} is said only when this column is in the answer
     unit: str = ""  # when it is another unit than the one of the topic: 2020 = 100
     kind: str = ""  # and then perhaps another kind: index
     name: str = ""  # when this file measures something else than the name of the topic says: household and firm credit
@@ -61,8 +61,16 @@ class File:
 
     @property
     def notes(self) -> str:
-        a, b = self.plus.note if self.plus else "", self.note
+        return self.noted()
+
+    def noted(self, columns: tuple[str, ...] | None = None) -> str:
+        """The note, and of a note for each column only the ones of these columns."""
+        a, b = self.plus.noted(columns) if self.plus else "", _of_columns(self.note, columns)
         return f"{a} {b.replace(a, '')}".replace("  ", " ").strip() if a and a in b else " ".join(i for i in (a, b) if i)
+
+
+def _of_columns(note: str | dict[str, str], columns: tuple[str, ...] | None) -> str:
+    return note if isinstance(note, str) else " ".join(dict.fromkeys(v for k, v in note.items() if columns is None or k in columns))
 
 
 @dataclass(frozen=True, eq=False)
@@ -71,7 +79,7 @@ class Library:
 
     columns: dict[str, str]  # a column of the library, and its name here
     source: str
-    note: str = ""
+    note: str | dict[str, str] = ""
     name: str = ""
     last: str = ""
     kept = True
@@ -81,7 +89,10 @@ class Library:
 
     @property
     def notes(self) -> str:
-        return self.note
+        return self.noted()
+
+    def noted(self, columns: tuple[str, ...] | None = None) -> str:
+        return _of_columns(self.note, columns)
 
     def table(self) -> pd.DataFrame:
         t = world()[["country", "year", *self.columns]].rename(columns={"year": "time"} | self.columns)
@@ -107,7 +118,7 @@ class Joined:
     columns = property(lambda self: self.first.columns)
     unit = property(lambda self: self.first.unit)
     kind = property(lambda self: self.first.kind)
-    notes = property(lambda self: self.note)
+    notes = property(lambda self: self.noted())
     name = property(lambda self: self.first.name)
     last = property(lambda self: self.first.last)
 
@@ -115,9 +126,8 @@ class Joined:
     def kept(self) -> bool:
         return self.first.kept and self.second.kept
 
-    @property
-    def note(self) -> str:
-        return " ".join(dict.fromkeys(i for i in (self.first.note, self.second.note) if i))
+    def noted(self, columns: tuple[str, ...] | None = None) -> str:
+        return " ".join(dict.fromkeys(i for i in (self.first.noted(columns), self.second.noted(columns)) if i))
 
     @property
     def said(self) -> str:

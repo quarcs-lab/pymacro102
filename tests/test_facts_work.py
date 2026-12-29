@@ -102,7 +102,7 @@ def test_short_run_output_of_bolivia_and_the_others():
     assert f.loc[2020, "Bolivia"] == pytest.approx(100 * (t.gdp / t.potential_gdp - 1))
     o = raw("ch13/output_gaps_oecd.csv").query("country == 'Japan' and year == 2009").output_gap.iloc[0]
     assert f.loc[2009, "Japan"] == o
-    with pytest.raises(ValueError, match="no actual real GDP"):  # the estimate for Norway is about its mainland alone
+    with pytest.raises(ValueError, match="numbers of actual real GDP for Norway"):  # the estimate for Norway is about its mainland alone
         pm.facts.actual_and_potential_output("Norway")
 
 

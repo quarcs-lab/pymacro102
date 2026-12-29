@@ -18,7 +18,7 @@ from pymacro102._look import ALONG, BLUE, GRAY, INK, axis
 from pymacro102._regression import Fit, follows_time, least_squares
 from pymacro102._study import Study, rounded, said, small_numbers
 from pymacro102._table import Table
-from pymacro102._words import capital, clean, show, suggest, the, with_article
+from pymacro102._words import capital, clean, many, show, suggest, the, with_article
 from pymacro102.models.realdata import named_points
 from pymacro102.models.truedata import numbers
 from pymacro102.models.yearlines import Line, lines_over_years, paper, ratio_ticks
@@ -421,6 +421,10 @@ class Relationship(Study):
         first += f" (95 percent interval: {ends[0]} to {ends[1]})."
         return first + (" The interval includes zero, so these data do not show a clear slope." if fit.low <= 0 <= fit.high else "")
 
+    def _difference(self, v: float) -> str:
+        """The size of a difference in y, with its unit and its sign."""
+        return f"{short(v)} percent" if self.y.log else self.y.size(v)
+
     def _warnings(self, t: pd.DataFrame, fit: Fit) -> list[str]:
         """What makes a line over the years less certain than it looks."""
         with_time = [follows_time(np.log(t[i]) if c.log else t[i], t.index) for i, c in (("x", self.x), ("y", self.y))]
@@ -445,14 +449,16 @@ class Relationship(Study):
             parts.append(f"Far from the line: {listed([the(str(i)) for i in far])}.")
         k, moved = self._heaviest(fit)
         if moved > 0.5 and fit.alone is None and short(fit.without[k]) != short(fit.slope):
-            parts.append(f"One point has much weight: without {the(str(t.index[k]))}, the slope would be {short(fit.without[k])} and not {short(fit.slope)}.")
+            now, other = (self._difference(self._effect(b, self.x.step(t.x)[0])) for b in (fit.slope, fit.without[k]))
+            parts.append(f"One point has much weight: without {the(str(t.index[k]))}, this difference would be {other} and not {now}.")
         if self.over_time:
             parts += self._warnings(t, fit)
         parts += [f"{capital(c.what)} is not the best measure of growth: {OVER_TIME[c.column]}." for c in (self.x, self.y) if not c.own and c.form and c.column in OVER_TIME]
         parts += [f"{capital(c.what)} does not compare {'the years of a country' if self.over_time else 'countries'} well: {why[c.column]}." for c in (self.x, self.y) if not c.own and not c.form and c.column in (why := OVER_TIME if self.over_time else BETWEEN)]
         wide = [i for i, c in (("x", self.x), ("y", self.y)) if not c.log and not c.form and (t[i] > 0).all() and t[i].max() / t[i].min() > 30 and (c.money or c.known and not c.percent)]
         if wide:
-            parts.append(f'The numbers of {listed([getattr(self, i).what for i in wide])} are very unequal, so a few points can decide the line. Try log="{wide[0] if len(wide) == 1 else "both"}".')
+            names = [getattr(self, i).what for i in wide]
+            parts.append(f'{capital(listed(names))} {"are" if len(names) > 1 or many(names[0]) else "is"} very unequal between the {"years" if self.over_time else "countries"}, so a few points can decide the line. Try log="{wide[0] if len(wide) == 1 else "both"}".')
         if not self.over_time and self.marked:
             v = self.data.loc[self.marked, "line"]
             parts.append(f"In {the(self.marked)}, {self._pair(t.x[self.marked], t.y[self.marked])}, and the line says {self.y.number(v)}.")
@@ -525,11 +531,14 @@ class Relationship(Study):
     def _line_table(self) -> Table:
         fit, x, y = self.fit, f"{'the logarithm of ' if self.x.log else ''}{self.x.what}", f"{'the logarithm of ' if self.y.log else ''}{self.y.what}"
         k, _ = self._heaviest(fit)
+        by, more = self.x.step(self.points.x) if not self.x.log and abs(fit.slope) < 0.01 else (1.0, "1")
+        if by <= 1:
+            by, more = 1.0, "1"
         how = f"Newey and West, neighboring years up to {fit.lags} apart are alike" if self.over_time else "robust (HC3), countries differ in their distance from the line"
         rows = [
-            ("slope", f"of {y}, for 1 more of {x}", fit.slope), ("standard error", how, fit.error), ("lower end", "of the 95 percent interval", fit.low), ("upper end", "of the 95 percent interval", fit.high),
-            ("simple error", "the standard error if all points were independent and equally spread", fit.plain), ("constant", "the line at zero", fit.constant), ("R²", "share of the variation that the line describes", fit.r2),
-            ("points", "years" if self.over_time else self.group if not self.added else "countries", float(fit.count)), ("without one", f"the slope without {the(str(self.points.index[k]))}, the point with most weight", float(fit.without[k])),
+            ("slope", f"of {y}, for {more} more of {x}", by * fit.slope), ("standard error", how, by * fit.error), ("lower end", "of the 95 percent interval", by * fit.low), ("upper end", "of the 95 percent interval", by * fit.high),
+            ("simple error", "the standard error if all points were independent and equally spread", by * fit.plain), ("constant", "the line at zero", fit.constant), ("R²", "share of the variation that the line describes", fit.r2),
+            ("points", "years" if self.over_time else self.group if not self.added else "countries", float(fit.count)), ("without one", f"the slope without {the(str(self.points.index[k]))}, the point with most weight", by * float(fit.without[k])),
         ]  # fmt: skip
         if self.over_time:
             rows.append(("memory", "correlation of the distance from the line with the one of the year before", fit.memory))
@@ -623,10 +632,9 @@ class Relationship(Study):
         xs, ys = d.table("x", numbers(px, 5)), d.table("y", numbers(py, 5))
         told = [f"{self.x.axis.split(' (')[0]}: {self.x.number(a)}<br>{self.y.axis.split(' (')[0]}: {self.y.number(b)}" for a, b in zip(t.x, t.y, strict=True)]
         far = self._far(t, fit)
-        for i in far:
+        for i, place in _places_of(far, [names.index(i) for i in far], px, py).items():
             k = names.index(i)
-            right = px[k] > px.min() + 0.75 * np.ptp(px)
-            d.note(float(numbers([px[k]], 5)[0]), float(numbers([py[k]], 5)[0]), if_positive(calc("-", calc("size", calc("-", me, k)), 0.5), i, ""), "#6f6f6f", xanchor="right" if right else "left", yanchor="middle", xshift=-8 if right else 8, font={"size": 11, "color": "#6f6f6f"})
+            d.note(float(numbers([px[k]], 5)[0]), float(numbers([py[k]], 5)[0]), if_positive(calc("-", calc("size", calc("-", me, k)), 0.5), i, ""), "#6f6f6f", **place, font={"size": 11, "color": "#6f6f6f"})
         named_points(d, xs, ys, names, told, "%{customdata}", words("<b>", NAME, "</b><br>", pick(me, d.table("told", told))))
         for one, c, at in (("xaxis", self.x, px), ("yaxis", self.y, np.concatenate([py, line]))):
             ends_, more = self._axis(c, at)
@@ -713,7 +721,7 @@ class Relationship(Study):
             each.append(" ".join([f"{capital(the(i))}, {span((int(t.index[0]), int(t.index[-1])))}, {len(t)} years.", self._slope_said(fit, t.x), _r2(fit), *self._warnings(t, fit)]))
         d.source = f"Each point is one year. {self._subtitle()[0].upper() + self._subtitle()[1:]}. Data: {self._source(self.country)}"
         return d.finish(words(f"{capital(self.y.what.removeprefix('the '))} and {self.x.what.removeprefix('the ')} in ", THE_NAME),
-                        d.story([], [], "Which years lie far from the line? The line is no proof of a cause.", [], words(row("each", each))), [], [], "", places=places, height=480)  # fmt: skip
+                        d.story([], [], "Which years lie far from the line? The line is no proof of a cause.", [], words(row("each", each))), [], [], "", **({"places": places} if len(names) > 1 else {}), height=480)  # fmt: skip
 
     def _draw_time(self, country: str | None = None) -> Graph:
         """Both variables over the years, each one measured from its own average in standard deviations."""
@@ -738,6 +746,23 @@ class Relationship(Study):
         told = {i: f"In {the(i)}, the distance from the line has a correlation of {said(self.fits[i].memory, 2)} with the one of the year before." + (" The years are not independent of each other." if self.fits[i].memory > 0.3 else "") for i in names}
         return lines_over_years(me, names, [Line("distance from the line", away, BLUE, "bar")], told, title=words("What the line leaves open in ", THE_NAME), axis_title=f"Distance from the line ({unit.strip() or self.y.unit or 'units of y'})", unit=unit, narrow=True,
                                 still="Do years above the line follow each other? Then simple standard errors are too small, and the ones of Newey and West allow for it.", source=f"Data: {self._source(self.country)}")  # fmt: skip
+
+
+def _places_of(names: list[str], at: list[int], px: np.ndarray, py: np.ndarray) -> dict[str, dict]:
+    """Where the name of a point stands: beside it, above it, or below it, and never on another name. A phone is narrow, so it decides."""
+    wide, high = 270 / (float(np.ptp(px)) or 1), 340 / (float(np.ptp(py)) or 1)
+    boxes: list[tuple[float, float, float, float]] = []
+    found = {}
+    for name, k in zip(names, at, strict=True):
+        x, y, w = wide * (px[k] - px.min()), high * (py[k] - py.min()), 6.2 * len(name)
+        right = px[k] > px.min() + 0.75 * np.ptp(px)
+        beside = [(x - 8 - w, y - 7, "right", -8, 0), (x + 8, y - 7, "left", 8, 0)][:: 1 if right else -1]
+        for x0, y0, anchor, dx, dy in [*beside, (x - w / 2, y + 7, "center", 0, 14), (x - w / 2, y - 21, "center", 0, -14)]:
+            if x0 > -20 and x0 + w < 310 and not any(x0 < b and a < x0 + w and y0 < d and c < y0 + 14 for a, b, c, d in boxes):
+                boxes.append((x0, x0 + w, y0, y0 + 14))
+                found[name] = {"xanchor": anchor, "yanchor": "middle", "xshift": dx, **({"yshift": dy} if dy else {})}
+                break
+    return found
 
 
 def _r2(fit: Fit) -> str:

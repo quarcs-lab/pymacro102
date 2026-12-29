@@ -9,17 +9,35 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from pymacro102._facts import OWN
+from pymacro102._facts import OWN, match, world
 from pymacro102._groups import groups, members
 from pymacro102._look import BLUE, GRAY
 from pymacro102._regression import Fit
 from pymacro102._table import Table
-from pymacro102._words import capital, the
-from pymacro102.facts._ask import FITS, What, choose, form_of, in_file, when, who
+from pymacro102._words import capital, named, suggest, the
+from pymacro102.facts._ask import (
+    FITS,
+    FORMS,
+    WHY_NOT,
+    WORDS_OF_FORM,
+    What,
+    choose,
+    everyone,
+    in_file,
+    no_numbers,
+    of_own,
+    when,
+    who,
+    year_of,
+    years_of,
+)
 from pymacro102.facts._core import Facts, digits, once
+from pymacro102.facts._lines import short_unit
 from pymacro102.facts._own import own_table, small
 from pymacro102.models.relationship import NO_CAUSE, Column, Relationship
 from pymacro102.models.truedata import numbers
+
+LONGEST_HERE = 52  # letters that fit beside the vertical axis of a graph with points
 
 
 @dataclass(frozen=True)
@@ -34,15 +52,18 @@ class Named(Column):
 
     @property
     def what(self) -> str:
-        return f"the {self.form} of {self.spec.name}" if self.form else self.spec.name
+        return f"the {self.form} of {named(self.spec.name)}" if self.form else named(self.spec.name)
 
     @property
     def axis(self) -> str:
         """Short, because a vertical axis has room for few letters."""
         name = self.spec.short.removeprefix("the ")
-        unit = self.unit.split(",")[0].split(" for each")[0]
-        inside = ", ".join(i for i in (unit, "ratio scale" if self.log else "") if i)
-        return capital(f"{f'{self.form} of ' if self.form else ''}{name}") + (f" ({inside})" if inside else "")
+        name = capital(f"{f'{self.form} of ' if self.form else ''}{name}")
+        unit = short_unit(self.unit).split(" for each")[0]
+        scale = "ratio scale" if self.log else ""
+        tries = [(unit, scale), (unit.replace("United States", "U.S."), scale), (scale,) if unit in ("", "deaths") else (unit.replace("United States", "U.S."),), ()]
+        made = [name + (f" ({', '.join(i for i in t if i)})" if any(t) else "") for t in tries]
+        return next((i for i in made if len(i) <= LONGEST_HERE), name)
 
     @property
     def money(self) -> bool:
@@ -73,12 +94,18 @@ class Points(Relationship, Facts):
         cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y.
         takes_own: cross reads the table of the student too. forms: the forms that cross takes care of."""
         self.function, self.typed, self.model, self.story, self.equal, self.note, self.no_cause, self.topic, self.joined = function, typed, model, story, equal, note, no_cause, topic, joined
+        self.story_year, self.about_years = story_year, usual_country is not None and cross is None  # then story is a question about years
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
         if country is None and own is None and (isinstance(countries, str) and members(countries) is None or isinstance(countries, (list, tuple)) and len(countries) == 1 and members(countries[0]) is None):
             country, countries = countries if isinstance(countries, str) else countries[0], None  # one name is one country, as in the other functions
-        first, last, one = typed.get("start"), typed.get("end"), typed.get("year")
+        first, last, one = year_of("start", typed.get("start")), year_of("end", typed.get("end"), True), typed.get("year")
         if one is not None and (first is not None or last is not None):
             raise ValueError("Choose one year with year=, or a period with start= and end=, and not both.")
+        if one is not None and not cross:
+            years = years_of(one)
+            if len(years) > 1:
+                raise ValueError(f"Each country is one point here, so the graph has room for one year. Choose year={years[-1][1]}, or an average in round brackets, such as year=({years[0][0]}, {years[-1][1]}). For two years, compare two answers: facts.compare(facts.change(year={years[0][0]})).")
+            one, first, last = (years[0][0], None, None) if years[0][0] == years[0][1] else (None, *years[0])
         when(first, last)
         self.mine = own is not None
         as_book = country is None and countries is None and not self.mine
@@ -86,10 +113,14 @@ class Points(Relationship, Facts):
         self.files = {}
         if self.mine and not takes_own:
             table = own_table(own, country, [x, y], years=cross is None).rename(columns={"time": "year"})
+            x, y = of_own(x), of_own(y)
         elif cross:
             table, self.period = cross(typed)
             self.files = {i.column: i.files[0] for i in (x, y)}
         else:
+            for i in (x, y):
+                if country is not None and countries is None and len(i.files) > 0 and (name := match(country, world())) and name not in everyone(i.files):
+                    raise ValueError(no_numbers(i, [name]))
             self.files = {i.column: choose(i, country, countries, None, first if one is None else one, last) for i in (x, y)}
             x, y = (in_file(i, self.files[i.column]) for i in (x, y))
             table = self._joined(x, y)
@@ -114,15 +145,12 @@ class Points(Relationship, Facts):
             raise ValueError("With country= alone, every year is one point, so choose the years with start= and end=, and not with year=. For many countries in one year, add a group, such as \"OECD\".")
         self.table_ = table.merge(groups()[["country", "code"]], how="left", on="country").fillna({"code": ""})
         self.table_.attrs = {}
-        form = typed.get("form", "level")
-        form = form_of("level" if form in forms else form, y if logs == "y" and form in ("log", "level") else x)
-        if logs == "both" or form != "log":
-            form_of(form, y)
-        if form in ("index", "relative"):
-            raise ValueError(f'form="{form}" does not change how two variables go together. Try form="level"{", or form=" + chr(34) + "log" + chr(34) if x.kind == "amount" else ""}.')
-        if form in ("growth", "change") and self.period is not None:
-            raise ValueError(f'These are numbers for a whole period already, so form="{form}" makes no sense here. Choose another period with start= and end=.')
-        self.can_log = all("log" in FITS[self.specs[i.column].kind] for i, k in ((x, "x"), (y, "y")) if logs in (k, "both"))
+        form, dated = typed.get("form") or "level", self.period is None and "year" in table
+        both = [i for i in ("growth", "change") if dated and all(i in FITS[k.kind] for k in (x, y))]
+        good = tuple(["level", *(["log"] if all("log" in FITS[i.kind] for i, k in ((x, "x"), (y, "y")) if logs in (k, "both")) else []), *both, *forms])
+        form = "level" if form in forms else self._form(form, x, y, good)
+        self.good = good
+        self.can_log = "log" in good
         before = f"{form} of " if form in ("growth", "change") else ""
         Relationship.__init__(self, before + x.column, before + y.column, country, chosen, one, first, last, logs if form == "log" else log, None)
         if across:
@@ -130,6 +158,25 @@ class Points(Relationship, Facts):
             self.added = bool(w.words) and w.added and countries is not None
             self.unknown = [i for i in w.asked if i not in self.points.index]
         self.text = self._said()
+
+    def _form(self, typed: object, x: What, y: What, good: tuple[str, ...]) -> str:
+        """The form of both variables, with a reason and the forms that work here when it does not fit."""
+        word = " ".join(str(typed).lower().replace("_", " ").split())
+        word = WORDS_OF_FORM.get(word, word)
+        if word in good:
+            return word
+        here = f"Here you can choose: {', '.join(good)}."
+        if word not in FORMS:
+            raise ValueError(f"There is no form {typed!r}.{suggest(word, good)} {here}")
+        if word in ("index", "relative"):
+            raise ValueError(f'form="{word}" does not change how two variables go together. {here}')
+        if word in ("growth", "change") and self.period is not None:
+            raise ValueError(f'Each country has one number of each variable here, so form="{word}" has nothing to compare with. {here}')
+        bad = next((i for i in (x, y) if word not in FITS[i.kind]), None)
+        if bad is None:
+            raise ValueError(f'form="{word}" does not work here. {here}')
+        why = WHY_NOT[bad.kind, word].format(what=bad.name, unit=bad.unit.split(",")[0])
+        raise ValueError(f"{capital(why)}. {here}")
 
     _world = property(lambda self: self.table_, lambda self, _: None)
 
@@ -175,10 +222,6 @@ class Points(Relationship, Facts):
         form = {"growth": ", growth from year to year,", "change": ", changes from year to year,"}.get(self.x.form, "")
         return f"{self.topic}{form} in {where}"
 
-    def _warnings(self, t: pd.DataFrame, fit) -> list[str]:
-        step = "change" if self.y.spec.kind in ("rate", "ratio") else "growth"
-        return [re.sub(r'(Compare|Try) "\w+ of [^.]*?(instead|in the place of its level)\.', f'Try form="{step}".', i) for i in super()._warnings(t, fit)]
-
     def _positive(self, t: pd.DataFrame, what: str) -> pd.DataFrame:
         try:
             return super()._positive(t, what)
@@ -186,7 +229,10 @@ class Points(Relationship, Facts):
             raise ValueError(re.sub(r"Leave out log= for \w\.", 'Write form="level".', str(wrong))) from None
 
     def _warnings(self, t: pd.DataFrame, fit: Fit) -> list[str]:
-        return [re.sub(r'(Compare|Try) "(growth|change) of .*?( instead| in the place of its level)\.', r'Try form="\2".', i) for i in super()._warnings(t, fit)]
+        """The advice of the relationship, in the words of form=, and only with a form that works here."""
+        better = next((i for i in ("change", "growth") if i in self.good), None)
+        text = f'Try form="{better}".' if better else ""
+        return [re.sub(r'(Compare|Try) "(growth|change) of .*?( instead| in the place of its level)\.', text, i).strip() for i in super()._warnings(t, fit)]
 
     # Words ---------------------------------------------------------------------------------------------
 
@@ -198,7 +244,7 @@ class Points(Relationship, Facts):
             first = first.replace(" " + NO_CAUSE.format(x=self.x.what, y=self.y.what), "")
         first = re.sub(r' Try log="\w+"\.', ' Try form="log".' if self.can_log else "", first)
         more = [t for w in self.specs.values() for i, t in w.about.items() if i in self.unknown and not self.mine] if not self.over_time else []
-        parts = [first, once(*(i.note for i in self.specs.values()), *(f.notes for f in self.files.values()), self.note, *more)]
+        parts = [first, once(*(i.note_change if i.note_change and self.x.form == "change" else i.note for i in self.specs.values()), *(f.noted((k,)) if hasattr(f, "noted") else f.notes for k, f in self.files.items()), self.note, *more)]
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)
@@ -215,8 +261,10 @@ class Points(Relationship, Facts):
     def _draw_points(self, country: str | None = None):
         g = super()._draw_points(country)
         p = g._picture
-        if self.story:
+        if self.story and (self.over_time or not self.about_years):
             p.story["still"] = self.story
+        elif self.story_year:
+            p.story["still"] = self.story_year
         if self.joined and self.over_time:
             at = next(k for k, i in enumerate(p.data) if i.get("mode") == "markers")
             p.data.insert(at, {"type": "scatter", "mode": "lines", "x": p.data[at]["x"], "y": p.data[at]["y"], "line": {"color": BLUE, "width": 1}, "opacity": 0.45, "hoverinfo": "skip"})
@@ -232,10 +280,42 @@ class Points(Relationship, Facts):
             p.legend.append({"mark": "dash", "text": self.equal, "color": GRAY, "traces": [0]})
         return g
 
+    # Tables --------------------------------------------------------------------------------------------
+
+    def _dressed(self, t: Table) -> Table:
+        """The table of the relationship with words in the place of names of columns, and with the units in the note."""
+        words = {self.x.typed: self._head(self.x), self.y.typed: self._head(self.y), "standard_errors": "standard errors"}
+        t.data = t.data.rename(columns=words)
+        t._rows = t._rows.rename(columns=words)
+        t._meaning = {"line": "what the line says", "distance": "from the line, percent" if self.y.log else "from the line", "standard errors": "distance in standard errors"}
+        units = [f"{capital(words[c.typed])}: {self.x.unit if c is self.x else self.y.unit}." for c in (self.x, self.y) if c.unit]
+        t._note = " ".join(i for i in (t._note, *units, f"Data: {self._source()}") if i)
+        return t
+
+    @staticmethod
+    def _head(c: Named) -> str:
+        return (f"{c.form} of " if c.form else "") + c.spec.short.removeprefix("the ")
+
+    def _outliers(self) -> Table:
+        return self._dressed(super()._outliers())
+
+    def _points_table(self, every: int | None = None) -> Table:
+        return self._dressed(super()._points_table(every))
+
     def _beside(self, other: Facts) -> Table:
+        """Both slopes for the same step of x, in the unit of the text: points for $10,000 more income, and not 0.0000 for one dollar more."""
         a, b = self._names_of_two(other)
-        rows = {n: {"slope": digits(f.fit.slope), "lower end": digits(f.fit.low), "upper end": digits(f.fit.high), "R²": digits(f.fit.r2), "points": f.fit.count} for n, f in ((a, self), (b, other))}
-        return Table(f"{capital(self.y.what)} and {self.x.what}: {a}, and {b}", pd.DataFrame(rows), note=f"Slope: how much higher {self.y.what} is on average where {self.x.what} is higher by 1{', both in logarithms' if self.x.log and self.y.log else ''}, with its 95 percent interval. Data: {'; '.join(dict.fromkeys([self._source(), other._source()]))}")
+        step, by = self.x.step(self.points.x)
+        same = (self.x.log, self.y.log) == (other.x.log, other.y.log)
+        rows = {}
+        for n, f in ((a, self), (b, other)):
+            slope, low, high = (digits(f._effect(v, step)) for v in (f.fit.slope, f.fit.low, f.fit.high))
+            rows[n] = {"slope": slope, "lower end": low, "upper end": high, "R²": digits(f.fit.r2), "points": f.fit.count}
+        by = "1 percent higher" if self.x.log and self.y.log else "twice as large" if self.x.log else f"{by} higher"
+        unit = "percent" if self.y.log else "points" if self.y.percent else self.y.unit or "its own unit"
+        text = f"Slope: how much higher {self.y.what} is on average where {self.x.what} is {by}, in {unit}, with its 95 percent interval."
+        text += "" if same else " The two answers have different scales, so their slopes are not the same kind of number."
+        return Table(f"{capital(self.y.what)} and {self.x.what}: {a}, and {b}", pd.DataFrame(rows), note=f"{text} Data: {'; '.join(dict.fromkeys([self._source(), other._source()]))}")
 
 
 __all__ = ["Points"]

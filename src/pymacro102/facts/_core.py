@@ -8,9 +8,9 @@ import sys
 
 import pandas as pd
 
-from pymacro102._study import Study
+from pymacro102._study import Study, said
 from pymacro102._table import Table
-from pymacro102._words import clean, suggest
+from pymacro102._words import clean, show, suggest
 
 NO_MODEL = {
     "simulate": "Data have already happened, so there is nothing to simulate", "predict": "A prediction needs a model", "check": "There is no equation of yours to check here",
@@ -21,6 +21,14 @@ NO_MODEL = {
 def digits(v: float) -> float:
     """Four digits, as in every table."""
     return float("nan") if pd.isna(v) else clean(float(f"{float(v):.4g}"))
+
+
+def fine(v: float) -> str:
+    """A number inside a sentence. A small one keeps two digits, because 0.04 is not 0."""
+    text = said(v)
+    if v == v and v != 0 and abs(v) < 0.0005:
+        return "almost 0"
+    return text if v != v or v == 0 or abs(v) >= 0.95 or text != "0" and abs(v) >= 0.1 else show(float(f"{v:.2g}")).replace("-", "−")
 
 
 def once(*notes: str) -> str:
@@ -84,9 +92,24 @@ class Facts(Study):
     def _names_of_two(self, other: Facts) -> tuple[str, str]:
         """What differs between two calls: start=1990 beside start=1950."""
         differ = [k for k in self.typed if k != "data" and str(self.typed[k]) != str(other.typed.get(k))]
+        usual = {k: v.default for k, v in inspect.signature(self._call(self.function)).parameters.items()}
 
         def told(f: Facts) -> str:
-            return ", ".join(f"{k}={v if not isinstance(v, str) else v}" for k in differ if (v := f.typed.get(k)) is not None) or "as in the book"
+            if all(v is None or str(v) == str(usual.get(k)) for k, v in f.typed.items()):
+                return "as in the book"
+            parts = []
+            for k in differ:
+                v = f.typed.get(k)
+                if k in ("countries", "country"):
+                    parts += [] if v is None else [", ".join(map(str, v)) if isinstance(v, (list, tuple)) else str(v)]
+                elif v is None:
+                    parts += [] if k in ("start", "end", "year") else [f"without {k}="]
+                else:
+                    parts.append(f"{k}={v}")
+            years = [k for k in ("start", "end", "year") if k in differ]
+            if years and all(f.typed.get(k) is None for k in ("start", "end", "year")):
+                parts.append("all years")
+            return ", ".join(parts) or "the first one"
 
         a, b = told(self), told(other)
         return (a, b) if a != b else ("first", "second")
@@ -101,4 +124,4 @@ class Facts(Study):
         raise AttributeError(f"There is no command {word!r} here.{suggest(word, known)} You have .plot(), .table(), .change(), .compare(), .sources(), and .python(). Without brackets, there are .data, .text, .graphs, and .tables.")
 
 
-__all__ = ["Facts", "digits", "once"]
+__all__ = ["Facts", "digits", "fine", "once"]

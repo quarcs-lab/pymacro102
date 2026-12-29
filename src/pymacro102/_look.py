@@ -53,12 +53,20 @@ def save(graph, file: str | Path, height: float | None = None) -> Path:
     It has no title, because the caption of a printed figure holds it.
     Pictures need extra parts: pip install "pymacro102[print]", and Google Chrome.
     """
-    file = Path(file)
+    file, typed = Path(file), graph
     if not hasattr(graph, "page") and hasattr(graph, "table"):
         graph = graph.table()  # a result, or a model
     if hasattr(graph, "latex"):
         from pymacro102._table import write
 
+        if file.suffix not in (".tex", ".html") and graph is not typed:  # a model or an answer, and not one of its graphs or tables
+            more = ""
+            if file.suffix == ".csv" and hasattr(typed, "data"):
+                more = f"For its numbers, write answer.data.to_csv({file.name!r})."
+            elif file.suffix in (".png", ".pdf", ".svg"):
+                more = f"For a picture, save its graph: pm.save(answer.plot(), {file.name!r})."
+            if more:
+                raise ValueError(f"This saves the table of your answer, as .tex or as .html, and not as {file.suffix}. {more}")
         return write(graph, file)
     if file.suffix == ".html":
         if not hasattr(graph, "page"):

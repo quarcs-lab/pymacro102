@@ -7,7 +7,10 @@ All functions share the same words, in the same order. The first argument has th
 country= follows or marks one country, start=, end=, and year= choose the years, form= is the form of the numbers, and by= makes groups or decades.
 """
 
+from inspect import signature
+
 from pymacro102.facts import abroad, assets, capital, government, growth, households, prices, shortrun, work
+from pymacro102.facts._call import door, no_such_topic
 from pymacro102.facts.abroad import *  # noqa: F403
 from pymacro102.facts.assets import *  # noqa: F403
 from pymacro102.facts.capital import *  # noqa: F403
@@ -24,6 +27,17 @@ TOPICS = {  # the order of the documentation
 }  # fmt: skip
 __all__ = [name for names in TOPICS.values() for name in names]
 
+for _name in __all__:  # each function gets the help for the shared arguments, and one way to say what is wrong
+    globals()[_name] = door(globals()[_name], str(signature(globals()[_name]).return_annotation) in ("Points", "PeopleByIncome"))
+del _name
+del growth, capital, prices, assets, government  # noqa: F821  modules, and not topics: pm.facts.growth() then gets a hint
+
 
 def __dir__() -> list[str]:
     return sorted(__all__)
+
+
+def __getattr__(word: str):
+    if word.startswith("_"):
+        raise AttributeError(word)
+    raise AttributeError(no_such_topic(word, __all__))

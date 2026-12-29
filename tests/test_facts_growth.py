@@ -138,7 +138,7 @@ def test_productivity_of_other_countries():
         (lambda: f.growth_and_income(start=1900), "outside the data"),
         (lambda: f.predicted_and_actual_income(model="Romer"), "augmented Solow"),
         (lambda: f.predicted_and_actual_income(model="Solow", year=2000), "1985"),
-        (lambda: f.income_per_person("Bolivia", measure="potential"), "no potential income"),
+        (lambda: f.income_per_person("Bolivia", measure="potential"), "potential income per person for Bolivia"),
         (lambda: f.output_and_population(form="level"), "different units"),
         (lambda: f.income_dispersion(measure="Gini"), "standard deviation"),
         (lambda: f.population_by_income(year=(1990, 2000)), "not a period"),
