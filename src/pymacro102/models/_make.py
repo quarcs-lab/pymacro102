@@ -181,6 +181,8 @@ class Book(Model):
                     return None
             other = self._as_long_as(m, other)
             other.name, other.place, other.years, other._two = m.name, m.place, m.years, m._two
+            if m.true is not None:  # the graph "data" of a typed model needs its country
+                other.true, other.of_data, other.of_data_all, other.graphs = m.true, m.of_data, m.of_data_all, m.graphs
             found.append(other)
         made = found[0]
         if before is not None:  # without a change, an economy with a shock starts from the calm one, as in the short form

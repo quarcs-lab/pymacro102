@@ -94,6 +94,17 @@ def _with_data(made: Model, true: Model, name: str) -> Model:
     return with_data_graph(made)
 
 
+def _below_zero(kind: type[Model], letter: str, fast: Callable) -> Callable:
+    """The short form of a model for a typed economy whose interest rate was a little below zero in the data. A typed number is still checked."""
+
+    def made(name: str | None = None, **numbers) -> Model:
+        if numbers.get("country") is None and numbers.get(letter, 0) < 0:
+            return kind.make(name, **{next((i for i, v in kind.arguments.items() if v == k), k): v for k, v in numbers.items()})
+        return fast(name=name, **numbers)
+
+    return made
+
+
 def solow(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The Solow growth model, typed by you.
 
@@ -258,7 +269,7 @@ def is_curve(text: str, name: str = "Islandia") -> Model:
     return _typed(_shortrun.ISCurve, text, name, _shortrun.is_curve)
 
 
-def is_mp(text: str, name: str = "Islandia") -> Model:
+def is_mp(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
     """The IS/MP diagram, typed by you.
 
     pm.learn.is_mp('''
@@ -268,8 +279,11 @@ def is_mp(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.is_mp.
+
+    With country="Japan", the data replace your numbers for i and pi. `.plot("data")` compares the prediction for every year with
+    short-run output in the data, and `.sources()` says where each number comes from. year and data work as in pm.is_mp.
     """
-    return _typed(_shortrun.ISMP, text, name, _shortrun.is_mp)
+    return _typed(_shortrun.ISMP, text, name, _below_zero(_shortrun.ISMPBelowZero, "i", _shortrun.is_mp), country=country, year=year, data=data)
 
 
 def phillips_curve(text: str, name: str = "Islandia") -> Model:
@@ -299,7 +313,7 @@ def okun_law(text: str, name: str = "Islandia") -> Model:
     return _typed(_shortrun.OkunLaw, text, name, _shortrun.okun_law)
 
 
-def as_ad(text: str, name: str = "Islandia") -> Model:
+def as_ad(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The AS/AD framework, typed by you.
 
     pm.learn.as_ad('''
@@ -310,11 +324,15 @@ def as_ad(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.as_ad. `past pi` is the inflation of last year. The first equation is the AD curve, and the second one is the AS curve.
+
+    With country="Japan" and start=1998, the data replace your number for past pi: the inflation of 1997. `.plot("data")` compares
+    the loop of the model with the one of the data, and `.sources()` says where each number comes from. start, end, and data work
+    as in pm.as_ad.
     """
-    return _typed(_asad.ASAD, text, name, _asad.as_ad)
+    return _typed(_asad.ASAD, text, name, _asad.as_ad, country=country, start=start, end=end, data=data)
 
 
-def deflationary_spiral(text: str, name: str = "Islandia") -> Model:
+def deflationary_spiral(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The deflationary spiral, typed by you.
 
     pm.learn.deflationary_spiral('''
@@ -325,8 +343,12 @@ def deflationary_spiral(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.deflationary_spiral.
+
+    With country="Japan" and start=1998, the data replace your numbers for i_bar and past pi. `.plot("data")` compares the model with
+    inflation and output in the data, and `.sources()` says where each number comes from. start, end, and data work as in
+    pm.deflationary_spiral.
     """
-    return _typed(_asad.Spiral, text, name, _asad.deflationary_spiral)
+    return _typed(_asad.Spiral, text, name, _below_zero(_asad.SpiralBelowZero, "i_bar", _asad.deflationary_spiral), country=country, start=start, end=end, data=data)
 
 
 def consumption(text: str, name: str = "Islandia") -> Model:
@@ -447,7 +469,7 @@ def currency_peg(text: str, name: str = "Islandia") -> Model:
     return _typed(_abroad.CurrencyPeg, text, name, _abroad.currency_peg)
 
 
-def open_economy(text: str, name: str = "Islandia") -> Model:
+def open_economy(text: str, name: str = "Islandia", country: str | None = None, partner: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The open economy in the AS/AD framework, typed by you.
 
     pm.learn.open_economy('''
@@ -458,11 +480,15 @@ def open_economy(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.open_economy.
+
+    With country="Japan" and start=1981, the data replace your numbers for R_w and past pi. R_w is then the r_bar of the book, 5, plus
+    the change of the real interest rate abroad, so keep r_bar = 5. `.plot("data")` shows the interest rates and net exports, and
+    `.sources()` says where each number comes from. partner, start, end, and data work as in pm.open_economy.
     """
-    return _typed(_abroad.OpenEconomy, text, name, _abroad.open_economy)
+    return _typed(_abroad.OpenEconomy, text, name, _abroad.open_economy, country=country, partner=partner, start=start, end=end, data=data)
 
 
-def dsge(text: str, name: str = "Islandia") -> Model:
+def dsge(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
     """The labor market of a DSGE model, typed by you.
 
     pm.learn.dsge('''
@@ -474,8 +500,11 @@ def dsge(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.dsge.
+
+    With country="Japan", the data replace your numbers for A and rho. `.plot("data")` shows productivity and real GDP over the years,
+    and `.sources()` says where each number comes from. year and data work as in pm.dsge.
     """
-    return _typed(_dsge.DSGE, text, name, _dsge.dsge)
+    return _typed(_dsge.DSGE, text, name, _dsge.dsge, country=country, year=year, data=data)
 
 
 def growth_accounting(text: str, name: str = "Islandia") -> Model:

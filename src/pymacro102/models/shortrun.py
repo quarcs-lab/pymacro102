@@ -11,6 +11,7 @@ import re
 
 from pymacro102._draw import Drawing
 from pymacro102._equations import ALWAYS
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import NAME, START_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, is_at, minus, tenth
@@ -18,6 +19,7 @@ from pymacro102._steps import Steps, both, change, differ, instead, moves, point
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.cycledata import okun_graph, output_graph, phillips_graph
 from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
+from pymacro102.models.shortrundata import is_curve_beside_data, is_mp_beside_data, year_numbers
 
 GAP_NAME = (r"\tilde{Y}_t", "Ỹ<sub>t</sub>")
 ZERO = {"zerolinewidth": 1.6}
@@ -122,7 +124,8 @@ class ISCurve(Book):
     axes = (("R", "Y_tilde"), ("a", "Y_tilde"), ("r_bar", "Y_tilde"), ("x", "multiplier"))
     flipped = (("R", "Y_tilde"),)
     reach = {"R": (0.0, 10.0), "a": (-6.0, 6.0), "b": (0.5, 4.0), "r_bar": (1.0, 9.0), "x": (0.0, 0.8)}
-    graphs = {"diagram": "_draw_diagram", "multiplier": "_draw_multiplier"}
+    graphs = {"diagram": "_draw_diagram", "multiplier": "_draw_multiplier", "data": "_draw_data"}
+    worlds = ("data",)
     main = "Y_tilde"
 
     @classmethod
@@ -147,6 +150,10 @@ class ISCurve(Book):
         story = made._picture.story
         story["notes"] = [*story["notes"], {"moved": [i for i in self.keywords if i in d.now_numbers], "text": words(standing(gap), ".")}]
         return made
+
+    def _draw_data(self, country: str = "United States") -> Graph:
+        """Short-run output and the real interest rate of each year. These points are not the IS curve, and the graph says why."""
+        return is_curve_beside_data(self, country)
 
     def _draw_multiplier(self) -> Graph:
         """The multiplier: the spending of each round, added up."""
@@ -199,6 +206,14 @@ def is_curve(R: float = 5, a: float = 0, b: float = 2, r_bar: float = 5, x: floa
     pm.is_curve().change(a=2).plot()                 a demand shock: the curve shifts
     pm.is_curve(x=1/3).change(R=6).plot("multiplier")    the multiplier, round by round
 
+    With true data:
+
+    pm.is_curve().plot("data", country="Japan")      short-run output and the real interest rate, one point for each year
+    pm.is_curve(r_bar=1, b=0.5).plot("data")         your own numbers for the line, and the points of the United States
+
+    The numbers of this model stay the ones of the book. The points of a country are not its IS curve: demand shocks move the
+    curve from year to year, and the central bank raises the interest rate when output is high.
+
     All rates and short-run output are in percent: 5 is 5 percent.
 
     R: real interest rate
@@ -208,7 +223,7 @@ def is_curve(R: float = 5, a: float = 0, b: float = 2, r_bar: float = 5, x: floa
     x: marginal propensity to consume, such as 1/3. Without it, there is no multiplier, and the graph "multiplier" adds 1/3.
     name: the name of the economy
 
-    The graphs are "diagram" and "multiplier".
+    The graphs are "diagram", "multiplier", and "data", which has a list of countries.
     """
     return ISCurve.make(name, R=R, a=a, b=b, r_bar=r_bar, x=x)
 
@@ -249,7 +264,16 @@ class ISMP(Book):
     axes = (("i", "Y_tilde"), ("π", "R"), ("a", "Y_tilde"), ("f", "Y_tilde"))
     reach = {"i": (0.0, 15.0), "π": (-3.0, 12.0), "a": (-8.0, 8.0), "b": (0.5, 4.0), "r_bar": (1.0, 9.0), "f": (0.0, 8.0)}
     graphs = {"diagram": "_draw_diagram"}
+    called = "is_mp"
+    real_letters = ("i", "π")
     main = "Y_tilde"
+
+    def _draw_data(self) -> Graph:
+        return is_mp_beside_data(self)
+
+    def _elsewhere(self, country: str) -> ISMP:
+        year = self.true.real.chosen if self.true is not None else None
+        return is_mp(country=country, year=year)
 
     def _read(self, text: str) -> None:
         super()._read(text)
@@ -309,7 +333,16 @@ def _lower(text: dict) -> dict:
     return low(text)
 
 
-def is_mp(i: float = 7, pi: float = 2, a: float = 0, b: float = 2, r_bar: float = 5, f: float | None = None, name: str = "Islandia") -> ISMP:
+class ISMPBelowZero(ISMP):
+    """The same model for a year in which the short-term rate was a little below zero, as in the euro area from 2015 to 2021."""
+
+    limits = ISMP.limits | {"i": (-2, None, "Some central banks have set a rate a little below zero, but not below minus 2 percent, because people would hold cash.")}
+
+
+def is_mp(
+    i: float = Usual(7), pi: float = Usual(2), a: float = 0, b: float = 2, r_bar: float = 5, f: float | None = None, name: str | None = None,
+    country: str | None = None, year: int | None = None, data: object = None,
+) -> ISMP:  # fmt: skip
     """The IS/MP diagram of Chapter 12: the central bank sets the real interest rate, and the IS curve gives short-run output.
 
     pm.is_mp().plot()                                the IS curve, the MP curve, and the equilibrium
@@ -317,6 +350,13 @@ def is_mp(i: float = 7, pi: float = 2, a: float = 0, b: float = 2, r_bar: float 
     pm.is_mp().change(a=-2).plot()                   a fall in demand
     pm.is_mp(a=-2).change(i=6).plot()                the answer of the central bank
     pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2).change(f=4).plot()    a financial crisis at the zero lower bound (Chapter 14)
+
+    With true data:
+
+    usa = pm.is_mp(country="United States", year=2007)    the interest rate and the inflation of 2007
+    usa.plot()                                       the diagram with these two numbers
+    usa.plot("data")                                 the prediction for every year beside short-run output in the data
+    usa.sources()                                    where each number comes from
 
     All rates and short-run output are in percent: 7 is 7 percent.
 
@@ -327,10 +367,23 @@ def is_mp(i: float = 7, pi: float = 2, a: float = 0, b: float = 2, r_bar: float 
     r_bar: marginal product of capital
     f: risk premium of a financial crisis, the financial friction. Without it, firms borrow at the rate of the central bank.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set i, the short-term interest rate, and pi, inflation. No
+        data measure a, b, and r_bar, so they stay the ones of the book, or yours.
+    year: the year of these two numbers. Without it, the last year with data.
+    data: your own table, with the columns year, short_rate, and inflation (percent). With output_gap (percent of potential
+        output), your economy also has the graph "data".
 
-    The graph is "diagram".
+    The graphs are "diagram", and with a country also "data".
     """
-    return ISMP.make(name, i=i, π=pi, a=a, b=b, r_bar=r_bar, f=f)
+    if country is not None or data is not None or year is not None:
+        refuse(country, data, i=i, pi=pi)
+        real = Real(country, data=data)
+        real.need("short_rate", "inflation")
+        found, facts = year_numbers(real, year)
+        real.year, real.chosen = found, year
+        kind = ISMPBelowZero if facts["i"] < 0 else ISMP
+        return real.tell(kind.make(name or real.country, **facts, a=a, b=b, r_bar=r_bar, f=f), facts)
+    return ISMP.make(name or "Islandia", i=i, π=pi, a=a, b=b, r_bar=r_bar, f=f)
 
 
 # The Phillips curve --------------------------------------------------------------------------------

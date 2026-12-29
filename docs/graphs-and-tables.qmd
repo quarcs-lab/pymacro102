@@ -374,6 +374,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"diagram"` | The IS curve in Islandia | steps |
 | `"multiplier"` | The multiplier in Islandia | steps |
+| `"data"` | Short-run output and the real interest rate in the United States | country |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -384,6 +385,15 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | Name | What it shows | |
 |:---|:---|:---|
 | `"diagram"` | The IS/MP diagram of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.is_mp(country="United States", year=2007)`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The IS/MP diagram of the United States | steps |
+| `"data"` | The IS/MP model and short-run output of the United States, 1960 to 2024 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -400,6 +410,18 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+`pm.as_ad(country="United States", start=1979, end=1986)`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Aggregate supply and aggregate demand in the United States | steps |
+| `"path"` | Inflation and short-run output in the United States |  |
+| `"loop"` | The inflation-output loop of the United States |  |
+| `"interest rate"` | The interest rate of the central bank of the United States |  |
+| `"data"` | Inflation and short-run output of the United States, 1978 to 1986 |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.deflationary_spiral()` {#graphs-deflationary_spiral}
 
 `pm.deflationary_spiral()`
@@ -407,6 +429,15 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | Name | What it shows | |
 |:---|:---|:---|
 | `"path"` | A stuck interest rate in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.deflationary_spiral(country="Japan", start=1998, end=2003)`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | A stuck interest rate in Japan | steps |
+| `"data"` | A stuck interest rate in Japan, 1998 to 2003: the model and the data |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -418,6 +449,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"diagram"` | The labor market of the DSGE model for Islandia | steps |
 | `"impulse response"` | The impulse response of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.dsge(country="United States", year=2009)`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The labor market of the DSGE model for the United States | steps |
+| `"impulse response"` | The impulse response of the United States | steps |
+| `"data"` | Productivity and real GDP of the United States, 1970 to 2023 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -534,6 +575,20 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"interest rate"` | The interest rates in Islandia and abroad |  |
 | `"is curve"` | The IS curve of the open economy Islandia | steps |
 | `"net exports"` | Net exports of Islandia |  |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.open_economy(country="Japan", start=1981, end=1986)`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Aggregate supply and aggregate demand in Japan | steps |
+| `"path"` | Inflation and short-run output in Japan |  |
+| `"loop"` | The inflation-output loop of Japan |  |
+| `"interest rate"` | The interest rates in Japan and abroad |  |
+| `"is curve"` | The IS curve of the open economy Japan | steps |
+| `"net exports"` | Net exports of Japan |  |
+| `"data"` | Interest rates and net exports of Japan, 1980 to 1986 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
