@@ -101,7 +101,7 @@ def saving_graph(model, country: str | None) -> Graph:
     if len(names) < 10:
         raise ValueError(f"Too few countries have a saving rate of households in every year from {start} to {end}. Choose other years with start= and end=.")
     lost = country is None and own is not None and own not in names
-    me = find("Japan" if country is None and (own is None or lost) else country or own, table, names, f" (the saving rate of households in the years {start} to {end})")
+    me = find("Japan" if country is None and (own is None or lost) else country or own, table, names, f" (the saving of households in the years {start} to {end})")
     rates = table[(table.year >= start) & (table.year <= end) & table.country.isin(names)]
     rate = float((100 * ((1 + rates.short_rate / 100) / (1 + rates.inflation / 100) - 1)).groupby(rates.country).mean().mean())
     d, places = cloud(me, names, {"R": round(rate / 100, 3), "β": model._numbers.get("β", 1.0)}, None)
@@ -131,7 +131,7 @@ def saving_graph(model, country: str | None) -> Graph:
     without = float(t.drop(index=far).g.corr(t.drop(index=far).s))
     turns = f"The correlation of the {len(names)} points is {signed(with_all, 2)}, but it hangs on one country: without {the(far)}, it is {signed(without, 2)}." if abs(with_all - without) > 0.2 else f"The correlation of the {len(names)} points is {signed(with_all, 2)}."
     shows = "The data do not show this pattern." if min(-with_all, -without) < 0.3 else "The points fall too, but this alone does not show that growth is the reason."
-    begin = f"The data have no saving rate of households for {the(own)}, so this graph begins with Japan. " if lost else ""
+    begin = f"The data say nothing about the saving of households in {the(own)}, so this graph begins with Japan. " if lost else ""
     first = words(
         f"{begin}In the model, households save less when they expect their income to grow faster, so the line falls. {shows} {turns} "
         f"From {start} to {end}, the income of ", THE_NAME, " ", moves_by(x, unit=" percent a year"), ", and its households ", if_positive(y, words("saved ", tenth(y), " percent of their income"), words("spent ", tenth(calc("size", y)), " percent more than their income")),

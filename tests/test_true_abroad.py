@@ -192,7 +192,7 @@ def test_saving_does_not_fall_with_growth_in_the_data():
     # the line of the model is the model itself, for two periods of ten years
     g = points["Japan"][0] / 100
     assert f"The model says −{abs(100 * pm.consumption(y_future=(1 + g) ** 10, R=0)['saving']):.1f} percent" in graph.text
-    assert "no saving rate of households for Bolivia" in pm.consumption(country="Bolivia").plot("data").text
+    assert "nothing about the saving of households in Bolivia" in pm.consumption(country="Bolivia").plot("data").text
     with pytest.raises(ValueError, match="not complete for Bolivia"):
         pm.consumption().plot("data", country="Bolivia")
 
