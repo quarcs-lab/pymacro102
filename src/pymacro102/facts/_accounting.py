@@ -15,18 +15,20 @@ from pymacro102._look import ALONG, BLUE, GAP, GRAY, GUESS, INK, SHIFT, axis
 from pymacro102._study import said
 from pymacro102._table import Table
 from pymacro102._words import capital, clean, suggest, the
-from pymacro102.facts._ask import What, by_of, when, who, without
+from pymacro102.facts._ask import What, by_of, time_of, when, who, without
 from pymacro102.facts._core import Facts, digits
 from pymacro102.facts._files import File
 from pymacro102.facts._lines import slope
 from pymacro102.facts._own import own_table
 from pymacro102.facts._sources import PENN, WDI
+from pymacro102.facts._told import FROM, IRELAND, named_in
 from pymacro102.models.realdata import named_points
 from pymacro102.models.truedata import numbers
 from pymacro102.models.yearlines import paper, ratio_ticks
 
 SIX = ["United States", "Mexico", "China", "India", "South Korea", "Nigeria"]
 COVER = 0.9
+MANY_BARS = 30
 FEW = 12  # more countries do not fit beside each other
 ACCOUNTS = File("appD/pwt_accounting.csv", {"rgdpna": "real_gdp", "rnna": "real_capital", "emp": "workers", "avh": "hours", "hc": "human_capital", "rgdpo": "output", "cgdpo": "output_now", "cn": "capital_now", "labsh": "labor_share"}, PENN)
 RENTS = File("appD/nat_res_rents.csv", {"rents_pct": "rents"}, WDI, shape=lambda t: t.assign(country=t.iso3.map(groups().set_index("code").country).fillna(t.iso3)))
@@ -43,6 +45,16 @@ def one_of(typed: object, known: dict | tuple) -> str:
     if word not in known:
         raise ValueError(f"There is no measure {typed!r} here.{suggest(word, known)} You can choose: {', '.join(repr(k) for k in known)}.")
     return word
+
+
+def whole_year(name: str, v: object, usual: int) -> int:
+    """1990, and also "1990"."""
+    return usual if v is None else int(v) if isinstance(v, (int, np.integer)) and not isinstance(v, bool) else time_of(name, v).year
+
+
+def about_ireland(text: str, names: object, asked: list[str], last: int, own: bool) -> str:
+    """A warning, when the student or the text names Ireland."""
+    return IRELAND if not own and last >= FROM and "Ireland" in names and ("Ireland" in asked or named_in(text, "Ireland")) else ""
 
 
 def ratio(v: float) -> str:
@@ -75,8 +87,8 @@ class Contributions(Facts):
             t = t.rename(columns={"year": "time"})
         else:
             t = ACCOUNTS.table()
-        first = typed["start"] if typed["start"] is not None else int(t.time.min()) if self.own or typed["end"] is not None else 1990
-        last = typed["end"] if typed["end"] is not None else int(t.time.max())
+        first = whole_year("start", typed["start"], int(t.time.min()) if self.own or typed["end"] is not None else 1990)
+        last = whole_year("end", typed["end"], int(t.time.max()))
         w = who(typed["country"], typed["countries"], list(dict.fromkeys(t.country)) if self.own else ["United States"], t)
         self.people = w
         self.each: dict[str, pd.DataFrame] = {}
@@ -98,7 +110,8 @@ class Contributions(Facts):
         self.me = w.marked if w.marked in self.each else "Bolivia" if "Bolivia" in self.each else names[0]
         self.graphs = {"years": "_draw_years"} if self.one else {"averages": "_draw_averages", "years": "_draw_years"}
         self.tables = {"years": "_years_table", "averages": "_averages_table"} if self.one else {"averages": "_averages_table", "years": "_years_table"}
-        self.worlds = () if self.one else ("years",)
+        self.crowd = len(self.means) > MANY_BARS  # too many names below the bars, so a list finds a country
+        self.worlds = () if self.one else ("averages", "years") if self.crowd else ("years",)
         self.data = self.shown[self.one].copy() if self.one else self.means.copy()
         self.text = self._said()
 
@@ -138,13 +151,15 @@ class Contributions(Facts):
     def _said(self) -> str:
         parts = [self._line_said(i) for i in ([self.one] if self.one else [self.people.marked] if self.people.marked in self.each else [])]
         if not self.one:
+            parts.insert(0, f"{len(self.each)} {self.people.words or 'countries'}, {self.start} to {self.end}.")
             top, low = self.means.productivity.idxmax(), self.means.productivity.idxmin()
             parts.append(f"The part of productivity is largest in {the(top)}, with {said(self.means.productivity[top])} points a year, and smallest in {the(low)}, with {said(self.means.productivity[low])} points.")
             if self.people.words not in ("", "countries"):
                 parts.append("The group has its members of today.")
         parts.append(f"Labor is {LABOR[self.measure]}. The share of capital is {clean(self.alpha)} in all countries, and productivity is what capital and labor leave over, so it also holds every error of the data.")
         parts.append(without(self.missing))
-        return " ".join(i for i in parts if i)
+        text = " ".join(i for i in parts if i)
+        return " ".join(i for i in (text, about_ireland(text, self.each, self.people.asked, self.end, self.own)) if i)
 
     def _sources(self) -> list[dict]:
         rows = [("GDP", "real GDP, for growth over the years", "constant national prices"), ("capital", "capital stock", "constant national prices"), ("labor", LABOR[self.measure], "index" if self.measure != "workers" else "people")]
@@ -205,18 +220,29 @@ class Contributions(Facts):
         told = words(pick(me, d.table("told", [self._line_said(i) for i in names])))
         return d.finish(words("Sources of growth in ", THE_NAME, " by decade" if self.by else ""), d.story([], [], story, [], told), [], [], "the three parts add up to the growth of GDP", places=places, height=460)
 
-    def _draw_averages(self) -> Graph:
-        d, _ = paper("one", ["one"])
+    def _draw_averages(self, country: str | None = None) -> Graph:
+        from pymacro102._facts import find
+
+        t, names, many = self.means, list(self.means.index), self.crowd
+        me_name = self.me if country is None else country if country in names else find(country, world(), names)
+        d, places = paper(me_name, names) if many else paper("one", ["one"])
         d.lines_ = False
-        t, names = self.means, list(self.means.index)
         for i, color in PARTS.items():
-            d.data.append({"type": "bar", "x": names, "y": numbers(t[i]), "marker": {"color": color}, "hovertemplate": f"<b>%{{x}}</b><br>{i}: %{{y:.2f}} points<extra></extra>"})
-        d.data.append({"type": "scatter", "mode": "markers", "x": names, "y": numbers(t.GDP), "marker": {"color": INK, "size": 10 if len(names) <= 30 else 5, "symbol": "diamond"}, "hovertemplate": "<b>%{x}</b><br>growth of GDP: %{y:.2f} percent<extra></extra>"})
+            d.data.append({"type": "bar", "x": names, "y": numbers(t[i]), "marker": {"color": color, "opacity": 0.55 if many else 1}, "hovertemplate": f"<b>%{{x}}</b><br>{i}: %{{y:.2f}} points<extra></extra>"})
+        d.data.append({"type": "scatter", "mode": "markers", "x": names, "y": numbers(t.GDP), "marker": {"color": INK, "size": 5 if many else 10, "symbol": "diamond"}, "hovertemplate": "<b>%{x}</b><br>growth of GDP: %{y:.2f} percent<extra></extra>"})
         self._axis(d, [t])
-        many = len(names) > 30
         d.layout["xaxis"] = axis(f"{len(names)} countries, from the fastest growth to the slowest" if many else "Country", zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not many, tickangle=slope(names))
         d.source = f"Averages of the years {self.start} to {self.end}. Data: {self.source}"
-        return d.finish(f"{self.title}, {self.start} to {self.end}", d.story([], [], "Do fast growing countries build more capital, or does their productivity grow faster?", [], self.text), [], [], "the three parts add up to the growth of GDP", height=480)
+        title, story, end = f"{self.title}, {self.start} to {self.end}", "Do fast growing countries build more capital, or does their productivity grow faster?", "the three parts add up to the growth of GDP"
+        if not many:
+            return d.finish(title, d.story([], [], story, [], self.text), [], [], end, height=480)
+        me = d.now("me")
+        x, y = pick(me, d.table("names", names)), pick(me, d.table("GDP", numbers(t.GDP)))
+        d.data.append({"type": "scatter", "mode": "markers", "x": [x], "y": [y], "marker": {"color": BLUE, "size": 14, "symbol": "diamond", "line": {"color": "white", "width": 1.5}}, "hovertemplate": words("<b>", NAME, "</b><br>growth of GDP: %{y:.2f} percent<extra></extra>")})
+        d.note(x, y, words("<b>", NAME, "</b>"), BLUE, yanchor="bottom", yshift=12)
+        rank = {i: k + 1 for k, i in enumerate(names)}
+        told = words(pick(me, d.table("told", [f"{self._line_said(i)} Its growth is number {rank[i]} of {len(names)} countries." for i in names])))
+        return d.finish(title, d.story([], [], story, [], told), [], [], end, places=places, height=480)
 
 
 # The terms of income gaps -----------------------------------------------------------------------------------
@@ -225,6 +251,7 @@ METHODS = {
     "workers": "output for each worker", "hours": "output for each hour of work", "labor shares": "output for each worker, with the capital share of each country",
     "without natural resources": "output for each worker, without the income from natural resources",
 }  # fmt: skip
+SHORT = {"workers": "for each worker", "hours": "for each hour of work", "labor shares": "with capital shares of each country", "without natural resources": "without natural resources"}  # a phone has room for these
 TERMS = {"output": INK, "capital": BLUE, "schooling": SHIFT, "productivity": ALONG}
 SHARES = {"productivity": ALONG, "capital": BLUE, "schooling": SHIFT}
 NO_COMPARISON = ("Ireland", "Macao")  # without the income from resources: profits of foreign companies and casinos make their output special
@@ -253,7 +280,7 @@ def gap_terms(t: pd.DataFrame, measure: str, alpha: float) -> pd.DataFrame:
     made["share of productivity"] = a / (a + k * s)
     made["share of capital"] = k / (k + s) * (1 - made["share of productivity"])
     made["share of schooling"] = s / (k + s) * (1 - made["share of productivity"])
-    made.loc["United States", ["share of productivity", "share of capital", "share of schooling"]] = np.nan  # no gap with itself
+    made.loc[made.output >= 1, ["share of productivity", "share of capital", "share of schooling"]] = np.nan  # no gap: the United States, and the countries ahead of it
     return made
 
 
@@ -291,7 +318,8 @@ class Gaps(Facts):
         if not names or names == ["United States"] and w.names != ["United States"]:
             raise ValueError(f"The data have no complete numbers for {listed([the(i) for i in w.names[:3]])} in {self.year}. Choose another year, or another measure.")
         self.sample = names if w.words and w.words != "countries" else list(self.all.index)  # the medians are the ones of a group, or of all countries
-        self.group = f"{len(names)} {w.words}" if w.words and w.words != "countries" else f"{len(self.all) - 1} countries"
+        behind = int((self.all.loc[[i for i in self.sample if i in self.all.index], "output"] < 1).sum())
+        self.group = f"{behind} {w.words}" if w.words and w.words != "countries" else f"{behind} countries"
         self.data = self.all.loc[names].sort_values("output")
         self.data.index.name = "country"
         self.data.columns.name = None
@@ -329,20 +357,28 @@ class Gaps(Facts):
         v = self.all.loc[i]
         if i == "United States":
             return "The United States is the comparison, so all of its numbers are 1."
-        return (f"{capital(the(i))}: output is {ratio(v.output)} of the one in the United States. This is {ratio(v.capital)} for capital, times {ratio(v.schooling)} for schooling, times {ratio(v.productivity)} for productivity. "
-                f"Productivity is {said(100 * v['share of productivity'], 0)} percent of the gap.")  # fmt: skip
+        terms = f"This is {ratio(v.capital)} for capital, times {ratio(v.schooling)} for schooling, times {ratio(v.productivity)} for productivity."
+        if v.output >= 1:
+            return f"{capital(the(i))} is ahead of the United States: its output is {ratio(v.output)} times as large. {terms}"
+        above = [k for k in ("capital", "schooling", "productivity") if v[k] > 1]
+        more = f" {capital(listed(above))} {'are' if len(above) > 1 else 'is'} above the United States, so this makes the gap smaller, and the shares describe it badly." if above else ""
+        return f"{capital(the(i))}: output is {ratio(v.output)} of the one in the United States. {terms} Productivity is {said(100 * v['share of productivity'], 0)} percent of the gap.{more}"
 
     def _said(self) -> str:
         one = self.people.marked if self.people.marked in self.data.index else None
         parts = [self._line_said(one)] if one else [self._line_said(self.data.index[0])] if len(self.data) > 1 or self.data.index[0] != "United States" else []
         m = self.all.loc[[i for i in self.sample if i in self.all.index], "share of productivity"].median()
-        if len(self.sample) > 2:
+        ahead = [i for i in self.sample if i in self.all.index and i != "United States" and self.all.output[i] >= 1]
+        if len(self.sample) > 2 and pd.notna(m):
             parts.append(f"In the median of {self.group}, productivity is {said(100 * m, 0)} percent of the gap.")
+        if ahead:
+            parts.append(f"{capital(listed([the(i) for i in ahead[:8]]))} {'are' if len(ahead) > 1 else 'is'} ahead of the United States and {'have' if len(ahead) > 1 else 'has'} no gap, so the shares and the median leave {'these countries' if len(ahead) > 1 else 'this country'} out." if len(ahead) <= 8 else f"{len(ahead)} countries are ahead of the United States and have no gap, so the shares and the median leave them out.")
         parts.append(f"The comparison counts {METHODS[self.measure]}. Productivity is what capital and schooling do not explain, so it also holds every error of the data.")
         if "rents" in self.table_ and self.year > 2021:
             parts.append("The income from natural resources ends in 2021, and its last number stands for the later years.")
         parts.append(without(self.missing))
-        return " ".join(i for i in parts if i)
+        text = " ".join(i for i in parts if i)
+        return " ".join(i for i in (text, about_ireland(text, self.all.index, self.people.asked, self.year, self.own)) if i)
 
     def _sources(self) -> list[dict]:
         rows = [("output", "output at international prices", "US dollars of 2021, PPPs"), ("capital", "capital stock and output of the same year", "US dollars of 2021, current PPPs"), ("workers", "people with a job", "millions"), ("schooling", "human capital, from years of schooling and their returns", "index")]
@@ -355,7 +391,7 @@ class Gaps(Facts):
     # Tables --------------------------------------------------------------------------------------------
 
     def _note(self) -> str:
-        return f"Output, capital, schooling, and productivity: United States = 1, and output is the product of the other three. The shares add up to 1. Share of capital: {'of each country' if self.measure == 'labor shares' else clean(self.alpha)}. Data: {self.source}"
+        return f"Output, capital, schooling, and productivity: United States = 1, and output is the product of the other three. The shares add up to 1, and a country with more output than the United States has none. Share of capital: {'of each country' if self.measure == 'labor shares' else clean(self.alpha)}. Data: {self.source}"
 
     def _terms_table(self) -> Table:
         return Table(self.title, self.data.map(digits), self.text, note=self._note())
@@ -383,7 +419,7 @@ class Gaps(Facts):
 
     def _medians_table(self, every: int | None = None) -> Table:
         t = self._medians()
-        return Table("Medians of the parts of the income gap", t.map(digits).astype({"countries": int}), every=every, note=f"{capital(self.people.words) if self.sample_is_group else 'All countries'} with complete data in each year, without the United States and Venezuela. More countries have data in later years. Data: {self.source}")
+        return Table("Medians of the parts of the income gap", t.map(digits).astype({"countries": int}), every=every, note=f"{capital(self.people.words) if self.sample_is_group else 'All countries'} with complete data and less output than the United States in each year, without Venezuela. More countries have data in later years. Data: {self.source}")
 
     def _by_measure(self) -> pd.DataFrame:
         base = self.table_ if "rents" in self.table_ or self.own else self.table_.merge(RENTS.table(), how="left", on=["country", "time"])
@@ -459,8 +495,9 @@ class Gaps(Facts):
         d.layout["xaxis"] = axis("Output (United States = 1, ratio scale)", range=[digits(low), digits(high)], tickvals=at, ticktext=texts, zeroline=False)
         d.layout["yaxis"] = axis("Part of productivity in the gap", range=[0, 1.05], zeroline=False)
         d.layout["margin"] |= {"r": 24}
+        out = [i for i in (self.sample if self.sample_is_group else self.all.index) if i in self.all.index and i != "United States" and self.all.output[i] >= 1]
         d.legend = [{"mark": "point", "text": "countries of your call" if self.typed["countries"] is not None else "countries of the first graph", "color": ALONG, "show": True}] if len(self.few) > 1 else []
-        d.source = f"{len(names)} countries. Data: {self.source}"
+        d.source = f"{len(names)} countries.{f' {len(out)} more have a larger output than the United States, and no gap.' if out else ''} Data: {self.source}"
         first = words(pick(d.now("me"), d.table("said", [self._line_said(i) for i in names])))
         return d.finish(f"The part of productivity in income gaps, {self.year}", d.story([], [], "Is the part of productivity larger where the gap is larger? Both axes use output, so some of this pattern comes from the way of counting.", [], first), [], [], "1 means that productivity is the whole gap", places=places, height=480)
 
@@ -491,9 +528,10 @@ class Gaps(Facts):
 
     def _draw_measures(self) -> Graph:
         t = self._by_measure()
-        lines = {METHODS[i]: (t[i], c, None) for i, c in zip(t, (ALONG, BLUE, INK, SHIFT), strict=False)}
+        lines = {SHORT[i]: (t[i], c, None) for i, c in zip(t, (ALONG, BLUE, INK, SHIFT), strict=False)}
         last = t.index[-1]
         first = f"In {last}, the median part of productivity is {listed([f'{said(100 * v, 0)} percent with {METHODS[i]}' for i, v in t.loc[last].dropna().items()])}."
+        first += " A country with more output than the United States is left out."
         return self._some_lines("The part of productivity, with four ways to measure" if len(t.columns) > 1 else "The part of productivity", lines, first, "Do all ways to measure tell the same story?", "Median share of the gap")
 
 
@@ -510,6 +548,8 @@ class Coverage(Facts):
 
     def __init__(self, function: str, typed: dict):
         self.function, self.typed = function, typed
+        if typed["start"] is not None and typed["start"] == typed["end"]:
+            raise ValueError(f"start and end are the same year, {typed['start']}, and this graph needs at least two. .data has the number of each year.")
         when(typed["start"], typed["end"])
         own, chosen = typed["data"], typed["variable"]
         self.own = own is not None
@@ -553,7 +593,7 @@ class Coverage(Facts):
         else:
             self.words = "countries"
         self.total = t.country.nunique()
-        first, last = typed["start"] if typed["start"] is not None else int(t.time.min()), typed["end"] if typed["end"] is not None else int(t.time.max())
+        first, last = whole_year("start", typed["start"], int(t.time.min())), whole_year("end", typed["end"], int(t.time.max()))
         self.long = t[t.time.between(first, last)][["country", "time", *found]]
         if self.long[found].notna().sum().sum() == 0:
             raise ValueError(f"There is no data between {first} and {last}. The data go from {int(t.time.min())} to {int(t.time.max())}.")
@@ -569,11 +609,24 @@ class Coverage(Facts):
         return "Countries with data in each year" + (f": {self.words}" if self.words != "countries" else "")
 
     def _said(self) -> str:
-        last = self.data.iloc[-1]
         parts = [f"{self.total} {self.words} are in the data, {self.start} to {self.end}."]
-        for i in self.data:
-            parts.append(f"{capital(i)}: {self.data[i].iloc[0]} in {self.start}, {self.data[i].iloc[-1]} in {self.end}.")
-        parts = parts if len(parts) <= 4 else [parts[0], f"In {self.end}, {last.idxmax()} has a number for {last.max()} of them, and {last.idxmin()} for {last.min()}."]
+        seen = {i: n[n > 0] for i, n in self.data.items()}
+
+        def one(i: str) -> str:
+            n = seen[i]
+            if n.empty:
+                return f"{capital(i)}: no numbers."
+            a, b = int(n.index[0]), int(n.index[-1])
+            first = f"{n.iloc[0]} in {a}{', the first year with numbers' if a > self.start else ''}"
+            return f"{capital(i)}: {first}{f', and {n.iloc[-1]} in {b}' if a < b else ''}{', the last year with numbers' if b < self.end else ''}."
+
+        if self.data.shape[1] <= 3:
+            parts += [one(i) for i in self.data]
+        else:
+            last = self.data.loc[min(int(n.index[-1]) for n in seen.values() if len(n))]
+            when_ = int(last.name)
+            parts.append(f"In {when_}, all variables have a number for {'each' if last.max() == self.total else last.max()} of them." if last.max() == last.min() else f"In {when_}, {last.idxmax()} has a number for {last.max()} of them, and {last.idxmin()} for {last.min()}.")
+            parts += [one(i) for i, n in seen.items() if n.empty or int(n.index[0]) > self.start or int(n.index[-1]) < self.end]
         return " ".join([*parts, "A comparison over time needs the same countries in every year."])
 
     def _sources(self) -> list[dict]:

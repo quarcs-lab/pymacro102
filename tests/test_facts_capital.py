@@ -68,7 +68,7 @@ def test_the_medians_of_the_income_gaps(penn):
     t = penn[(penn.year == 1990) & (penn.iso3 != "VEN")].set_index("iso3")
     y, kh = t.rgdpo / (t.emp * t.avh), (t.cn / t.cgdpo) ** (0.33 / 0.67) * t.hc
     a, b = (y / kh)["USA"] / (y / kh), kh["USA"] / kh
-    share = (a / (a + b)).dropna().drop("USA")
+    share = (a / (a + b))[y / y["USA"] < 1].dropna()  # a country with more output has no gap
     assert f._by_measure().loc[1990, "hours"] == pytest.approx(share.median())
     assert f._medians().loc[2023, "median share of productivity"] == pytest.approx(f.all["share of productivity"].median())
 
@@ -141,3 +141,85 @@ def test_a_table_of_the_student():
     assert len(pm.facts.institutions_and_income(data=mine).data) == 6
     own = pm.facts.sources_of_growth(data={"year": [2000, 2001], "real_gdp": [100, 110], "real_capital": [200, 210], "workers": [10, 10.2]}, alpha=0.5)
     assert own.data.loc[2001, "productivity"] == pytest.approx(10 - 0.5 * 5 - 0.5 * 2)
+
+
+# Countries ahead of the United States, words, and messages ---------------------------------------------------------
+
+
+def test_a_country_ahead_of_the_united_states_has_no_gap():
+    f = pm.facts.sources_of_income_gaps("OECD", country="Norway")
+    assert "Norway is ahead of the United States" in f.text and "percent of the gap." in f.text
+    ahead = f.all.index[f.all.output >= 1]
+    assert {"Norway", "Ireland", "Switzerland", "Qatar"} <= set(ahead)
+    assert f.all.loc[ahead, ["share of productivity", "share of capital", "share of schooling"]].isna().all().all()
+    assert f.all.loc["Norway", "capital"] * f.all.loc["Norway", "schooling"] * f.all.loc["Norway", "productivity"] == pytest.approx(f.all.loc["Norway", "output"])
+    usual = pm.facts.sources_of_income_gaps()
+    assert usual._medians().loc[2023, "countries"] == (usual.all.output < 1).sum()
+    page = usual.plot("shares").page()
+    assert "have a larger output than the United States" in page
+    assert "Capital is above the United States" in usual._line_said("Nigeria")
+    assert usual.plot("measures")._picture.legend[0]["text"] == "for each worker"  # short enough for a phone
+
+
+def test_the_sample_of_the_study_with_and_without_oil():
+    f = pm.facts
+    assert "live mostly from oil." in f.investment_and_income("Bolivia").text
+    assert "but the graph has Kuwait" in f.investment_and_income("Kuwait").text and "but the graph has Kuwait" in f.investment_and_income(country="Kuwait").text
+    assert "live mostly from oil" not in f.investment_and_income("OECD").text
+    for measure in ("income, then and today", "investment, then and today"):
+        assert "can also act on" not in f.investment_and_income(measure=measure).text
+
+
+def test_sources_of_growth_of_many_countries():
+    f = pm.facts.sources_of_growth
+    assert f(["Bolivia", "China", "Japan"], start=2000).text.startswith("3 countries, 2000 to 2023.")
+    assert f("Bolivia", start="1990").start == 1990
+    many = f("Latin America and Caribbean")
+    assert "averages" in many.worlds and "number 8 of 32 countries" in many.plot().page()
+    assert "Peru, 1990 to 2023" in many.plot("averages", country="Peru").text
+    assert f(["Bolivia", "Peru"]).worlds == ("years",)
+    assert "careful with Ireland" in f("OECD").text and "careful with Ireland" not in f("OECD", end=2010).text
+
+
+def test_prices_of_commodities():
+    f = pm.facts.commodity_prices
+    assert f("oil").data.equals(f("petroleum").data) and f("oil").typed["measure"] == "oil"
+    assert f(["copper", "tin", "gold"]).title.startswith("Real prices of copper, tin, and gold")
+    assert f(["copper", "tin"], form="growth").title.startswith("Growth of real prices of copper and tin")
+    assert "geometric mean" in f().text and "consumer prices of the United States" in f("tin").text
+    t = pd.read_csv(BOOK / "ch06" / "fig6-5.csv").set_index("year")
+    six = t[[i for i in t if i.endswith("_real_1900_100")]].loc[2002]
+    assert np.exp(np.log(six).mean()) == pytest.approx(t.commodity_index[2002], rel=0.01)
+
+
+def test_institutions_have_one_number_for_each_country():
+    f = pm.facts
+    for name in ("institutions_and_income", "settler_mortality_and_institutions", "settler_mortality_and_income"):
+        for form in ("growth", "change", "index"):
+            with pytest.raises(ValueError, match='"log".*"level"') as told:
+                getattr(f, name)(form=form)
+            assert "Try form" not in str(told.value)
+        assert "today" not in getattr(f, name)().story and "today" not in getattr(f, name).__doc__
+    assert "71 deaths per 1,000 settlers a year" in f.settler_mortality_and_institutions(country="Bolivia").text
+
+
+def test_words_of_the_coverage():
+    f = pm.facts.data_coverage
+    assert f(start="1990").start == 1990
+    assert "all variables have a number for each of them" in f("euro area").text
+    text = f(variable=["real_gdp", "inflation"]).text
+    assert "in 1970, the first year with numbers" in text and "in 2023, the last year with numbers" in text and "0 in 1950" not in text
+
+
+def test_households_and_firms():
+    f = pm.facts
+    for made in (f.household_debt(), f.household_wealth()):
+        assert "nonprofit organizations" in made.text
+    assert "nonprofit" not in f.household_debt("Germany").text
+    assert "careful with Ireland" in f.investment_by_type("OECD", year=2020).text and "careful with Ireland" in f.household_debt(["Ireland", "Japan"]).text
+    with pytest.raises(ValueError, match="no total private investment for Tuvalu. They have 36 countries"):
+        f.investment_by_type("Tuvalu")
+    with pytest.raises(ValueError, match="changes of stocks in one graph"):
+        f.investment_by_type(["Bolivia", "Japan"])
+    with pytest.raises(ValueError, match="first quarter of 2007"):
+        f.household_income_and_consumption("OECD", measure="income", year=2023)

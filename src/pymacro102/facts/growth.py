@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from functools import cached_property, lru_cache
 
 import numpy as np
@@ -20,15 +21,19 @@ from pymacro102.facts._core import Facts, digits
 from pymacro102.facts._files import File
 from pymacro102.facts._lines import COLORS, Beside, Lines
 from pymacro102.facts._own import own_table
-from pymacro102.facts._points import Points
+from pymacro102.facts._predictions import Predictions
 from pymacro102.facts._sources import BEA, BLS, MADDISON, PENN
+from pymacro102.facts._told import CHOSEN, FROM, IRELAND, Cloud, Told, by_form, chosen_by_success, one_name, two_years
 from pymacro102.models.truedata import numbers
 from pymacro102.models.yearlines import paper, ratio_ticks
 
 SIX = ["United States", "United Kingdom", "Japan", "Argentina", "South Africa", "China"]
 FIRST_BAD = 2014
 VENEZUELA = "Venezuela has no numbers from 2014 on, because hyperinflation broke its price data."
-ABOUT = {"Venezuela": VENEZUELA}
+RISE = "Its numbers for 2003 to 2012 rise almost three times here, and in the prices of the country itself only by one half, so read them with care."
+ABOUT = {"Venezuela": VENEZUELA, "Ireland": IRELAND}
+LEVELS = {"Venezuela": f"{VENEZUELA} {RISE}", "Ireland": IRELAND}  # for levels at international prices
+OLD = 1800  # numbers before this year are rough
 PENN10 = "Penn World Table 10.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0"
 OFFICIAL = f"{BEA}, and before 1929 {MADDISON}"
 
@@ -51,14 +56,19 @@ SINCE_YEAR_1 = File(
     shape=lambda t: t.set_index("year").mul(500 * 1.2902).reset_index(),
 )  # fmt: skip
 LONG_AGO = File("ch03/maddison_longrun.csv", {"income": "income"}, MADDISON, shape=lambda t: t.assign(income=t.gdppc_x500 * 500 * 1.2902))
-US_ALONE = File("ch03/fig3-2.csv", {"gdppc": "income"}, OFFICIAL, country="United States")
-US_INCOME = File("ch01/fig1-7.csv", {"gdppc_actual": "income", "gdppc_potential": "potential"}, f"{OFFICIAL}. Potential income: U.S. Congressional Budget Office, and before 1949 a trend", country="United States")
+OTHER_PRICES = "The official numbers of the United States have other prices than the numbers of the Maddison database, so they are lower before 1950. Compare levels only inside one graph."
+US_ALONE = File("ch03/fig3-2.csv", {"gdppc": "income"}, OFFICIAL, country="United States", note=OTHER_PRICES)
+US_INCOME = File("ch01/fig1-7.csv", {"gdppc_actual": "income", "gdppc_potential": "potential"}, f"{OFFICIAL}. Potential income: U.S. Congressional Budget Office, and before 1949 a trend", country="United States", note=OTHER_PRICES)
 PENN_OUTPUT = File("ch05/pwt_panel.csv", {"gdp_pc": "income"}, PENN, shape=_sane)
+NATIONAL = File("ch06/gdp_pc_countries.csv", {"gdp_pc": "income"}, PENN, shape=_sane)
+FOR_LEVELS = "Levels have international prices, which compare countries. Growth and indexes take real GDP at national prices, which follow one country over the years, so they can differ from the rise of these levels."
+FOR_GROWTH = "Growth comes from real GDP at national prices, which follow one country over the years. Levels have international prices, which compare countries, so their rise can differ from this growth."
 INCOME = {
     "income": What("income", "income per person", "US dollars of 2022, international prices", (MADDISON_YEARS, SINCE_YEAR_1, LONG_AGO), "amount", True, "Income is measured as GDP per person.", "income per person", alone={"United States": US_ALONE}),
     "potential": What("potential", "potential income per person", "US dollars of 2022, international prices", (US_INCOME,), "amount", True, "Potential income is an estimate of GDP per person when all resources are in normal use.", "potential income per person"),
-    "Penn World Table": What("income", "income per person", "US dollars of 2021, international prices", (PENN_OUTPUT,), "amount", True, "Income is measured as GDP per person.", "income per person", about=ABOUT),
+    "Penn World Table": What("income", "income per person", "US dollars of 2021, international prices", (PENN_OUTPUT,), "amount", True, f"Income is measured as GDP per person. {FOR_LEVELS}", "income per person", about=LEVELS),
 }  # fmt: skip
+INCOME_GROWTH = What("income", "income per person", "US dollars of 2021, national prices", (NATIONAL,), "amount", True, f"Income is measured as GDP per person. {FOR_GROWTH}", "income per person", about=ABOUT)
 
 
 def _two_percent(s: pd.Series) -> pd.Series:
@@ -68,25 +78,40 @@ def _two_percent(s: pd.Series) -> pd.Series:
     return pd.Series(np.exp((np.log(s) - slope * years).mean() + slope * years), s.index)
 
 
+def _long_ago(f: Lines) -> str:
+    """What a reader of very old numbers has to know."""
+    return f"Numbers before {OLD} are rough estimates, for a few years far apart." if not f.dated and f.start < OLD else ""
+
+
 def income_per_person(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, data=None) -> Lines:
     """Income per person over the years, back to 1870, and for some countries to the year 1.
 
-    measure: "income" comes from the Maddison Project Database. "Penn World Table" begins in 1950, and "potential" exists for the United States.
+    form: "level", "growth", "log", "index", or "relative". "log" is a ratio scale, and "relative" gives 100 to the United States.
+    by: "region" and "income" show the median country of each group of countries, and "decade" one number for each ten years.
+    measure: "income" comes from the Maddison Project Database. "Penn World Table" begins in 1950: its levels have international prices, and its growth and its index have national prices. "potential" exists for the United States.
     average: average=10 with form="growth" gives growth over the last ten years, as a rate for one year.
+    data: a table with the columns country, year, and income, in dollars or in another money, for one person.
 
     pm.facts.income_per_person(["Bolivia", "Peru", "Chile"], start=1950)
     pm.facts.income_per_person("OECD", country="Japan", start=1950, form="relative")
     pm.facts.income_per_person("all", start=1960, form="log", by="region")
     pm.facts.income_per_person("United States", start=1960, form="growth", average=10)
+    pm.facts.income_per_person(["Bolivia", "Nigeria"], measure="Penn World Table", form="growth", start=1990, by="decade")
     """
-    return Lines("income_per_person", locals(), INCOME, SIX, model='growth(country="Bolivia")', story="Which countries came closer to each other, and when? With form=\"log\", a steeper line is faster growth.", story_one="When did income fall, and when did it grow fast? With form=\"log\", a straight line is constant growth.",
-                 beside=(Beside("growth of 2 percent a year", _two_percent, ("log",)),))  # fmt: skip
+    typed = locals()
+    if average not in (None, 1) and isinstance(start, int) and start < OLD and data is None:
+        raise ValueError(f"An average needs {average} years in a row, and before {OLD} the data have only single years, far apart. Choose a later start, such as start=1870, or leave out average=.")
+    return Told("income_per_person", typed, INCOME | {"Penn World Table": by_form(form, INCOME["Penn World Table"], INCOME_GROWTH)}, SIX, model='growth(country="Bolivia")', story="Which countries came closer to each other, and when? With form=\"log\", a steeper line is faster growth.", story_one="When did income fall, and when did it grow fast? With form=\"log\", a straight line is constant growth.",
+                beside=(Beside("growth of 2 percent a year", _two_percent, ("log",)),), extra=_long_ago)  # fmt: skip
 
 
 # Growth and income across countries --------------------------------------------------------------------------
 
 LIVING = File("ch03/pwt_income.csv", {"gdp_pc": "income", "pop_millions": "population", "in_sample": "in_sample"}, PENN, shape=_sane)
 SIDES = {"expenditure": (LIVING, "GDP per person counts what people can buy (the expenditure side)."), "output": (PENN_OUTPUT, "GDP per person counts what people produce (the output side).")}
+
+
+TOGETHER = "A line shows how two variables go together. It is no proof of a cause: a third variable can be behind both."
 
 
 @lru_cache
@@ -107,12 +132,20 @@ def _whole_year(name: str, v: object, usual: int) -> int:
     return usual if v is None else int(v) if isinstance(v, (int, np.integer)) and not isinstance(v, bool) else time_of(name, v).year
 
 
-def growth_and_income(countries=None, *, country=None, start=None, end=None, form="level", measure=None, income="last year", data=None) -> Points:
+def _period_of(start: object, end: object) -> None:
+    """The usual checks, for a function that has no year=."""
+    if start is not None and start == end:
+        raise ValueError(f"start={start!r} and end={end!r} are the same year, and growth needs a period. Choose an earlier start.")
+    when(start, end)
+
+
+def growth_and_income(countries=None, *, country=None, start=None, end=None, form="level", measure=None, income="last year", data=None) -> Cloud:
     """Growth of income per person over a period, and income at the end or at the start of this period, one point for each country.
 
-    income: "last year" shows who is rich now, and "first year" shows whether poor countries grew faster.
-    form: "log" puts income on a ratio scale, and "relative" compares it with the United States.
+    form: "level", "log", or "relative". "log" puts income on a ratio scale, and "relative" shows it in percent of the United States.
     measure: "expenditure" counts what people can buy, and "output" what they produce.
+    income: "last year" shows who is rich now, and "first year" shows whether poor countries grew faster.
+    data: a table with the columns country, year, and income, in dollars, for one person.
 
     pm.facts.growth_and_income("Latin America and Caribbean", country="Bolivia", start=1990)
     pm.facts.growth_and_income("OECD", start=1960, income="first year")
@@ -126,7 +159,7 @@ def growth_and_income(countries=None, *, country=None, start=None, end=None, for
         raise ValueError(f'income is "first year" or "last year", and not {income!r}.')
     side = _side(measure)
     file, meaning = SIDES[side]
-    when(start, end)
+    _period_of(start, end)
     own = own_table(data, country, [What("income", "income per person", "US dollars", (file,), "amount", True)]) if data is not None else None
     table = file.table() if own is None else own
     a, b = _whole_year("start", start, 1960 if own is None else int(table.time.min())), _whole_year("end", end, int(table.time.max()))
@@ -143,12 +176,16 @@ def growth_and_income(countries=None, *, country=None, start=None, end=None, for
         x = 100 * w.loc[at] / w.loc[at].get("United States", float("nan")) if relative else w.loc[at]
         return pd.DataFrame({"income": x, "growth": 100 * ((w.loc[b] / w.loc[a]) ** (1 / (b - a)) - 1)}).dropna().reset_index(), f"{a} to {b}"
 
-    x = What("income", f"income per person in {at}", "United States = 100" if relative else "US dollars of 2021, international prices", (file,), "amount", not relative, about=ABOUT if own is None and b >= FIRST_BAD else {})
+    about = {i: v for i, v in ABOUT.items() if own is None and b >= {"Venezuela": FIRST_BAD, "Ireland": FROM}[i]}
+    x = What("income", f"income per person in {at}", "percent of the United States" if relative else "US dollars of 2021, international prices", (file,), "amount", not relative, about=about)
     y = What("growth", "growth of income per person", f"percent a year, {a} to {b}", (file,))
     note = f"{meaning} Growth has prices that compare countries, so it can differ from the growth in national accounts."
     if word == "last":
         note += " Part of the slope comes from the way of counting: fast growth is one reason why a country is rich at the end."
-    return Points("growth_and_income", typed, x, y, topic=f"Growth from {a} to {b} and income per person in {at}", usual=_since_1960(), cross=cross, takes_own=True, logs="x", forms=("relative",), note=note if own is None else "", model='convergence(country="Bolivia")',
+    elif chosen_by_success(countries):
+        note += f" {CHOSEN}"
+    no_cause = f"{TOGETHER} An error in the income of the first year also makes the line fall." if word == "first" else ""
+    return Cloud("growth_and_income", typed, x, y, topic=f"Growth from {a} to {b} and income per person in {at}", usual=_since_1960(), cross=cross, takes_own=True, logs="x", forms=("relative",), note=note if own is None else "", no_cause=no_cause, model='convergence(country="Bolivia")',
                   story="Did poor countries grow faster than rich ones?" if word == "first" else "Which countries became rich by fast growth, and which ones fell behind?")  # fmt: skip
 
 
@@ -191,7 +228,7 @@ class _Sample(Facts):
     """What the functions share that use one sample of countries in every year."""
 
     def _prepare(self, countries: object, data: object, start: object, end: object) -> tuple[pd.DataFrame, int, int]:
-        when(start, end)
+        _period_of(start, end) if self.function == "speed_of_convergence" else when(start, end)
         self.own = data is not None
         self.file = None if self.own else choose(CONVERGING, None, countries)
         t = own_table(data, None, [CONVERGING]) if self.own else self.file.table()
@@ -220,6 +257,9 @@ class _Sample(Facts):
         if self.file is BALANCED:
             text += " The sample leaves out oil producers, countries with fewer than 1 million people, and countries without data since 1960."
         return " ".join(i for i in (text, without(self.missing)) if i)
+
+    def _chosen_said(self) -> str:
+        return CHOSEN if not self.own and chosen_by_success(self.typed["countries"]) else ""
 
     def _sources(self) -> list[dict]:
         return [{"variable": "income per person", "what it is": "GDP per person", "unit": "US dollars, international prices", "years": f"{self.start} to {self.end}", "source": self.source}]
@@ -259,14 +299,15 @@ class Speed(_Sample):
 
     def _one_said(self, name: str) -> str:
         r = self.data.loc[name]
-        text = f"{name}: {said(r.speed, 2)} percent a year (95 percent interval: {said(r.lower_end, 2)} to {said(r.upper_end, 2)}), {self._verdict(r)}"
+        interval = f"{said(r.lower_end, 2)} to {said(r.upper_end, 2)}" if pd.notna(r.upper_end) else f"{said(r.lower_end, 2)} or more, with no upper end"
+        text = f"{name}: {said(r.speed, 2)} percent a year (95 percent interval: {interval}), {self._verdict(r)}"
         return text + (f", and half of a gap would close in {said(r.half_life, 0)} years." if r.lower_end > 0 else ".")
 
     def _said(self) -> str:
         names = list(self.data.index)
         shown = list(dict.fromkeys([names[0], *[i for i in names if self._verdict(self.data.loc[i]) != "no clear direction"]]))
         self.front = " ".join(["Above zero, poor countries grew faster on average and came closer to rich ones.", *[self._one_said(i) for i in shown[:4]]])
-        return " ".join([f"{capital(self._group(self.wide.shape[1]))}.", self.front, self._sample_said()])
+        return " ".join(i for i in [f"{capital(self._group(self.wide.shape[1]))}.", self.front, self._sample_said(), self._chosen_said()] if i)
 
     def _note(self) -> str:
         return f"Percent a year. The speed comes from the regression of average growth on the logarithm of income in the first year, with robust standard errors (HC1). Data: {self.source}"
@@ -300,9 +341,11 @@ class Speed(_Sample):
         d, _ = paper("one", ["one"])
         t, names = self.data, list(self.data.index)
         colors = [BLUE if r.lower_end > 0 else ALONG if r.upper_end < 0 else "#b8b8b8" for r in t.itertuples()]
-        d.data.append({"type": "bar", "x": names, "y": numbers(t.speed), "marker": {"color": colors}, "error_y": {"type": "data", "symmetric": False, "array": numbers(t.upper_end - t.speed), "arrayminus": numbers(t.speed - t.lower_end), "color": INK, "thickness": 1.6, "width": 5}, "hovertemplate": "<b>%{x}</b><br>%{y:.2f} percent a year<extra></extra>"})
-        low, high = min(-0.2, 1.1 * float(t.lower_end.min())), max(2.2, 1.1 * float(t.upper_end.max()))
+        low, high = min(-0.2, 1.1 * float(t.lower_end.min())), max(2.2, 1.1 * float(t.upper_end.max()), 1.3 * float(t.speed.max()))
+        d.data.append({"type": "bar", "x": names, "y": numbers(t.speed), "marker": {"color": colors}, "error_y": {"type": "data", "symmetric": False, "array": numbers((t.upper_end - t.speed).fillna(0)), "arrayminus": numbers(t.speed - t.lower_end), "color": INK, "thickness": 1.6, "width": 5}, "hovertemplate": "<b>%{x}</b><br>%{y:.2f} percent a year<extra></extra>"})
         d.data.append({"type": "scatter", "mode": "lines", "x": [names[0], names[-1]], "y": [TWO, TWO], "line": {"color": GRAY, "width": 1.8, "dash": "dash"}, "hoverinfo": "skip"})
+        for name in t.index[t.upper_end.isna()]:  # an interval without an upper end leaves the picture, with an arrow
+            d.data.append({"type": "scatter", "mode": "lines+markers", "x": [name, name], "y": numbers([t.speed[name], 0.97 * high]), "line": {"color": INK, "width": 1.6}, "marker": {"symbol": "triangle-up", "color": INK, "size": [0, 10]}, "hovertemplate": "the interval has no upper end<extra></extra>"})
         d.layout["xaxis"] = axis("Period", type="category", zeroline=False)
         d.layout["yaxis"] = axis("Speed of convergence (percent a year)", range=[digits(low), digits(high)], zerolinewidth=1.6)
         legend = [{"mark": "bar", "text": text, "color": c, "show": True} for text, c in (("clear convergence", BLUE), ("clear divergence", ALONG), ("no clear direction", "#b8b8b8")) if c in colors]
@@ -312,6 +355,9 @@ class Speed(_Sample):
     def _draw_first_years(self) -> Graph:
         d, _ = paper("one", ["one"])
         t = self._by_first_year
+        open_ = t.upper_end.isna()
+        most = 1.5 * float(max(t.upper_end.max() if not open_.all() else 0, t.speed.max(), 0.5))
+        t = t.assign(upper_end=t.upper_end.fillna(most))
         x = [int(k) for k in t.index]
         d.data.append({"type": "scatter", "mode": "lines", "x": [*x, *x[::-1]], "y": [*numbers(t.upper_end), *numbers(t.lower_end)[::-1]], "fill": "toself", "fillcolor": "rgba(29,95,180,0.13)", "line": {"width": 0}, "hoverinfo": "skip"})
         d.data.append({"type": "scatter", "mode": "lines+markers", "x": x, "y": numbers(t.speed), "line": {"color": BLUE, "width": 2.6}, "marker": {"size": 5, "color": BLUE}, "hovertemplate": f"<b>%{{x}} to {self.end}</b><br>%{{y:.2f}} percent a year<extra></extra>"})
@@ -321,6 +367,8 @@ class Speed(_Sample):
         d.layout["yaxis"] = axis("Speed of convergence (percent a year)", range=[digits(min(low, 0) - room), digits(max(high, 0) + room)], zerolinewidth=1.6)
         clear = [int(k) for k, r in t.iterrows() if r.lower_end > 0]
         told = f"Each point is the period from this year to {self.end}. " + (f"The whole interval lies above zero for {len(clear)} of {len(t)} first years, the earliest in {clear[0]}." if clear else "The interval never lies above zero, so no period shows clear convergence.")
+        if open_.any():
+            told += " Where the area reaches the top of the picture, the interval has no upper end."
         legend = [{"mark": "line", "text": "speed of convergence, with its 95 percent interval", "color": BLUE, "show": True}]
         return self._finish(d, f"{self.title} until {self.end}", told, "When does the whole interval rise above zero?", 440, legend)
 
@@ -359,6 +407,8 @@ def speed_of_convergence(countries=None, *, start=None, end=None, data=None) -> 
     """The speed at which poor countries come closer to rich ones, in percent of the gap a year, for several periods.
 
     The graph "periods" compares periods, "first years" moves the first year, and "all periods" shows every first and last year.
+    countries: a group, or a list with at least 10 countries.
+    data: a table with the columns country, year, and income, in dollars, for one person.
 
     pm.facts.speed_of_convergence("OECD")
     pm.facts.speed_of_convergence(start=1980).table()
@@ -481,7 +531,9 @@ class Dispersion(_Sample):
             top = int(s.idxmax())
             parts.append(f"{i}: from {said(a, 2)} in {s.index[0]} to {said(b, 2)} in {s.index[-1]}" + (f", with the highest number of {said(s.max(), 2)} in {top}." if top not in (s.index[0], s.index[-1]) else "."))
         self.front = " ".join(parts)
-        parts.append(self._sample_said())
+        parts += [i for i in (self._sample_said(), self._chosen_said()) if i]
+        if self.by == "income":
+            parts.append("The groups are the ones of today, so countries inside a group are alike at the end by construction.")
         parts.append("The inequality inside a country is not in this number.")
         return " ".join(parts)
 
@@ -557,8 +609,9 @@ class Dispersion(_Sample):
 def income_dispersion(countries=None, *, start=None, end=None, year=None, by=None, measure=None, data=None) -> Dispersion:
     """How unequal the average incomes of countries are, year by year.
 
+    by: "region" and "income" measure the spread inside each group of countries. The groups of "income" are the ones of today.
     measure: "variance" and "standard deviation" are the ones of the logarithm of income, and "ratio" divides a rich country (90th percentile) by a poor one (10th percentile).
-    by: "region" and "income" measure the spread inside each group of countries.
+    data: a table with the columns country, year, and income, in dollars, for one person.
 
     pm.facts.income_dispersion("OECD")
     pm.facts.income_dispersion(year=[1960, 2019])
@@ -581,6 +634,8 @@ class PeopleByIncome(Facts):
     def __init__(self, typed: dict):
         self.function, self.typed, self.model = "population_by_income", typed, 'growth(country="Bolivia")'
         country, countries, own = typed["country"], typed["countries"], typed["data"]
+        if country is None and own is None and one_name(countries):  # one name marks a country among all others, as country= does
+            country, countries = countries if isinstance(countries, str) else countries[0], None
         self.own = own is not None
         income, people = What("income", "income per person", "US dollars of 2021, international prices", (LIVING,), "amount", True), What("population", "population", "millions of people", (LIVING,), "amount")
         t = own_table(own, country, [income, people]) if self.own else LIVING.table()
@@ -706,9 +761,11 @@ def show_people(millions: float) -> str:
 def population_by_income(countries=None, *, country=None, year=None, data=None) -> PeopleByIncome:
     """How many people live in countries up to each level of income per person, in chosen years.
 
+    countries: a group or a list. One name, such as "Bolivia", marks this country among all others.
     year: one year, or a list of up to six years.
+    data: a table with the columns country, year, income (dollars for one person), and population (millions of people).
 
-    pm.facts.population_by_income(country="Bolivia")
+    pm.facts.population_by_income("Bolivia")
     pm.facts.population_by_income(year=[1960, 1990, 2023])
     pm.facts.population_by_income("Sub-Saharan Africa", year=[1990, 2023])
     """
@@ -717,19 +774,23 @@ def population_by_income(countries=None, *, country=None, year=None, data=None) 
 
 # Output, people, and workers --------------------------------------------------------------------------------
 
-US_TOTAL = File("ch03/fig3-9.csv", {"gdppc": "income", "population": "population", "gdp_billions": "output"}, OFFICIAL, country="United States", shape=lambda t: t.assign(population=t.population_thousands / 1000))
+US_TOTAL = File("ch03/fig3-9.csv", {"gdppc": "income", "population": "population", "gdp_billions": "output"}, OFFICIAL, country="United States", note=OTHER_PRICES, shape=lambda t: t.assign(population=t.population_thousands / 1000))
+WITH_PEOPLE = replace(MADDISON_YEARS, note="The number of people is the one of the Maddison database. For about 30 countries, such as Peru, Angola, and Oman, it differs by more than 8 percent from other sources.")
 TOTAL = {
-    "output": What("output", "real GDP", "billions of US dollars of 2022, international prices", (US_TOTAL, MADDISON_YEARS), "amount", True, label="GDP", after=" billion"),
-    "income": What("income", "GDP per person", "US dollars of 2022, international prices", (US_TOTAL, MADDISON_YEARS), "amount", True, label="GDP per person"),
-    "population": What("population", "population", "millions of people", (US_TOTAL, MADDISON_YEARS), "amount", label="population", after=" million"),
+    "output": What("output", "real GDP", "billions of US dollars of 2022, international prices", (US_TOTAL, WITH_PEOPLE), "amount", True, label="GDP", after=" billion"),
+    "income": What("income", "GDP per person", "US dollars of 2022, international prices", (US_TOTAL, WITH_PEOPLE), "amount", True, label="GDP per person"),
+    "population": What("population", "population", "millions of people", (US_TOTAL, WITH_PEOPLE), "amount", label="population", after=" million"),
 }  # fmt: skip
 
 
 def output_and_population(countries=None, *, country=None, start=None, end=None, year=None, form="index", by=None, measure=None, average=None, data=None) -> Lines:
     """GDP, population, and GDP per person of one country together: the growth of GDP is the sum of the other two.
 
-    form: "index" gives 100 to the first year, so that all three fit in one graph. "growth" works too.
-    measure: "output", "income", or "population". With one measure, every form and many countries work.
+    form: "index" or "growth" for all three, and also "level", "log", or "relative" for one measure. "index" gives 100 to the first year. GDP grows much more than the other two, so a later start= shows them better.
+    by: "decade", and with one measure also "region" or "income" for groups of countries.
+    measure: "output" (GDP), "income" (GDP per person), or "population". With one measure, every form and many countries work.
+    average: average=10 with form="growth" gives growth over the last ten years, as a rate for one year.
+    data: a table with the columns country, year, output (billions of dollars), income (dollars for one person), and population (millions of people).
 
     pm.facts.output_and_population("Bolivia", start=1950)
     pm.facts.output_and_population("Japan", form="growth", by="decade")
@@ -739,29 +800,57 @@ def output_and_population(countries=None, *, country=None, start=None, end=None,
     word = " ".join(str(form).lower().split())
     if measure is None and word in ("level", "levels", "log", "logs", "relative"):
         raise ValueError(f'GDP, population, and GDP per person have different units, so form={form!r} needs one of them: measure="output", measure="income", or measure="population". For all three together, try form="index" or form="growth".')
-    return Lines("output_and_population", typed, TOTAL, ["United States"], several=["output", "income", "population"], topic="GDP, population, and GDP per person", model='growth(country="Bolivia")', story="How much of the growth of GDP is only more people?")
+    return Told("output_and_population", typed, TOTAL, ["United States"], several=["output", "income", "population"], topic="GDP, population, and GDP per person", model='growth(country="Bolivia")', story="How much of the growth of GDP is only more people?")
 
 
 WORKERS = What(
     "output_per_worker", "output per worker", "US dollars of 2021, international prices",
     (File("appD/pwt_accounting.csv", {"output_per_worker": "output_per_worker"}, PENN, shape=lambda t: _sane(t).assign(output_per_worker=lambda d: d.rgdpo / d.emp)),),
-    "amount", True, about=ABOUT,
+    "amount", True, FOR_LEVELS, about=LEVELS,
+)  # fmt: skip
+WORKERS_GROWTH = What(
+    "output_per_worker", "output per worker", "US dollars of 2021, national prices",
+    (File("appD/pwt_accounting.csv", {"output_per_worker": "output_per_worker"}, PENN, shape=lambda t: _sane(t).assign(output_per_worker=lambda d: d.rgdpna / d.emp)),),
+    "amount", True, FOR_GROWTH, about=ABOUT,
 )  # fmt: skip
 
 
 def output_per_worker(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, average=None, data=None) -> Lines:
     """Output per worker over the years since 1970: GDP divided by the number of people who work.
 
+    form: "level", "growth", "log", "index", or "relative". Levels and "relative" have international prices, which compare countries. "growth" and "index" have national prices, which follow one country over the years.
+    by: "region" and "income" show the median country of each group of countries, and "decade" one number for each ten years.
+    average: average=10 with form="growth" gives growth over the last ten years, as a rate for one year.
+    data: a table with the columns country, year, and output_per_worker, in dollars.
+
     pm.facts.output_per_worker(["Bolivia", "Peru", "Chile"], form="relative")
     pm.facts.output_per_worker("OECD", country="Japan", start=1990)
     pm.facts.output_per_worker("all", start=1990, by="income", form="log")
+    pm.facts.output_per_worker(["Bolivia", "Nigeria", "China"], form="growth", start=1990, by="decade")
     """
-    return Lines("output_per_worker", locals(), WORKERS, ["United States", "Mexico", "China", "India", "South Korea", "Nigeria"], model='development_accounting(country="Bolivia")', story="Which countries came closer to the output of a worker in the United States?", story_one="When did the output of a worker grow fast, and when did it fall?")
+    return Told("output_per_worker", locals(), by_form(form, WORKERS, WORKERS_GROWTH), ["United States", "Mexico", "China", "India", "South Korea", "Nigeria"], model='development_accounting(country="Bolivia")', story="Which countries came closer to the output of a worker in the United States?", story_one="When did the output of a worker grow fast, and when did it fall?")
 
 
 # The production model, and other models, against the data ----------------------------------------------------
 
-PRODUCTION = File("ch04/pwt_production.csv", {"y_rel": "income", "predicted": "predicted", "tfp": "productivity", "k_rel": "capital"}, f"{PENN}, with the capital stock of the book", shape=lambda t: _sane(t).assign(predicted=lambda d: d.k_rel ** (1 / 3)))
+SHARE_OF_US = "percent of the United States"
+SURE = 1980  # the capital stock of earlier years depends on the guess of its first year
+
+
+def _percent_of_us(t: pd.DataFrame) -> pd.DataFrame:
+    return t.assign(**{i: 100 * t[i] for i in ("y_rel", "predicted", "tfp", "k_rel")})
+
+
+def _from_1980(typed: dict) -> tuple[dict, str]:
+    """The years of one country begin in 1980, as in the book, when the student chooses no start. An earlier start gets a warning."""
+    alone = typed["data"] is None and (one_name(typed["countries"]) and typed["country"] is None or typed["country"] is not None and typed["countries"] is None)
+    if not alone:
+        return typed, ""
+    first = SURE if typed.get("start") is None else typed["start"]
+    return typed | {"start": first}, f"The library adds up investment to find the capital stock, so the numbers before {SURE} depend on a guess of its first year." if isinstance(first, int) and first < SURE else ""
+
+
+PRODUCTION = File("ch04/pwt_production.csv", {"y_rel": "income", "predicted": "predicted", "tfp": "productivity", "k_rel": "capital"}, f"{PENN}, with the capital stock of the book", shape=lambda t: _percent_of_us(_sane(t).assign(predicted=lambda d: d.k_rel ** (1 / 3))))
 MRW = File("appF/mrw1992.csv", {"gdp_85": "gdp", "inv_gdp": "investment", "pop_growth": "people", "school": "school", "non_oil": "sample"}, "Mankiw, Romer, and Weil (1992), data of their appendix", kept=False)
 MODELS = ("production", "Solow", "augmented Solow")
 
@@ -777,12 +866,16 @@ def _regression_model(schooling: bool) -> pd.DataFrame:
     return pd.DataFrame({"country": t.country.to_numpy(), "income": np.exp(y), "predicted": np.exp(design @ beta)})
 
 
-def predicted_and_actual_income(countries=None, *, country=None, year=None, form="log", model="production", data=None) -> Points:
+def predicted_and_actual_income(countries=None, *, country=None, year=None, form="log", model="production", data=None) -> Cloud:
     """The income that a model predicts for each country, and its true income.
 
+    countries: a group or a list. One name, such as "Bolivia", shows the years of this country since 1980, and country="Bolivia" marks it among the others.
+    form: "log" is a ratio scale, and "level" is not.
     model: "production" uses the capital per person of a country, "Solow" its investment rate and population growth, and "augmented Solow" also its schooling. The last two are for 1985.
+    data: a table with the columns country, year, income, and predicted, both in one unit. It works with model="production".
 
     pm.facts.predicted_and_actual_income("Latin America and Caribbean", country="Bolivia")
+    pm.facts.predicted_and_actual_income("Bolivia")
     pm.facts.predicted_and_actual_income(year=1980)
     pm.facts.predicted_and_actual_income(model="augmented Solow")
     """
@@ -791,14 +884,17 @@ def predicted_and_actual_income(countries=None, *, country=None, year=None, form
     names = {i.lower(): i for i in MODELS}
     if word not in names:
         raise ValueError(f"There is no model {model!r} here.{suggest(word, MODELS)} You can choose: {', '.join(repr(i) for i in MODELS)}.")
+    _only_scales(form)
     story = "Points above the dashed line are countries that are poorer than the model predicts."
     if word == "production":
-        x, y = (What(c, n, "United States = 1", (PRODUCTION,), "ratio", about=ABOUT) for c, n in (("income", "actual income per person"), ("predicted", "predicted income per person")))
+        about = {i: v for i, v in ABOUT.items() if (year if isinstance(year, int) else 2023) >= {"Venezuela": FIRST_BAD, "Ireland": FROM}[i]}
+        x, y = (What(c, n, SHARE_OF_US, (PRODUCTION,), "ratio", about=about) for c, n in (("income", "actual income per person"), ("predicted", "predicted income per person")))
         note = "The prediction is the cube root of capital per person, with the same productivity in every country."
+        call, early = _from_1980(typed)
         if country is not None and countries is None and data is None:  # one prediction for each country, so it is a marked point
-            typed["countries"] = _since_1960()
-        made = Points("predicted_and_actual_income", typed, x, y, usual=_since_1960(), year=2023, equal="the prediction is exact", model='production(country="Bolivia")', topic="Predicted and actual income per person", story=story, note=note if data is None else "")
-        typed["countries"] = countries
+            call = typed | {"countries": _since_1960()}
+        made = Predictions("predicted_and_actual_income", call, x, y, usual=_since_1960(), year=2023, equal="the prediction is exact", model='production(country="Bolivia")', topic="Predicted and actual income per person", story=story, note=f"{note} {early}".strip() if data is None else "")
+        made.typed = typed
         return made
     if data is not None:
         raise ValueError('data= works with model="production". The other two models need a regression with its own data.')
@@ -808,20 +904,35 @@ def predicted_and_actual_income(countries=None, *, country=None, year=None, form
     x, y = (What(c, n, "US dollars of 1985, for each person of 15 to 64 years", (MRW,), "amount", True) for c, n in (("income", "actual income"), ("predicted", "predicted income")))
     note = f"The prediction is a regression on {'the investment rate, population growth, and schooling' if schooling else 'the investment rate and population growth'} of 98 countries that do not live from oil, so it is right on average by construction."
     t = _regression_model(schooling)
-    return Points("predicted_and_actual_income", typed, x, y, usual=sorted(t.country), takes_own=True, cross=lambda _: (t, "1985"), equal="the prediction is exact", model=f'{"augmented_solow" if schooling else "solow"}(country="Bolivia")', topic="Predicted and actual income", story=story, note=note)
+    return Predictions("predicted_and_actual_income", typed, x, y, usual=sorted(t.country), takes_own=True, cross=lambda _: (t, "1985"), equal="the prediction is exact", model=f'{"augmented_solow" if schooling else "solow"}(country="Bolivia")', topic="Predicted and actual income", story=story, note=note, regression=True)
 
 
-def productivity_and_income(countries=None, *, country=None, start=None, end=None, year=None, form="log", data=None) -> Points:
-    """Total factor productivity and income per person, both compared with the United States.
+def _only_scales(form: object) -> None:
+    if " ".join(str(form).lower().split()) not in ("level", "levels", "log", "logs"):
+        raise ValueError(f'There is no form {form!r} here. You can choose: "log", a ratio scale, or "level".')
+
+
+def productivity_and_income(countries=None, *, country=None, start=None, end=None, year=None, form="log", data=None) -> Cloud:
+    """Total factor productivity and income per person, both in percent of the United States.
+
+    Productivity is output that more capital does not explain. One country alone has one point for each year since 1980.
+    form: "log", "level", or "change". "log" is a ratio scale, and "change" compares each year with the one before.
+    data: a table with the columns country, year, income, and productivity, both in percent of one country.
 
     pm.facts.productivity_and_income("Latin America and Caribbean", country="Bolivia")
     pm.facts.productivity_and_income(year=1980)
-    pm.facts.productivity_and_income(country="China", start=1980)
+    pm.facts.productivity_and_income("China")
     """
     typed = locals()
-    x, y = (What(c, n, "United States = 1", (PRODUCTION,), "ratio", about=ABOUT) for c, n in (("income", "income per person"), ("productivity", "total factor productivity")))
+    call, early = _from_1980(typed)
+    about = {i: v for i, v in ABOUT.items() if (year if isinstance(year, int) else end if isinstance(end, int) else 2023) >= {"Venezuela": FIRST_BAD, "Ireland": FROM}[i]}
+    x, y = (What(c, n, SHARE_OF_US, (PRODUCTION,), "ratio", about=about) for c, n in (("income", "income per person"), ("productivity", "total factor productivity")))
     note = "Productivity is the part of income that capital per person does not explain, with a capital share of one third. It is income divided by the cube root of capital, so both variables have income in common."
-    return Points("productivity_and_income", typed, x, y, usual=_since_1960(), year=2023, topic="Productivity and income per person", model='production(country="Bolivia")', story="Which countries are richer or poorer than their productivity suggests?", note=note if data is None else "")
+    made = Cloud("productivity_and_income", call, x, y, usual=_since_1960(), year=2023, topic="Productivity and income per person", model='production(country="Bolivia")', story="Which countries are richer or poorer than their productivity suggests?", note=f"{note} {early}".strip() if data is None else "")
+    made.typed = typed
+    if made.over_time:
+        made.story = "In which years did income and productivity move together, compared with the United States?"
+    return made
 
 
 # Productivity over the years --------------------------------------------------------------------------------
@@ -838,7 +949,7 @@ FERNALD = File("ch15/fig15-1.csv", {"tfp_growth": "adjusted"}, "John Fernald, Fe
 PRODUCTIVITY = {
     "private business": What("private_business", "total factor productivity of private business", "2009 = 100", (US_PRODUCTIVITY,), "index", label="private business"),
     "manufacturing": What("manufacturing", "total factor productivity of manufacturing", "2009 = 100", (US_PRODUCTIVITY,), "index", label="manufacturing"),
-    "whole economy": What("productivity", "total factor productivity", "2000 = 100", (PENN_PRODUCTIVITY,), "index", note="The index has national prices and 100 in 2000 in every country, so it compares growth, and not levels."),
+    "whole economy": What("productivity", "total factor productivity", "2000 = 100", (PENN_PRODUCTIVITY,), "index", note="The index has national prices and 100 in 2000 in every country, so it compares growth, and not levels.", about={"Ireland": IRELAND}),
     "adjusted growth": What("adjusted", "growth of productivity, adjusted for the use of machines and workers", "percent a year", (FERNALD,), note="Firms use machines and workers less in a recession. This measure takes that change out."),
 }  # fmt: skip
 
@@ -846,7 +957,11 @@ PRODUCTIVITY = {
 def productivity(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, data=None) -> Lines:
     """Total factor productivity over the years: output that more capital and more work do not explain.
 
-    measure: "private business", "manufacturing", and "adjusted growth" exist for the United States. "whole economy" exists for 120 countries, and it is the usual one for other countries.
+    form: "level", "growth", "log", or "index". The numbers are an index with its own base in each country, so compare two years, and not the levels of one year. "adjusted growth" has only "level" and "change".
+    by: "region" and "income" show the median country of each group of countries, and "decade" one number for each ten years.
+    measure: "private business", "manufacturing", and "adjusted growth" exist for the United States. "adjusted growth" takes out that firms use machines and workers less in a recession. "whole economy" exists for 120 countries, and it is the usual one for other countries.
+    average: average=10 with form="growth" gives growth over the last ten years, as a rate for one year.
+    data: a table with the columns country, year, and private_business, an index. With measure="whole economy", the column is productivity.
 
     pm.facts.productivity(["Bolivia", "Peru", "Chile"], start=1990)
     pm.facts.productivity("OECD", country="Italy", start=1990)
@@ -859,7 +974,8 @@ def productivity(countries=None, *, country=None, start=None, end=None, year=Non
         names = who(country, countries, [], PENN_PRODUCTIVITY.table()).names
         home = names == ["United States"]
     whats = PRODUCTIVITY if home or measure is not None else {"whole economy": PRODUCTIVITY["whole economy"], **PRODUCTIVITY}
-    return Lines("productivity", typed, whats, ["United States"], several=["private business", "manufacturing"] if home else None, topic="total factor productivity", model='growth_accounting(country="Bolivia")', story="When did productivity grow fast, and when did it slow down?")
+    two_years(typed, 2000, many=not home and not (one_name(countries) or countries is None), first=2000)
+    return Told("productivity", typed, whats, ["United States"], several=["private business", "manufacturing"] if home else None, topic="total factor productivity", model='growth_accounting(country="Bolivia")', story="When did productivity grow fast, and when did it slow down?")
 
 
 __all__ = ["income_per_person", "growth_and_income", "speed_of_convergence", "income_dispersion", "population_by_income", "output_and_population", "output_per_worker", "predicted_and_actual_income", "productivity_and_income", "productivity"]
