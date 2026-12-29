@@ -81,6 +81,10 @@ LONG = File("ch13/inflation_long_annual.csv", {"inflation": "inflation"}, "Bank 
 INFLATION_LONG = What("inflation", "inflation", "percent a year", (LONG,))
 
 
+class _Year(int):
+    """A year, and not the first year of a period."""
+
+
 class Periods(Lines):
     """The average of each period of many years: bars for a few countries, and lines for many."""
 
@@ -105,9 +109,11 @@ class Periods(Lines):
             raise ValueError("A period needs at least five years. Choose an earlier start.")
         self.path = pd.DataFrame(rows).T.dropna(axis=1, how="all")
         self.path.index.name, self.path.columns.name = "first year", None
-        self.start, self.end = self.path.index[0], self.path.index[-1]
+        self.start, self.end = _Year(self.path.index[0]), _Year(self.last[int(self.path.index[-1])])
 
     def _time(self, t: object, long: bool = True) -> str:
+        if isinstance(t, _Year):
+            return str(int(t))
         last = getattr(self, "last", {})
         return f"{int(t)} to {last[int(t)]}" if not isinstance(t, pd.Timestamp) and int(t) in last else super()._time(t, long)
 
@@ -116,10 +122,9 @@ class Periods(Lines):
         return super().title + f", averages of {self.long} years"
 
     def _said(self) -> str:
-        first, end = int(self.path.index[0]), self.last[int(self.path.index[-1])]
         n = self.last[int(self.path.index[-1])] - int(self.path.index[-1]) + 1
         short = f"The last period has only {n} years." if n < self.long else ""
-        return " ".join(i for i in (super()._said().replace(f"{self._time(self.start)} to {self._time(self.end)}", f"{first} to {end}"), f"Each number is the average of {self.long} years.", short) if i)
+        return " ".join(i for i in (super()._said(), f"Each number is the average of {self.long} years.", short) if i)
 
     def _line_said(self, i: str) -> str:
         s = self.path[i].dropna()
@@ -318,6 +323,8 @@ class Decades(Points):
         for name in ("title", "story", "source", "subtitle"):
             setattr(p, name, self._in_decades(getattr(p, name)))
         g._state.tables = self._in_decades(g._state.tables)
+        for name in ("labels", "years"):
+            g._state.tables[name] = [[f"{k}s" for k in self.every[i].index] for i in sorted(self.every)]
         return g
 
 
@@ -351,7 +358,7 @@ def _by_decade(typed: dict) -> Points:
     x = What("money_growth", "money growth", "percent a year", (file,), kind="ratio")
     y = What("inflation", "inflation", "percent a year", (file,), kind="ratio")
     return Decades("money_growth_and_inflation", typed | {"form": typed["form"] or "level", "start": None, "end": None}, x, y, usual_country="United States", model='quantity_theory(country="Bolivia")',
-                   story="Do decades with fast money growth have high inflation?", note="Each point is one decade, and its label is the first year." + (" The last decade is not over yet." if last >= 2020 else ""))  # fmt: skip
+                   story="Do decades with fast money growth have high inflation?", note="Each point is one decade, and its label is its first year." + (" The last decade is not over yet." if last >= 2020 else ""))  # fmt: skip
 
 
 class _Ready:
