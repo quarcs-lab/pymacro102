@@ -68,7 +68,7 @@ def investment_and_capital(countries=None, *, country=None, start=None, end=None
 
     usual = [i for i in CAPITAL_FILE.table().country if i not in LEFT_OUT]
     return Cloud("investment_and_capital", typed, INVESTMENT_AVERAGE, CAPITAL_OUTPUT, usual=usual, cross=cross, model='solow(country="Bolivia")', story="Do countries that invest more have more capital for each dollar of output? The Solow model says so.",
-                  note="Capital is the estimate of the book: it adds up the investment of all years, and 5 percent of the capital wears out in a year.")  # fmt: skip
+                  note="" if data is not None else "Capital is the estimate of the book: it adds up the investment of all years, and 5 percent of the capital wears out in a year.")  # fmt: skip
 
 
 def _period(typed: dict, first: int, last: int, least: int, most: int = 2023) -> tuple[int, int]:
@@ -147,7 +147,7 @@ def investment_and_income(countries=None, *, country=None, start=None, end=None,
     note = {"study of 1992": _of_oil(alone) if countries is None or one_name(countries) else "", "today": "The investment rate counts goods at international prices.",
             "investment, then and today": "Both numbers describe the same countries and the same years. Prices, methods, and national accounts changed since then."}.get(word, "The two units differ, dollars of 1985 for each person of working age and dollars of 2021 for each person, so compare the order of the countries and not the numbers.")
     same = "Both variables measure the same thing in two releases of the data, so the line shows how well they agree, and no cause." if "then" in word and word != "study of 1992" else ""  # fmt: skip
-    return Cloud("investment_and_income", typed, x, y, usual=usual, cross=cross, equal="equal numbers" if word.startswith("investment") else "", model='augmented_solow(country="Bolivia")', note=note, no_cause=same,
+    return Cloud("investment_and_income", typed, x, y, usual=usual, cross=cross, equal="equal numbers" if word.startswith("investment") else "", model='augmented_solow(country="Bolivia")', note=note if data is None else "", no_cause=same,
                   story="Are countries with a high investment rate richer?" if "then" not in word else "Which countries look different in the data of today?")  # fmt: skip
 
 
@@ -300,7 +300,7 @@ def institutions_and_income(countries=None, *, country=None, form="log", data=No
     typed = locals()
     _level_or_log(form, "income")
     names, cross = _colonies(["protection", "income"], False)
-    return Cloud("institutions_and_income", typed, PROTECTION, INCOME_1995, usual=names, cross=cross, logs="y", model="institutions()", note=f"{PROTECTED} {TIME}", story="Are countries that protect property well also rich?")
+    return Cloud("institutions_and_income", typed, PROTECTION, INCOME_1995, usual=names, cross=cross, logs="y", model="institutions()", note=f"{PROTECTED} {TIME}" if data is None else "", story="Are countries that protect property well also rich?")
 
 
 def settler_mortality_and_institutions(countries=None, *, country=None, form="log", data=None) -> Cloud:
@@ -315,7 +315,7 @@ def settler_mortality_and_institutions(countries=None, *, country=None, form="lo
     typed = locals()
     _level_or_log(form, "mortality")
     names, cross = _colonies(["mortality", "protection"], True)
-    return Cloud("settler_mortality_and_institutions", typed, MORTALITY, PROTECTION, usual=names, cross=cross, logs="x", model="institutions()", no_cause=NO_CAUSE, note=f"{SETTLERS} {PROTECTED}", story="Where many settlers died, was property less protected around 1990?")
+    return Cloud("settler_mortality_and_institutions", typed, MORTALITY, PROTECTION, usual=names, cross=cross, logs="x", model="institutions()", no_cause=NO_CAUSE, note=f"{SETTLERS} {PROTECTED}" if data is None else "", story="Where many settlers died, was property less protected around 1990?")
 
 
 def settler_mortality_and_income(countries=None, *, country=None, form="log", data=None) -> Cloud:
@@ -330,7 +330,7 @@ def settler_mortality_and_income(countries=None, *, country=None, form="log", da
     typed = locals()
     _level_or_log(form, "both numbers")
     names, cross = _colonies(["mortality", "income"], True)
-    return Cloud("settler_mortality_and_income", typed, MORTALITY, INCOME_1995, usual=names, cross=cross, model="institutions()", no_cause=NO_CAUSE, note=f"{SETTLERS} {TIME}", story="Were former colonies where many settlers died poorer in 1995?")
+    return Cloud("settler_mortality_and_income", typed, MORTALITY, INCOME_1995, usual=names, cross=cross, model="institutions()", no_cause=NO_CAUSE, note=f"{SETTLERS} {TIME}" if data is None else "", story="Were former colonies where many settlers died poorer in 1995?")
 
 
 # Data -------------------------------------------------------------------------------------------------------

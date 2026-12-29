@@ -168,6 +168,8 @@ class Cloud(Points):
 
         sides = [""] * 2 if a * b > 0 else [" higher" if v >= 0 else " lower" for v in (a, b)]
         text = re.sub(r"the slope would be \S+ and not \S+\.", lambda _: f"this difference would be {size(a)}{sides[0]} and not {size(b)}{sides[1]}.", text)
+        if self.x.log and self.y.log and self.x.spec.unit.startswith("percent"):  # one percent of a percentage, and not one point
+            text = text.replace(f"{self.x.what} is 1 percent higher,", f"{self.x.what} is 1 percent higher, such as 20.2 and not 20 percent,", 1)
         if self.mine:
             return text
         for w in self.specs.values():

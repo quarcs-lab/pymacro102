@@ -190,8 +190,8 @@ def test_groups_that_a_country_joins_when_it_is_rich_get_a_warning():
 
 def test_the_official_numbers_of_the_united_states_have_other_prices():
     for made in (f.income_per_person("United States"), f.output_and_population(), f.income_per_person(measure="potential")):
-        assert "lower before 1950" in made.text
-    assert "lower before 1950" not in f.income_per_person().text
+        assert "corrects for prices in another way" in made.text
+    assert "corrects for prices in another way" not in f.income_per_person().text
 
 
 def test_growth_does_not_act_on_the_income_of_an_earlier_year():
@@ -294,3 +294,21 @@ def test_the_speed_of_an_own_table_with_only_a_few_years():
 def test_the_axis_of_decades_names_only_decades():
     axis = pm.facts.sources_of_growth("Bolivia", by="decade").plot().figure.layout.xaxis
     assert axis.ticktext == ("1990s", "2000s", "2010s")
+
+
+# What a fresh reading of the pages found ----------------------------------------------------------------------
+
+
+def test_two_sources_for_the_united_states_only_where_levels_matter():
+    said = "A graph with several countries has the ones of the Maddison database"
+    assert said in f.income_per_person("United States").text and said in f.income_per_person("United States", form="log", start=1900).text
+    assert said in f.output_and_population(measure="income", form="level").text
+    for other in (f.income_per_person("United States", start=1960), f.income_per_person("United States", start=1900, form="growth"), f.output_and_population(), f.output_and_population(measure="population", form="level")):
+        assert "Maddison" not in other.text
+    alone, among = f.income_per_person("United States").data, f.income_per_person(["United States", "Japan"]).data
+    assert (round(alone.loc[1900, "United States"]), round(among.loc[1900, "United States"])) == (7756, 10370)  # the two numbers of the sentence
+
+
+def test_one_percent_of_a_percentage_has_an_example():
+    assert "is 1 percent higher, such as 20.2 and not 20 percent," in f.investment_and_income().text
+    assert "20.2" not in f.settler_mortality_and_income().text  # deaths are no percentage

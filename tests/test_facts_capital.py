@@ -226,3 +226,35 @@ def test_households_and_firms():
     assert "changes of stocks together" not in str(told.value)
     with pytest.raises(ValueError, match="first quarter of 2007"):
         f.household_income_and_consumption("OECD", measure="income", year=2023)
+
+
+# What a fresh reading of the pages found ----------------------------------------------------------------------
+
+
+def test_the_averages_say_which_years_have_no_bar():
+    said = "These averages also count 2020 to 2023, and there is no bar for the 2020s"
+    assert said in pm.facts.sources_of_growth("Bolivia", by="decade").text
+    assert "no bar" not in pm.facts.sources_of_growth("Bolivia", by="decade", end=2019).text and "no bar" not in pm.facts.sources_of_growth("Bolivia").text
+
+
+def test_the_term_of_capital_is_no_capital_per_worker():
+    gaps = pm.facts.sources_of_income_gaps
+    assert "for capital for each unit of output" in gaps().text and "compares capital with output, and not with workers" in gaps().text
+    assert "not with workers" not in gaps("Bolivia").text  # its term is below 1
+    three = gaps(["Bolivia", "Chile", "Peru"]).text
+    assert all(f"{i}: output is" in three for i in ("Bolivia", "Chile", "Peru"))
+    assert "Be careful with Ireland" not in three and "Be careful with Ireland" in gaps(["Ireland", "Peru"]).text and "Be careful with Ireland" in gaps("OECD", country="Ireland").text
+
+
+@pytest.mark.parametrize(
+    "name, columns, gone",
+    [
+        ("investment_and_capital", {"investment_rate": [12, 16, 19, 23, 27, 31], "capital_output_ratio": [1.6, 2.1, 2.2, 2.9, 3.1, 3.8]}, "Capital is the estimate of the book"),
+        ("investment_and_income", {"investment_rate": [9, 13, 17, 21, 26, 30], "income": [1500, 4200, 6000, 14500, 21000, 38000]}, "international prices"),
+        ("institutions_and_income", {"protection": [3.5, 4.8, 5.9, 6.7, 8.1, 9.4], "income": [900, 2100, 3000, 6800, 11500, 24000]}, "1995"),
+        ("settler_mortality_and_institutions", {"mortality": [15, 40, 70, 130, 280, 480], "protection": [8.9, 7.4, 6.9, 6.0, 5.6, 4.7]}, "soldiers"),
+        ("settler_mortality_and_income", {"mortality": [15, 40, 70, 130, 280, 480], "income": [21000, 9000, 5200, 4100, 2300, 1100]}, "soldiers"),
+    ],
+)
+def test_a_table_of_the_student_gets_no_notes_about_other_data(name, columns, gone):
+    assert gone not in getattr(pm.facts, name)(data={"country": list("ABCDEF")} | columns).text

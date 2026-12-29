@@ -129,7 +129,7 @@ TOP = File("ch07/top01_share_countries.csv", {"top01_share": "top_income_share"}
 TOP_BOLIVIA = bolivia("ch07", {"top01_share": "top_income_share"}, WID, note=REPEATS)
 TOP_BOLIVIA = replace(TOP_BOLIVIA, shape=lambda t, first=TOP_BOLIVIA.shape: _estimates(first(t)))
 TOP_INCOME_SHARE = What("top_income_share", "the income share of the richest 0.1 percent", "percent of national income", (
-    File("ch07/fig7-11.csv", {"": "top_income_share"}, WID, kept=False, wide={"top01_share_us": US, "top01_share_france": "France"}, note="The database repeats its last estimate in some of the newest years."),
+    File("ch07/fig7-11.csv", {"": "top_income_share"}, WID, kept=False, wide={"top01_share_us": US, "top01_share_france": "France"}, note="For the United States, the database repeats the estimate of 2022 in 2023 and 2024."),
     TOP,
     *alone_and_with(TOP_BOLIVIA, TOP),
 ), note="Income is counted before taxes and benefits.")  # fmt: skip
@@ -343,7 +343,7 @@ def wages_and_education(countries=None, *, country=None, start=None, end=None, y
 
     pm.facts.wages_and_education("Bolivia")
     pm.facts.wages_and_education(["Bolivia", "Chile", "Japan"], measure="college share")
-    pm.facts.wages_and_education("OECD", measure="wage premium", year=2022)
+    pm.facts.wages_and_education("OECD", measure="wage premium", year=2024)
     """
     typed = locals()
 
@@ -393,7 +393,7 @@ def growth_by_income_group(countries=None, *, country=None, start=None, end=None
     """How fast incomes grew inside a country, from its poorest to its richest people.
 
     The groups are the people of a country in the order of their income: percentile 10 has a tenth of the people below it. They are no groups of countries.
-    year: a period in round brackets. The United States have (1946, 1980), (1980, 2014), and (1990, 2024), and the other countries have the last two.
+    year: a period in round brackets. The United States has (1946, 1980), (1980, 2014), and (1990, 2024), and the other countries have the last two.
     by: "region" and "income" show the median country of each group of countries.
     data: a table with the columns percentile (from 0 to 100) and growth (percent a year), and perhaps country.
 

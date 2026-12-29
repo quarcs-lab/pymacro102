@@ -17,6 +17,7 @@ from pymacro102.facts._lines import Lines
 ROWS = (10, 25, 50, 75, 90, 95, 99, 99.9, 99.99, 99.999)
 FIRST = 5  # below it, incomes near zero make the growth rates jump
 FIRST_ELSEWHERE = 10
+OF_BOLIVIA = "For Bolivia, the database has no estimate before 2000. It repeats the one of 2000 for earlier years, so a part of this growth rests on an assumption."
 
 
 class IncomeGroups(Lines):
@@ -113,7 +114,7 @@ class IncomeGroups(Lines):
         s = self.path[i].dropna()
         near = {k: s.iloc[abs(s.index - k).argmin()] for k in (10, 50, 99)}
         name = i if self.lines_of == "periods" or self.by else capital(the(i))
-        front = "" if self.lines_of == "periods" and len(self.periods) == 1 and not self.own else f"{name}: "  # the first sentence has the one period already
+        front = "" if self.lines_of == "periods" and len(self.periods) == 1 else f"{name}: "  # the first sentence has the one period already
         return f"{front}{self._number(near[10])} a year for people with low incomes (percentile 10), {self._number(near[50])} in the middle, and {self._number(near[99])} for people at percentile 99."
 
     def _said(self) -> str:
@@ -125,7 +126,8 @@ class IncomeGroups(Lines):
         notes = "" if self.own else self.file.notes
         if (1946, 1980) not in self.periods:  # one sentence is about the line of this period
             notes = re.sub(r" ?The line of 1946 to 1980[^.]*\.", "", notes)
-        parts += [i for i in (notes, without(self.missing)) if i]
+        mine = not self.own and "Bolivia" in self.levels_of and ("Bolivia" in self.people.asked or len(self.levels_of) == 1)
+        parts += [i for i in (notes, OF_BOLIVIA if mine else "", without(self.missing)) if i]
         return " ".join(parts)
 
     def _countries_said(self) -> str:

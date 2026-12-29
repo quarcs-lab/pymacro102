@@ -258,3 +258,12 @@ def test_unit_labor_costs_leave_out_years_on_another_base():
     t = pm.facts.unit_labor_costs(["United States", "Canada", "Iceland"], form="level").data
     assert t["United States"].first_valid_index() == 1998 and t["Canada"].first_valid_index() == 1997 and t["Iceland"].first_valid_index() == 1995
     assert t.pct_change(fill_method=None).min().min() > -0.12  # the source has a fall of 32 percent in one year in the United States
+
+
+def test_growth_of_groups_in_bolivia_rests_on_an_assumption():
+    f = pm.facts.growth_by_income_group
+    said = "For Bolivia, the database has no estimate before 2000."
+    assert said in f("Bolivia").text and said in f(["Bolivia", "Chile"], year=(1990, 2024)).text
+    assert said not in f("all", by="income", year=(1990, 2024)).text and said not in f().text
+    own = f(country="My country", data={"percentile": [10, 50, 99], "growth": [1.2, 1.5, 2.8]}).text
+    assert "0 to 1" not in own and own.startswith("My country. 1.2 percent a year")

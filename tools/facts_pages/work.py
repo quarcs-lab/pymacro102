@@ -40,7 +40,7 @@ PAGES["unemployment_rate"] = Study(
         ("One country among many", "Spain is the marked line, and the gray lines are other members of the OECD. **Predict:** what happened to Spain after 2008?", 'pm.facts.unemployment_rate("OECD", country="Spain", start=2000).plot()'),
         ("Only a few months", "Write the months in quotation marks. **Predict:** how many months did it take until the unemployment rate of April 2020 was cut in half?", 'pm.facts.unemployment_rate(start="2019-01", end="2022-12").plot()'),
         ("The average of a period", "Two years in round brackets give an average, so one unusual year decides less.", 'pm.facts.unemployment_rate(["Bolivia", "Spain", "Japan", "Chile"], year=(2015, 2019)).plot()'),
-        ("The change over one year", '`form="change"` compares each month with the same month one year before, in percentage points. Unemployment rises above the line of zero in a recession, and falls below it in a recovery.', 'pm.facts.unemployment_rate(form="change", end=2019).plot()'),
+        ("The change over one year", '`form="change"` compares each month with the same month one year before, in percentage points. The change is above zero when unemployment rises, as in a recession, and below zero when it falls, as in a recovery.', 'pm.facts.unemployment_rate(form="change", end=2019).plot()'),
         ("The numbers as a table", "", 'pm.facts.unemployment_rate(["Bolivia", "Peru", "Chile"], start=2010).table()'),
     ],
     own="""my_city = {
@@ -60,7 +60,7 @@ pm.facts.unemployment_rate(country="My city", data=my_city).plot()""",
 PAGES["unemployment_forecasts"] = Study(
     title="Forecasts of unemployment in the Great Recession",
     question="How well did experts know in 2009 what would happen to unemployment?",
-    idea="""In February 2009, the parliament of the United States decided on a large **fiscal stimulus**: more spending and lower taxes. The budget office of the parliament then published **forecasts** of unemployment, one without the program and two with it. This graph puts the forecasts beside the months that followed. It shows two things: how deep the recession was, and how uncertain a forecast is.""",
+    idea="""In February 2009, the parliament of the United States decided on a large **fiscal stimulus**: more spending and lower taxes. A few days before the last vote, the budget office of the parliament published **forecasts** of unemployment, one without the program and two with it. This graph puts the forecasts beside the months that followed. It shows two things: how deep the recession was, and how uncertain a forecast is.""",
     call="pm.facts.unemployment_forecasts().plot()",
     graphs=[
         ("Only the years of the recession", "The peak of 2020 has nothing to do with these forecasts, so `end=2014` leaves it out. **Predict:** was unemployment above or below all three forecasts in 2010?", "pm.facts.unemployment_forecasts(end=2014).plot()"),
@@ -88,13 +88,13 @@ pm.facts.unemployment_forecasts(country="My country", data=my_country).plot()"""
 PAGES["number_of_jobs"] = Study(
     title="The number of jobs",
     question="How many jobs does an economy have, and where are they?",
-    idea="""The **number of jobs** grows with the population over the long run, and it falls in recessions. In the United States, firms report it each month, so it is one of the first signs of a recession. The number for **manufacturing**, the making of goods in factories, tells another story: its share of all jobs falls in many rich countries, because factories need fewer workers for each good and people spend more on services.""",
+    idea="""The **number of jobs** grows with the population over the long run, and it falls in recessions. In the United States, firms report it each month, so it is one of the first numbers that show a recession. The number for **manufacturing**, the making of goods in factories, tells another story: its share of all jobs falls in many rich countries, because factories need fewer workers for each good and people spend more on services.""",
     call="pm.facts.number_of_jobs().plot()",
     graphs=[
-        ("Three countries on one scale", 'Japan has many more jobs than Bolivia, so the numbers themselves are hard to compare. With `form="index"`, each country begins at 100. **Predict:** in which country did the number of jobs more than double?', 'pm.facts.number_of_jobs(["Bolivia", "Peru", "Japan"], form="index").plot()'),
+        ("Three countries on one scale", 'Japan has many more jobs than Bolivia, so the numbers themselves are hard to compare. With `form="index"`, each country begins at 100. **Predict:** in which countries did the number of jobs more than double?', 'pm.facts.number_of_jobs(["Bolivia", "Peru", "Japan"], form="index").plot()'),
         ("Jobs in manufacturing", '`measure="manufacturing"` has only the jobs in factories, and `measure="all"` is the usual one. **Predict:** in which decade did the United States have the most of these jobs?', 'pm.facts.number_of_jobs(measure="manufacturing").plot()'),
         ("The share of manufacturing", '`measure="manufacturing share"` compares these jobs with all jobs of a country. **Predict:** did the share fall only in the United States, or also in Japan and South Korea?', 'pm.facts.number_of_jobs(["Japan", "South Korea", "United States"], measure="manufacturing share").plot()'),
-        ("Rich and poor countries", "The median country of each income group. **Predict:** does the share of manufacturing rise when a group has more income, or is it highest in the middle?", 'pm.facts.number_of_jobs("all", measure="manufacturing share", by="income").plot()'),
+        ("Rich and poor countries", "The median country of each income group. In 1991, a group with more income had a larger share of manufacturing. **Predict:** is this still so today?", 'pm.facts.number_of_jobs("all", measure="manufacturing share", by="income").plot()'),
         ("From one month to the next", '`measure="monthly change"` is in percent, and it is only for the United States. A long time below zero is a sign of a recession.', 'pm.facts.number_of_jobs(measure="monthly change", start=2005, end=2012).plot()'),
         ("Growth over five years", '`average=5` with `form="growth"` gives the yearly growth rate of the last five years, so single years do not jump up and down.', 'pm.facts.number_of_jobs(["Bolivia", "Japan"], form="growth", average=5).plot()'),
         ("The numbers as a table", "", 'pm.facts.number_of_jobs(["Bolivia", "Peru", "Japan"], start=2015).table()'),
@@ -106,7 +106,7 @@ PAGES["number_of_jobs"] = Study(
 pm.facts.number_of_jobs(country="My region", data=my_region, form="index").plot()""",
     own_words="The table needs the year and the number of jobs, in millions.",
     care=(
-        "**Jobs and people are not the same.** The monthly numbers of the United States count jobs in the books of firms, so a person with two jobs counts twice, and the self-employed are missing. The numbers of all other countries count people with a job.",
+        "**Jobs and people are not the same.** The monthly numbers of the United States count jobs in the books of firms, so a person with two jobs counts twice, and the self-employed are missing. Graphs with several countries count people with a job, also for the United States.",
         "**More jobs do not mean more income for each person.** When the population grows, the number of jobs usually grows too. The employment rate takes the population into account.",
         "**A smaller share is not a smaller output.** Output in manufacturing can rise while its jobs fall, because each worker makes more.",
     ),
@@ -132,7 +132,7 @@ PAGES["job_forecasts"] = Study(
 pm.facts.job_forecasts(country="My country", data=my_country, measure=["what happened", "forecast of 2007 Q4"]).plot()""",
     own_words="The columns of the forecasts have the names of the usual ones, from `forecast_2007q4` to `forecast_2009q4`. `measure=` says which of them your table has.",
     care=(
-        "**A part of each miss is a revision.** The line of what happened has the numbers of today. The forecasters had only the first numbers, and these were too high.",
+        "**A part of each miss is a revision.** The line of what happened has the numbers of today. The forecasters had only the first numbers. Most of these were too high, above all from the autumn of 2008 on.",
         "**The middle answer hides doubts.** The forecasters did not agree with each other. The survey also asks how sure they are, and this graph does not show it.",
         "**Nine quarters are one recession.** The graph cannot say how good these forecasters are in normal years.",
     ),
@@ -159,7 +159,7 @@ PAGES["labor_share"] = Study(
 pm.facts.labor_share(country="My country", data=my_country).plot()""",
     own_words="The table needs the year and the labor share, in percent of GDP.",
     care=(
-        "**The self-employed are the hard part.** The income of a farmer or a shop owner is wage and profit together, and nobody can see the border. Each source splits it in its own way. So the usual graph of the United States and the table of all countries have different levels.",
+        "**The self-employed are the hard part.** The income of a farmer or a shop owner is wage and profit together, and nobody can see the border. Each source splits it in its own way. So the usual graph of the United States and the table of all countries have different levels. That graph also leaves out taxes on production.",
         "**Many numbers are estimates between two years.** Poor countries measure the share only in some years, and the table fills in the years between them.",
         "**A lower share is not a lower wage.** When GDP grows fast, wages can rise and the labor share can fall at the same time.",
     ),
@@ -174,8 +174,8 @@ PAGES["wages_and_education"] = Study(
     graphs=[
         ("Bolivia", "With one country, the graph has both numbers. **Predict:** is the wage premium larger or smaller than in the United States?", 'pm.facts.wages_and_education("Bolivia").plot()'),
         ("How many people have a degree?", '`measure="college share"` has one line for each country. **Predict:** in which of the three countries is the share the largest?', 'pm.facts.wages_and_education(["Bolivia", "Chile", "Japan"], measure="college share").plot()'),
-        ("The wage premium in many countries", '`measure="wage premium"` compares the members of the OECD in one year. **Predict:** is the premium larger where many people have a degree, or where few people have one? Put this graph beside the one with `measure="college share"`.', 'pm.facts.wages_and_education("OECD", country="Chile", measure="wage premium", year=2022).plot()'),
-        ("Three countries of Latin America", "**Predict:** does the premium rise or fall in these countries?", 'pm.facts.wages_and_education(["Bolivia", "Chile", "Mexico"], measure="wage premium").plot()'),
+        ("The wage premium in many countries", '`measure="wage premium"` compares the members of the OECD in one year. **Predict:** is the premium larger where many people have a degree, or where few people have one? Then draw `measure="college share"` for the same year, and compare.', 'pm.facts.wages_and_education("OECD", country="Chile", measure="wage premium", year=2024).plot()'),
+        ("Three countries of Latin America", "**Predict:** does the premium rise or fall in these countries? Look for the sudden jumps too: they are probably not about wages.", 'pm.facts.wages_and_education(["Bolivia", "Chile", "Mexico"], measure="wage premium").plot()'),
         ("Decades", "The averages of ten years for the United States.", 'pm.facts.wages_and_education(by="decade").table()'),
     ],
     own="""my_country = {
@@ -188,6 +188,7 @@ pm.facts.wages_and_education(country="My country", data=my_country).plot()""",
     care=(
         "**The premium is not what a degree gives to one person.** People who go to college differ from other people in more than their degree: in their families, their health, and their grades at school. A part of the difference would exist without college.",
         "**The countries measure different things.** The numbers of the United States compare people of similar age and region who have a job. The numbers of the OECD compare all full-time workers. The numbers of Bolivia compare hourly earnings of all employees.",
+        "**A sudden jump is seldom about wages.** In Mexico, the premium falls by more than 40 points from 2016 to 2018, and in Chile by more than 60 points from 2022 to 2023. Wages do not change so fast, so a change in the survey is more likely. Look for slow movements over many years.",
         "**A high premium has two sides.** It is a good reason to study, and it also means a large distance between two groups of workers.",
     ),
     yours="Find a country in which the share of people with a degree rises and the wage premium falls. Explain it with a supply curve and a demand curve for workers with a degree.",
@@ -195,7 +196,7 @@ pm.facts.wages_and_education(country="My country", data=my_country).plot()""",
 
 PAGES["top_income_share"] = Study(
     title="The income of the richest people",
-    question="How much of all income goes to one person of a thousand?",
+    question="How much of all income goes to the richest 0.1 percent of the people?",
     idea="""This graph is about the richest **0.1 percent** of the people, one person of a thousand. If everybody had the same income, their **share of all income** would be 0.1 percent too. In truth, it is many times larger. The numbers come from tax data, surveys, and national accounts, and they go back more than a hundred years for some countries.""",
     call="pm.facts.top_income_share().plot()",
     graphs=[
@@ -225,10 +226,10 @@ PAGES["growth_by_income_group"] = Study(
     idea="""GDP per person is an average. This graph puts the people of a country in the order of their income and shows how fast each group grew. The horizontal axis has the **percentile**: at percentile 10, a tenth of the people have less income, and at percentile 99, only one person of a hundred has more. A flat line means that all groups grew at the same rate. A line that rises to the right means that the rich grew faster.""",
     call="pm.facts.growth_by_income_group().plot()",
     graphs=[
-        ("Bolivia", "**Predict:** did the incomes of poor people grow faster or slower than the ones of rich people? The very end of the line, above percentile 99, jumps up and down, so do not read much into it.", 'pm.facts.growth_by_income_group("Bolivia").plot()'),
+        ("Bolivia", "**Predict:** did the incomes of poor people grow faster or slower than the ones of rich people? The text above the graph says why the early years are uncertain. The very end of the line, above percentile 99, jumps up and down, so do not read much into it.", 'pm.facts.growth_by_income_group("Bolivia", year=(1990, 2024)).plot()'),
         ("Three rich countries", "`year=` chooses the period, in round brackets. **Predict:** do the lines of the United States, France, and Japan have the same form?", 'pm.facts.growth_by_income_group(["United States", "France", "Japan"], year=(1980, 2014)).plot()'),
         ("One country among many", "France is the marked line, and the gray lines are the other members of the OECD.", 'pm.facts.growth_by_income_group("OECD", country="France", year=(1990, 2024)).plot()'),
-        ("Groups of countries", "Here, the lines are groups of countries, and the axis still has the people inside a country. **Predict:** in which group of countries did the poor grow faster than the rich?", 'pm.facts.growth_by_income_group("all", by="income", year=(1990, 2024)).plot()'),
+        ("Groups of countries", "Here, the lines are groups of countries, and the axis still has the people inside a country. **Predict:** in which groups of countries did the incomes of poor people grow faster than the ones of rich people?", 'pm.facts.growth_by_income_group("all", by="income", year=(1990, 2024)).plot()'),
         ("The numbers as a table", "The table has some percentiles of each period.", "pm.facts.growth_by_income_group().table()"),
     ],
     own="""my_country = {
@@ -239,8 +240,8 @@ pm.facts.growth_by_income_group(country="My country", data=my_country).plot()"""
     own_words="The table needs the percentile and the growth rate of each group.",
     care=(
         "**The people of a group change.** The poorest tenth of 2014 are not the same people as the poorest tenth of 1980. The graph compares places in the order, and not persons.",
-        "**Two definitions of income.** The usual graph of the United States is after taxes and benefits. The graphs of other countries, and the ones with several countries, are before them. So the United States have another line there.",
-        "**Data about poor people are weak.** In many countries, the source knows only one common growth rate for all poorer people, and then the line is flat at the left side.",
+        "**Two definitions of income.** The usual graph of the United States is after taxes and benefits. The graphs of other countries, and the ones with several countries, are before them. So the United States has another line there.",
+        "**Data about poor people are weak.** In many countries, the source knows only one common growth rate for all poorer people, and then the line is flat at the left side. For Bolivia, the first estimate is from 2000, so growth since 1990 rests partly on an assumption.",
     ),
     yours="Draw your country from 1990 to 2024. Then compare the middle of the line, percentile 50, with the growth of GDP per person in the same years. Why can the two differ?",
 )

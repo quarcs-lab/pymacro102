@@ -59,7 +59,7 @@ pm.facts.growth_and_income(data=my_region, income="first year").plot()""",
         "**An error in the first year moves the line.** When income in 1960 is too low by mistake, growth is too high by the same mistake. This alone makes a line fall.",
         "**The line is a description.** It does not show that being poor causes fast growth.",
     ),
-    yours="Draw the graph with `income=\"first year\"` for two periods, 1960 to 2000 and 2000 to 2023. Use `start=` and `end=`. Compare the two slopes and their intervals in the text below the graphs. What changed?",
+    yours="Draw the graph with `income=\"first year\"` and `form=\"log\"` for two periods, 1960 to 2000 and 2000 to 2023. Use `start=` and `end=`. On the ratio scale, both slopes have the same meaning: how much faster a country grew that was twice as rich in the first year. Compare the two slopes and their intervals in the text below the graphs. What changed?",
 )
 
 PAGES["speed_of_convergence"] = Study(
@@ -88,7 +88,7 @@ pm.facts.speed_of_convergence(data=my_regions).plot()""",
         "**The sample decides much.** The usual sample leaves out oil producers and very small countries. The members of the OECD are a group of countries that did well.",
         "**The speed is no law of nature.** It describes the past of these countries. It does not say that a poor country will catch up if it only waits.",
     ),
-    yours="Find the period with the fastest convergence in the graph `\"all periods\"`. Then compute it with `start=` and `end=`. How many years does it have, and would you trust a result from so few years?",
+    yours="Find a period of at least 9 years with fast convergence in the graph `\"all periods\"`. Then compute it with `start=` and `end=`, and look at its interval. The strongest colors belong to periods of one or two years. Why would you not trust them?",
 )
 
 PAGES["income_dispersion"] = Study(
@@ -159,7 +159,7 @@ PAGES["output_and_population"] = Study(
     call="pm.facts.output_and_population().plot()",
     graphs=[
         ("One country since 1950", "Each line has 100 in the first year. **Predict:** in Bolivia, did the population or GDP per person grow more since 1950?", 'pm.facts.output_and_population("Bolivia", start=1950).plot()'),
-        ("Growth rates by decade", "In each decade, the growth rate of GDP is about the sum of the other two. **Predict:** in which decade did the population of Japan stop growing?", 'pm.facts.output_and_population("Japan", form="growth", by="decade", start=1960).plot()'),
+        ("Growth rates by decade", "In each decade, the growth rate of GDP is about the sum of the other two. **Predict:** in which decade did the population of Japan begin to fall?", 'pm.facts.output_and_population("Japan", form="growth", by="decade", start=1960).plot()'),
         ("Only the population", "With one measure, many countries fit into one graph. `measure=\"population\"` shows people in millions.", 'pm.facts.output_and_population(["Bolivia", "Chile", "Ecuador"], measure="population", form="level", start=1950).plot()'),
         ("The size of economies", "`measure=\"output\"` is GDP. On a ratio scale, a steeper line is faster growth. **Predict:** which of the three economies grew fastest before 1973?", 'pm.facts.output_and_population(["Japan", "Germany", "United States"], measure="output", form="log", start=1950).plot()'),
         ("Only GDP per person", "`measure=\"income\"` is GDP per person. The table `\"years\"` has one row for each year, and `\"countries\"` one row for each country.", 'pm.facts.output_and_population(["Bolivia", "Peru", "Chile"], measure="income", form="level", start=1950).table("countries")'),
@@ -176,7 +176,7 @@ pm.facts.output_and_population(country="My country", data=my_country).plot()""",
         "**The sum is not exact.** With large growth rates, the product of the two adds a little. For small rates, the sum is a very good approximation.",
         "**An index hides the level.** All three lines begin at 100, so the graph says nothing about how rich the country is.",
         "**The two parts are not independent.** Income can change how many children families have, and the age of the population can change income. The sum is arithmetic, and it does not say what causes growth.",
-        "**Large numbers hide small ones.** GDP grows much more than the other two. A later `start=` shows the early years of the other lines better.",
+        "**Large numbers hide small ones.** GDP grows much more than the other two, so their lines look flat. Draw one of them alone with `measure=`, or compare growth rates with `form=\"growth\"`.",
     ),
     yours="Draw your country with `form=\"growth\"` and `by=\"decade\"`. In which decade did the population give the largest part of the growth of GDP?",
 )
@@ -184,7 +184,7 @@ pm.facts.output_and_population(country="My country", data=my_country).plot()""",
 PAGES["output_per_worker"] = Study(
     title="Output per worker",
     question="How much does one worker produce, and do countries differ less or more than in income per person?",
-    idea="""**Output per worker** is GDP divided by the number of people who work. It is a simple measure of the productivity of labor. Income per person can be low because workers produce little, or because few people work. Output per worker looks only at the first reason, so it is the number that growth accounting and development accounting explain.""",
+    idea="""**Output per worker** is GDP divided by the number of people who work. It is a simple measure of the productivity of labor. Income per person can be low because workers produce little, or because few people work. Output per worker looks only at the first reason, so it is the number that development accounting explains.""",
     call="pm.facts.output_per_worker().plot()",
     graphs=[
         ("Compared with the United States", "**Predict:** did Bolivia, Peru, and Chile come closer to the United States since 1970?", 'pm.facts.output_per_worker(["Bolivia", "Peru", "Chile"], form="relative").plot()'),
@@ -206,7 +206,7 @@ pm.facts.output_per_worker(country="My country", data=my_country).plot()""",
         "**Levels and growth have different prices.** International prices compare countries in one year. National prices follow one country over time. So the growth rate can differ from the rise of the levels.",
         "**GDP can hold more than the work of the people.** Oil, gas, and the profits of foreign firms make it large in a few small countries, such as Ireland.",
     ),
-    yours="Compare income per person and output per worker in your country, both with `form=\"relative\"`. Is the gap to the United States larger in one of them? What does this say about how many people work?",
+    yours="Compare income per person and output per worker in your country, both with `form=\"relative\"`. For income per person, write `measure=\"Penn World Table\"` too, so both numbers have the same source. Is the gap to the United States larger in one of them? What does this say about how many people work?",
 )
 
 PAGES["predicted_and_actual_income"] = Study(
@@ -232,7 +232,7 @@ pm.facts.predicted_and_actual_income(data=my_test).plot()""",
     own_words="Both columns need the same unit. So you can test the predictions of any model, also of your own.",
     care=(
         "**The distance is everything that the model leaves out.** Schooling, health, institutions, natural resources, and errors in the data all stand in it.",
-        "**The first model is given, and the other two are fitted.** The production model takes its exponent from the share of capital in income. The two Solow models come from a regression, so they have to fit better.",
+        "**The first model is given, and the other two are fitted.** The production model takes its exponent from the share of capital in income. The two Solow models come from a regression, so they are right on average by construction. The production model has no such help, and it predicts too much income for almost every country.",
         "**Capital is an estimate.** It adds up the investment of many years, and it depends on the depreciation rate.",
         "**Capital is not independent of productivity.** A productive country invests more. So a good fit does not show that capital alone makes a country rich.",
     ),
@@ -247,7 +247,7 @@ PAGES["productivity_and_income"] = Study(
     graphs=[
         ("One region, and one country", "**Predict:** Bolivia has 13 percent of the income of the United States. Is its productivity also 13 percent, or higher?", 'pm.facts.productivity_and_income("Latin America and Caribbean", country="Bolivia").plot()'),
         ("One country over the years", "With one name, each point is one year. **Predict:** did productivity in China rise together with income?", 'pm.facts.productivity_and_income("China").plot()'),
-        ("Changes instead of levels", "Two series that both grow always seem to belong together. `form=\"change\"` compares each year with the one before. This is a harder test.", 'pm.facts.productivity_and_income("China", form="change").plot()'),
+        ("Changes instead of levels", "Two series that both grow always seem to belong together. `form=\"change\"` compares each year with the one before. This is a harder test. But productivity is calculated from income, so a part of the pattern stays also here.", 'pm.facts.productivity_and_income("China", form="change").plot()'),
         ("Another year, without a ratio scale", "`year=` chooses the year, and `form=\"level\"` has normal axes. The usual one is `form=\"log\"`.", 'pm.facts.productivity_and_income(year=1980, form="level").plot()'),
         ("Which countries are far from the line?", "The graph `\"points\"` is the first one, and the graph `\"misses\"` shows the distance from the line. A country above zero has more productivity than its income suggests.", 'pm.facts.productivity_and_income().plot("misses")'),
         ("The numbers as a table", "The table `\"line\"` has the slope and its interval, `\"outliers\"` the countries far from the line, and `\"points\"` all of them.", 'pm.facts.productivity_and_income().table("outliers")'),
@@ -263,7 +263,7 @@ pm.facts.productivity_and_income(data=my_region).plot()""",
     care=(
         "**The two variables have a common part.** Productivity is income divided by the cube root of capital. So a close fit is no surprise, and it is no evidence for a theory.",
         "**Productivity is a leftover.** It holds technology, but also schooling, the use of machines, natural resources, and every error in the data.",
-        "**Oil makes a country look productive.** Income from natural resources needs little labor and capital.",
+        "**Oil makes a country look productive.** A part of this income is the value of the oil in the ground, and not the result of capital and labor.",
         "**The line does not say what makes a country productive.** The graph shows where to look, and not why.",
     ),
     yours="Choose two countries with about the same income per person. Which of them has the higher productivity? What does this say about their capital per person?",
@@ -272,7 +272,7 @@ pm.facts.productivity_and_income(data=my_region).plot()""",
 PAGES["productivity"] = Study(
     title="Total factor productivity over the years",
     question="How fast do economies learn to produce more with the same resources?",
-    idea="""**Total factor productivity** grows when output grows more than capital and labor explain. In models with ideas, it is the only source of growth in the long run. Nobody can measure it directly. Statisticians subtract the contribution of capital and labor from the growth of output, and the rest is productivity. Its growth rate changes much from decade to decade.""",
+    idea="""**Total factor productivity** grows when output grows more than capital and labor explain. In models with ideas, it is the only source of growth of output per person in the long run. Nobody can measure it directly. Statisticians subtract the contribution of capital and labor from the growth of output, and the rest is productivity. Its growth rate changes much from decade to decade.""",
     call="pm.facts.productivity().plot()",
     graphs=[
         ("Three countries", "For most countries there is one measure, `measure=\"whole economy\"`. Each country has 100 in the year 2000. **Predict:** which of the three countries had more productivity in 2023 than in 1990?", 'pm.facts.productivity(["Bolivia", "Peru", "Chile"], start=1990).plot()'),

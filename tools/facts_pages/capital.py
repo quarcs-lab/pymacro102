@@ -95,7 +95,7 @@ PAGES["sources_of_growth"] = Study(
         ("Several countries", "With a list, each bar is an average of all years. This graph has the name `\"averages\"`. **Predict:** in which of the three countries did productivity give the largest part?", 'pm.facts.sources_of_growth(["Bolivia", "China", "Japan"], start=2000).plot("averages")'),
         ("Decades", "`by=\"decade\"` makes one bar for ten years. **Predict:** did the part of capital in South Korea become smaller over time?", 'pm.facts.sources_of_growth("South Korea", start=1970, by="decade").plot()'),
         ("Count hours instead of workers", "`measure=\"workers\"` is the usual one, `measure=\"hours\"` counts hours of work, and `measure=\"hours and schooling\"` also gives more weight to people with more schooling. **Predict:** in Japan, a worker works fewer hours than in 1970. Does the part of productivity get larger or smaller when labor counts hours?", 'pm.facts.sources_of_growth("Japan", start=1970, by="decade", measure="hours").plot()'),
-        ("Another share of capital", "`alpha=` is the share of capital in income. With a larger share, capital explains more, and less is left for productivity.", 'pm.facts.sources_of_growth("Bolivia", by="decade", alpha=0.45).plot()'),
+        ("Another share of capital", "`alpha=` is the share of capital in income. With a larger share, the part of capital is larger and the part of labor is smaller. When capital grows faster than labor, as in Bolivia, less is left for productivity.", 'pm.facts.sources_of_growth("Bolivia", by="decade", alpha=0.45).plot()'),
         ("The numbers as a table", "The table `\"averages\"` has one row for each country, and the table `\"years\"` one row for each year. With several countries, `.plot(\"years\")` shows one country after the other.", 'pm.facts.sources_of_growth(["Bolivia", "China", "Japan"], start=2000).table("averages")'),
     ],
     own="""my_country = {
@@ -118,7 +118,7 @@ pm.facts.sources_of_growth(country="My country", data=my_country).plot()""",
 PAGES["sources_of_income_gaps"] = Study(
     title="Sources of income gaps",
     question="Why does a worker in a poor country produce so much less than a worker in the United States?",
-    idea="""**Development accounting** compares countries in one year. It writes output per worker as a product of three terms: **capital**, **schooling**, and **productivity**, each compared with the United States. A term of 1 means that the country is equal to the United States in this respect. A term of 0.5 means that this alone would halve output. Output is the product of all three.""",
+    idea="""**Development accounting** compares countries in one year. It writes output per worker as a product of three terms: **capital**, **schooling**, and **productivity**, each compared with the United States. The term of capital is about the **capital-output ratio**: how much capital a country has for each unit of its output, and not for each worker. So a poor country can have a term above 1, although its workers have few machines. A term of 1 means that the country is equal to the United States in this respect. A term of 0.5 means that this alone would halve output. Output is the product of all three.""",
     call="pm.facts.sources_of_income_gaps().plot()",
     graphs=[
         ("Three countries", "The graph `\"terms\"` is the first one. **Predict:** in Bolivia, which of the three terms is farthest from 1?", 'pm.facts.sources_of_income_gaps(["Bolivia", "Chile", "Peru"]).plot()'),
@@ -142,7 +142,7 @@ pm.facts.sources_of_income_gaps(["My country", "Neighbor"], year=2020, data=my_t
         "**Productivity is what the other two leave over.** It holds technology, institutions, health, and every error in the data. A large number shows how much we do not know.",
         "**The terms are multiplied, and not added.** The shares come from logarithms. For a country close to the United States, or ahead of it, they have no clear meaning.",
         "**Years of schooling are not knowledge.** The index does not see how good the schools are.",
-        "**The split does not say what a policy would do.** If productivity rose, firms would also invest more, so the effect on output would be larger than this term.",
+        "**Another method gives other parts.** When productivity is high, firms also invest more. This method counts such capital as a result of productivity. A method with capital for each worker would give capital a larger part.",
     ),
     yours="Find the terms of your country in 1990 and in 2020 with `year=`. Which term came closer to 1, and which one moved away?",
 )
@@ -170,7 +170,7 @@ pm.facts.commodity_prices("copper", data=my_market).plot()""",
         "**An index compares years, and not commodities.** Every line has 100 in the first year. So a higher line does not mean a more expensive good.",
         "**The first year decides much.** With a start in a year of very high prices, every later year looks cheap.",
         "**The correction uses consumer prices of the United States.** If these prices rise too much in the statistics, because new and better goods are hard to count, real prices look too low.",
-        "**A low price does not mean that a resource never ends.** It says that supply grew as fast as demand until now.",
+        "**A low price does not mean that a resource never ends.** It says that supply grew at least as fast as demand until now.",
     ),
     yours="Choose a commodity that your country exports. In which years was its real price very high? Compare these years with the growth of your country in `pm.facts.real_output()`.",
 )
@@ -178,7 +178,7 @@ pm.facts.commodity_prices("copper", data=my_market).plot()""",
 PAGES["institutions_and_income"] = Study(
     title="Institutions and income",
     question="Are countries richer when the government protects property?",
-    idea="""**Institutions** are the rules of a society: laws, courts, and limits on the power of a government. One of them is the **protection of property**. If a firm must fear that the government takes it, it does not invest. The index here goes from 0, a high risk, to 10, a low risk. Appendix G of the book follows a famous study by Acemoglu, Johnson, and Robinson about this question.""",
+    idea="""**Institutions** are the rules of a society: laws, courts, and limits on the power of a government. One of them is the **protection of property**. If a firm must fear that the government takes it, it invests less. The index here goes from 0, a high risk, to 10, a low risk. Appendix G of the book follows a famous study by Acemoglu, Johnson, and Robinson about this question.""",
     call="pm.facts.institutions_and_income().plot()",
     graphs=[
         ("Where is one country?", "**Predict:** was Bolivia richer or poorer in 1995 than its protection of property suggests?", 'pm.facts.institutions_and_income(country="Bolivia").plot()'),
@@ -224,8 +224,8 @@ pm.facts.settler_mortality_and_institutions(data=my_region).plot()""",
     own_words="One row for each country, and at least five countries.",
     care=(
         "**The old numbers are uncertain.** They come from soldiers, bishops, and sailors. Several countries have the number of a neighbor.",
-        "**Diseases can matter in other ways.** They can also make people poor today, and not only through institutions. This is the main criticism of the study.",
-        "**Only former colonies are here.** The graph says nothing about countries that were never a colony, such as Japan or Thailand.",
+        "**Diseases can matter in other ways.** They can also make people poor today, and not only through institutions. This is one of the main criticisms of the study. Another one is about the quality of the old numbers.",
+        "**The sample has former colonies.** The graph says nothing about countries such as Japan or Thailand. Ethiopia is a special case: it is in the sample, but a foreign power occupied it for only a few years.",
         "**The history behind the numbers is violent.** Colonial rule also killed many local people and took their land, and this is not in these data.",
     ),
     yours="Compare this graph with `pm.facts.settler_mortality_and_income()`. Say in your own words what has to be true so that both graphs together tell something about the role of institutions.",
@@ -267,7 +267,7 @@ PAGES["data_coverage"] = Study(
     graphs=[
         ("One region", "**Predict:** for which variable do most countries of Latin America and the Caribbean have no number?", 'pm.facts.data_coverage("Latin America and Caribbean").plot()'),
         ("Other variables", "`variable=` takes the columns of `pm.data(\"countries\")`. **Predict:** do more countries have numbers for inflation or for government debt?", 'pm.facts.data_coverage(variable=["inflation", "debt"]).plot()'),
-        ("Two groups of countries", "The same variable in another group. **Predict:** did more or fewer than half of the 25 low income countries have a number for inflation in 1980?", 'pm.facts.data_coverage("low income", variable="inflation", start=1960).plot()'),
+        ("Only low income countries", "The same function for one group. **Predict:** did more or fewer than half of the 25 low income countries have a number for inflation in 1980?", 'pm.facts.data_coverage("low income", variable="inflation", start=1960).plot()'),
         ("The first and the last year of each variable", "The table `\"variables\"` has one row for each variable, and the table `\"years\"` one row for each year.", 'pm.facts.data_coverage().table("variables")'),
     ],
     own="""my_survey = {

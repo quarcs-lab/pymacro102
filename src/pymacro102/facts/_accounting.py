@@ -146,7 +146,10 @@ class Contributions(Facts):
 
     def _line_said(self, i: str) -> str:
         v, t = self.means.loc[i], self.each[i]
-        return f"{capital(the(i))}, {t.index[0]} to {t.index[-1]}: GDP grew by {said(v.GDP)} percent a year on average. Of this, {said(v.capital)} points belong to capital, {said(v.labor)} to labor, and {said(v.productivity)} to productivity."
+        gone = [k for k in dict.fromkeys(t.index // 10 * 10) if k not in self.shown[i].index] if self.by else []
+        few = [int(k) for k in t.index if k // 10 * 10 in gone]
+        more = f" These averages also count {few[0]} to {few[-1]}, and there is no bar for {listed([f'the {k}s' for k in gone])}, because fewer than five years have data." if len(few) > 1 else ""
+        return f"{capital(the(i))}, {t.index[0]} to {t.index[-1]}: GDP grew by {said(v.GDP)} percent a year on average. Of this, {said(v.capital)} points belong to capital, {said(v.labor)} to labor, and {said(v.productivity)} to productivity.{more}"
 
     def _said(self) -> str:
         parts = [self._line_said(i) for i in ([self.one] if self.one else [self.people.marked] if self.people.marked in self.each else [])]
@@ -357,7 +360,7 @@ class Gaps(Facts):
         v = self.all.loc[i]
         if i == "United States":
             return "The United States is the comparison, so all of its numbers are 1."
-        terms = f"This is {ratio(v.capital)} for capital, times {ratio(v.schooling)} for schooling, times {ratio(v.productivity)} for productivity."
+        terms = f"This is {ratio(v.capital)} for capital for each unit of output, times {ratio(v.schooling)} for schooling, times {ratio(v.productivity)} for productivity."
         if v.output >= 1:
             return f"{capital(the(i))} is ahead of the United States: its output is {ratio(v.output)} times as large. {terms}"
         above = [k for k in ("capital", "schooling", "productivity") if v[k] > 1]
@@ -366,19 +369,22 @@ class Gaps(Facts):
 
     def _said(self) -> str:
         one = self.people.marked if self.people.marked in self.data.index else None
-        parts = [self._line_said(one)] if one else [self._line_said(self.data.index[0])] if len(self.data) > 1 or self.data.index[0] != "United States" else []
+        others = [i for i in self.data.index if i != "United States"]
+        parts = [self._line_said(i) for i in ([one] if one else others if len(others) < 4 else others[:1])]
         m = self.all.loc[[i for i in self.sample if i in self.all.index], "share of productivity"].median()
         ahead = [i for i in self.sample if i in self.all.index and i != "United States" and self.all.output[i] >= 1]
         if len(self.sample) > 2 and pd.notna(m):
             parts.append(f"In the median of {self.group}, productivity is {said(100 * m, 0)} percent of the gap.")
         if ahead:
             parts.append(f"{capital(listed([the(i) for i in ahead[:8]]))} {'are' if len(ahead) > 1 else 'is'} ahead of the United States and {'have' if len(ahead) > 1 else 'has'} no gap, so the shares and the median leave {'these countries' if len(ahead) > 1 else 'this country'} out." if len(ahead) <= 8 else f"{len(ahead)} countries are ahead of the United States and have no gap, so the shares and the median leave them out.")
+        if any(self.all.capital[i] > 1 for i in ([one] if one else others)):
+            parts.append("The term of capital compares capital with output, and not with workers. So it can be above 1 in a country whose workers have few machines.")
         parts.append(f"The comparison counts {METHODS[self.measure]}. Productivity is what capital and schooling do not explain, so it also holds every error of the data.")
         if "rents" in self.table_ and self.year > 2021:
             parts.append("The income from natural resources ends in 2021, and its last number stands for the later years.")
         parts.append(without(self.missing))
         text = " ".join(i for i in parts if i)
-        return " ".join(i for i in (text, about_ireland(text, self.all.index, self.people.asked, self.year, self.own)) if i)
+        return " ".join(i for i in (text, about_ireland("", self.all.index, [*self.people.asked, *([one] if one else [])], self.year, self.own)) if i)
 
     def _sources(self) -> list[dict]:
         rows = [("output", "output at international prices", "US dollars of 2021, PPPs"), ("capital", "capital stock and output of the same year", "US dollars of 2021, current PPPs"), ("workers", "people with a job", "millions"), ("schooling", "human capital, from years of schooling and their returns", "index")]
@@ -391,7 +397,7 @@ class Gaps(Facts):
     # Tables --------------------------------------------------------------------------------------------
 
     def _note(self) -> str:
-        return f"Output, capital, schooling, and productivity: United States = 1, and output is the product of the other three. The shares add up to 1, and a country with more output than the United States has none. Share of capital: {'of each country' if self.measure == 'labor shares' else clean(self.alpha)}. Data: {self.source}"
+        return f"Output, capital, schooling, and productivity: United States = 1, and output is the product of the other three. The term of capital comes from the capital-output ratio. The shares add up to 1, and a country with more output than the United States has none. Share of capital: {'of each country' if self.measure == 'labor shares' else clean(self.alpha)}. Data: {self.source}"
 
     def _terms_table(self) -> Table:
         return Table(self.title, self.data.map(digits), self.text, note=self._note())

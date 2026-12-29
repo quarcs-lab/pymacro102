@@ -17,7 +17,7 @@ from pymacro102._study import said
 from pymacro102._table import Table
 from pymacro102._words import capital, clean, suggest, the
 from pymacro102.facts._ask import What, by_of, choose, time_of, when, who, without, years_of
-from pymacro102.facts._core import Facts, digits
+from pymacro102.facts._core import Facts, digits, once
 from pymacro102.facts._files import File
 from pymacro102.facts._lines import COLORS, Beside, Lines
 from pymacro102.facts._own import own_table
@@ -56,9 +56,9 @@ SINCE_YEAR_1 = File(
     shape=lambda t: t.set_index("year").mul(500 * 1.2902).reset_index(),
 )  # fmt: skip
 LONG_AGO = File("ch03/maddison_longrun.csv", {"income": "income"}, MADDISON, shape=lambda t: t.assign(income=t.gdppc_x500 * 500 * 1.2902))
-OTHER_PRICES = "The official numbers of the United States have other prices than the numbers of the Maddison database, so they are lower before 1950. Compare levels only inside one graph."
-US_ALONE = File("ch03/fig3-2.csv", {"gdppc": "income"}, OFFICIAL, country="United States", note=OTHER_PRICES)
-US_INCOME = File("ch01/fig1-7.csv", {"gdppc_actual": "income", "gdppc_potential": "potential"}, f"{OFFICIAL}. Potential income: U.S. Congressional Budget Office, and before 1949 a trend", country="United States", note=OTHER_PRICES)
+TWO_SOURCES = "This graph has the official numbers of the United States. A graph with several countries has the ones of the Maddison database, which corrects for prices in another way. In 1900, income per person is $7,756 in the first source and $10,370 in the second one, so compare levels only inside one graph."
+US_ALONE = File("ch03/fig3-2.csv", {"gdppc": "income"}, OFFICIAL, country="United States")
+US_INCOME = File("ch01/fig1-7.csv", {"gdppc_actual": "income", "gdppc_potential": "potential"}, f"{OFFICIAL}. Potential income: U.S. Congressional Budget Office, and before 1949 a trend", country="United States")
 PENN_OUTPUT = File("ch05/pwt_panel.csv", {"gdp_pc": "income"}, PENN, shape=_sane)
 NATIONAL = File("ch06/gdp_pc_countries.csv", {"gdp_pc": "income"}, PENN, shape=_sane)
 FOR_LEVELS = "Levels have international prices, which compare countries. Growth and indexes take real GDP at national prices, which follow one country over the years, so they can differ from the rise of these levels."
@@ -83,6 +83,13 @@ def _long_ago(f: Lines) -> str:
     return f"Numbers before {OLD} are rough estimates, for a few years far apart." if not f.dated and f.start < OLD else ""
 
 
+def _two_sources(f: Lines) -> str:
+    """The levels of the United States alone, before 1950, are not the ones of a graph with several countries. Growth and an index hardly change."""
+    old = min(a for a, _ in f.years) if f.years else f.start
+    here = f.file in (US_ALONE, US_INCOME, US_TOTAL) and f.form in ("level", "log") and any(w.money for w in f.whats)
+    return TWO_SOURCES if here and not f.dated and old < 1950 else ""
+
+
 def income_per_person(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, data=None) -> Lines:
     """Income per person over the years, back to 1870, and for some countries to the year 1.
 
@@ -102,7 +109,7 @@ def income_per_person(countries=None, *, country=None, start=None, end=None, yea
     if average not in (None, 1) and isinstance(start, int) and start < OLD and data is None:
         raise ValueError(f"An average needs {average} years in a row, and before {OLD} the data have only single years, far apart. Choose a later start, such as start=1870, or leave out average=.")
     return Told("income_per_person", typed, INCOME | {"Penn World Table": by_form(form, INCOME["Penn World Table"], INCOME_GROWTH)}, ["United States"] if "potential" in str(measure).lower() else SIX, model='growth(country="Bolivia")', story="Which countries came closer to each other, and when? With form=\"log\", a steeper line is faster growth.", story_one="When did income fall, and when did it grow fast? With form=\"log\", a straight line is constant growth.",
-                beside=(Beside("growth of 2 percent a year", _two_percent, ("log",)),), extra=_long_ago, story_year="How many times larger is the income of the richest country than the one of the poorest?")  # fmt: skip
+                beside=(Beside("growth of 2 percent a year", _two_percent, ("log",)),), extra=lambda f: once(_two_sources(f), _long_ago(f)), story_year="How many times larger is the income of the richest country than the one of the poorest?")  # fmt: skip
 
 
 # Growth and income across countries --------------------------------------------------------------------------
@@ -774,7 +781,7 @@ def population_by_income(countries=None, *, country=None, year=None, data=None) 
 
 # Output, people, and workers --------------------------------------------------------------------------------
 
-US_TOTAL = File("ch03/fig3-9.csv", {"gdppc": "income", "population": "population", "gdp_billions": "output"}, OFFICIAL, country="United States", note=OTHER_PRICES, shape=lambda t: t.assign(population=t.population_thousands / 1000))
+US_TOTAL = File("ch03/fig3-9.csv", {"gdppc": "income", "population": "population", "gdp_billions": "output"}, OFFICIAL, country="United States", shape=lambda t: t.assign(population=t.population_thousands / 1000))
 WITH_PEOPLE = replace(MADDISON_YEARS, note="The number of people is the one of the Maddison database. For about 30 countries, such as Peru, Angola, and Oman, it differs by more than 8 percent from other sources.")
 TOTAL = {
     "output": What("output", "real GDP", "billions of US dollars of 2022, international prices", (US_TOTAL, WITH_PEOPLE), "amount", True, label="GDP", after=" billion"),
@@ -800,7 +807,7 @@ def output_and_population(countries=None, *, country=None, start=None, end=None,
     word = " ".join(str(form).lower().split())
     if measure is None and word in ("level", "levels", "log", "logs", "relative"):
         raise ValueError(f'GDP, population, and GDP per person have different units, so form={form!r} needs one of them: measure="output", measure="income", or measure="population". For all three together, try form="index" or form="growth".')
-    return Told("output_and_population", typed, TOTAL, ["United States"], several=["output", "income", "population"], topic="GDP, population, and GDP per person", model='growth(country="Bolivia")', story="How much of the growth of GDP is only more people?", story_year="Is a large economy also a rich one?")
+    return Told("output_and_population", typed, TOTAL, ["United States"], several=["output", "income", "population"], topic="GDP, population, and GDP per person", model='growth(country="Bolivia")', extra=_two_sources, story="How much of the growth of GDP is only more people?", story_year="Is a large economy also a rich one?")
 
 
 WORKERS = What(
