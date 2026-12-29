@@ -36,7 +36,7 @@ PAGES["government_spending_by_type"] = Study(
     idea="""A government can have a constant size and still change very much inside. In the United States, **Social Security** pays public pensions. **Medicare** is public health insurance for old people, and **Medicaid** the one for poor people. Everything else, from soldiers to roads, is the third part. When people live longer, the first two parts grow. This is one reason why many economists look at the public debt of the next decades with concern.""",
     call="pm.facts.government_spending_by_type().plot()",
     graphs=[
-        ("The past alone", "`end=` leaves out the projections. **Predict:** in which decade did pensions and health together pass all other spending?", "pm.facts.government_spending_by_type(start=1980, end=2025).plot()"),
+        ("The past alone", "`end=` leaves out the projections. **Predict:** in which year did spending on health pass spending on pensions, and stay above it?", "pm.facts.government_spending_by_type(start=1980, end=2025).plot()"),
         ("Three years side by side", "Years in square brackets give one bar for each year. The bar of 2050 is a projection.", "pm.facts.government_spending_by_type(year=[2000, 2025, 2050]).plot()"),
         ("One type alone", "The measures are `\"social security\"`, `\"medicare and medicaid\"`, and `\"other\"`.", 'pm.facts.government_spending_by_type(measure="medicare and medicaid").plot()'),
         ("The change of all other spending", "**Predict:** which year has the largest change?", 'pm.facts.government_spending_by_type(measure="other", form="change", end=2025).plot()'),
@@ -95,7 +95,7 @@ PAGES["government_debt_ratio"] = Study(
     call="pm.facts.government_debt_ratio().plot()",
     graphs=[
         ("Bolivia and two neighbors", "The usual measure is `\"net\"`. For most countries only `\"gross\"` has numbers. **Predict:** what happened to the debt of Bolivia between 2005 and 2010?", 'pm.facts.government_debt_ratio(["Bolivia", "Peru", "Chile"], measure="gross", start=2000).plot()'),
-        ("Net and gross", "Japan has much debt, but also many financial assets. **Predict:** how much higher is its gross debt than its net debt?", 'pm.facts.government_debt_ratio("OECD", country="Japan", measure="gross", year=2024).plot()'),
+        ("Net and gross", "Japan has much debt, but also many financial assets. This graph has gross debt. **Predict:** which country is first here? Then write `measure=\"net\"`. Is the same country first?", 'pm.facts.government_debt_ratio("OECD", country="Japan", measure="gross", year=2024).plot()'),
         ("Two hundred years", "Some countries have very long series. **Predict:** in which years was the debt of the United Kingdom higher than today?", 'pm.facts.government_debt_ratio(["United Kingdom", "Chile"], measure="gross", start=1830).plot()'),
         ("The change over one year", "**Predict:** in which year did the debt ratio of Bolivia fall the most?", 'pm.facts.government_debt_ratio("Bolivia", measure="gross", form="change", start=2000).plot()'),
         ("Rich and poor countries", "Each line is the median country of its group.", 'pm.facts.government_debt_ratio("all", measure="gross", by="income", start=2000).plot()'),
@@ -108,7 +108,8 @@ PAGES["government_debt_ratio"] = Study(
 pm.facts.government_debt_ratio(country="My country", data=my_country).plot()""",
     own_words="Say which debt you have, net or gross, and of which levels of government.",
     care=(
-        "**Never compare net debt with gross debt.** For Japan, they differ by more than 100 points of GDP.",
+        "**Never compare net debt with gross debt.** For Japan, they differ by about 60 to 120 points of GDP.",
+        "**There are two kinds of net debt.** The OECD subtracts all financial assets of the government, also shares of companies. The International Monetary Fund subtracts only deposits, bonds, and loans. The library uses the numbers of the OECD when they have all of your countries, and the other ones when they do not. So Japan has 84 percent alone in 2024, and 141 percent beside Bolivia. Compare countries inside one graph, and not between two graphs.",
         "**There is no limit that fits all countries.** Some countries had a crisis with a debt below 60 percent of GDP, and Japan pays low interest with about 200 percent. It matters who holds the debt, and in which currency it is.",
         "**The ratio can jump without any new loan.** When other countries cancel a debt, or when a currency loses value, the number changes at once.",
         "**High debt and slow growth often stand together, and each can lead to the other.** The graph cannot separate them.",
@@ -122,7 +123,7 @@ PAGES["debt_and_budget_balance"] = Study(
     idea="""The **budget balance** is revenue minus spending in one year. Below zero it is a deficit. The **debt** is what the government owes at the end of the year. So the balance is a flow, like the water that runs into a bathtub, and the debt is a stock, like the water in it. Wars and deep recessions bring large deficits, and the debt keeps their memory for a long time.""",
     call="pm.facts.debt_and_budget_balance().plot()",
     graphs=[
-        ("Bolivia", "**Predict:** the balance was above zero for some years after 2005. What did the debt do in these years?", 'pm.facts.debt_and_budget_balance("Bolivia", start=2000).plot()'),
+        ("Bolivia", "**Predict:** the balance was above zero for some years after 2005. What did the debt do in these years? The largest fall, in 2006, came mostly from international lenders, who cancelled old debt.", 'pm.facts.debt_and_budget_balance("Bolivia", start=2000).plot()'),
         ("Japan", "**Predict:** how many years without a deficit did Japan have since 1995?", 'pm.facts.debt_and_budget_balance("Japan", start=1990).plot()'),
         ("The balance of two countries", "For several countries, choose `measure=\"balance\"` or `measure=\"debt\"`.", 'pm.facts.debt_and_budget_balance(["Bolivia", "Japan"], measure="balance", start=2000).plot()'),
         ("The debt in one region", "", 'pm.facts.debt_and_budget_balance("Latin America and Caribbean", country="Bolivia", measure="debt", year=2019).plot()'),
@@ -141,7 +142,7 @@ pm.facts.debt_and_budget_balance(country="My country", data=my_country).plot()""
         "**The numbers of the United States are different in kind.** They are about the federal government, and about the debt that the public holds. Other countries have the gross debt of all levels of government.",
         "**A deficit says nothing about its use.** A government can borrow for a bridge that is used for fifty years, or for the spending of one month.",
     ),
-    yours="Take Bolivia in 2019 and in 2023. Add the deficits of the four years in between, and compare the sum with the rise of the debt. Why are the two numbers not the same?",
+    yours="Take Bolivia. Add its deficits of 2020, 2021, 2022, and 2023, and compare the sum with the rise of the debt from 2019 to 2023. Why are the two numbers not the same?",
 )
 
 PAGES["investment_and_budget_balance"] = Study(
@@ -177,9 +178,9 @@ PAGES["health_spending"] = Study(
     idea="""**Health spending** is everything that a country pays for doctors, hospitals, and medicine. The government, insurance companies, and families pay it together. Its share of GDP has grown almost everywhere, because people live longer, because medicine can do more, and because richer people want more years of good life. For the budget of the government, this growth is one of the largest questions of the future.""",
     call="pm.facts.health_spending().plot()",
     graphs=[
-        ("Bolivia, Chile, and Japan", "**Predict:** in which of the three did the share grow the most since 2000?", 'pm.facts.health_spending(["Bolivia", "Chile", "Japan"], start=2000).plot()'),
+        ("Bolivia, Chile, and Japan", "**Predict:** which of the three used the smallest part of its GDP for health in every year?", 'pm.facts.health_spending(["Bolivia", "Chile", "Japan"], start=2000).plot()'),
         ("The members of the OECD in one year", "**Predict:** how far is the first country from the second one?", 'pm.facts.health_spending("OECD", country="Japan", year=2019).plot()'),
-        ("The change from year to year", "**Predict:** in which year did the share jump, and what happened to GDP in that year?", 'pm.facts.health_spending(["United States", "Japan"], form="change", start=1990).plot()'),
+        ("The change from year to year", "**Predict:** in which year did the share jump, and what happened to GDP in that year?", 'pm.facts.health_spending("United States", form="change", start=1990).plot()'),
         ("Averages of ten years", "`by=\"decade\"` shows the slow movement without single years.", 'pm.facts.health_spending(["United States", "Japan", "Germany"], by="decade").plot()'),
         ("Two tables", "`.table(\"countries\")` has one row for each country, and `.table(\"years\")` the numbers of the graph.", 'pm.facts.health_spending(["Bolivia", "Chile", "Japan"], start=2000).table("countries")'),
     ],
@@ -192,6 +193,7 @@ pm.facts.health_spending(country="My country", data=my_country).plot()""",
     care=(
         "**More spending is not better health.** The share says what a country pays, and not how long people live. Prices for the same treatment differ very much between countries.",
         "**The share rises when GDP falls.** In 2020, both parts of the ratio moved.",
+        "**A jump can be a new definition.** Since 2011, the numbers of Japan count more of the care for old people, so the share jumps from 9.0 to 10.4 percent in that year. This is no sudden rise of spending.",
         "**Few poor countries are here.** The sample has the members of the OECD, a few other countries, and Bolivia. So a line for a group of poor countries is missing.",
         "**The newest numbers are early estimates**, and they are often corrected.",
     ),

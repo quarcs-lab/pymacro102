@@ -13,7 +13,7 @@ from pymacro102._live import Graph
 from pymacro102._look import axis
 from pymacro102._words import capital, show, suggest, the
 from pymacro102.facts._ask import What
-from pymacro102.facts._careful import EURO_AREA, Careful
+from pymacro102.facts._careful import EURO_AREA, Careful, asked_of
 from pymacro102.facts._files import File, Library, bolivia
 from pymacro102.facts._lines import Lines
 from pymacro102.facts._sources import BEA, FED, PENN, WDI, WEO
@@ -106,7 +106,7 @@ def exports_and_imports(countries=None, *, country=None, start=None, end=None, y
     """
     typed = locals()
     story = "Which countries trade much with others, and are they small or large?" if year is not None else "When did imports pass exports?" if measure is None else "How much does the country trade with others, and when did that change?"
-    return Careful("exports_and_imports", typed, EXPORTS_AND_IMPORTS, [US], 1950, several=list(EXPORTS_AND_IMPORTS), topic="exports and imports", model='open_economy(country="Bolivia")', story=story)
+    return Careful("exports_and_imports", typed, EXPORTS_AND_IMPORTS, [US], 1950, several=list(EXPORTS_AND_IMPORTS), topic="exports and imports", model='open_economy(country="Bolivia")', story=asked_of(story, typed))
 
 
 class Balance(Careful):
@@ -133,7 +133,7 @@ def trade_balance(countries=None, *, country=None, start=None, end=None, year=No
     """
     typed = locals()
     story = "Which years have a surplus, and which ones a deficit?" if year is None else "Which countries have a surplus, and which ones a deficit?"
-    return Balance("trade_balance", typed, BALANCE, [US], 1950, topic="trade balance", model='open_economy(country="Bolivia")', story=story)
+    return Balance("trade_balance", typed, BALANCE, [US], 1950, topic="trade balance", model='open_economy(country="Bolivia")', story=asked_of(story, typed))
 
 
 def _whose_deficit(f: Lines) -> str:
@@ -171,7 +171,7 @@ def current_account(countries=None, *, country=None, start=None, end=None, year=
     typed = locals()
     usual = all(i is None for i in (countries, country, start, end, year))
     story = "Which countries borrowed from abroad before 2008, and what came after?" if usual else "Does the country lend to others or borrow from them, and since when?" if year is None else "Which countries lend to others, and which ones borrow from them?"
-    return Careful("current_account", typed, CURRENT_ACCOUNT, ["Greece", "Ireland", "Italy", "Portugal", "Spain", "Germany"], year=[(1993, 1997), (2003, 2007), (2008, 2011), (2021, 2025)], model='open_economy(country="Bolivia")', story=story)
+    return Careful("current_account", typed, CURRENT_ACCOUNT, ["Greece", "Ireland", "Italy", "Portugal", "Spain", "Germany"], year=[(1993, 1997), (2003, 2007), (2008, 2011), (2021, 2025)], model='open_economy(country="Bolivia")', story=asked_of(story, typed))
 
 
 def net_foreign_assets(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, average=None, data=None) -> Lines:
@@ -185,7 +185,7 @@ def net_foreign_assets(countries=None, *, country=None, start=None, end=None, ye
     """
     typed = locals()
     story = "Is the country a creditor or a debtor of the world, and since when?" if year is None else "Which countries are creditors of the world, and which ones are debtors?"
-    return Careful("net_foreign_assets", typed, NET_ASSETS, [US], model='foreign_debt(country="Bolivia")', story=story)
+    return Careful("net_foreign_assets", typed, NET_ASSETS, [US], model='foreign_debt(country="Bolivia")', story=asked_of(story, typed))
 
 
 def _only(countries: object, country: object) -> str | None:
