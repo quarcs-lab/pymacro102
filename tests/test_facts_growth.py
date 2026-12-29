@@ -189,7 +189,7 @@ def test_groups_that_a_country_joins_when_it_is_rich_get_a_warning():
 
 
 def test_the_official_numbers_of_the_united_states_have_other_prices():
-    for made in (f.income_per_person("United States"), f.output_and_population(), f.income_per_person(measure="potential")):
+    for made in (f.income_per_person("United States"), f.output_and_population(measure="output", form="level"), f.income_per_person(measure="potential")):
         assert "corrects for prices in another way" in made.text
     assert "corrects for prices in another way" not in f.income_per_person().text
 
