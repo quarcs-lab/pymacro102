@@ -12,10 +12,11 @@ import pandas as pd
 from pymacro102._facts import OWN
 from pymacro102._groups import groups
 from pymacro102._look import GRAY
+from pymacro102._regression import Fit
 from pymacro102._table import Table
 from pymacro102._words import capital, the
 from pymacro102.facts._ask import What, choose, form_of, when, who
-from pymacro102.facts._core import Facts, digits
+from pymacro102.facts._core import Facts, digits, once
 from pymacro102.facts._own import own_table, small
 from pymacro102.models.relationship import Column, Relationship
 from pymacro102.models.truedata import numbers
@@ -29,7 +30,7 @@ class Named(Column):
 
     @property
     def known(self):
-        return _Known(self.spec.name, self.spec.unit)
+        return _Known(self.spec.name, self.spec.unit, self.spec.files[0].source if self.spec.files else "")
 
     @property
     def what(self) -> str:
@@ -44,6 +45,7 @@ class Named(Column):
 class _Known:
     what: str
     unit: str
+    source: str = ""
 
 
 class Points(Relationship, Facts):
@@ -100,7 +102,7 @@ class Points(Relationship, Facts):
         if form in ("growth", "change") and self.period is not None:
             raise ValueError(f'These are numbers for a whole period already, so form="{form}" makes no sense here. Choose another period with start= and end=.')
         before = f"{form} of " if form in ("growth", "change") else ""
-        Relationship.__init__(self, before + x.column, before + y.column, country, chosen, one, first, last, "both" if form == "log" else log, None)
+        Relationship.__init__(self, before + x.column, before + y.column, country, chosen, *((None, None, None) if self.period is not None else (one, first, last)), "both" if form == "log" else log, None)
         if across:
             self.group = w.words if countries is not None and w.words and w.words != "countries" else "countries"
             self.added = bool(w.words) and w.added and countries is not None
@@ -149,10 +151,13 @@ class Points(Relationship, Facts):
         except ValueError as wrong:
             raise ValueError(re.sub(r"Leave out log= for \w\.", 'Write form="level".', str(wrong))) from None
 
+    def _warnings(self, t: pd.DataFrame, fit: Fit) -> list[str]:
+        return [re.sub(r'(Compare|Try) "(growth|change) of .*?( instead| in the place of its level)\.', r'Try form="\2".', i) for i in super()._warnings(t, fit)]
+
     # Words ---------------------------------------------------------------------------------------------
 
     def _said(self) -> str:
-        parts = [super()._said(), *(dict.fromkeys(i for i in (*(k.note for k in self.specs.values()), *(f.note for f in self.files.values())) if i)), self.note]
+        parts = [super()._said(), once(*(k.note for k in self.specs.values()), *(f.note for f in self.files.values()), self.note)]
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)

@@ -17,7 +17,7 @@ from pymacro102._study import said
 from pymacro102._table import Table
 from pymacro102._words import capital, clean, suggest, the
 from pymacro102.facts._ask import What, by_of, choose, form_of, time_of, when, who, without, years_of
-from pymacro102.facts._core import Facts, digits
+from pymacro102.facts._core import Facts, digits, once
 from pymacro102.facts._own import own_table, small
 from pymacro102.models.truedata import numbers
 from pymacro102.models.yearlines import paper, ratio_ticks
@@ -178,9 +178,9 @@ class Lines(Facts):
         self.start, self.end = self.path.index[0], self.path.index[-1]
 
     def _yearly(self, wide: pd.DataFrame) -> pd.DataFrame:
-        """The average of each year with at least three quarters of its months."""
+        """The average of each year with at least 80 percent of its months."""
         g = wide.groupby(wide.index.year)
-        return g.mean().where(g.count() >= 0.75 * self.step)
+        return g.mean().where(g.count() >= 0.8 * self.step)
 
     def _ends(self, wide: pd.DataFrame, start: object, end: object) -> tuple:
         if self.dated:
@@ -294,7 +294,7 @@ class Lines(Facts):
 
     @property
     def title(self) -> str:
-        name = self.topic if self.topic and len(self.whats) > 1 else listed([w.short for w in self.whats])
+        name = self.what.name if len(self.whats) == 1 else self.topic or listed([w.short for w in self.whats])
         t = {"growth": f"Growth of {name}", "change": f"Change of {name}", "relative": f"{capital(name)}, compared with the United States"}.get(self.form, capital(name))
         where = f" in {the(self.lines_country)}" if self.lines_country else ""
         return t + where + {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")
@@ -306,6 +306,8 @@ class Lines(Facts):
         return {"growth": " percent", "change": " points" if percent else "", "index": "", "relative": ""}.get(self.form, " percent" if percent else "")
 
     def _number(self, v: float) -> str:
+        if v and abs(v) < 0.005 and self.form in ("level", "log"):
+            return "almost 0" + self._back
         if self.form in ("level", "log"):
             text = f"${v:,.0f}" if self.what.money and abs(v) >= 100 else ("$" if self.what.money else "") + (said(v) if abs(v) >= 1 or v == 0 else said(v, 2))
             return text + self._back
@@ -353,20 +355,19 @@ class Lines(Facts):
             if self.path.shape[1] == 1 and len(s := self.path.iloc[:, 0].dropna()) > 4:
                 top, low = s.idxmax(), s.idxmin()
                 ends = {s.index[0], s.index[-1]}
-                told = [f"{name} number is {self._number(s[k])} in {'the ' if self.by else ''}{self._time(k)}{'s' if self.by else ''}" for name, k in (("the largest", top), ("the smallest", low)) if k not in ends]
+                told = [f"{name} number is {self._number(s[k])} in {'the ' if self.by == 'decade' else ''}{self._time(k)}{'s' if self.by == 'decade' else ''}" for name, k in (("the largest", top), ("the smallest", low)) if k not in ends]
                 parts += [f"{capital(' and '.join(told))}."] if told else []
         if self.average and self.average > 1:
             parts.append(f"Each number is the {'growth rate' if self.form == 'growth' else 'average'} of the {self.average} years that end there.")
         if self.by in ("region", "income"):
             parts.append("Each number is the one of the median country of a group, and every country counts the same. The groups are the ones of the World Bank of today.")
-        elif self.people.words:
+        elif self.people.words not in ("", "countries"):
             parts.append("The group has its members of today in every year.")
         if self.shade and self._span <= 110:
             parts.append("Gray areas are recessions.")
-        if note := " ".join(dict.fromkeys(i for i in (*(w.note for w in self.whats), self.file.note if self.file else "") if i)):
-            parts.append(note)
+        parts.append(once(*(w.note for w in self.whats), self.file.note if self.file else ""))
         parts += [i for i in (without(self.missing), small(self.levels.reset_index().rename(columns={self.levels.columns[0]: self.what.column}), [self.what]) if self.own and self.lines_of == "countries" else "") if i]
-        return " ".join(parts)
+        return " ".join(i for i in parts if i)
 
     def _sources(self) -> list[dict]:
         years = f"{self._time(self.start)} to {self._time(self.end)}" if not self.years else ", ".join(self.path.columns)

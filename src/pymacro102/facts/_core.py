@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+import re
 import sys
 
 import pandas as pd
@@ -20,6 +21,11 @@ NO_MODEL = {
 def digits(v: float) -> float:
     """Four digits, as in every table."""
     return float("nan") if pd.isna(v) else clean(float(f"{float(v):.4g}"))
+
+
+def once(*notes: str) -> str:
+    """Several notes as one text, where each sentence stands only once."""
+    return " ".join(dict.fromkeys(i for note in notes for i in re.split(r"(?<=[.?]) (?=[A-Z])", note) if i))
 
 
 class Facts(Study):
@@ -95,4 +101,4 @@ class Facts(Study):
         raise AttributeError(f"There is no command {word!r} here.{suggest(word, known)} You have .plot(), .table(), .change(), .compare(), .sources(), and .python(). Without brackets, there are .data, .text, .graphs, and .tables.")
 
 
-__all__ = ["Facts", "digits"]
+__all__ = ["Facts", "digits", "once"]

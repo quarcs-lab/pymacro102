@@ -67,9 +67,19 @@ def _shaped(f: File) -> pd.DataFrame:
         if f.country:
             t["country"] = f.country
         t = t[["country", *(["time"] if time else []), *f.columns.values()]]
-    known = {i: _name(i) for i in t.country.unique()}
-    t["country"] = t.country.map(known)
+    t["country"] = names_of(raw(f.path, f.kept), t.country)
     return t.dropna(subset=list(f.columns.values()), how="all").reset_index(drop=True)
+
+
+def names_of(whole: pd.DataFrame, country: pd.Series) -> pd.Series:
+    """The names of the library. A code such as COD in the file is safer than a name, because the names of the files differ."""
+    known = {i: _name(i) for i in country.unique()}
+    if {"iso3", "country"} <= set(whole):
+        g = _data._file("groups.csv")
+        codes = dict(zip(g.code, g.country, strict=True))
+        pairs = whole[["country", "iso3"]].dropna().drop_duplicates("country")
+        known |= {i: codes[c] for i, c in zip(pairs.country, pairs.iso3, strict=True) if c in codes}
+    return country.map(known)
 
 
 def _name(country: str) -> str:
