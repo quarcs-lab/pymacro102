@@ -61,13 +61,15 @@ class Points(Relationship, Facts):
     def __init__(
         self, function: str, typed: dict, x: What, y: What, *, usual: list[str] | str = "all", usual_country: str | None = None, year: int | None = None, start: int | None = None, end: int | None = None,
         log: str | None = None, logs: str = "both", model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "", no_cause: str = "",
+        forms: tuple[str, ...] = (), topic: str = "", takes_own: bool = False,
     ):  # fmt: skip
         """usual, usual_country, year, start, end, log: what the figure of the book shows.
         logs: which numbers get a ratio scale with form="log": "x", "y", or "both". The other one can be a rate.
         equal: the name of the line where both variables are the same.
         no_cause: why the line is no proof of a cause, when the usual sentence does not fit: income of today cannot act on a time before.
-        cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y."""
-        self.function, self.typed, self.model, self.story, self.equal, self.note, self.no_cause = function, typed, model, story, equal, note, no_cause
+        cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y.
+        takes_own: cross reads the table of the student too. forms: the forms that cross takes care of."""
+        self.function, self.typed, self.model, self.story, self.equal, self.note, self.no_cause, self.topic = function, typed, model, story, equal, note, no_cause, topic
         self.specs = {x.column: x, y.column: y}
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
         first, last, one = typed.get("start"), typed.get("end"), typed.get("year")
@@ -77,19 +79,19 @@ class Points(Relationship, Facts):
         self.mine = own is not None
         as_book = country is None and countries is None and not self.mine
         self.period = None
-        if self.mine:
+        self.files = {}
+        if self.mine and not takes_own:
             table = own_table(own, country, [x, y], years=cross is None).rename(columns={"time": "year"})
-            self.files = {}
         elif cross:
             table, self.period = cross(typed)
             self.files = {i.column: i.files[0] for i in (x, y)}
         else:
-            self.files = {i.column: choose(i, country, countries) for i in (x, y)}
+            self.files = {i.column: choose(i, country, countries, first) for i in (x, y)}
             table = self._joined(x, y)
         if as_book and usual_country and not cross:
             country = usual_country
         across = cross is not None or countries is not None or country is None
-        if across and one is None and first is None and last is None and self.period is None and not self.mine:
+        if across and not cross and one is None and first is None and last is None and self.period is None and not self.mine:
             one, first, last = year, start, end
         elif as_book and not across and first is None and last is None:
             first, last = start, end
@@ -106,8 +108,9 @@ class Points(Relationship, Facts):
             raise ValueError("With country= alone, every year is one point, so choose the years with start= and end=, and not with year=. For many countries in one year, add a group, such as \"OECD\".")
         self.table_ = table.merge(groups()[["country", "code"]], how="left", on="country").fillna({"code": ""})
         self.table_.attrs = {}
-        form = form_of(typed.get("form", "level"), y if logs == "y" and typed.get("form") in ("log", "level") else x)
-        if logs == "both":
+        form = typed.get("form", "level")
+        form = form_of("level" if form in forms else form, y if logs == "y" and form in ("log", "level") else x)
+        if logs == "both" or form != "log":
             form_of(form, y)
         if form in ("index", "relative"):
             raise ValueError(f'form="{form}" does not change how two variables go together. Try form="level"{", or form=" + chr(34) + "log" + chr(34) if x.kind == "amount" else ""}.')
@@ -140,7 +143,7 @@ class Points(Relationship, Facts):
 
     def _column(self, typed: str, log: bool) -> Column:
         form, _, column = typed.rpartition(" of ")
-        return Named(typed, column, form, log, False, self.specs[column])
+        return Named(typed, column, form, log, True, self.specs[column])  # own: the warnings about columns of the library do not belong here
 
     def _enough(self, n: int, what: str) -> None:
         if n == 0 and self.over_time:
@@ -158,14 +161,29 @@ class Points(Relationship, Facts):
     def _one(self, name: str) -> str:
         return name if name in set(self.table_.country) else super()._one(name)
 
+    @property
+    def title(self) -> str:
+        if not self.topic:
+            return super().title
+        where = the(self.country) if self.over_time else self._count() if hasattr(self, "fit") else ""
+        form = {"growth": ", growth from year to year,", "change": ", changes from year to year,"}.get(self.x.form, "")
+        return f"{self.topic}{form} in {where}"
+
+    def _warnings(self, t: pd.DataFrame, fit) -> list[str]:
+        step = "change" if self.y.spec.kind in ("rate", "ratio") else "growth"
+        return [re.sub(r'(Compare|Try) "\w+ of [^.]*?(instead|in the place of its level)\.', f'Try form="{step}".', i) for i in super()._warnings(t, fit)]
+
     # Words ---------------------------------------------------------------------------------------------
 
     def _said(self) -> str:
         first = super()._said()
         if self.no_cause:
             first = first.replace(NO_CAUSE.format(x=self.x.what, y=self.y.what), self.no_cause)
+        elif self.equal:  # a prediction acts on nothing
+            first = first.replace(" " + NO_CAUSE.format(x=self.x.what, y=self.y.what), "")
         first = re.sub(r' Try log="\w+"\.', ' Try form="log".' if self.can_log else "", first)
         parts = [first, *(dict.fromkeys(i for i in (*(i.note for i in self.specs.values()), *(f.note for f in self.files.values())) if i)), self.note]
+        parts += dict.fromkeys(t for w in self.specs.values() for i, t in w.about.items() if i in self.unknown and not self.mine) if not self.over_time else []
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)

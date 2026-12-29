@@ -46,6 +46,9 @@ class What:
     money: bool = False
     note: str = ""  # what a reader has to know about the measure
     label: str = ""  # beside other variables in one graph: exports
+    alone: dict[str, File] = field(default_factory=dict, hash=False)  # a country that has a better file of its own, when it is the only one
+    about: dict[str, str] = field(default_factory=dict, hash=False)  # what a reader has to know about one country, when it is in the call
+    after: str = ""  # after a number in this unit: " million"
 
     @property
     def short(self) -> str:
@@ -111,15 +114,17 @@ def choose(what: What, country: object, countries: object, usual: list[str] | No
     for i in typed:
         if isinstance(i, str):
             wanted += [k.lower() for k in (members(i)[0] if members(i) and match(i, world()) is None else [match(i, world()) or i])]
+    if len(wanted) == 1 and (own := next((f for i, f in what.alone.items() if i.lower() == wanted[0]), None)):
+        return own
     best, most, late = what.files[0], -1, None
-    first = None if start is None else time_of("start", start).year
+    first = None if start is None else int(start) if isinstance(start, (int, np.integer)) else time_of("start", start).year
     for f in what.files:
         names = {i.lower() for i in f.names()}
         have = sum(i in names for i in wanted)
         if have == len(wanted):
             if first is None:
                 return f
-            begins = _begins(f, wanted)
+            begins = _begins(f, wanted, what.column)
             if begins <= first:
                 return f
             if late is None or begins < late[0]:
@@ -129,8 +134,9 @@ def choose(what: What, country: object, countries: object, usual: list[str] | No
     return late[1] if late else best
 
 
-def _begins(f: File | Joined | Library, wanted: list[str]) -> int:
+def _begins(f: File | Joined | Library, wanted: list[str], column: str) -> int:
     t = f.table()
+    t = t.dropna(subset=[column]) if column in t else t
     first = t.time[t.country.str.lower().isin(wanted)].min()
     return first.year if isinstance(first, pd.Timestamp) else int(first)
 

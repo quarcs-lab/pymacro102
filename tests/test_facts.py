@@ -102,9 +102,12 @@ def test_the_figure_has_the_numbers_of_the_book(figure):
         t = _files.by_code(t)
         t[key] = t[key].map(_files._name)
     t = t.set_index(key)
+    t = t[~t.index.isin(figure.without)]
+    assert figure.differs or not figure.without
     for theirs, here in figure.columns.items():
-        a = t[theirs].dropna()
+        a = (figure.scale.get(theirs, 1) if isinstance(figure.scale, dict) else figure.scale) * t[theirs].dropna()
         b = mine[here].dropna()
+        b = b[b.index.isin(a.index)] if figure.more else b
         both = a.index.intersection(b.index)
         assert len(both) == len(a) == len(b), (
             f"{here}: the book has {len(a)} points, the library {len(b)}, and {len(both)} are the same. Only one has: {[*a.index.symmetric_difference(b.index)][:8]}"

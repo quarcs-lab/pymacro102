@@ -60,7 +60,7 @@ class Lines(Facts):
 
     def __init__(
         self, function: str, typed: dict, what: What | dict[str, What], usual: list[str], start: object = None, end: object = None, *, year: object = None, several: list[str] | None = None, topic: str = "",
-        model: str = "", story: str = "", beside: tuple[Beside, ...] = (), shade: bool = True, projected: tuple[int, str] | None = None,
+        model: str = "", story: str = "", story_one: str = "", beside: tuple[Beside, ...] = (), shade: bool = True, projected: tuple[int, str] | None = None,
     ):  # fmt: skip
         """usual, start, end, year: what the figure of the book shows. They count only when the student types no countries and no years.
         several: the measures that stand together in one graph of one country, when the student chooses none.
@@ -88,12 +88,17 @@ class Lines(Facts):
             raise ValueError(f"average is a number of years, such as average=10, and not {self.average!r}.")
         self.own = own is not None
         self.file = None if self.own else choose(self.what, country, countries, usual, typed.get("start"))
+        if self.file and (needed := {w.column for w in self.whats}) - set(self.file.columns.values()):  # another file can have all measures of this call
+            here = {str(i).lower() for i in self.file.names()}.intersection({str(i).lower() for i in ([country] if country else [countries] if isinstance(countries, str) else countries or usual)})
+            self.file = next((f for w in self.whats for f in w.files if needed <= set(f.columns.values()) and here and here <= {i.lower() for i in f.names()}), self.file)
         table = own_table(own, country, self.whats) if self.own else self.file.table()
         if typed.get("measure") is None:  # a stand-in for one country may lack one of them
             self.whats = [w for w in self.whats if w.column in table] or self.whats
-        if other := [w.short for w in self.whats if w.column not in table]:
-            raise ValueError(f"{capital(self.what.short)} and {listed(other)} come from different sources, so they need two graphs. Choose one measure.")
         self.people = who(country, countries, list(dict.fromkeys(table.country)) if self.own else usual, table)
+        if gone := [w for w in self.whats if w.column not in table]:
+            if len(self.whats) == 1 or len(gone[0].files[0].names()) == 1:
+                raise ValueError(f"The data have no {gone[0].name} for {listed([the(i) for i in self.people.names[:3]])}. They have it for {listed([the(i) for i in gone[0].files[0].names()[:3]])}.")
+            raise ValueError(f"{capital(listed([w.short for w in self.whats]))} come from different sources, so they need two graphs. Choose one measure.")
         self.lines_of = "variables" if len(self.whats) > 1 else "countries"
         if len(self.whats) > 1 and len(self.people.names) > 1 and self.years and len(self.years) == 1 and self.by is None:
             self.lines_of = "both"  # one year: a bar for each measure of each country
@@ -110,6 +115,8 @@ class Lines(Facts):
         self.worlds = (next(iter(self.graphs)),) if self._crowd else ()
         self.shade = shade and self.lines_country == "United States" and self.years is None and self.by is None
         self.text = self._said()
+        if story_one and self.lines_country:  # a question for one country, and not for a comparison
+            self.story = story_one
 
     # What the student chose ----------------------------------------------------------------------------
 
@@ -127,7 +134,7 @@ class Lines(Facts):
             if key is None:
                 raise ValueError(f"There is no measure {i!r} here.{suggest(word, what)} You can choose: {', '.join(repr(k) for k in what)}.")
             found.append(what[key])
-        if len({(w.unit.split(',')[0], w.kind) for w in found}) > 1:
+        if len({(w.unit.split(",")[0], w.kind) for w in found}) > 1 and str(all_typed["form"]).lower() not in ("growth", "index"):
             raise ValueError(f"{capital(listed([w.short for w in found]))} have different units, so they need two graphs. Choose one measure.")
         return found
 
@@ -174,6 +181,8 @@ class Lines(Facts):
             wide = wide.reindex(range(int(wide.index.min()), int(wide.index.max()) + 1))
         self.dated = dated
         first, last = self._ends(wide, start, end)
+        if self.lines_of == "variables" and self.form == "index" and len(whole := wide.loc[first:last].dropna()):
+            first = whole.index[0]  # all variables need the same first year, or their indexes do not fit together
         inside = wide.loc[first:last]
         self.wide = wide
         if self.years:
@@ -335,7 +344,7 @@ class Lines(Facts):
     @property
     def title(self) -> str:
         one = len(self.whats) == 1
-        name = self.what.name if one else self.topic or listed([w.short for w in self.whats])
+        name = self.what.name if one else self.topic if self.topic and self.typed.get("measure") is None else listed([w.short for w in self.whats])
         if self.form in ("growth", "change"):
             name = name if one or not self.topic else name[:1].lower() + name[1:]
         else:
@@ -349,7 +358,7 @@ class Lines(Facts):
         """What follows a number: percent, points, or nothing."""
         unit = self.what.unit
         percent = unit.startswith("percent")
-        size = next((back for front, back in (("trillions of", " trillion"), ("billions of", " billion"), ("millions of", " million"), ("years of", " years")) if unit.startswith(front)), "")
+        size = self.what.after or next((back for front, back in (("trillions of", " trillion"), ("billions of", " billion"), ("millions of", " million"), ("years of", " years")) if unit.startswith(front)), "")
         return {"growth": " percent", "change": " points" if percent else size, "index": "", "relative": ""}.get(self.form, " percent" if percent else size)
 
     def _number(self, v: float) -> str:
@@ -388,11 +397,13 @@ class Lines(Facts):
             if len(s) > 1 and self.lines_of == "countries":
                 parts.append(f"{capital(self._countries_said())}.")
             named = capital if self.by or self.lines_of == "variables" else lambda i: capital(the(i))
-            if len(s) > 1:
-                in_text = (lambda i: next((w.short for w in self.whats if capital(w.short) == i), i)) if self.lines_of == "variables" else (lambda i: i) if self.by else the
+            if self.lines_of == "variables":
+                parts += [f"{i}: {listed([f'{self._number(v)} in {k}' for k, v in self.path.loc[i].dropna().items()])}." for i in s.index]
+            elif len(s) > 1:
+                in_text = (lambda i: i) if self.by else the
                 parts.append(f"In {last}, the largest number is the one of {in_text(s.index[0])} with {self._number(s.iloc[0])}, and the smallest is the one of {in_text(s.index[-1])} with {self._number(s.iloc[-1])}.")
             marked = self.people.marked if self.people.marked in s.index else s.index[0] if len(s) == 1 else None
-            if marked:
+            if marked and self.lines_of == "countries":
                 parts.append(f"{named(marked)}: {listed([f'{self._number(v)} in {k}' for k, v in self.path.loc[marked].dropna().items()])}.")
         else:
             names = [self.people.marked] if self.people.marked in self.path and len(self.whats) == 1 else list(self.path)[: 6 if self.lines_of == "variables" else 3]
@@ -412,7 +423,7 @@ class Lines(Facts):
             parts.append(f"Each number is the {'growth rate' if self.form == 'growth' else 'average'} of the {self.average} years that end there.")
         if self.by in ("region", "income"):
             parts.append("Each number is the one of the median country of a group, and every country counts the same. The groups are the ones of the World Bank of today.")
-        elif self.people.words and self.people.words != "countries" and len(self.levels_of) > 1:
+        elif self.people.words not in ("", "countries") and len(self.levels_of) > 1:
             parts.append("The group has its members of today in every year.")
         if self.shade and self._span <= 110:
             parts.append("Gray areas are recessions.")
@@ -420,7 +431,8 @@ class Lines(Facts):
             parts.append(f"From {self.projected[0]} on, the dashed {'lines are projections' if self.path.shape[1] > 1 else 'line is a projection'} ({self.projected[1]}).")
         elif self.projection and self._last_year >= self.projection[0]:
             parts.append(f"Numbers for {self.projection[0]} and later years are projections ({self.projection[1]}).")
-        parts += dict.fromkeys(n for n in (*(w.note for w in self.whats), "" if self.own else self.file.note) if n)
+        if not self.own:  # a table of the student has its own meaning
+            parts += dict.fromkeys(n for n in (*(w.note for w in self.whats), self.file.note, *(text for w in self.whats for i, text in w.about.items() if i in self.people.asked)) if n)
         parts += [i for i in (without(self.missing), small(self.levels.reset_index().rename(columns={self.levels.columns[0]: self.what.column}), [self.what]) if self.own and self.lines_of == "countries" else "") if i]
         return " ".join(parts)
 

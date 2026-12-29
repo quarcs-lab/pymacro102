@@ -19,6 +19,9 @@ class Figure:
     file: str = ""  # of the data folder of the book, for the test
     columns: dict[str, str] = field(default_factory=dict)  # a column of this file, and the column of .data with the same numbers
     index: str = ""  # the column of the file that has the rows of .data. Without it: year, date, or country
+    scale: float | dict[str, float] = 1  # the numbers of the book times this are the numbers here: 100 for a share that is in percent here. A dict has one for each column of the file
+    more: bool = False  # the library has these points and more
+    without: tuple[str, ...] = ()  # rows of the book that the library leaves out on purpose
     near: float = 0.006  # the largest difference, as a share of the usual size of the numbers
     differs: str = ""  # where the library differs from the book on purpose, for the reader
 
