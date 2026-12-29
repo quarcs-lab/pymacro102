@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pandas as pd
 
 from pymacro102.facts._ask import What
@@ -43,13 +45,13 @@ def household_income_and_consumption(countries=None, *, country=None, start=None
     whats = IN_DOLLARS if data is not None or all(str(i).lower() in ("united states", "usa", "us", "united states of america") for i in only) else IN_INDEXES
     if whats is IN_INDEXES:
         two_years(typed, "the first quarter of 2007", many=not (one_name(countries) and country is None or countries is None), first=2007)
-    return Told("household_income_and_consumption", typed, whats, [US], several=["income", "consumption"], topic="Real income and consumption of households", model='consumption(country="United States")', story="When income jumps for a few months, does consumption jump too?")
+    return Told("household_income_and_consumption", typed, whats, [US], several=["income", "consumption"], topic="Real income and consumption of households", model='consumption(country="United States")', story="When income jumps for a few months, does consumption jump too?", story_year="Did consumption grow as much as income?")
 
 
 SAVING = What("saving_rate", "the household saving rate", "percent of income after taxes", (
     File("ch16/fig16-4.csv", {"saving_rate": "saving_rate"}, BEA, country=US),
     File("ch16/saving_rates.csv", {"saving_rate": "saving_rate"}, f"{OECD}, national accounts", note="This is net saving, after the wear of the homes and machines of households."),
-    bolivia("ch16", {"gross_national_saving": "saving_rate"}, WDI, kept=True, note="Bolivia has no numbers for households alone. This is the saving of the whole country, with firms and the government, in percent of national income."),
+    replace(bolivia("ch16", {"gross_national_saving": "saving_rate"}, WDI, kept=True), name="national saving", unit="percent of national income", note="Bolivia has no numbers for households alone. This is the saving of the whole country, with firms and the government, in percent of national income."),
 ), label="household saving rate")  # fmt: skip
 
 
@@ -65,13 +67,13 @@ def household_saving_rate(countries=None, *, country=None, start=None, end=None,
     pm.facts.household_saving_rate("OECD", country="United States", start=2000)
     pm.facts.household_saving_rate("OECD", year=2020)
     """
-    return Told("household_saving_rate", locals(), SAVING, [US], model='consumption(country="United States")', story="When do households save more, in good years or in uncertain ones?")
+    return Told("household_saving_rate", locals(), SAVING, [US], model='consumption(country="United States")', story="When do households save more, in good years or in uncertain ones?", story_year="In which countries do households save much, and in which ones do they spend more than their income?")
 
 
 DEBT = What("debt", "household debt", "percent of GDP", (
     File("ch16/fig16-3.csv", {"debt_gdp_pct": "debt"}, f"{FED}, and U.S. Bureau of Economic Analysis", country=US, note=CHARITIES),
     File("ch16/household_debt.csv", {"debt_gdp": "debt"}, f"{BIS}, total credit statistics"),
-    bolivia("ch16", {"private_credit_gdp": "debt"}, WDI, kept=True, note="Bolivia has no numbers for households alone. This is the credit of households and firms together."),
+    replace(bolivia("ch16", {"private_credit_gdp": "debt"}, WDI, kept=True), name="credit of households and firms", note="Bolivia has no numbers for households alone. This is the credit of households and firms together."),
 ), about={"Ireland": IRELAND})  # fmt: skip
 
 
@@ -87,7 +89,7 @@ def household_debt(countries=None, *, country=None, start=None, end=None, year=N
     pm.facts.household_debt("all", year=2024, country="Switzerland")
     pm.facts.household_debt(form="change")
     """
-    return Told("household_debt", locals(), DEBT, [US], model='consumption(country="United States")', story="When did households borrow more, and what happened after the peak?")
+    return Told("household_debt", locals(), DEBT, [US], model='consumption(country="United States")', story="When did households borrow more, and what happened after the peak?", story_year="In which countries do households owe more than half of a year of GDP?")
 
 
 WEALTH = What("wealth", "household wealth", "years of income after taxes", (
@@ -108,7 +110,7 @@ def household_wealth(countries=None, *, country=None, start=None, end=None, year
     pm.facts.household_wealth("OECD", year=2020)
     pm.facts.household_wealth(form="index", start=1990)
     """
-    return Told("household_wealth", locals(), WEALTH, [US], model='consumption(country="United States")', story="When did wealth grow faster than income, and when did it fall?")
+    return Told("household_wealth", locals(), WEALTH, [US], model='consumption(country="United States")', story="When did wealth grow faster than income, and when did it fall?", story_year="In which countries do households own much, compared with their income?")
 
 
 US_PARTS = File("ch17/fig17-4.csv", {"total": "total", "nonres_fixed": "nonres_fixed", "residential": "residential", "inventories": "inventories"}, BEA, country=US)
@@ -142,15 +144,7 @@ def investment_by_type(countries=None, *, country=None, start=None, end=None, ye
     pm.facts.investment_by_type(["Australia", "Ireland", "United States"], measure="houses", start=1990)
     pm.facts.investment_by_type("Bolivia")
     """
-    typed = locals()
-    try:
-        return _parts_of_investment(typed)
-    except ValueError as wrong:  # the first part has the word together in its own name
-        raise ValueError(str(wrong).replace("changes of stocks together.", "changes of stocks in one graph.")) from None
-
-
-def _parts_of_investment(typed: dict) -> Lines:
-    return Told("investment_by_type", typed, KINDS, [US], several=["total", "buildings and machines", "houses", "stocks"], topic="Private investment by type", model='investment(country="United States")', story="Which kind of investment falls most in a recession?")
+    return Told("investment_by_type", locals(), KINDS, [US], several=["total", "buildings and machines", "houses", "stocks"], topic="Private investment by type", model='investment(country="United States")', story="Which kind of investment falls most in a recession?", story_year="Which countries invest much, and in what?")
 
 
 __all__ = ["household_income_and_consumption", "household_saving_rate", "household_debt", "household_wealth", "investment_by_type"]

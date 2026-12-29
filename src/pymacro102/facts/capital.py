@@ -33,7 +33,7 @@ def investment_rate(countries=None, *, country=None, start=None, end=None, year=
     pm.facts.investment_rate("OECD", country="Japan")
     pm.facts.investment_rate("Latin America and Caribbean", year=2023)
     """
-    return Told("investment_rate", locals(), INVESTMENT_RATE, ["South Korea", "United States", "Philippines"], model='solow(country="South Korea")', story="Where did the investment rate rise for many years, and where did it stay?")
+    return Told("investment_rate", locals(), INVESTMENT_RATE, ["South Korea", "United States", "Philippines"], model='solow(country="South Korea")', story="Where did the investment rate rise for many years, and where did it stay?", story_year="Which countries invest a large part of their GDP, and are they growing fast?")
 
 
 # Capital across countries -----------------------------------------------------------------------------------
@@ -257,7 +257,7 @@ def commodity_prices(measure=None, *, start=None, end=None, year=None, form="lev
     typed = locals()
     if by not in (None, "decade"):
         raise ValueError(f'by="decade" is possible here, and not by={by!r}, because these are prices of the world market.')
-    made = Prices("commodity_prices", typed | {"measure": _commodity(measure)}, PRICES, [WORLD], topic="Real prices of commodities", model="romer()", shade=False, story="Did commodities become scarce and expensive, or did new ideas make them cheaper?")
+    made = Prices("commodity_prices", typed | {"measure": _commodity(measure)}, PRICES, [WORLD], topic="Real prices of commodities", model="romer()", shade=False, story="Did commodities become scarce and expensive, or did new ideas make them cheaper?", story_year="Are the prices higher or lower than in 1900?")
     made.typed = typed
     return made
 

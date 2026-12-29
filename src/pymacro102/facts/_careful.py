@@ -12,7 +12,7 @@ from pymacro102._facts import match, world
 from pymacro102._groups import members
 from pymacro102._live import Graph
 from pymacro102._words import the
-from pymacro102.facts._ask import WORDS_OF_FORM, time_of
+from pymacro102.facts._ask import WORDS_OF_FORM
 from pymacro102.facts._core import once
 from pymacro102.facts._lines import Lines
 from pymacro102.facts._points import Points
@@ -52,6 +52,8 @@ class Careful(Lines):
         named, group = names_of(typed)
         if named and not group and all(i in self.out for i in named):
             raise ValueError(self.out[named[0]])
+        if typed.get("year") is not None:  # the functions have a question of their own for the bars
+            more.setdefault("story_year", more.get("story", ""))
         super().__init__(function, typed, *args, **more)
 
     def _read(self, table: pd.DataFrame, start: object, end: object, as_book: bool) -> None:
@@ -73,30 +75,13 @@ class Careful(Lines):
     def _back(self) -> str:
         return " points" if self.what.unit == "percentage points" and self.form == "level" else super()._back
 
-    def _late(self) -> str:
-        """A start before the first number of the data is no mistake, but the student has to know it."""
-        start = self.typed.get("start")
-        if start is None or self.years or self.by == "decade" or self.path.empty:
-            return ""
-        first = self.path.index[0]
-        wait = 1 + (max(1, self.average or 1) if self.form in ("growth", "change") or self.average else 0)
-        begins = time_of("start", start)
-        lost = first > begins + pd.DateOffset(years=wait) if isinstance(first, pd.Timestamp) else int(first) - begins.year >= wait
-        return f"You asked for numbers from {start} on, and these data begin in {self._time(first)}." if lost else ""
-
-    def _compared(self) -> str:
-        if self.form not in ("growth", "change") or not self.dated or self.step not in (4, 12, 52) or self.average and self.average > 1:
-            return ""
-        word = {4: "quarter", 12: "month", 52: "week"}[self.step]
-        return f"Each {word} is compared with the same {word} one year before."
-
     def _said(self) -> str:
         text = super()._said()
         if self.own:
             return text
         if self._last_year < 2022:
             text = " ".join(text.replace(WEO_LAST, "").split())
-        more = [self._compared(), *(self.out[i] for i in self.gone), self._late(), self.tell(self) if self.tell else ""]
+        more = [*(self.out[i] for i in self.gone), self.tell(self) if self.tell else ""]
         return once(text, *more)
 
 

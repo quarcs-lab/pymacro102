@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -39,7 +40,7 @@ BANK_OF_BOLIVIA = "Banco Central de Bolivia, through the International Monetary 
 POLICY_RATE = What("policy_rate", "policy interest rate", "percent a year", (
     File("ch12/fig12-2.csv", {"fedfunds": "policy_rate"}, FED, country="United States", note="The rate of the United States is the federal funds rate, the average of each month."),
     File("ch12/policy_rates_monthly.csv", {"policy_rate": "policy_rate"}, f"{BIS}, central bank policy rates; for the United States, {FED}"),
-    bolivia("ch12", {"money_market": "policy_rate"}, BANK_OF_BOLIVIA, note="The central bank of Bolivia has no policy rate in these data. This is the interest rate for one day between banks."),
+    replace(bolivia("ch12", {"money_market": "policy_rate"}, BANK_OF_BOLIVIA, note="The central bank of Bolivia has no policy rate in these data. This is the interest rate for one day between banks."), name="interest rate for one day between banks"),
 ))  # fmt: skip
 
 

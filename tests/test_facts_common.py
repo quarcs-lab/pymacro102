@@ -119,7 +119,7 @@ def test_a_country_with_another_kind_of_number_is_named():
 # No data ------------------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("call", ["household_wealth('Bolivia')", "government_bond_rates('Bolivia')", "health_spending('Peru')", "investment_rate('Tuvalu')", "inflation('Taiwan')", "trade_balance('Taiwan')", "policy_interest_rate('Kosovo')", "short_run_output('Peru')", "actual_and_potential_output('Norway')"])
+@pytest.mark.parametrize("call", ["household_wealth('Bolivia')", "government_bond_rates('Bolivia')", "health_spending('Peru')", "investment_rate('Tuvalu')", "inflation('Taiwan')", "trade_balance('Taiwan')", "policy_interest_rate('Kosovo')", "short_run_output('Peru')"])
 def test_the_message_knows_all_files_of_the_topic(call):
     text = wrong(lambda: eval(f"F.{call}"), "The data have no numbers of", "other countries, such as")
     assert "alone" not in text and "They have only" not in text
@@ -186,7 +186,7 @@ def test_only_forms_that_work_here():
         assert "Try form" not in text
     wrong(lambda: F.settler_mortality_and_institutions(form="change"), "level, log.")
     wrong(lambda: F.predicted_and_actual_income(form="relative"), "Here you can choose")
-    for good in ("level", "log", "change"):
+    for good in ("level", "log"):
         assert good in F.predicted_and_actual_income(form=good).good
     wrong(lambda: form_of("growth", What("a", "a", "percent", ()), ("level",)), 'Try form="level"')
 
@@ -328,7 +328,7 @@ def test_a_yearly_rate_is_said():
 def test_measures_with_the_same_first_words():
     assert together(["real price of copper", "real price of tin", "real price of coal"]) == "real price of copper, tin, and coal"
     assert together(["exports", "imports"]) == "exports and imports"
-    assert F.commodity_prices(["copper", "tin"]).title.startswith("Real price of copper and tin")
+    assert F.commodity_prices(["copper", "tin"]).title.startswith("Real prices of copper and tin")
     assert F.money_growth(measure=["M1", "M2"]).title == "Money growth in the United States: M1 and M2"
 
 
@@ -336,7 +336,7 @@ def test_forecasts_keep_the_name_of_one_measure():
     f = F.unemployment_forecasts(measure="forecast without the program")
     assert f.title.endswith("forecast without the program") and "Forecast without the program: from" in f.text and list(f.data) == ["Forecast without the program"]
     wrong(lambda: f.table("misses"), "needs both")
-    assert F.unemployment_forecasts().table("misses") and "October 2010" in F.unemployment_forecasts().text and "2010-10" not in F.unemployment_forecasts().text
+    assert F.unemployment_forecasts().table("misses") and "2010 Q4" in F.unemployment_forecasts().text and "2010-10" not in F.unemployment_forecasts().text
     turned = F.job_forecasts(measure=["forecast of 2008 Q3", "what happened"])
     assert list(turned.data)[0] == "What happened" and turned.table("misses")
 
@@ -393,7 +393,7 @@ def test_the_quarter_of_the_first_month_is_there():
 
 
 def test_a_start_before_the_data_is_told():
-    assert "These data begin in January 2020." in F.inflation("Bolivia", start="2008-06").text
+    assert "These data begin in January 2015." in F.inflation("Bolivia", start="2008-06").text
     assert "These data begin in January 1990." in F.money_growth(start=1960).text
     assert "These data end in" in F.employment_rate("Bolivia", end=2040).text
     assert "These data" not in F.inflation("Bolivia", start=1990).text

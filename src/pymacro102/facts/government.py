@@ -84,9 +84,10 @@ DEBT = {
     ), note=GROSS),
 }  # fmt: skip
 DEBT_US = File("ch18/fig18-2.csv", {"debt_public_gdp_pct": "debt", "surplus_gdp_pct": "budget_balance"}, BUDGET, country=US, note=FEDERAL)
+BALANCE_ROSE = "Above zero, the balance rose in this time, and below zero, it fell."
 DEBT_AND_BALANCE = {
     "debt": What("debt", "government debt", "percent of GDP", (DEBT_US, FINANCES_WEO), label="debt"),
-    "balance": What("budget_balance", "budget balance", "percent of GDP", (DEBT_US, FINANCES_WEO), label="budget balance", note="A budget balance below zero is a deficit."),
+    "balance": What("budget_balance", "budget balance", "percent of GDP", (DEBT_US, FINANCES_WEO), label="budget balance", note="A budget balance below zero is a deficit.", note_change=BALANCE_ROSE),
 }
 INVESTMENT_US = File("ch18/fig18-5.csv", {"investment_share": "investment", "gov_saving_share": "budget_balance"}, BEA, country=US)
 INVESTMENT_BOTH = File("ch18/gov_finance.csv", {"balance": "budget_balance", "private_investment": "investment"}, FINANCES.source, shape=_both("balance", "private_investment"))
@@ -103,7 +104,7 @@ WHOSE = {  # file: whose investment, and whose balance
 def _investment_and_balance(files: tuple) -> dict[str, What]:
     return {
         "investment": What("investment", "investment", "percent of GDP", files),
-        "balance": What("budget_balance", "budget balance", "percent of GDP", files, note="A budget balance below zero is a deficit."),
+        "balance": What("budget_balance", "budget balance", "percent of GDP", files, note="A budget balance below zero is a deficit.", note_change=BALANCE_ROSE),
     }
 
 

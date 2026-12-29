@@ -104,8 +104,8 @@ def test_a_start_before_the_data_is_said():
     f = facts.inflation("Bolivia", start="2008-06")
     b = book("ch10/bolivia.csv").query("series == 'inflation_log'").set_index("date").value
     assert f.data["Bolivia"].iloc[0] == pytest.approx(100 * np.expm1(b.iloc[0] / 100)) and "begin in January 2015" in f.text
-    assert "You asked for numbers from 1960 on, and these data begin in January 1990" in facts.money_growth(measure="M2", start=1960).text
-    assert "You asked" not in facts.money_growth(measure="M2", start=1990).text and "You asked" not in facts.real_output("Bolivia", start=1970, form="growth").text
+    assert "These data begin in January 1990" in facts.money_growth(measure="M2", start=1960).text
+    assert "These data begin" not in facts.money_growth(measure="M2", start=1990).text and "These data begin" not in facts.real_output("Bolivia", start=1970, form="growth").text
     assert facts.real_output(start="2008-06").data.index[0] == pd.Timestamp("2008-04-01")  # the quarter with June
     with pytest.raises(ValueError, match="end before January 2020"):
         facts.policy_interest_rate_forecasts(dates=2009, start=2020)
@@ -370,3 +370,21 @@ def test_titles_of_own_tables_and_of_two_shares():
     assert f.title == "The price of one US dollar in your data"
     t = facts.trade_balance(["China", "Germany"], year=2023, measure=["international prices", "GDP of the United States"])
     assert t.title.startswith("Trade balance") and "GDP, of" not in repr(t.sources())
+
+
+def test_the_sign_of_a_change_is_not_the_sign_of_a_balance():
+    for name, more in (("trade_balance", {}), ("current_account", {}), ("net_foreign_assets", {}), ("debt_and_budget_balance", {"measure": "balance"}), ("investment_and_budget_balance", {"measure": "balance"}), ("budget_and_trade_deficits", {"measure": "trade deficit"})):
+        level, change = (call(name, countries=["Japan", "Germany"], form=i, start=2000, **more).text for i in ("level", "change"))
+        assert "deficit" in level or "owes more" in level, name
+        assert "below zero is a deficit" not in change and "owes more" not in change and "Above zero, " in change, name
+    for measure in ("raw", "adjusted"):
+        assert "overvalued" not in facts.big_mac_index("OECD", measure=measure, form="change").text
+
+
+def test_the_rate_of_bolivia_has_its_own_name():
+    assert facts.policy_interest_rate("Bolivia").title == "Interest rate for one day between banks in Bolivia"
+
+
+def test_bars_have_a_question_of_their_own():
+    assert facts.health_spending("OECD", year=2020).story.startswith("Where is the share high")
+    assert facts.current_account(["Japan", "Germany"], year=2020).story.startswith("Which countries lend")

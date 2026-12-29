@@ -52,28 +52,30 @@ EXPORTS_AND_IMPORTS = {
 }
 PENN_TRADE = File("ch19/pwt_trade_world.csv", {"own": "balance_own", "of_us": "balance_us"}, PENN, shape=_penn_balance)
 LEFT = "It is what is left of GDP after consumption, investment, and government, at the international prices of the Penn World Table."
+BALANCE_ROSE = "Above zero, the balance rose in this time, and below zero, it fell."
 BALANCE = {
-    "national prices": What("trade_balance", "trade balance", "percent of GDP", (File("ch19/fig19-2.csv", {"trade_balance_pct_gdp": "trade_balance"}, BEA, country=US), TRADE), note="The trade balance is exports minus imports. A number below zero is a deficit."),
-    "international prices": What("balance_own", "trade balance at international prices", "percent of GDP, the one of the country itself", (PENN_TRADE,), label="share of its own GDP", note=f"A number below zero is a deficit. {LEFT}"),
-    "GDP of the United States": What("balance_us", "trade balance in percent of the GDP of the United States", "percent of GDP, the one of the United States", (PENN_TRADE,), label="share of the GDP of the United States", note=f"A number below zero is a deficit. {LEFT}"),
+    "national prices": What("trade_balance", "trade balance", "percent of GDP", (File("ch19/fig19-2.csv", {"trade_balance_pct_gdp": "trade_balance"}, BEA, country=US), TRADE), note="The trade balance is exports minus imports. A number below zero is a deficit.", note_change=f"The trade balance is exports minus imports. {BALANCE_ROSE}"),
+    "international prices": What("balance_own", "trade balance at international prices", "percent of GDP, the one of the country itself", (PENN_TRADE,), label="share of its own GDP", note=f"A number below zero is a deficit. {LEFT}", note_change=f"{BALANCE_ROSE} {LEFT}"),
+    "GDP of the United States": What("balance_us", "trade balance in percent of the GDP of the United States", "percent of GDP, the one of the United States", (PENN_TRADE,), label="share of the GDP of the United States", note=f"A number below zero is a deficit. {LEFT}", note_change=f"{BALANCE_ROSE} {LEFT}"),
 }  # fmt: skip
 DEFICITS_US = File("ch19/fig19-5.csv", {"budget_deficit_pct_gdp": "budget_deficit", "trade_deficit_pct_gdp": "trade_deficit", "investment_pct_gdp": "investment"}, BEA, country=US)
 DEFICITS_WORLD = File("ch19/twin_deficits_world.csv", {"budget_deficit": "budget_deficit", "trade_deficit": "trade_deficit", "investment": "investment"}, f"{WEO}; {WDI}")
 ABOVE = "A deficit is above zero here, and a surplus is below zero."
+WORSE = "Above zero, the deficit rose in this time, or the surplus fell."
 DEFICITS = {
-    "budget deficit": What("budget_deficit", "budget deficit", "percent of GDP", (DEFICITS_US, DEFICITS_WORLD), note=ABOVE),
-    "trade deficit": What("trade_deficit", "trade deficit", "percent of GDP", (DEFICITS_US, DEFICITS_WORLD), note=ABOVE),
+    "budget deficit": What("budget_deficit", "budget deficit", "percent of GDP", (DEFICITS_US, DEFICITS_WORLD), note=ABOVE, note_change=WORSE),
+    "trade deficit": What("trade_deficit", "trade deficit", "percent of GDP", (DEFICITS_US, DEFICITS_WORLD), note=ABOVE, note_change=WORSE),
     "investment": What("investment", "investment", "percent of GDP", (DEFICITS_US, DEFICITS_WORLD)),
 }
 WHOSE_DEFICIT = {  # file: whose budget, and whose investment
     DEFICITS_US: ("The budget is the one of the federal government.", "Investment is the one of companies and households."),
     DEFICITS_WORLD: ("The budget is about all levels of government.", "Investment is private and public."),
 }
-CURRENT_ACCOUNT = What("current_account", "current account", "percent of GDP", (File("ch20/current_account_imf.csv", {"ca_gdp": "current_account"}, WEO),), note="A number below zero is a deficit: the country borrows from other countries, or it sells assets to them.")  # fmt: skip
+CURRENT_ACCOUNT = What("current_account", "current account", "percent of GDP", (File("ch20/current_account_imf.csv", {"ca_gdp": "current_account"}, WEO),), note="A number below zero is a deficit: the country borrows from other countries, or it sells assets to them.", note_change="Above zero, the current account rose in this time, and below zero, it fell.")  # fmt: skip
 NET_ASSETS = What("net_foreign_assets", "net foreign assets", "percent of GDP", (
     File("ch19/fig19-6.csv", {"niip_pct_gdp": "net_foreign_assets"}, BEA, country=US),
     File("ch19/niip_world.csv", {"niip": "net_foreign_assets"}, "External Wealth of Nations (Lane and Milesi-Ferretti)", kept=False),
-), note="This is what a country owns abroad minus what it owes, at the end of the year. A number below zero means that it owes more than it owns.")  # fmt: skip
+), note="This is what a country owns abroad minus what it owes, at the end of the year. A number below zero means that it owes more than it owns.", note_change="This is what a country owns abroad minus what it owes, at the end of the year. Above zero, it rose in this time, and below zero, it fell.")  # fmt: skip
 PENN_PRICES = Library({"exchange_rate": "price"}, PENN_RATES, note="Each number is the average of a year. All years are in the currency of today, also the ones in which the country had another one.")
 CURRENCY = {
     "price": What("price", "price of one US dollar", "national currency for one US dollar", (
@@ -428,8 +430,8 @@ def big_mac_index(countries=None, *, country=None, start=None, end=None, year=No
     sign, adjusted = (SIGN[i].format(coin=coin, home=the(home)) for i in ("raw", "adjusted"))
     india = {"India": "In India, the numbers are for a Maharaja Mac, a burger with chicken."}
     whats = {
-        "raw": What(f"{code}_raw", "Big Mac index", f"percent, compared with the {coin}", (BIG_MAC,), note=f"This is the raw index. {sign} {NEW_WAY}", about=india),
-        "adjusted": What(f"{code}_adjusted", "adjusted Big Mac index", f"percent, compared with the {coin}", (BIG_MAC,), note=f"This is the index adjusted for GDP per person. {adjusted} The Economist calculates its history again when the data on GDP change.", about=india),
+        "raw": What(f"{code}_raw", "Big Mac index", f"percent, compared with the {coin}", (BIG_MAC,), note=f"This is the raw index. {sign} {NEW_WAY}", note_change=f"This is the raw index. Above zero, a Big Mac became more expensive compared with {the(home)}, and below zero, cheaper. {NEW_WAY}", about=india),
+        "adjusted": What(f"{code}_adjusted", "adjusted Big Mac index", f"percent, compared with the {coin}", (BIG_MAC,), note=f"This is the index adjusted for GDP per person. {adjusted} The Economist calculates its history again when the data on GDP change.", note_change="This is the index adjusted for GDP per person. Above zero, a Big Mac became more expensive compared with the price that one expects from the GDP per person of the country, and below zero, cheaper.", about=india),
         "price": What("dollar_price", "price of a Big Mac", "US dollars, at the exchange rate of the day", (BIG_MAC,), "amount", True, note=NEW_WAY, about=india),
     }  # fmt: skip
     made = BigMac.__new__(BigMac)

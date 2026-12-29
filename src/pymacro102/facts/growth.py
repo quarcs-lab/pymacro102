@@ -102,7 +102,7 @@ def income_per_person(countries=None, *, country=None, start=None, end=None, yea
     if average not in (None, 1) and isinstance(start, int) and start < OLD and data is None:
         raise ValueError(f"An average needs {average} years in a row, and before {OLD} the data have only single years, far apart. Choose a later start, such as start=1870, or leave out average=.")
     return Told("income_per_person", typed, INCOME | {"Penn World Table": by_form(form, INCOME["Penn World Table"], INCOME_GROWTH)}, ["United States"] if "potential" in str(measure).lower() else SIX, model='growth(country="Bolivia")', story="Which countries came closer to each other, and when? With form=\"log\", a steeper line is faster growth.", story_one="When did income fall, and when did it grow fast? With form=\"log\", a straight line is constant growth.",
-                beside=(Beside("growth of 2 percent a year", _two_percent, ("log",)),), extra=_long_ago)  # fmt: skip
+                beside=(Beside("growth of 2 percent a year", _two_percent, ("log",)),), extra=_long_ago, story_year="How many times larger is the income of the richest country than the one of the poorest?")  # fmt: skip
 
 
 # Growth and income across countries --------------------------------------------------------------------------
@@ -800,7 +800,7 @@ def output_and_population(countries=None, *, country=None, start=None, end=None,
     word = " ".join(str(form).lower().split())
     if measure is None and word in ("level", "levels", "log", "logs", "relative"):
         raise ValueError(f'GDP, population, and GDP per person have different units, so form={form!r} needs one of them: measure="output", measure="income", or measure="population". For all three together, try form="index" or form="growth".')
-    return Told("output_and_population", typed, TOTAL, ["United States"], several=["output", "income", "population"], topic="GDP, population, and GDP per person", model='growth(country="Bolivia")', story="How much of the growth of GDP is only more people?")
+    return Told("output_and_population", typed, TOTAL, ["United States"], several=["output", "income", "population"], topic="GDP, population, and GDP per person", model='growth(country="Bolivia")', story="How much of the growth of GDP is only more people?", story_year="Is a large economy also a rich one?")
 
 
 WORKERS = What(
@@ -828,7 +828,7 @@ def output_per_worker(countries=None, *, country=None, start=None, end=None, yea
     pm.facts.output_per_worker("all", start=1990, by="income", form="log")
     pm.facts.output_per_worker(["Bolivia", "Nigeria", "China"], form="growth", start=1990, by="decade")
     """
-    return Told("output_per_worker", locals(), by_form(form, WORKERS, WORKERS_GROWTH), ["United States", "Mexico", "China", "India", "South Korea", "Nigeria"], model='development_accounting(country="Bolivia")', story="Which countries came closer to the output of a worker in the United States?", story_one="When did the output of a worker grow fast, and when did it fall?")
+    return Told("output_per_worker", locals(), by_form(form, WORKERS, WORKERS_GROWTH), ["United States", "Mexico", "China", "India", "South Korea", "Nigeria"], model='development_accounting(country="Bolivia")', story="Which countries came closer to the output of a worker in the United States?", story_one="When did the output of a worker grow fast, and when did it fall?", story_year="How far are these countries from the output of a worker in the United States?")
 
 
 # The production model, and other models, against the data ----------------------------------------------------
@@ -932,8 +932,6 @@ def productivity_and_income(countries=None, *, country=None, start=None, end=Non
     note = "Productivity is the part of income that capital per person does not explain, with a capital share of one third. It is income divided by the cube root of capital, so both variables have income in common."
     made = Cloud("productivity_and_income", call, x, y, usual=_since_1960(), year=2023, topic="Productivity and income per person", model='production(country="Bolivia")', story="Which countries are richer or poorer than their productivity suggests?", note=f"{note} {early}".strip() if data is None else "")
     made.typed = typed
-    if made.over_time:
-        made.story = "In which years did income and productivity move together, compared with the United States?"
     return made
 
 
@@ -977,7 +975,7 @@ def productivity(countries=None, *, country=None, start=None, end=None, year=Non
         home = names == ["United States"]
     whats = PRODUCTIVITY if home or measure is not None else {"whole economy": PRODUCTIVITY["whole economy"], **PRODUCTIVITY}
     two_years(typed, 2000, many=not home and not (one_name(countries) or countries is None), first=2000)
-    return Told("productivity", typed, whats, ["United States"], several=["private business", "manufacturing"] if home else None, topic="total factor productivity", model='growth_accounting(country="Bolivia")', story="When did productivity grow fast, and when did it slow down?")
+    return Told("productivity", typed, whats, ["United States"], several=["private business", "manufacturing"] if home else None, topic="total factor productivity", model='growth_accounting(country="Bolivia")', story="When did productivity grow fast, and when did it slow down?", story_year="In which countries did productivity grow, and in which ones did it fall?")
 
 
 __all__ = ["income_per_person", "growth_and_income", "speed_of_convergence", "income_dispersion", "population_by_income", "output_and_population", "output_per_worker", "predicted_and_actual_income", "productivity_and_income", "productivity"]

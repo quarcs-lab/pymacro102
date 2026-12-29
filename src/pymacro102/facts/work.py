@@ -213,9 +213,7 @@ def _source_of_jobs(f: Lines) -> str:
     """Another first year can bring another source, and with it another way to count."""
     if f.file is not SURVEYS or f.lines_country != US:
         return ""
-    begin = f.typed.get("start")
-    late = f" The numbers begin in {f._time(f.start)}." if isinstance(begin, int) and f.start.year > begin else ""
-    return f"For the years before 2000, the source is another one than for the usual graph: that one counts jobs in the books of firms.{late}" if begin is not None else ""
+    return "For the years before 2000, the source is another one than for the usual graph: that one counts jobs in the books of firms." if f.typed.get("start") is not None else ""
 
 
 def _single_years(f: Lines) -> str:
@@ -236,7 +234,7 @@ def employment_rate(countries=None, *, country=None, start=None, end=None, year=
     pm.facts.employment_rate("OECD", country="Japan", year=2019)
     pm.facts.employment_rate("all", by="income")
     """
-    return Told("employment_rate", locals(), EMPLOYMENT_RATE, [US], 1960, model='labor_market(country="Bolivia")', story="How far does the employment rate fall in a recession, and how long does it need to come back?")
+    return Told("employment_rate", locals(), EMPLOYMENT_RATE, [US], 1960, model='labor_market(country="Bolivia")', story="How far does the employment rate fall in a recession, and how long does it need to come back?", story_year="In which countries do many adults have no job? Not all of them look for one.")
 
 
 def unemployment_rate(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, average=None, data=None) -> Lines:
@@ -252,7 +250,7 @@ def unemployment_rate(countries=None, *, country=None, start=None, end=None, yea
     pm.facts.unemployment_rate(["United States", "Europe", "Japan"])
     pm.facts.unemployment_rate("OECD", country="Spain", start=2000)
     """
-    return Told("unemployment_rate", locals(), UNEMPLOYMENT_RATE, [US], 1950, model='bathtub(country="Bolivia")', story="Does unemployment rise as slowly as it falls?")
+    return Told("unemployment_rate", locals(), UNEMPLOYMENT_RATE, [US], 1950, model='bathtub(country="Bolivia")', story="Does unemployment rise as slowly as it falls?", story_year="Where is unemployment high, and is it high every year?")
 
 
 def unemployment_forecasts(countries=None, *, country=None, start=None, end=None, form="level", measure=None, data=None) -> Forecasts:
@@ -288,7 +286,7 @@ def number_of_jobs(countries=None, *, country=None, start=None, end=None, year=N
     word = "all" if measure is None else " ".join(str(measure).lower().replace("_", " ").split())
     if word == "monthly change" and " ".join(str(form).lower().split()) in ("change", "changes"):
         raise ValueError('The numbers are changes already, from one month to the next, and the change of a change is hard to read. Write form="level", or measure="all" with form="growth" for the growth over one year.')
-    made = Told("number_of_jobs", typed, JOBS, [US], 2000 if word == "all" else None, model='labor_market(country="Bolivia")', extra=_source_of_jobs, story="In which countries does the share fall, and since when?" if word == "manufacturing share" else "How many jobs were lost in each recession, and when did they come back?")
+    made = Told("number_of_jobs", typed, JOBS, [US], 2000 if word == "all" else None, model='labor_market(country="Bolivia")', extra=_source_of_jobs, story_year="Where is this number large? A large country has many jobs." if word != "manufacturing share" else "In which countries do many people work in manufacturing?", story="In which countries does the share fall, and since when?" if word == "manufacturing share" else "How many jobs were lost in each recession, and when did they come back?")
     if made.own and word in ("all", "manufacturing") and float(made.levels.max().max()) > LARGEST:
         made.text += " Check the unit: the library counts in millions, so 5.2 million jobs are 5.2, and not 5200000."
     return made
@@ -322,7 +320,7 @@ def labor_share(countries=None, *, country=None, start=None, end=None, year=None
     """
     typed = locals()
     groups = by_of(by) in ("region", "income") and end is None and year is None and data is None
-    made = Told("labor_share", typed | {"start": FIRST_FOR_MANY if start is None else start, "end": LAST_FOR_MANY} if groups else typed, LABOR_SHARE, [US], 1950, model='production(country="Bolivia")', story="Is the labor share close to two thirds, and does it stay there?")
+    made = Told("labor_share", typed | {"start": FIRST_FOR_MANY if start is None else start, "end": LAST_FOR_MANY} if groups else typed, LABOR_SHARE, [US], 1950, model='production(country="Bolivia")', story="Is the labor share close to two thirds, and does it stay there?", story_year="In which countries is the labor share close to two thirds?")
     made.typed = typed
     return made
 
@@ -343,7 +341,7 @@ def wages_and_education(countries=None, *, country=None, start=None, end=None, y
     typed = locals()
 
     def made(call: dict) -> Lines:
-        f = Education("wages_and_education", call, WAGES, [US], None, several=list(WAGES), topic="Wages and education", model='labor_market(country="United States")', story="More people have a degree. Did their wage premium fall?")
+        f = Education("wages_and_education", call, WAGES, [US], None, several=list(WAGES), topic="Wages and education", model='labor_market(country="United States")', story="More people have a degree. Did their wage premium fall?", story_year="Is the wage premium higher where few people have a degree?")
         shown = list(f.path) if f.lines_of == "variables" else [capital(w.short) for w in f.whats]
         if shown == [capital(WAGES["college share"].short)] and not f.years:  # no question about a premium that is not in the graph
             f.story = "How fast does the share of people with a college degree rise?"
@@ -379,7 +377,7 @@ def top_income_share(countries=None, *, country=None, start=None, end=None, year
     """
     typed = locals()
     groups = by_of(by) in ("region", "income") and end is None and year is None and data is None
-    made = Sparse("top_income_share", typed | {"start": 1990 if start is None else start, "end": 2015} if groups else typed, TOP_INCOME_SHARE, [US, "France"], None, extra=_single_years, story="When did the share of the richest people fall, and in which countries did it rise again?")
+    made = Sparse("top_income_share", typed | {"start": 1990 if start is None else start, "end": 2015} if groups else typed, TOP_INCOME_SHARE, [US, "France"], None, extra=_single_years, story="When did the share of the richest people fall, and in which countries did it rise again?", story_year="In which countries do the richest people receive a large part of all income?")
     made.typed = typed
     return made
 
@@ -413,7 +411,7 @@ def unit_labor_costs(countries=None, *, country=None, start=None, end=None, year
     """
     typed = locals()
     two_years(typed, 2020, many=not (one_name(countries) and country is None or countries is None and country is not None), first=2000)
-    return Told("unit_labor_costs", typed, UNIT_LABOR_COSTS, ["Greece", "Italy", "Spain", "France", "Germany"], 1995, story="In which countries did wages rise faster than productivity?")
+    return Told("unit_labor_costs", typed, UNIT_LABOR_COSTS, ["Greece", "Italy", "Spain", "France", "Germany"], 1995, story="In which countries did wages rise faster than productivity?", story_year="In which countries did wages rise faster than productivity between these years?")
 
 
 __all__ = ["employment_rate", "unemployment_rate", "unemployment_forecasts", "number_of_jobs", "job_forecasts", "labor_share", "wages_and_education", "top_income_share", "growth_by_income_group", "unit_labor_costs"]
