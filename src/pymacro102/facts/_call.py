@@ -11,8 +11,9 @@ from functools import wraps
 from pymacro102._facts import match, world
 from pymacro102._groups import members
 from pymacro102._words import suggest
-from pymacro102.facts._ask import plain_year
+from pymacro102.facts._ask import plain_year, year_of
 
+YEARLY = ("Points", "PeopleByIncome", "Contributions", "Gaps", "Coverage", "Speed", "Dispersion", "IncomeGroups", "Periods", "HighInflation")  # answers whose numbers have no months, so June 2008 is 2008
 ONE_EACH = (  # topics with points, and one number for each country: a name alone marks this country among the others
     "growth_and_income", "predicted_and_actual_income", "investment_and_capital", "investment_and_income", "institutions_and_income", "settler_mortality_and_institutions", "settler_mortality_and_income",
     "pandemic_deaths_and_lost_output", "population_by_income",
@@ -71,6 +72,7 @@ def _fitting(message: str, known: dict) -> str:
 def door(f: Callable, points: bool) -> Callable:
     """The function as a student calls it. It keeps its name, its arguments, and its help."""
     signature, name = inspect.signature(f), f.__name__
+    yearly = str(signature.return_annotation) in YEARLY
     known = signature.parameters
     first = next(iter(known))
 
@@ -88,7 +90,7 @@ def door(f: Callable, points: bool) -> Callable:
         typed = dict(zip(known, args, strict=False)) | more
         for i in ("start", "end", "year"):
             if i in typed:
-                typed[i] = plain_year(typed[i])
+                typed[i] = plain_year(typed[i]) if i == "year" or not yearly or not isinstance(typed[i], str) else year_of(i, typed[i], i == "end")
         if "form" in typed and typed["form"] is None:
             typed["form"] = known["form"].default
         one = typed.get("country")

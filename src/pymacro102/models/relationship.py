@@ -98,7 +98,7 @@ class Column:
     def number(self, v: float) -> str:
         """The number with its unit, for a point."""
         text = (f"${v:,.0f}" if abs(v) >= 100 else f"${show(v)}") if self.money else show(float(f"{v:.4g}"))
-        return text.replace("-", "−") + (" percent" if self.percent and self.unit != "percentage points" else " points" if self.percent else self.million)
+        return text.replace("-", "−") + (" percent" if self.percent and self.unit != "percentage points" else (" point" if text in ("1", "-1", "−1") else " points") if self.percent else self.million)
 
     def step(self, values: object) -> tuple[float, str]:
         """A step of x for a sentence, not larger than the usual difference between two points: 1 point, 0.1, or $10,000."""
@@ -111,7 +111,8 @@ class Column:
     def size(self, v: float, unit: bool = True) -> str:
         """A difference in y: 0.3 points, or $620."""
         text = (f"${abs(v):,.0f}" if abs(v) >= 100 else f"${short(abs(v))}") if self.money else short(abs(v))
-        return ("−" if v < 0 else "") + text + ((" points" if self.percent else self.million) if unit else "")
+        back = (" point" if text == "1" else " points") if self.percent else self.million
+        return ("−" if v < 0 else "") + text + (back if unit else "")
 
 
 def short(v: float) -> str:
@@ -344,7 +345,7 @@ class Relationship(Study):
         for i, c in (("x", self.x), ("y", self.y)):
             if c.log and (t[i] <= 0).any():
                 bad = [str(k) for k in t.index[t[i] <= 0]]
-                raise ValueError(f"A logarithm needs numbers above zero, and {c.what} is zero or less in {len(bad)} {what}, such as {listed(bad[:3])}. Leave out log= for {i}.")
+                raise ValueError(f"A logarithm needs numbers above zero, and {c.what} is zero or less in {listed([the(i) for i in bad]) if len(bad) < 4 else f"{len(bad)} {what}, such as {listed([the(i) for i in bad[:3]])}"}. Leave out log= for {i}.")
         return t
 
     def _enough(self, n: int, what: str) -> None:
