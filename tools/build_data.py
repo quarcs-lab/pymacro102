@@ -10,6 +10,8 @@ import csv
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 HERE = Path(__file__).resolve().parents[1] / "src" / "pymacro102" / "datasets"
 NAMES = {
     "Bolivia (Plurinational State of)": "Bolivia",
@@ -115,21 +117,34 @@ def check_money(growth: dict[str, dict[int, float]], book: dict[str, dict[str, s
             raise SystemExit(f"{code}: {len(mine)} years with an average of {mean:.3f}, and {theirs['n_money_1990_2025']} years with {theirs['money_growth_1990_2025']} in the file of the book.")
 
 
-def united_states(ch09: Path) -> None:
-    """Actual and potential GDP since 1929, and output, inflation, and unemployment since 1960: Figures 9.2, 9.7, and 9.8."""
-    prices = {r["year"]: r for r in read(ch09 / "fig9-7.csv")}
-    jobs = {r["year"]: r for r in read(ch09 / "fig9-8.csv")}
-    level = {r["year"]: r["inflation_cpi"] for r in read(ch09 / "fig9-5.csv")}
-    rows = []
-    for r in read(ch09 / "fig9-2.csv"):
-        year, more = r["year"], jobs.get(r["year"], {})
-        actual, potential = float(r["gdp_actual"]), float(r["gdp_potential"])
-        rows.append({
-            "country": "United States", "year": year, "gdp": r["gdp_actual"], "potential_gdp": r["gdp_potential"],
-            "short_run_output": more.get("short_run_output") or round(100 * (actual - potential) / potential, 3), "inflation": level.get(year, ""),
-            "change_of_inflation": prices.get(year, {}).get("d_inflation", ""), "unemployment": more.get("unrate", ""), "natural_unemployment": more.get("nrou_short_term", ""),
-        })  # fmt: skip
-    write("united_states.csv", rows)
+def schooling(appF: Path) -> None:
+    """The variables of Mankiw, Romer, and Weil in two periods, rebuilt by the book from the Penn World Table 11.0 and the World Bank: Appendix F."""
+    usual = {r["code"]: r["country"] for r in read(HERE / "growth.csv")}
+    rows = [
+        {"country": usual[r["iso3"]], "code": r["iso3"], "first_year": r["start"], "last_year": r["end"], "first_gdp": r["gdppc_start"], "last_gdp": r["gdppc_end"], "investment_rate": r["s_k"],
+         "population_growth": r["n"], "schooling": r["school"], "oil": r["oil"] == "1", "small": r["small"] == "1"}
+        for r in read(appF / "pwt_mrw.csv")
+    ]  # fmt: skip
+    write("schooling.csv", rows)
+
+
+def countries(data: Path) -> None:
+    """The yearly tables of all countries behind `country=`, one file for each source, with five significant digits."""
+    from pymacro102 import _sources
+
+    usual = {r["code"]: r["country"] for r in read(HERE / "growth.csv")}
+    grown = pd.read_csv(Path(__file__).resolve().parent / "data" / "broad_money_growth.csv")
+    grown = grown[[(c, y) not in LATER for c, y in zip(grown.iso3, grown.year, strict=True)]]
+
+    def file(path: str) -> pd.DataFrame:
+        return pd.read_csv(data / path, low_memory=False)
+
+    names = _sources.names_of(file, usual)
+    for name, table in {
+        "penn.csv": _sources.penn(file, names), "world_bank.csv": _sources.world_bank(file, names, grown), "imf.csv": _sources.imf(file, names), "rates.csv": _sources.rates(file, names),
+    }.items():  # fmt: skip
+        table.to_csv(HERE / name, index=False, lineterminator="\n")
+    _sources.united_states(file).to_csv(HERE / "united_states.csv", index=False, lineterminator="\n")
 
 
 if __name__ == "__main__":
@@ -144,4 +159,5 @@ if __name__ == "__main__":
     copy(data / "appE" / "pwt100_convergence.csv", "catching_up.csv", {"country": "country", "ccode": "code", "year": "year", "gdppc": "gdp_per_person"})
     production(data / "ch04")
     money(data / "ch08")
-    united_states(data / "ch09")
+    schooling(data / "appF")
+    countries(data)

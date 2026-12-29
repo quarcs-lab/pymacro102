@@ -33,6 +33,14 @@ ECONOMIES = {
     "institutions": ["pm.institutions()", "pm.institutions().change(noise=0)", "pm.institutions(confound=0).change(phi=1)", "pm.institutions().change(strength=0.2, psi=0)"],
 }  # fmt: skip
 
+# Models with the numbers of a real country. Their graphs "data" stand beside the usual ones.
+REAL = [
+    'pm.solow(country="Bolivia")',
+    'pm.solow(country="Japan", start=1960, end=1990).change(s=0.2)',
+    'pm.government_debt(country="Japan")',
+    'pm.government_debt(country="Bolivia").change(d=1)',
+]
+
 # Two different economies in one graph: nothing changed there, and nothing was before.
 TWO = [
     "pm.growth(g=0.01, y0=10).compare(pm.growth(g=0.03, y0=5, name='Mainland'))",

@@ -167,7 +167,7 @@ class Check:
         return rows + (self._graph._repr_html_() if self._graph else "")
 
 
-COMMANDS = ["plot", "table", "predict", "change", "compare", "simulate", "steps", "equations", "check", "python"]
+COMMANDS = ["plot", "table", "predict", "change", "compare", "simulate", "steps", "equations", "check", "python", "sources"]
 
 
 class Model:
@@ -212,6 +212,12 @@ class Model:
     no_guide = "This graph has no guide. Leave out guide=True, and move the sliders."
     guides: dict[str, str] = {}  # for each graph with a guide: what to write when the numbers do not fit its story
     when: int | str | None = None  # the usual moment of a prediction: a year, "steady state", or this year
+    called = ""  # the name of its function, when only a model with a country has the graph "data", drawn by _draw_data
+    true = None  # what a model with true data knows about its numbers: _facts.Told
+    of_data: dict[str, float] = {}  # the numbers that come from the data, by letter
+    of_data_all: dict[str, float] = {}  # and all numbers of that moment
+    real_letters: tuple[str, ...] = ()  # the letters that country= can set
+    quiet: tuple[str, ...] = ()  # helpers that are not numbers of the economy, so the list of sources leaves them out
     _before: Model | None = None
     _note = ""
     _two = False  # True when two different economies stand in one graph
@@ -717,17 +723,21 @@ class Model:
         x and y: your own graph, for example plot(x="k", y="y"). x is a number that you can move. y can also be an
             expression such as "s y", or several of them in square brackets. Leave out the name of a graph then.
         sliders: only some of the sliders, for example sliders=["A"], or sliders=[] for a graph without any.
-        country: the country to follow in a graph with real data, for example plot("convergence", country="Bolivia").
+        country: the country to follow in a graph with real data, for example plot("data", country="Bolivia").
         steps: True opens the graph with the button Step by step pressed. One change is told in small steps: which line
             shifts, how the economy moves along the other one, and where the new equilibrium is. Without it, the
             graph opens as usual, and a student can press the button. Graphs without steps refuse it.
         guide: True asks a question first, and then opens four linked graphs one after the other, in a model that has them.
         """
+        if country is None and self.true is not None and isinstance(graph, str):
+            country = self._own_country(graph.replace("_", " "))
         if graph is not None and (x is not None or y is not None):
             raise ValueError(f'A graph with a name has its own axes. Write .plot("{graph}"), or your own graph such as .plot(x="k", y="y"), and not both.')  # fmt: skip
         if country is not None:
             graph = graph.replace("_", " ") if isinstance(graph, str) else graph
             own = [i for i in self.worlds if i in self.graphs and "country" in inspect.signature(getattr(self, self.graphs[i])).parameters]
+            if graph == "data" and self.called:
+                return self._elsewhere(country).plot(graph, sliders=sliders, guide=guide, steps=steps)
             if graph not in own:
                 raise ValueError(
                     f"Here, only these graphs name a country: {', '.join(own)}."
@@ -754,7 +764,36 @@ class Model:
             made._picture.sliders = [s for s in made._picture.sliders if s["letter"] in wanted]
         return made
 
+    def _own_country(self, graph: str) -> str | None:
+        """An economy with true data stands in the graphs of many countries too, when they have it."""
+        if graph == "data" or graph not in self.worlds or graph not in self.graphs or "country" not in inspect.signature(getattr(self, self.graphs[graph])).parameters:
+            return None
+        try:
+            getattr(self, self.graphs[graph])(self.true.country)
+        except ValueError:  # this graph has another group of countries
+            return None
+        return self.true.country
+
+    def _elsewhere(self, country: str) -> Model:
+        """The same function with another country, over the same years."""
+        import pymacro102
+
+        real = self.true.real if self.true is not None else None
+        years = {} if real is None else {"start": real.start, "end": real.end}
+        return getattr(pymacro102, self.called)(country=country, **{i: v for i, v in years.items() if v is not None})
+
+    def sources(self) -> Table:
+        """Where each number comes from: the data with their years, the value of the book, or your own number.
+
+        pm.solow(country="Bolivia").sources()
+        """
+        from pymacro102._facts import table_of_sources
+
+        return table_of_sources(self)
+
     def _plot(self, graph: str | None, x: str | None, y: str | list[str] | None) -> Graph:
+        if graph == "data" and self.called and graph not in self.graphs:
+            raise ValueError(f'This graph needs a real country, for example pm.{self.called}(country="Japan").plot("data").')
         if graph is not None and graph not in self.graphs:
             known = f" You can draw: {', '.join(self.graphs)}." if self.graphs else ' Try .plot(x="k", y="y").'
             raise ValueError(f"There is no graph {graph!r}.{suggest(graph, self.graphs)}{known}")

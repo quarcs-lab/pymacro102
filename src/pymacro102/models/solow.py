@@ -7,13 +7,14 @@ import re
 
 from pymacro102 import _equations as eq
 from pymacro102._draw import Drawing
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import CLOCK, START_NAME, THE_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, GRAY, GUESS, INK, axis
 from pymacro102._model import Model, Result
 from pymacro102._say import goes, tenth
 from pymacro102._steps import both, differ
 from pymacro102.models._make import fast, plus_and_minus
-from pymacro102.models.solowdata import capital_output_graph, convergence_graph, investment_graph
+from pymacro102.models.solowdata import capital_output_graph, convergence_graph, income_graph, investment_graph
 from pymacro102.models.solowsteps import (
     golden_rule_steps,
     growth_reasons,
@@ -98,11 +99,13 @@ class Solow(Model):
         "transition": "_draw_transition",
         "growth": "_draw_growth",
         "golden rule": "_draw_golden_rule",
+        "data": "_draw_data",
         "capital output": "_draw_capital_output",
         "convergence": "_draw_convergence",
         "investment": "_draw_investment",
     }
-    worlds = ("capital output", "convergence", "investment")
+    real_letters = ("s", "n")
+    worlds = ("data", "capital output", "convergence", "investment")
     path_graph = "transition"
     lines_of = {"output": ("k*", "y*", "c*"), "growth": ("g_k", "k*"), "golden rule": ("y*", "c*")}  # a graph asks for them
     columns = ("c",)
@@ -523,6 +526,10 @@ class Solow(Model):
             picture.story["notes"] = [{"moved": ["s", "d", "A", "n"], "text": lesson}]
         return made
 
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The steady state of the model beside the income of real countries, with the same productivity everywhere."""
+        return income_graph(country, self.true and self.true.real)
+
     def _draw_capital_output(self, country: str = "South Korea") -> Graph:
         """The capital-output ratio of real countries, beside the prediction s/d: Figure 5.3."""
         return capital_output_graph(country)
@@ -537,8 +544,9 @@ class Solow(Model):
 
 
 def solow(
-    s: float = 0.4, d: float = 0.1, A: float = 1, k0: float | None = None, n: float | None = None, name: str = "Islandia"
-) -> Solow:
+    s: float = Usual(0.4), d: float = Usual(0.1), A: float = Usual(1), k0: float | None = None, n: float | None = None, name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> Solow:  # fmt: skip
     """The Solow growth model of Chapter 5.
 
     pm.solow(k0=2.7).plot()                       the Solow diagram, with capital below its steady state
@@ -548,17 +556,37 @@ def solow(
     pm.solow(d=0.08, n=0.02).plot()               the model with population growth
     pm.solow().plot("convergence")                do poor countries catch up?
 
+    With true data:
+
+    bolivia = pm.solow(country="Bolivia")         investment and population growth of Bolivia, 1990 to 2023
+    bolivia.plot()                                the Solow diagram with these numbers
+    bolivia.plot("data")                          the steady state of the model beside the income in the data
+    bolivia.sources()                             where each number comes from
+
     s: investment rate, the share of output that is invested, such as 0.4 for 40 percent
-    d: depreciation rate, the share of capital that wears out each year
+    d: depreciation rate, the share of capital that wears out each year. Without it: 0.1, and 0.05 for a real country,
+        the rate with which the book estimates the capital of real countries.
     A: productivity
     k0: capital per person in year 0. Without it, the economy starts in its steady state.
     n: population growth rate, such as 0.02 for 2 percent a year. Without it, the population is constant.
     name: the name of the economy
+    country: a real country, such as "Bolivia" or "BOL". Then the data set s and n.
+    start, end: the first and the last year of the data. Without them, all years since 1990.
+    data: your own table, with the columns year, investment_rate (percent of GDP), and population (millions of people).
+        With gdp_per_person (US dollars of 2021, PPPs), your economy also stands in the graph "data".
 
-    The graphs are "diagram", "output", "transition", "growth", and "golden rule". Three more show real countries:
-    "capital output", "convergence", and "investment".
+    The graphs are "diagram", "output", "transition", "growth", and "golden rule". Four more show real countries:
+    "data", "capital output", "convergence", and "investment".
     """
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, s=s, n=n)
+        real = Real(country, start, end, data)
+        facts = {"s": real.mean("investment_rate", 0.01), "n": real.growth("population", 0.01)}
+        d = 0.05 if isinstance(d, Usual) else d
+        made = solow(facts["s"] or s, d, A, k0, facts["n"], name or real.country)
+        return real.tell(made, facts, *(("", {}) if k0 is not None else ("The economy starts in its steady state.", {"k": "the steady state, which follows from the other numbers"})))
     numbers = {"s": s, "d": d, "A": A} | ({} if n is None else {"n": n})
+    name = name or "Islandia"
     fast(Solow, name, numbers | {"k": 1}, _rows(n))  # every number is checked before the steady state needs it
     if k0 is None:
         k0 = (s * A / (d + (n or 0))) ** 1.5

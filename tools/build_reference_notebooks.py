@@ -25,6 +25,7 @@ from build_site import COMMANDS, functions, help_of, slug
 from reference_content import COMMANDS as COMMAND_WORDS
 from reference_content import LEARN, OWN, TOOLS, TRY, Guide, Learn
 from site_content import COLAB, MODELS, SITE
+from true_data import TRUE_DATA
 
 import pymacro102 as pm
 
@@ -109,6 +110,14 @@ def model_rows(name: str) -> list:
         out.append("## More graphs of this model\n\nEach graph asks another question.")
         for head, words, source in graphs:
             out += [f"### {head}\n\n{words}", python(source)]
+    if true := TRUE_DATA.get(name):
+        out += [f"## With true data\n\n{true.sets}", python(f"{true.call}\n{true.name}.sources()")]
+        for head, words, source in true.graphs:
+            out += [f"### {head}\n\n{words}", python(source)]
+        if true.own:
+            out += [f"### Your own table\n\nWith `data=`, the numbers come from your own table, with one row for each year. The units stand in the comments. {true.own_words}", python(true.own)]
+        if true.care:
+            out.append(f"**What the data cannot say:** {true.care}\n\n[All about true data]({SITE}/data.html): the countries, the variables, and the sources.")
     if page.real:
         out.append(
             "## Real data\n\nThe same function also opens the data of the book. Where a call names a country, you can put your own one there."

@@ -254,8 +254,8 @@ def table(numbers: object, title: str = "", decimals: int | None = None) -> Tabl
     return Table(title, rows, decimals=decimals)
 
 
-def data(name: str | None = None) -> Data:
-    found = _data.data(name)
+def data(name: str | None = None, latest: bool = False) -> Data:
+    found = _data.data(name, latest)
     made = Data(found)
     made.attrs = {"title": "Tables of real data"} | found.attrs
     return made
@@ -300,7 +300,7 @@ def _is_name(index: pd.Index) -> bool:
 
 def _aligned(values, decimals: int | None = None) -> list[str]:
     """Numbers below each other, with the same decimals: 1.00, 1.30, 1.61."""
-    if getattr(values, "name", None) == "year":
+    if str(getattr(values, "name", None)).endswith("year"):
         return [str(v) for v in values]
     values = list(values)
     if any(isinstance(v, str) for v in values):

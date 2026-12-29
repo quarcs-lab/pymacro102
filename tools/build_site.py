@@ -33,6 +33,7 @@ from lessons import GROUPS, LESSONS
 from reference_content import COMMANDS as COMMAND_WORDS
 from reference_content import TOOLS as TOOL_WORDS
 from site_content import CHAPTERS, COLAB, LIVE, MODELS, PARTS, Chapter
+from true_data import TRUE_DATA
 
 import pymacro102 as pm
 from pymacro102._live import Graph
@@ -349,8 +350,16 @@ def model_page(name: str) -> str:
         if i == 0:
             out.append("## The equations\n\n" + run(f"pm.{name}().equations()", names, "../") + "\n")
             out.append(f"`pm.{name}().steps()` shows the same equations with their numbers.\n\n")
+    if one := TRUE_DATA.get(name):
+        out.append(f"## With true data\n\n{one.sets}\n\n" + cell(f"{one.call}\n{one.name}.sources()", names, "../"))
+        out += [f"### {head}\n\n{words}\n\n" + cell(source, names, "../") for head, words, source in one.graphs]
+        if one.own:
+            out.append(f"### Your own table\n\nWith `data=`, the numbers come from your own table. It has one row for each year, and the names and the units of the [table of variables](../data.qmd#variables).\n\n" + cell(one.own, names, "../") + f"{one.own_words}\n\n")
+        if one.care:
+            out.append(f"::: {{.callout-note}}\n## What the data cannot say\n\n{one.care}\n:::\n\n")
+        out.append("[All about true data in the library](../data.qmd): the countries, the variables, the sources, and the newest data.\n\n")
     if page.real:
-        out.append("## Data\n\n")
+        out.append("## More real data\n\n" if name in TRUE_DATA else "## Data\n\n")
         out += [f"### {head}\n\n{words}\n\n" + cell(source, names, "../") for head, words, source in page.real]
     out.append("## The parameters\n\n" + numbers_table(told["numbers"]))
     out.append(f"`help(pm.{name})` shows the same list in a notebook.\n\n")

@@ -5,9 +5,10 @@ from __future__ import annotations
 import pandas as pd
 
 from pymacro102._draw import Drawing
-from pymacro102._live import NAME, Graph, pick, words
+from pymacro102._live import NAME, Graph, calc, if_positive, pick, words
 from pymacro102._look import ALONG, BLUE, GAP, GRAY, GUESS, INK, SHIFT, axis
 from pymacro102._model import Model
+from pymacro102._say import tenth
 from pymacro102._words import capital, clean, show, the
 from pymacro102.models._make import bar
 
@@ -51,6 +52,12 @@ def named_points(d: Drawing, xs: object, ys: object, names: list[str], told: obj
     d.dot(x, y, "", "top center", BLUE, mine, cliponaxis=True)
     d.data[-1]["marker"]["size"] = 13
     d.note(x, y, words("<b>", NAME, "</b>"), BLUE, yanchor="bottom", yshift=9)
+
+
+def moves_by(rate: object, up: str = "grew by ", down: str = "fell by ", still: str = "hardly changed", unit: str = " percent") -> dict:
+    """grew by 1.7 percent, fell by 0.3 percent, or hardly changed"""
+    size = tenth(calc("size", rate))
+    return if_positive(calc("-", size, 0.04), words(if_positive(rate, up, down), size, unit), still)
 
 
 LINES = (BLUE, INK, ALONG, SHIFT, GUESS, GAP, GRAY)

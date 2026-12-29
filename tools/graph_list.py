@@ -36,7 +36,7 @@ FORMS = {
     "consumption": ["pm.consumption()"],
     "investment": ["pm.investment()"],
     "stock_price": ["pm.stock_price()"],
-    "government_debt": ["pm.government_debt()"],
+    "government_debt": ["pm.government_debt()", 'pm.government_debt(country="Japan")'],
     "trade": ["pm.trade()"],
     "foreign_debt": ["pm.foreign_debt()"],
     "exchange_rate": ["pm.exchange_rate()"],

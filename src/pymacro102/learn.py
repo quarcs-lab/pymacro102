@@ -23,6 +23,7 @@ from collections.abc import Callable
 
 from pymacro102 import _equations as eq
 from pymacro102._draw import UNNAMED
+from pymacro102._facts import Told, listed, with_data_graph
 from pymacro102._model import Model
 from pymacro102.models import abroad as _abroad
 from pymacro102.models import accounts as _accounts
@@ -59,8 +60,8 @@ def model(text: str, name: str = UNNAMED) -> Model:
     return Model(text, name)
 
 
-def _typed(kind: type[Model], text: str, name: str, fast: Callable) -> Model:
-    """A model of the library, written by a student."""
+def _typed(kind: type[Model], text: str, name: str, fast: Callable, **real) -> Model:
+    """A model of the library, written by a student. With `country`, true data replace the numbers that they measure."""
     made = kind(own_letters(kind, text), name)
     made.only_positive = False
     for i in (*made.parts, *made.limits, *made.positive):
@@ -75,10 +76,25 @@ def _typed(kind: type[Model], text: str, name: str, fast: Callable) -> Model:
     made._fast = short_form
     if len(made._lines) == len(made._numbers):
         raise eq.EquationError(f"The model has numbers but no equation yet. Add one, for example: {kind.example}")
-    return made
+    return made if all(v is None for v in real.values()) else _with_data(made, fast(**real), name)
 
 
-def solow(text: str, name: str = "Islandia") -> Model:
+def _with_data(made: Model, true: Model, name: str) -> Model:
+    """The model of a student with the numbers of a real country in the place of the typed ones."""
+    facts = {i: v for i, v in true.true.facts.items() if i in made._numbers}
+    if not facts:
+        letters = listed([true.arguments.get(i, i) for i in true.true.facts])
+        raise ValueError(f"The data set {letters}, and your model has no such number. Type a line such as {true.arguments.get(next(iter(true.true.facts)), next(iter(true.true.facts)))} = 0.2 first, and the data replace it.")
+    made._numbers |= {i: true._numbers[i] for i in facts}
+    made._solve()
+    if name == "Islandia":
+        made.name = made.place = true.name
+    made.of_data = {i: made._numbers[i] for i in facts}
+    made.true = Told(true.true.country, facts, [], {}, "The other numbers are yours.", true.true.real)
+    return with_data_graph(made)
+
+
+def solow(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The Solow growth model, typed by you.
 
     pm.learn.solow('''
@@ -93,8 +109,11 @@ def solow(text: str, name: str = "Islandia") -> Model:
         k* = (s A / d)^(3/2)
         y* = (s / d)^(1/2) × A^(3/2)
         c* = (1 - s) × y*
+
+    With country="Bolivia", the data replace your numbers for s and n. `.sources()` lists them, and `.plot("data")`
+    compares the model with the income in the data. start, end, and data choose the years or your own table, as in pm.solow.
     """
-    return _typed(_solow.Solow, _solow.typed_text(text), name, _solow.solow)
+    return _typed(_solow.Solow, _solow.typed_text(text), name, _solow.solow, country=country, start=start, end=end, data=data)
 
 # The models of the other chapters ------------------------------------------------------------------
 
@@ -352,7 +371,7 @@ def stock_price(text: str, name: str = "Harbor Boatworks") -> Model:
     return _typed(_micro.StockPrice, text, name, _micro.stock_price)
 
 
-def government_debt(text: str, name: str = "Islandia") -> Model:
+def government_debt(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The debt-GDP ratio, typed by you.
 
     pm.learn.government_debt('''
@@ -362,8 +381,11 @@ def government_debt(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.government_debt.
+
+    With country="Japan", the data replace your numbers for i, g, d, and b0. `.plot("data")` compares the model with the debt in the data,
+    and `.sources()` says where each number comes from. start, end, and data work as in pm.government_debt.
     """
-    return _typed(_debt.GovernmentDebt, text, name, _debt.government_debt)
+    return _typed(_debt.GovernmentDebt, text, name, _debt.government_debt, country=country, start=start, end=end, data=data)
 
 
 def foreign_debt(text: str, name: str = "Islandia") -> Model:

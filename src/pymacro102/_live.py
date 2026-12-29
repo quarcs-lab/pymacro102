@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import textwrap
 from dataclasses import dataclass, field
 from importlib.resources import files
 
@@ -683,12 +684,13 @@ class Graph:
         data = scene.resolve(p.data)
         legend = fit(data, layout, scene.resolve(p.legend))
         fig = go.Figure(data=data, layout=layout)
-        if p.source:
+        source = textwrap.wrap(p.source, 118)  # a picture for print has no room for one long line
+        if source:
             fig.add_annotation(
-                text=p.source, xref="paper", yref="paper", x=0, y=0, yshift=-62, xanchor="left", yanchor="top",
+                text="<br>".join(source), align="left", xref="paper", yref="paper", x=0, y=0, yshift=-62, xanchor="left", yanchor="top",
                 showarrow=False, font=dict(size=11, color=QUIET),
             )  # fmt: skip
-            fig.update_layout(margin_b=82)
+            fig.update_layout(margin_b=68 + 14 * len(source))
         four = "xaxis4" in layout  # four panels keep the names that stand above them
         row, left, top = 0, 0, 62 if four else layout["margin"]["t"] + 2
         for one in legend:  # a page writes this row itself, with real lines
@@ -705,7 +707,7 @@ class Graph:
         more = 72 if four else max(0, top + 17 * row + 20 - 26) if legend else 0
         fig.update_layout(
             width=720,
-            height=p.height + 80 + (40 if four else more),
+            height=p.height + 80 + (40 if four else more) + 14 * max(0, len(source) - 1),
             margin_t=90 + more,
             title=dict(text=self.title, subtitle=dict(text=p.subtitle, font=dict(size=14)), x=0, xref="paper", y=0.95),
         )

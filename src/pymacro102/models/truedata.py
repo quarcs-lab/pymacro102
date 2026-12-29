@@ -1,0 +1,230 @@
+"""Shared graphs for a model beside true data: its path over real years, the years of one country as points, and lines over the years.
+
+Three kinds of a graph "data":
+- `path_beside_data`: the path of the model, with all its sliders, beside what happened. One country, fixed by the model.
+- `points_of_years`: one point for each year of a country, with a list of countries, and the line of the model with one slider.
+- `solowdata.income_graph` and `realdata.named_points`: one point for each country.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from pymacro102._data import SMOOTH
+from pymacro102._draw import Drawing
+from pymacro102._facts import find
+from pymacro102._live import NAME, Graph, calc, if_positive, level, pick, when, words
+from pymacro102._look import BLUE, INK, axis
+from pymacro102._words import clean
+from pymacro102.models.realdata import cloud
+
+ZERO = {"zerolinewidth": 1.6}
+
+
+# Trends --------------------------------------------------------------------------------------------------
+
+
+def trend(values: object, smooth: float = SMOOTH) -> np.ndarray:
+    """The trend of Hodrick and Prescott: it follows the data, but it does not like to change its growth rate.
+
+    With smooth=100, the usual number for yearly data and the one of the book. The values have no gaps. The trend is least reliable in the
+    first and in the last years, because there it knows only one side.
+    """
+    y = np.asarray(values, dtype=float)
+    n = len(y)
+    if n < 5:
+        raise ValueError("A trend needs at least 5 years.")
+    second = np.diff(np.eye(n), 2, axis=0)  # the change of the change
+    return np.linalg.solve(np.eye(n) + smooth * second.T @ second, y)
+
+
+def real_gdp(table: pd.DataFrame, country: str) -> pd.Series:
+    """Real GDP over the years, first year = 100, in national prices: the growth rates of the IMF, and before 1980 the ones of the Penn World Table."""
+    one = table[table.country == country].set_index("year")
+    early = 100 * one.real_gdp.pct_change(fill_method=None)
+    rates = one.growth.fillna(early).dropna()
+    if rates.empty:
+        return pd.Series(dtype=float)
+    years = np.asarray(rates.index)
+    rates = rates[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]  # the last stretch without a gap
+    level_ = 100 * np.cumprod(1 + rates.to_numpy() / 100)
+    return pd.Series([100.0, *level_], index=[int(rates.index[0]) - 1, *map(int, rates.index)])
+
+
+def own_gap(table: pd.DataFrame, country: str, smooth: float = SMOOTH) -> pd.Series:
+    """Short-run output as this library estimates it: real GDP compared with its own trend, in percent."""
+    gdp = real_gdp(table, country)
+    if len(gdp) < 15:
+        return pd.Series(dtype=float)
+    path = np.exp(trend(np.log(gdp), smooth))
+    return 100 * (gdp / path - 1)
+
+
+def short_run_output(table: pd.DataFrame, country: str) -> tuple[pd.Series, bool]:
+    """Short-run output in percent, and True when it is an official estimate and not a trend of this library."""
+    official = table[table.country == country].set_index("year").output_gap.dropna()
+    return (official, True) if len(official) >= 15 else (own_gap(table, country), False)
+
+
+def natural_rate(table: pd.DataFrame, country: str) -> tuple[pd.Series, bool]:
+    """The natural rate of unemployment, and True when it is an official estimate. Elsewhere it is the trend of the unemployment rate."""
+    one = table[table.country == country].set_index("year")
+    official = one.natural_unemployment.dropna()
+    if len(official):
+        return official, True
+    rate = one.unemployment.dropna()
+    years = np.asarray(rate.index)
+    if len(rate) < 15:
+        return pd.Series(dtype=float), False
+    rate = rate[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]
+    return (pd.Series(trend(rate), index=rate.index), False) if len(rate) >= 15 else (pd.Series(dtype=float), False)
+
+
+def fitted(x: object, y: object) -> tuple[float, float, float]:
+    """The line of least squares: slope, constant, and R², the share of the variation that the line describes."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    slope, constant = np.polyfit(x, y, 1)
+    left = y - constant - slope * x
+    whole = float(((y - y.mean()) ** 2).sum())
+    return float(slope), float(constant), 1 - float((left**2).sum()) / whole if whole else 0.0
+
+
+# Lists for the graphs ------------------------------------------------------------------------------------
+
+
+def numbers(values: object, digits: int = 4) -> list[float | None]:
+    """A short list for the page: four digits, and None where there is no number. Only a drawn line may have a None, never a recipe."""
+    return [None if pd.isna(v) else clean(float(f"{float(v):.{digits}g}")) for v in values]
+
+
+# The path of the model beside what happened ----------------------------------------------------------------
+
+
+def path_beside_data(
+    model, y: str, years: list[int], values: object, *, title: object, said: str, axis_title: str, still: object, first: object = None, tell: tuple = (), note: str = "",
+    scale: float = 1, more: tuple[tuple[object, str, str, str], ...] = (), low: float | None = 0, unit: str = "", ratio: str = "", height: int = 420, drawing: type = Drawing,
+) -> Graph:  # fmt: skip
+    """The letter y of the model over real years, with every slider of the model, beside the data.
+
+    years: the real years, without a gap. The first one is year 0 of the model.
+    values: the data in these years, in the unit of the picture. scale: the model times this number is the unit of the picture.
+    said: what the line is, such as "debt-GDP ratio". more: other lines with values, color, dash, and name.
+    first: the sentence before a slider moves. note: a line below the graph, before the source of the numbers.
+    """
+    d = drawing(model)
+    n, data = len(years) - 1, numbers(values)
+    letters = [i for i in d.now_numbers if i in d.needs(y)]
+    d.shift, d.timed = [*letters, "equation"], True
+    now, was = (d.years(n, f"{scale!r} × {y}" if scale != 1 else y, start=s) if s else d.years(n, f"{scale!r} × {y}" if scale != 1 else y) for s in (False, True))
+    d.old(years, was, now, INK, f"%{{x}}<br>the model before: %{{y:.3~g}}{unit}", visible=when(d.shift, True, False))
+    d.line(years, now, INK, f"%{{x}}<br>the model: %{{y:.3~g}}{unit}")
+    keys = [("the data", BLUE, "line"), ("the model", INK, "line")]
+    for line, color, dash, name in more:
+        d.line(years, line, color, f"%{{x}}<br>{name}: %{{y:.3~g}}{unit}", width=2, dash=dash)
+        keys.append((name, color, "dots" if dash == "dot" else "dash" if dash == "dash" else "line"))
+    d.line(years, data, BLUE, f"%{{x}}<br>the data: %{{y:.3~g}}{unit}", width=3, **({"mode": "lines+markers", "marker": {"size": 6}} if n <= 40 else {}))
+    d.legend = [{"mark": mark, "text": name, "color": color, "show": True} for name, color, mark in keys]
+    flat = [v for v in data if v is not None]
+    everything = [now, was, *(line for line, *_ in more)]
+    top, bottom = calc("max", now), calc("min", now)
+    for one in everything[1:]:
+        top, bottom = calc("most", top, calc("max", one)), calc("least", bottom, calc("min", one))
+    high = level(max(1e-9, 1.12 * max(flat)), calc("*", top, 1.08)) if max(flat) > 0 else if_positive(top, calc("*", top, 1.1), 0.02 * abs(min(flat)))
+    least = min(flat)
+    if low is None or least < 0:
+        base = level(1.15 * max(-least, 0.02 * max(map(abs, flat))), calc("*", bottom, -1.1))
+        ground = calc("*", base, -1)
+    else:
+        ground = if_positive(bottom, low, calc("*", bottom, 1.1))
+    d.layout["xaxis"] = axis("Year", range=[years[0], years[-1]])
+    d.layout["yaxis"] = axis(axis_title, range=[ground, high], **ZERO)
+    d.layout["margin"] |= {"r": 24}
+    d.source = " ".join(i for i in (note, d.source) if i)
+    end = {"now": calc("last", now), "start": calc("last", was), "words": f"{said} of the model in {years[-1]}", "plain": f"the {said} of the model in {years[-1]}"}
+    return d.finish(title, d.story([end], letters, still, [], first, list(tell)), d.sliders(letters), [], ratio=ratio, height=height)
+
+
+# The years of one country as points ------------------------------------------------------------------------
+
+
+def points_of_years(
+    table: pd.DataFrame, of: dict[str, pd.DataFrame], country: str, slope: tuple[str, float, int], *, title: object, axes: tuple[str, str], hover: str, subtitle: str, still: object,
+    first: object, source: str, marked: int = 6, ends: float = 10, height: int = 480,
+) -> Graph:  # fmt: skip
+    """One point for each year of one country, the line of the model through zero, and a list with the other countries.
+
+    of: for each country a table with the year as the index and the columns x and y, without gaps.
+    slope: the letter with the slider, its value, and +1 or −1 for the sign of the line. first(d, facts) writes the sentence from the facts of the country:
+    count, begin, end, fit (the slope of least squares), and fits (its R² in percent).
+    """
+    names = sorted(of)
+    me = find(country, table, names)
+    letter, value, sign = slope
+    d, places = cloud(me, names, {letter: value}, None)
+    here = d.now("me")
+
+    def row(name: str, make) -> dict:
+        return pick(here, d.table(name, [make(of[i]) for i in names]))
+
+    xs, ys = row("x", lambda t: numbers(t.x)), row("y", lambda t: numbers(t.y))
+    years = row("years", lambda t: [str(i) for i in t.index])
+    # the axes of each country: at least `ends`, and wide enough for its own points
+    wide = row("wide", lambda t: clean(float(np.ceil(max(ends, 1.1 * t.x.abs().max())))))
+    tall = row("tall", lambda t: clean(float(np.ceil(max(ends / 2, 1.15 * t.y.abs().max())))))
+    d.shift = [letter]
+    line = [calc("*", wide, -1), wide]
+    now, was = ([calc("*", calc("*", one(letter), sign), x) for x in line] for one in (d.now, d.start))
+    d.old(line, was, now, INK, "", visible=True)
+    d.line(line, now, INK, "")
+    d.data.append({"type": "scatter", "mode": "markers", "x": xs, "y": ys, "text": years, "marker": {"color": BLUE, "size": 8, "opacity": 0.75, "line": {"color": "white", "width": 1}}, "hovertemplate": f"<b>%{{text}}</b><br>{hover}<extra></extra>"})
+    far = {i: (of[i].x**2 + of[i].y**2).nlargest(marked).index for i in names}  # the years far from the middle get their number
+    label = row("label", lambda t: [str(i) if i in far[next(k for k in names if of[k] is t)] else "" for i in t.index])
+    d.data.append({"type": "scatter", "mode": "text", "x": xs, "y": ys, "text": label, "textposition": "middle right", "textfont": {"size": 11, "color": "#6f6f6f"}, "hoverinfo": "skip"})
+    d.layout["xaxis"] = axis(axes[0], range=[calc("*", wide, -1), wide], **ZERO)
+    d.layout["yaxis"] = axis(axes[1], range=[calc("*", tall, -1), tall], **ZERO)
+    d.layout["margin"] |= {"r": 24}
+    fits = {i: fitted(of[i].x, of[i].y) for i in names}
+    facts = {
+        "count": row("count", len), "begin": row("begin", lambda t: str(t.index[0])), "end": row("end", lambda t: str(t.index[-1])),
+        "fit": pick(here, d.table("fit", [round(fits[i][0], 3) for i in names])), "fits": pick(here, d.table("fits", [round(100 * fits[i][2]) for i in names])),
+    }  # fmt: skip
+    d.source = source
+    return d.finish(title, d.story([], [], still, [], first(d, facts)), d.sliders([letter]), [], subtitle, places=places, height=height)
+
+
+# Lines over the years, one country at a time ----------------------------------------------------------------
+
+
+def lines_of_country(
+    table: pd.DataFrame, columns: dict[str, tuple[pd.DataFrame, str]], country: str, *, title: object, axis_title: str, still: object, first: object, source: str,
+    subtitle: str = "", bars: tuple[str, ...] = (), least: float = 5, height: int = 440, start: int | None = None,
+) -> Graph:  # fmt: skip
+    """Some variables of one country over the years, with a list of countries. columns: the name of a line, with a table (years × countries) and a color."""
+    names = sorted(set.intersection(*(set(t.columns[t.notna().any()]) for t, _ in columns.values())))
+    me = find(country, table, names)
+    d, places = cloud(me, names, {}, None)
+    here = d.now("me")
+    first_year = min(int(t.index.min()) for t, _ in columns.values()) if start is None else start
+    years = list(range(first_year, max(int(t.index.max()) for t, _ in columns.values()) + 1))
+    high, low = [least] * len(names), [0.0] * len(names)
+    for k, (name, (t, color)) in enumerate(columns.items()):
+        wide = t.reindex(years)[names]
+        values = pick(here, d.table(f"line {k}", [numbers(wide[i]) for i in names]))
+        high = [max(a, float(np.nanmax(wide[i]))) for a, i in zip(high, names, strict=True)]
+        low = [min(a, float(np.nanmin(wide[i]))) for a, i in zip(low, names, strict=True)]
+        told = words("<b>", NAME, f"</b>, %{{x}}<br>{name}: %{{y:.3~g}}")
+        if name in bars:
+            d.data.append({"type": "bar", "x": years, "y": values, "marker": {"color": color, "opacity": 0.55}, "hovertemplate": words(told, "<extra></extra>")})
+        else:
+            d.line(years, values, color, told, width=2.6)
+    d.legend = [{"mark": "bar" if name in bars else "line", "text": name, "color": color, "show": True} for name, (_, color) in columns.items()]
+    top, bottom = (pick(here, d.table(i, [clean(float(f"{1.08 * v:.3g}")) for v in one])) for i, one in (("top", high), ("bottom", low)))
+    d.layout["xaxis"] = axis("Year", range=[years[0] - 0.5, years[-1] + 0.5])
+    d.layout["yaxis"] = axis(axis_title, range=[bottom, top], **ZERO)
+    d.layout["margin"] |= {"r": 24}
+    d.source = source
+    return d.finish(title, d.story([], [], still, [], first(d, names) if callable(first) else first), [], [], subtitle, places=places, height=height)
+
+
+__all__ = ["fitted", "lines_of_country", "natural_rate", "numbers", "own_gap", "path_beside_data", "points_of_years", "real_gdp", "short_run_output", "trend"]

@@ -9,6 +9,7 @@ from collections.abc import Callable
 from contextlib import contextmanager
 
 from pymacro102 import _equations as eq
+from pymacro102._facts import sentence
 from pymacro102._live import (
     CLOCK,
     NAME,
@@ -102,7 +103,7 @@ class Drawing:
         self.lines_known: dict[tuple, bool] = {}  # which graphs are straight lines
         self.parts: dict[str, tuple[list[int], list[int]]] = {}  # names for some lines and texts, so that a step can hold them back
         self.steps: dict | None = None
-        self.source = ""
+        self.source = sentence([model, before] if named else [model])
         self.layout = look(annotations=[])
         longest = max(len(model.place), len(before.place)) if named else 0
         self.layout["margin"]["r"] = max(64, 16 + 8 * longest)
@@ -541,6 +542,8 @@ class Drawing:
             for one in self.sliders(self.others([s["letter"] for s in sliders])):
                 sliders = [*sliders, one | {"kind": kind, "extra": True}]
         self.settle()
+        if not self.named and self.model.of_data and self.model.true is not None:  # a slider left the data
+            title = words(title, if_positive(self.left_the_data(), " (with other numbers)", ""))
         more |= {"legend": self.legend, "moves": self.moves, "steps": self.steps, "chain": self.chain}
         picture = Picture(
             title, self.data, self.layout, story, sliders, list(equations), subtitle, source=self.source, **more
@@ -826,6 +829,14 @@ class Drawing:
             a |= {"xanchor": "center", "yanchor": "bottom", "xshift": calc("*", a["yshift"], 2.4), "yshift": 2}
         self.layout["xaxis"], self.layout["yaxis"] = self.layout["yaxis"], self.layout["xaxis"]
         self.layout["margin"] = self.layout["margin"] | {"t": 26, "r": 30}
+
+    def left_the_data(self) -> object:
+        """Positive when a number of a real country is not the one of the data any more."""
+        far: object = 0
+        for i, v in self.model.of_data.items():
+            if i in self.names:
+                far = calc("+", far, calc("size", calc("-", self.now(i), v)))
+        return calc("-", far, 1e-9)
 
     def place(self) -> object:
         return the(self.model.place) if not self.named else THE_NAME

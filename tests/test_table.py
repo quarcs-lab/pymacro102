@@ -44,7 +44,7 @@ def test_the_table_of_a_printed_book(tmp_path):
 
 
 def test_real_data():
-    assert set(pm.data().index) == {"production", "growth", "capital output", "oecd", "money growth", "united states", "accounting", "catching up"}
+    assert set(pm.data().index) == {"production", "growth", "capital output", "oecd", "money growth", "united states", "accounting", "catching up", "schooling", "countries", "variables", "country list"}
     growth = pm.data("growth")
     assert growth.country.nunique() == 185 and (growth.year.min(), growth.year.max()) == (1950, 2023)
     assert "The first 12 of" in repr(growth.table()) and "Penn World Table" in growth.attrs["source"]

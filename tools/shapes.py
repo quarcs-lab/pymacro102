@@ -31,6 +31,22 @@ class Page:
 
 
 @dataclass
+class TrueData:
+    """A model with the numbers of a real country: the section "With true data"."""
+
+    call: str  # one line that makes the model and gives it a short name: bolivia = pm.solow(country="Bolivia")
+    sets: str  # what the data set, from where, and what stays from the book
+    graphs: list[tuple[str, str, str]]  # a heading, a few words, and the code. The first model keeps its name in all of them
+    own: str = ""  # the table of a student, with its units as comments, and the call
+    own_words: str = ""
+    care: str = ""  # what the data cannot say
+
+    @property
+    def name(self) -> str:
+        return self.call.split(" = ")[0]
+
+
+@dataclass
 class Try:
     """One change of a model: say first what you expect, and then look."""
 

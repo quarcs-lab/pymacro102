@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
 from pymacro102._draw import Drawing
+from pymacro102._facts import Fact, Real, Usual, refuse
 from pymacro102._live import NAN, Graph, calc, if_positive, level, words
-from pymacro102._look import GAP
+from pymacro102._look import GAP, GRAY
 from pymacro102._model import Check, Maths, Result
 from pymacro102._say import first_of, hundredth, is_at, tenth
 from pymacro102._steps import both, differ, goes, instead
+from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import capital_, path_steps
+from pymacro102.models.truedata import path_beside_data
 
 
 class Debts(Drawing):
@@ -244,6 +248,8 @@ class GovernmentDebt(Ratio):
         "d": ("", "", "The primary balance of each year is added to the debt, so the difference becomes larger with time."),
         "b": ("The government starts with more debt", "The government starts with less debt", "The primary balance and the two rates are the same, so only the old debt makes the difference."),
     }  # fmt: skip
+    called = "government_debt"
+    real_letters = ("b", "i", "g", "d")
     here = {
         "i": "The government pays interest on its old debt, so the line moves more where the ratio is higher.",
         "g": "Growth makes the old debt smaller compared with GDP, so the line moves more where the ratio is higher.",
@@ -277,11 +283,63 @@ class GovernmentDebt(Ratio):
             otherwise=later + ". When the ratio is below zero, the government receives interest, and then the effect goes the other way.",
         )  # fmt: skip
 
+    def _draw_data(self) -> Graph:
+        """The path of the model beside the debt of a real country."""
+        return debt_beside_data(self)
+
     def _ends(self, d: Drawing, rest: object) -> tuple:
         return 0, level(250, calc("*", calc("most", d.now("b"), if_positive(calc("-", 400, rest), rest, 0)), 1.2))
 
 
-def government_debt(b0: float = 99.5, i: float = 0.03, g: float = 0.04, d: float = 2, name: str = "Islandia") -> GovernmentDebt:
+def debt_numbers(real: Real) -> tuple[dict[str, Fact], pd.DataFrame]:
+    """The numbers of the model from the budget: the first debt, and averages of the later years. The table has the numbers of each year."""
+    t = real.values("debt", "budget_balance", "primary_balance", "growth", "deflator_inflation", least=6)
+    years = np.asarray(t.index)
+    t = t[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]  # the last years without a gap
+    if len(t) < 6:
+        raise ValueError(f"The debt of {the(real.country)} has gaps in these years. Choose others with start= and end=.")
+    before = t.debt.shift()
+    t = t.assign(
+        g=(1 + t.growth / 100) * (1 + t.deflator_inflation / 100) - 1,  # growth of nominal GDP
+        i=(t.primary_balance - t.budget_balance) / 100 * ((1 + t.growth / 100) * (1 + t.deflator_inflation / 100)) / (before / 100),  # interest of this year / debt of last year
+        d=-t.primary_balance,
+    )
+    later = t.iloc[1:]
+    span_ = f"{later.index[0]} to {later.index[-1]}"
+    return {
+        "i": real.fact(later.i.mean(), f"the average of net interest paid in a year, divided by the debt of the year before, {span_}", later.index, "budget_balance", "primary_balance", "debt"),
+        "g": real.fact(later.g.mean(), f"the average growth rate of nominal GDP, {span_}", later.index, "growth", "deflator_inflation"),
+        "d": real.fact(later.d.mean(), f"the average primary deficit, {span_}", later.index, "primary_balance"),
+        "b": real.fact(t.debt.iloc[0], f"the government debt at the end of {t.index[0]}", [t.index[0]], "debt"),
+    }, t  # fmt: skip
+
+
+def debt_beside_data(model: GovernmentDebt) -> Graph:
+    """The path of the model with the average numbers, the one with the numbers of each year, and the debt in the data."""
+    real = model.true.real
+    _, t = debt_numbers(real)
+    years, path = [int(y) for y in t.index], [float(t.debt.iloc[0])]
+    for _, one in t.iloc[1:].iterrows():
+        path.append(path[-1] * (1 + one.i) / (1 + one.g) + one.d)
+    rest = float(t.debt.iloc[-1]) - path[-1]
+    where, last = the(real.country), years[-1]
+    d_first = words(
+        f"From {years[0]} to {last}, the government debt of {where} went from {show(round(t.debt.iloc[0], 1))} to {show(round(t.debt.iloc[-1], 1))} percent of GDP. "
+        f"With the interest, the growth, and the primary balance of each year, the equation of the model gives {show(round(path[-1], 1))} percent. "
+        + (f"The rest, {show(round(abs(rest), 1))} points {'more' if rest > 0 else 'less'}, can come from things that the equation leaves out, such as a new exchange rate for foreign debt, help for banks, and assets that the government bought or sold." if abs(rest) >= 1 else "So the equation describes the debt almost exactly."),
+    )  # fmt: skip
+    return path_beside_data(
+        model, "b", years, t.debt, title=f"The government debt of {where}, {years[0]} to {last}", said="debt-GDP ratio", axis_title="Government debt (percent of GDP)", unit=" percent",
+        first=d_first, still="Move d until the black line ends where the blue one ends. How large would this primary deficit be?", drawing=Debts,
+        more=(([round(v, 2) for v in path], GRAY, "dot", "the model with the numbers of each year"),),
+        note="The black line uses the same average numbers in every year.",
+    )  # fmt: skip
+
+
+def government_debt(
+    b0: float = Usual(99.5), i: float = Usual(0.03), g: float = Usual(0.04), d: float = Usual(2), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> GovernmentDebt:  # fmt: skip
     """The debt-GDP ratio of Chapter 18: old debt grows with the interest rate and shrinks with the growth of GDP.
 
     pm.government_debt().plot()                      the ratio over the years, and its steady state
@@ -290,15 +348,33 @@ def government_debt(b0: float = 99.5, i: float = 0.03, g: float = 0.04, d: float
     pm.government_debt().plot("dynamics")            the change of the ratio, for every ratio
     pm.government_debt(i=0.05).table()               the primary surplus that keeps the ratio constant
 
+    With true data:
+
+    japan = pm.government_debt(country="Japan")      the debt, the interest, the growth, and the primary deficit since 2000
+    japan.plot("data")                               the path of the model beside the debt in the data
+    japan.sources()                                  where each number comes from
+
     b0: debt-GDP ratio in year 0, in percent
     i: nominal interest rate on the debt, such as 0.03 for 3 percent
     g: growth rate of nominal GDP, such as 0.04 for 4 percent. Inflation is in both rates.
     d: primary deficit in percent of GDP. A primary surplus is negative.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set all four numbers: the debt of the first year,
+        and averages of the years after it. The interest rate is net interest divided by the debt of the year before.
+    start, end: the first and the last year of the data. Without them, all years since 2000.
+    data: your own table, with the columns year, debt, budget_balance, and primary_balance (percent of GDP), and growth and
+        deflator_inflation (percent a year)
 
-    The graphs are "path" and "dynamics".
+    The graphs are "path", "dynamics", and with a country also "data".
     """
-    return GovernmentDebt.make(name, i=i, g=g, d=d, b=b0)
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, b0=b0, i=i, g=g, d=d)
+        real = Real(country, start, end, data, since=2000)
+        real.need("debt", "budget_balance", "primary_balance", "growth", "deflator_inflation")
+        facts, _ = debt_numbers(real)
+        made = GovernmentDebt.make(name or real.country, **facts)
+        return real.tell(made, facts, "Interest is net of the interest that the government receives.")
+    return GovernmentDebt.make(name or "Islandia", i=i, g=g, d=d, b=b0)
 
 
 class ForeignDebt(Ratio):

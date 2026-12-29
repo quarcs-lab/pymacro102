@@ -251,6 +251,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"transition"` | Output per person in Islandia | steps |
 | `"growth"` | Transition dynamics in Islandia | steps |
 | `"golden rule"` | The golden rule in Islandia | steps |
+| `"data"` | Is the Solow model right about income? 149 countries | country |
 | `"capital output"` | Capital and investment in 110 countries | country |
 | `"convergence"` | Do poor countries catch up? 110 countries | country |
 | `"investment"` | Investment in South Korea, the Philippines, and the United States | country |
@@ -462,6 +463,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"path"` | Government debt in Islandia | steps |
 | `"dynamics"` | Debt dynamics in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.government_debt(country="Japan")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | Government debt in Japan | steps |
+| `"dynamics"` | Debt dynamics in Japan | steps |
+| `"data"` | The government debt of Japan, 2000 to 2024 |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
