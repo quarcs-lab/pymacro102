@@ -8,6 +8,8 @@ Three kinds of a graph "data":
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 import pandas as pd
 
@@ -90,6 +92,21 @@ def fitted(x: object, y: object) -> tuple[float, float, float]:
     return float(slope), float(constant), 1 - float((left**2).sum()) / whole if whole else 0.0
 
 
+# A break in a series ------------------------------------------------------------------------------------
+
+BREAKS = {"Bolivia": 2017}  # a new base of the national accounts: from here on, investment is the same share of GDP in both sources, and before it was not
+
+
+def gdp_inflation(real, t: pd.DataFrame) -> tuple[pd.Series, str]:
+    """The inflation of the GDP deflator in the years of this table, and a note when consumer prices take the place of a year with a break."""
+    found, year = t.deflator_inflation, BREAKS.get(real.country)
+    if year not in t.index or real.country in real.mine:
+        return found, ""
+    prices = float(real.all.set_index("year").inflation[year])
+    said = f"In {year}, the deflator of the World Bank jumps by {found[year]:.0f} percent, and consumer prices rose by {prices:.0f} percent. This looks like a new base of the national accounts, so consumer prices take its place in this year."
+    return found.where(t.index != year, prices), said
+
+
 # Lists for the graphs ------------------------------------------------------------------------------------
 
 
@@ -102,28 +119,35 @@ def numbers(values: object, digits: int = 4) -> list[float | None]:
 
 
 def path_beside_data(
-    model, y: str, years: list[int], values: object, *, title: object, said: str, axis_title: str, still: object, first: object = None, tell: tuple = (), note: str = "",
+    model, y: str | Callable[[int], str], years: list[int], values: object, *, title: object, said: str, axis_title: str, still: object, first: object = None, tell: tuple = (), note: str = "",
     scale: float = 1, more: tuple[tuple[object, str, str, str], ...] = (), low: float | None = 0, unit: str = "", ratio: str = "", height: int = 420, drawing: type = Drawing,
+    names: tuple[str, str] = ("the model", "the data"),
 ) -> Graph:  # fmt: skip
     """The letter y of the model over real years, with every slider of the model, beside the data.
 
+    y: a letter of the model, or for a model without time a function that writes the expression of each year, 0 for the first one.
     years: the real years, without a gap. The first one is year 0 of the model.
     values: the data in these years, in the unit of the picture. scale: the model times this number is the unit of the picture.
     said: what the line is, such as "debt-GDP ratio". more: other lines with values, color, dash, and name.
-    first: the sentence before a slider moves. note: a line below the graph, before the source of the numbers.
+    names: what the black and the blue line are, in the key and beside a point. first: the sentence before a slider moves. note: a line below the graph, before the source of the numbers.
     """
     d = drawing(model)
     n, data = len(years) - 1, numbers(values)
-    letters = [i for i in d.now_numbers if i in d.needs(y)]
+    said_model, said_data = names
+    if callable(y):
+        letters = d.needs(*(y(t) for t in range(n + 1)))
+        now, was = ([one(f"{scale!r} × ({y(t)})" if scale != 1 else y(t)) for t in range(n + 1)] for one in (d.now, d.start))
+    else:
+        letters = [i for i in d.now_numbers if i in d.needs(y)]
+        now, was = (d.years(n, f"{scale!r} × {y}" if scale != 1 else y, start=s) if s else d.years(n, f"{scale!r} × {y}" if scale != 1 else y) for s in (False, True))
     d.shift, d.timed = [*letters, "equation"], True
-    now, was = (d.years(n, f"{scale!r} × {y}" if scale != 1 else y, start=s) if s else d.years(n, f"{scale!r} × {y}" if scale != 1 else y) for s in (False, True))
-    d.old(years, was, now, INK, f"%{{x}}<br>the model before: %{{y:.3~g}}{unit}", visible=when(d.shift, True, False))
-    d.line(years, now, INK, f"%{{x}}<br>the model: %{{y:.3~g}}{unit}")
-    keys = [("the data", BLUE, "line"), ("the model", INK, "line")]
+    d.old(years, was, now, INK, f"%{{x}}<br>{said_model} before: %{{y:.3~g}}{unit}", visible=when(d.shift, True, False))
+    d.line(years, now, INK, f"%{{x}}<br>{said_model}: %{{y:.3~g}}{unit}")
+    keys = [(said_data, BLUE, "line"), (said_model, INK, "line")]
     for line, color, dash, name in more:
         d.line(years, line, color, f"%{{x}}<br>{name}: %{{y:.3~g}}{unit}", width=2, dash=dash)
         keys.append((name, color, "dots" if dash == "dot" else "dash" if dash == "dash" else "line"))
-    d.line(years, data, BLUE, f"%{{x}}<br>the data: %{{y:.3~g}}{unit}", width=3, **({"mode": "lines+markers", "marker": {"size": 6}} if n <= 40 else {}))
+    d.line(years, data, BLUE, f"%{{x}}<br>{said_data}: %{{y:.3~g}}{unit}", width=3, **({"mode": "lines+markers", "marker": {"size": 6}} if n <= 40 else {}))
     d.legend = [{"mark": mark, "text": name, "color": color, "show": True} for name, color, mark in keys]
     flat = [v for v in data if v is not None]
     everything = [now, was, *([v for v in line if v is not None] for line, *_ in more)]  # a line of the data can have a gap
@@ -236,4 +260,4 @@ def lines_of_country(
     return d.finish(title, d.story([], [], still, [], first(d, names) if callable(first) else first), [], [], subtitle, places=places, height=height)
 
 
-__all__ = ["fitted", "lines_of_country", "natural_rate", "numbers", "own_gap", "path_beside_data", "points_of_years", "real_gdp", "short_run_output", "trend"]
+__all__ = ["fitted", "gdp_inflation", "lines_of_country", "natural_rate", "numbers", "own_gap", "path_beside_data", "points_of_years", "real_gdp", "short_run_output", "trend"]

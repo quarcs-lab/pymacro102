@@ -72,6 +72,18 @@ REAL = [
     'pm.open_economy(country="Bolivia", partner="Brazil", start=2022)',
     'pm.dsge(country="United States", year=2009)',
     'pm.dsge(country="Bolivia", year=2020)',
+    'pm.foreign_debt(country="United States")',
+    'pm.foreign_debt(country="Bolivia").change(nx=0.01)',
+    'pm.exchange_rate(country="Japan")',
+    'pm.exchange_rate(country="Bolivia").change(pi=0.06)',
+    'pm.currency_peg(country="Bolivia", start=2012)',
+    'pm.currency_peg(country="Japan").change(fall=0.02)',
+    'pm.consumption(country="Japan")',
+    'pm.consumption(country="Bolivia").change(y_today=2)',
+    'pm.investment(country="United States")',
+    'pm.investment(country="Bolivia").change(d=0.1)',
+    'pm.stock_price(country="Japan")',
+    'pm.stock_price(country="United States").change(g=0.03)',
 ]
 
 # Two different economies in one graph: nothing changed there, and nothing was before.

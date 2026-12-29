@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from pymacro102._data import data
 from pymacro102._draw import Drawing
 from pymacro102._facts import Fact, Real, Usual, refuse
 from pymacro102._live import NAN, Graph, calc, if_positive, level, words
@@ -15,7 +16,7 @@ from pymacro102._steps import both, differ, goes, instead
 from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import capital_, path_steps
-from pymacro102.models.truedata import path_beside_data
+from pymacro102.models.truedata import gdp_inflation, path_beside_data
 
 
 class Debts(Drawing):
@@ -76,7 +77,7 @@ class Ratio(Book):
     when = 60
     graphs = {"path": "_draw_path", "dynamics": "_draw_dynamics"}
     what, after, stock, new, rate = "the debt ratio", "", "b", "d", "i"
-    called, each_year = "interest rate", "the primary deficit or surplus"
+    rate_name, each_year = "interest rate", "the primary deficit or surplus"
     old = ("old debt becomes", "old debt stays")
     whole_ratio = 1.0  # one percent of GDP in the unit of this model
     rises, falls = "so the ratio rises.", "so the ratio falls."
@@ -164,8 +165,8 @@ class Ratio(Book):
             words(capital_(self.what), " is ", last, self.after, f" today and also after {n} years. "),
         )  # fmt: skip
         first = words(begin, if_positive(
-            settles, words(f"The growth rate of GDP is higher than the {self.called}, so {self.old[0]} smaller compared with GDP, and the ratio converges to a steady state of ", self._say(rest), "."),
-            if_positive(calc("-", calc("size", d.now(f"g − {self.rate}")), 1e-6), f"The {self.called} is higher than the growth rate of GDP, so {self.old[0]} larger compared with GDP, and the ratio has no stable steady state.", f"The {self.called} is equal to the growth rate of GDP, so {self.old[1]} the same compared with GDP, and only {self.each_year} of each year moves the ratio."),
+            settles, words(f"The growth rate of GDP is higher than the {self.rate_name}, so {self.old[0]} smaller compared with GDP, and the ratio converges to a steady state of ", self._say(rest), "."),
+            if_positive(calc("-", calc("size", d.now(f"g − {self.rate}")), 1e-6), f"The {self.rate_name} is higher than the growth rate of GDP, so {self.old[0]} larger compared with GDP, and the ratio has no stable steady state.", f"The {self.rate_name} is equal to the growth rate of GDP, so {self.old[1]} the same compared with GDP, and only {self.each_year} of each year moves the ratio."),
         ), self._below(d))  # fmt: skip
         near = calc("least", settles, calc("-", calc("*", calc("most", calc("max", calc("size", d.years(n, y))), calc("max", calc("size", d.years(n, y, start=True)))), 2.2), calc("size", rest)))
         made = d.path(y, n, rest=if_positive(near, rest, d.now(y)), rests=near, first=first, title=words(self.title, d.place()), still=self._question(d),
@@ -407,7 +408,9 @@ class ForeignDebt(Ratio):
     reach = {"nx": (-0.06, 0.06), "g": (0.0, 0.1), "r": (0.0, 0.08), "f": (-1.5, 1.5)}
     main = "f"
     what, title, short, stock, new, rate = "the ratio of net foreign assets to GDP", "Net foreign assets of ", "The change of net foreign assets of ", "f", "nx", "r"
-    called, each_year = "return on foreign assets", "the trade balance"
+    rate_name, each_year = "return on foreign assets", "the trade balance"
+    called = "foreign_debt"
+    real_letters = ("nx", "g", "f")
     old = ("old foreign debts and assets become", "old foreign debts and assets stay")
     whole_ratio = 0.01
     rises = "so the ratio rises: compared with its GDP, the country owes less, or it owns more."
@@ -433,18 +436,109 @@ class ForeignDebt(Ratio):
             otherwise="Move nx to 0.03, a trade surplus. What does the country own in the steady state?",
         )  # fmt: skip
 
+    def _draw_data(self) -> Graph:
+        """The path of the model beside the current accounts of a real country, added up."""
+        return assets_beside_data(self)
+
     def _ends(self, d: Drawing, rest: object) -> tuple:
         side = level(1.5, calc("*", calc("most", calc("size", d.now("f")), if_positive(calc("-", 4, calc("size", rest)), calc("size", rest), 0)), 1.2))
         return calc("*", side, -1), side
 
 
-def foreign_debt(nx: float = -0.03, g: float = 0.04, r: float = 0, f0: float = 0, name: str = "Islandia") -> ForeignDebt:
+US = "United States"
+OWNED = "Net foreign assets: U.S. Bureau of Economic Analysis, via FRED"
+
+
+def foreign_numbers(real: Real) -> tuple[dict[str, Fact | None], pd.DataFrame]:
+    """The numbers of the model: averages of the years after the first one, and for the United States also the first net foreign assets.
+
+    The table has the numbers of each year, and the current accounts of the years added up, all in percent of the GDP of that year.
+    """
+    t = real.values("net_exports", "current_account", "growth", "deflator_inflation", least=6)
+    years = np.asarray(t.index)
+    t = t[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]  # the last years without a gap
+    if len(t) < 6:
+        raise ValueError(f"The trade data of {the(real.country)} have gaps in these years. Choose others with start= and end=.")
+    owned = pd.Series(NAN, index=t.index)
+    if real.country == US and US not in real.mine:
+        owned = data("united states").set_index("year").foreign_assets.reindex(t.index)
+        if not owned.notna().all():
+            raise ValueError(f"The net foreign assets of the United States begin in {int(data('united states').dropna(subset=['foreign_assets']).year.min())}. Choose a later start.")
+    first, last = int(t.index[0]), int(t.index[-1])
+    g = (1 + t.growth / 100) * (1 + gdp_inflation(real, t)[0] / 100) - 1  # growth of nominal GDP
+    begin = owned.iloc[0] if owned.notna().all() else 0.0
+    trade, account = [begin], [begin]
+    for year in t.index[1:]:
+        trade.append(trade[-1] / (1 + g[year]) + t.net_exports[year])
+        account.append(account[-1] / (1 + g[year]) + t.current_account[year])
+    t = t.assign(g=g, owned=owned, trade=trade, account=account)
+    later, span_ = t.iloc[1:], f"{first + 1} to {last}"
+    return {
+        "nx": real.fact(later.net_exports.mean() / 100, f"the average of net exports divided by GDP, {span_}", later.index, "net_exports"),
+        "g": real.fact(later.g.mean(), f"the average growth rate of nominal GDP, {span_}", later.index, "growth", "deflator_inflation"),
+        "f": Fact(begin / 100, f"the net foreign assets at the end of {first}, divided by GDP", (first, first), 1, ("foreign_assets",), OWNED) if begin else None,
+    }, t  # fmt: skip
+
+
+def assets_beside_data(model: ForeignDebt) -> Graph:
+    """The path of the model, the net exports and the current accounts of each year added up, and for the United States its true net foreign assets."""
+    real = model.true.real
+    _, t = foreign_numbers(real)
+    where, years = the(real.country), [int(y) for y in t.index]
+    first, last = years[0], years[-1]
+    trade, account = t.trade.iloc[-1], t.account.iloc[-1]
+
+    def percent(x: float) -> str:
+        return f"{show(round(x, 1))} percent".replace("-", "−")
+
+    known = bool(t.owned.notna().all())
+    gap = account - trade
+    income = (
+        f"The difference of {show(round(abs(gap), 1))} points holds the incomes and transfers between countries, which net exports leave out, such as interest, dividends, wages, and money that families send. It also holds errors in the data."
+        if abs(gap) >= 1 else "So the incomes and transfers between countries, which net exports leave out, almost cancel out."
+    )  # fmt: skip
+    more = [([round(v, 2) for v in t.trade], GRAY, "dot", "net exports of each year, added up")]
+    if known:
+        more.append(([round(v, 2) for v in t.account], GAP, "dash", "current accounts, added up"))
+        true = t.owned.iloc[-1]
+        other = true - account
+        told = (
+            f"From {first} to {last}, the net foreign assets of {where} went from {percent(t.owned.iloc[0])} to {percent(true)} of GDP. "
+            f"With the first number and the current account of each year, one would expect {percent(account)}. "
+            f"The rest, {show(round(abs(other), 1))} points {'more' if other > 0 else 'less'}, comes from new prices of shares and other assets, from exchange rates, and from errors in the data. The equation of the model leaves these out."
+        )  # fmt: skip
+        note = "The black line uses the average net exports, the average growth rate, and the return r in every year."
+    else:
+        told = (
+            f"From {first} to {last}, the current accounts of {where} add up to {percent(account)} of the GDP of {last}. Older balances count less, because GDP has grown since then. "
+            f"The net exports of each year alone give {percent(trade)}. {income}"
+        )  # fmt: skip
+        note = f"Every line begins at zero and shows the change since {first}. New prices of assets are not in these lines."
+    return path_beside_data(
+        model, "f", years, t.owned if known else t.account, scale=100, title=f"The net foreign assets of {where}, {first} to {last}" if known else f"Trade and foreign assets of {where} since {first}",
+        said="ratio of net foreign assets to GDP", axis_title="Net foreign assets (percent of GDP)" if known else f"Change since {first} (percent of GDP)", unit=" percent", low=None,
+        first=told, still="Move nx until the black line ends where the blue one ends. How large would this trade balance be?", drawing=Debts, names=("the model", "the data" if known else "current accounts, added up"),
+        more=tuple(more), note=note,
+    )  # fmt: skip
+
+
+def foreign_debt(
+    nx: float = Usual(-0.03), g: float = Usual(0.04), r: float = Usual(0), f0: float = Usual(0), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> ForeignDebt:  # fmt: skip
     """The foreign debt of Chapter 19: a country with a trade deficit borrows from the rest of the world.
 
     pm.foreign_debt().plot()                     net foreign assets over the years, and their steady state
     pm.foreign_debt().change(r=0.02).plot()      a return on foreign assets
     pm.foreign_debt().change(nx=0.03).plot()     a trade surplus
     pm.foreign_debt().plot("dynamics")           the change of net foreign assets, for every ratio
+
+    With true data:
+
+    usa = pm.foreign_debt(country="United States")      net exports and growth since 2000, and the first net foreign assets
+    usa.plot("data")                                    the path of the model beside the data
+    pm.foreign_debt().plot("data", country="Bolivia")   the same graph for another country
+    usa.sources()                                       where each number comes from
 
     All numbers are fractions of GDP or rates: -0.03 is a deficit of 3 percent of GDP.
 
@@ -453,10 +547,24 @@ def foreign_debt(nx: float = -0.03, g: float = 0.04, r: float = 0, f0: float = 0
     r: return on foreign assets, which is also the interest rate on a foreign debt
     f0: net foreign assets in year 0 as a share of GDP. A debt is negative.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set nx and g, the averages of the years after the first one.
+        For the United States, they also set f0. For other countries, f0 stays at zero, and the graph shows the change since
+        the first year. r keeps the value of the book, and you can type another one.
+    start, end: the first and the last year of the data. Without them, all years since 2000.
+    data: your own table, with the columns year, net_exports, and current_account (percent of GDP), and growth and
+        deflator_inflation (percent a year)
 
-    The graphs are "path" and "dynamics".
+    The graphs are "path", "dynamics", and with a country also "data".
     """
-    return ForeignDebt.make(name, nx=nx, g=g, r=r, f=f0)
+    if country is not None or data is not None or start is not None or end is not None:
+        real = Real(country, start, end, data, since=2000)
+        real.need("net_exports", "current_account", "growth", "deflator_inflation")
+        facts, t = foreign_numbers(real)
+        refuse(country, data, nx=nx, g=g, **({"f0": f0} if facts["f"] is not None else {}))
+        made = ForeignDebt.make(name or real.country, nx=facts["nx"], g=facts["g"], r=r, f=f0 if facts["f"] is None else facts["f"])
+        note = "" if facts["f"] is not None else "The data of this library have no net foreign assets of this country."
+        return real.tell(made, facts, " ".join(i for i in (note, gdp_inflation(real, t)[1]) if i))
+    return ForeignDebt.make(name or "Islandia", nx=nx, g=g, r=r, f=f0)
 
 
 __all__ = ["ForeignDebt", "GovernmentDebt", "foreign_debt", "government_debt"]

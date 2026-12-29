@@ -338,7 +338,7 @@ def test_the_words_of_chapters_and_lessons():
 
 
 def graphs() -> dict:
-    found = {f"{k} {g}": m.plot(g) for k, m in {"trade": pm.trade(), "equal": pm.trade(x_s=80, z_s=8), "exchange": pm.exchange_rate(i=0.08, n=3), "peg": pm.currency_peg(), "debt": pm.government_debt(), "surplus": pm.government_debt(d=-3), "foreign": pm.foreign_debt()}.items() for g in m.graphs}
+    found = {f"{k} {g}": m.plot(g) for k, m in {"trade": pm.trade(), "equal": pm.trade(x_s=80, z_s=8), "exchange": pm.exchange_rate(i=0.08, n=3), "peg": pm.currency_peg(), "debt": pm.government_debt(), "surplus": pm.government_debt(d=-3), "foreign": pm.foreign_debt()}.items() for g in m.graphs if g not in m.worlds}
     return found | {"b* and i": pm.government_debt().plot(x="i", y="b*"), "b* and d": pm.government_debt().plot(x="d", y="b*"), "f* and nx": pm.foreign_debt().plot(y="f*"), "RER": pm.exchange_rate(n=5).plot(x="i", y="RER")}
 
 

@@ -15,6 +15,7 @@ from pymacro102._steps import Steps, both, change, differ, goes, moves, neither,
 from pymacro102._steps import capital as begins
 from pymacro102._words import capital
 from pymacro102.models._make import Book, bar
+from pymacro102.models.abroaddata import trade_over_the_years
 from pymacro102.models.diagram import AGAIN
 
 SIDES = (("n", "North", ""), ("s", "South", "2"))
@@ -149,7 +150,8 @@ class Trade(Book):
     ]
     axes = (("L_s", "p"), ("L_n", "p"), ("L_s", "gain_n"), ("L_s", "gain_s"), ("z_n", "gain_s"))
     reach = {"x_n": (100.0, 240.0), "z_n": (10.0, 30.0), "L_n": (40.0, 240.0), "x_s": (60.0, 180.0), "z_s": (0.5, 8.0), "L_s": (100.0, 1000.0)}
-    graphs = {"consumption": "_draw_consumption", "price": "_draw_price", "gains": "_draw_gains"}
+    graphs = {"consumption": "_draw_consumption", "price": "_draw_price", "gains": "_draw_gains", "data": "_draw_data"}
+    worlds = ("data",)
     main = "p"
 
     def __init__(self, text: str, name: str):
@@ -287,6 +289,10 @@ class Trade(Book):
         )  # fmt: skip
         return d.finish("Trade between the North and the South", d.story([], letters, still, [], first), d.sliders(letters), [*d.equation("p"), *d.equation("w_n"), *d.equation("w_s")])  # fmt: skip
 
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """True exports and imports over the years. The numbers of the model stay invented: no data measure them."""
+        return trade_over_the_years(country)
+
     def _draw_price(self) -> Graph:
         """The world price for every size of the South, between the two prices before trade."""
         d = World(self)
@@ -382,6 +388,12 @@ def trade(x_n: float = 160, z_n: float = 16, L_n: float = 100, x_s: float = 100,
     pm.trade().plot("price")                the price of a computer for every size of the South
     pm.trade().plot("gains")                who gains more from trade
 
+    With true data:
+
+    pm.trade().plot("data", country="Bolivia")    exports and imports in percent of GDP over the years, for 186 countries
+
+    The numbers of the model are invented, and no data measure them. So this graph stands beside the model and does not test it.
+
     x_n, z_n: apples and computers that one worker in the North can make
     L_n: workers in the North
     x_s, z_s: apples and computers that one worker in the South can make
@@ -389,7 +401,7 @@ def trade(x_n: float = 160, z_n: float = 16, L_n: float = 100, x_s: float = 100,
     name: a name for the world of this model
 
     Prices and wages are in apples. The North is the country in which a computer costs fewer apples before trade.
-    The graphs are "consumption", "price", and "gains".
+    The graphs are "consumption", "price", "gains", and "data".
     """
     return Trade.make(name, x_n=x_n, z_n=z_n, L_n=L_n, x_s=x_s, z_s=z_s, L_s=L_s)
 

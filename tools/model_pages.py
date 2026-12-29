@@ -776,6 +776,10 @@ With trade, each country makes the good in which it has the comparative advantag
         ("The price of a computer", "The price stays between the prices that the two countries had without trade.", 'pm.trade().plot("price")'),
         ("Who gains more?", "What counts is the ratio of the two prices, and not their difference. Here the world price is 2.5 times the old price of the North, and the old price of the South is only 2 times the world price, so the North gains more.", 'pm.trade().plot("gains")'),
     ],
+    [
+        ("The trade of a real country", "The numbers of this model are invented, and no data measure how many apples or computers a worker can make. So `country=` works only here, in a graph beside the model. It shows how much a country sells to the rest of the world and how much it buys, in percent of its GDP. The data come from the World Bank, for 186 countries. When the two lines differ, the country lends or borrows, and `pm.foreign_debt` is the model for this.", 'pm.trade().plot("data", country="Bolivia")'),
+        ("Another country", "The trade of the United States is a smaller share of its GDP than the one of Bolivia. Large countries can buy more from their own people. A large share does not show that a country gains more from trade.", 'pm.trade().plot("data", country="United States")'),
+    ],
 )
 TRIED["trade"] = Try(
     "x_n=160, z_n=16, L_n=100, x_s=100, z_s=2, L_s=400",
@@ -1119,7 +1123,9 @@ PAGES["institutions"] = Page(
 
 An **instrument** helps. It is something that changed institutions in the past, has no other effect on income today, and is not related to the omitted factor. The function builds 64 imaginary islands, on which old fevers changed the institutions. So we know the true effect, and we can see which method finds it.
 
-The book uses a healthy climate as its example of an omitted factor. This page uses fertile soil, because a healthy climate and the absence of fevers are almost the same thing, and then the fevers would not be a good instrument.""",
+The book uses a healthy climate as its example of an omitted factor. This page uses fertile soil, because a healthy climate and the absence of fevers are almost the same thing, and then the fevers would not be a good instrument.
+
+The islands are invented. The famous data on this question, by Acemoglu, Johnson, and Robinson, have no licence that allows a copy in this library, so there is no graph with true data here.""",
     [
         ("The simple regression and the truth", "The slopes are different. Set **noise** to zero, and then **confound** to zero.", "pm.institutions().plot()"),
         ("Institutions without an error of measurement", "Now only the omitted factor is left, and the slope is too large.", "pm.institutions().change(noise=0).plot(steps=True)"),

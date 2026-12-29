@@ -9,6 +9,7 @@ import math
 
 from pymacro102 import _equations as eq
 from pymacro102._draw import Drawing
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import Engine, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, axis
 from pymacro102._say import first_of, hundredth, percent
@@ -16,6 +17,14 @@ from pymacro102._steps import Steps, both, change, differ, goes, moves, neither,
 from pymacro102._words import the
 from pymacro102.models._make import Book, bar
 from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
+from pymacro102.models.microdata import (
+    cost_beside_data,
+    firm_numbers,
+    household_numbers,
+    saving_graph,
+    share_numbers,
+    shares_beside_data,
+)
 
 # Numbers without a meaning -------------------------------------------------------------------------
 # A slider can reach numbers for which a formula still gives a number, and the number means nothing: a share with a price
@@ -168,7 +177,9 @@ class Consumption(Bounded):
     }  # fmt: skip
     axes = (("y_today", "c_today"), ("y_future", "c_today"), ("R", "c_today"), ("R", "c_future"), ("β", "c_today"), ("R", "saving"))
     reach = {"y_today": (0.1, 6.0), "y_future": (0.0, 10.0), "f_today": (0.0, 4.0), "R": (0.0, 1.0), "β": (0.5, 1.5), "b_max": (0.0, 4.0)}
-    graphs = {"budget": "_draw_budget", "consumption function": "_draw_function"}
+    graphs = {"budget": "_draw_budget", "consumption function": "_draw_function", "data": "_draw_data"}
+    worlds = ("data",)
+    real_letters = ("y_future", "R")
     main = "c_today"
 
     @classmethod
@@ -325,8 +336,15 @@ class Consumption(Bounded):
         made._picture.legend = [*made._picture.legend, {"mark": "dots", "text": "consumption equal to labor income", "color": GAP, "show": True}]
         return self._says_why(made, "c_today")
 
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The saving rate of households beside the growth of income, in many countries."""
+        return saving_graph(self, country)
 
-def consumption(y_today: float = 1, y_future: float = 5, f_today: float = 0, R: float = 0.05, beta: float = 1, b_max: float | None = None, name: str = "Islandia") -> Consumption:
+
+def consumption(
+    y_today: float = 1, y_future: float = Usual(5), f_today: float = 0, R: float = Usual(0.05), beta: float = 1, b_max: float | None = None, name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> Consumption:  # fmt: skip
     """The model of consumption of Chapter 16: a household spreads its total wealth over today and the future.
 
     pm.consumption().plot()                             the budget line and the choice of the household
@@ -335,6 +353,13 @@ def consumption(y_today: float = 1, y_future: float = 5, f_today: float = 0, R: 
     pm.consumption().change(b_max=0).plot()             a household that cannot borrow
     pm.consumption().plot("consumption function")       consumption for every income
 
+    With true data:
+
+    japan = pm.consumption(country="Japan")             income that grows as in Japan, and its real interest rate
+    japan.plot()                                        the choice of a household with these numbers
+    japan.plot("data")                                  growth and the saving rate of households in many countries
+    japan.sources()                                     where each number comes from
+
     y_today: labor income today
     y_future: labor income in the future
     f_today: financial wealth today
@@ -342,10 +367,23 @@ def consumption(y_today: float = 1, y_future: float = 5, f_today: float = 0, R: 
     beta: weight of the future in the utility of the household. With 1, both periods have the same weight.
     b_max: the largest loan that the household can get. With 0, it cannot borrow. Without it, there is no borrowing constraint.
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then each of the two periods has 10 years. y_future is y_today after 10 years
+        of growth, at the average rate of real GDP per person, and R is the real interest rate over 10 years. In countries without
+        a short-term interest rate, R keeps the value of the book. No data measure beta and b_max.
+    start, end: the first and the last year of the data. Without them, all years since 1990, and since 2000 in the graph "data".
+    data: your own table, with the columns year, real_gdp, and population, or short_rate and inflation (percent a year), or all of them.
+        For the graph "data", also household_saving (percent of income).
 
-    The graphs are "budget" and "consumption function".
+    The graphs are "budget", "consumption function", and "data".
     """
-    return Consumption.make(name, y_today=y_today, y_future=y_future, f_today=f_today, R=R, β=beta, b_max=b_max)
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, y_future=y_future, R=R)
+        real = Real(country, start, end, data)
+        facts = household_numbers(real, y_today)
+        found = {"y_future": y_future, "R": R} | {k: v for k, v in facts.items() if v is not None}
+        made = Consumption.make(name or real.country, y_today=y_today, y_future=found["y_future"], f_today=f_today, R=found["R"], β=beta, b_max=b_max)
+        return real.tell(made, facts, "Each period has 10 years, and the household expects the growth of the past.")
+    return Consumption.make(name or "Islandia", y_today=y_today, y_future=y_future, f_today=f_today, R=R, β=beta, b_max=b_max)
 
 
 # Investment ----------------------------------------------------------------------------------------
@@ -390,6 +428,8 @@ class Investment(Bounded):
     reach = {"R": (0.005, 0.15), "d": (0.02, 0.2), "g_pk": (-0.05, 0.05), "τ": (0.0, 0.6), "A": (0.1, 0.6), "L": 3.0, "K": (0.3, 1.35), "g_K": (0.0, 0.08)}
     graphs = {"diagram": "_draw_diagram", "investment rate": "_draw_rate", "tobin q": "_draw_q"}
     main = "K*"
+    called = "investment"
+    real_letters = ("R", "τ", "g_K")
 
     @classmethod
     def rows_of(cls, letters: set[str]) -> list[str]:
@@ -530,8 +570,15 @@ class Investment(Bounded):
             story["outcomes"], story["tell"] = [], [if_positive(calc("+", d.now(self.bounds["q"]), 1e-12), words("Tobin's q is ", q), "?")]
         return self._says_why(made, "q")
 
+    def _draw_data(self) -> Graph:
+        """The user cost with the numbers of each year, beside the investment of a real country."""
+        return cost_beside_data(self)
 
-def investment(R: float = 0.02, d: float = 0.08, gpk: float = 0, tau: float | None = None, A: float = 0.3, L: float = 1, K: float = 1, g_K: float = 0.02, name: str = "Islandia") -> Investment:
+
+def investment(
+    R: float = Usual(0.02), d: float = 0.08, gpk: float = 0, tau: float | None = None, A: float = 0.3, L: float = 1, K: float = Usual(1), g_K: float = Usual(0.02), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> Investment:  # fmt: skip
     """The model of investment of Chapter 17: a firm invests until the marginal product of capital is equal to its user cost.
 
     pm.investment().plot()                          the MPK curve, the user cost, and desired capital
@@ -539,6 +586,13 @@ def investment(R: float = 0.02, d: float = 0.08, gpk: float = 0, tau: float | No
     pm.investment().change(tau=0.35).plot()         a corporate income tax
     pm.investment().plot("investment rate")         the investment rate for every tax rate
     pm.investment().change(K=0.5).plot("tobin q")   a firm with too little capital
+
+    With true data:
+
+    japan = pm.investment(country="Japan")                    the interest rate, the tax, and the growth of capital
+    japan.plot("data")                                        the user cost of each year beside investment
+    pm.investment().plot("data", country="United States")     the same graph for another country
+    japan.sources()                                           where each number comes from
 
     All rates are fractions: 0.02 is 2 percent.
 
@@ -553,10 +607,28 @@ def investment(R: float = 0.02, d: float = 0.08, gpk: float = 0, tau: float | No
         With a tax, q = ((1 - tau) MPK - d) / R. The book writes q without a tax.
     g_K: growth rate of capital, for the investment rate
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then R is the average short-term interest rate after the inflation of the GDP
+        deflator (51 countries), tau is the average corporate tax rate of the central government (33 countries), and g_K is the
+        average growth rate of capital. K is the capital that the firm wants with these numbers. A number without data keeps the value of the book, and so does an R that would not be above zero.
+    start, end: the first and the last year of the data. Without them, all years since 1990. The tax rates begin in 2000.
+    data: your own table, with the column year and one or more of these: short_rate with deflator_inflation (percent a year),
+        corporate_tax (percent), and real_capital. For the graph "data", also investment (percent of GDP).
 
-    The graphs are "diagram", "investment rate", and "tobin q".
+    The graphs are "diagram", "investment rate", "tobin q", and with a country also "data".
     """
-    return Investment.make(name, R=R, d=d, g_pk=gpk, τ=tau, A=A, L=L, K=K, g_K=g_K)
+    if country is not None or data is not None or start is not None or end is not None:
+        real = Real(country, start, end, data)
+        facts, note = firm_numbers(real)
+        measured = {i: v for i, v in {"R": R, "tau": tau, "g_K": g_K}.items() if facts["τ" if i == "tau" else i] is not None}
+        refuse(country, data, **measured)
+        found = {"R": R, "τ": tau, "g_K": g_K} | {k: v for k, v in facts.items() if v is not None}
+        rates = {"R": found["R"], "d": d, "g_pk": gpk, "τ": found["τ"], "A": A, "L": L}
+        begins = isinstance(K, Usual)  # as in the book, the firm begins with the capital that it wants
+        if begins:
+            K = float(f"{Investment.make(name or real.country, **rates, K=1, g_K=found['g_K'])['K*']:.4g}")
+        made = Investment.make(name or real.country, **rates, K=K, g_K=found["g_K"])
+        return real.tell(made, facts, note, {"K": "the capital that the firm wants with these numbers"} if begins else None)
+    return Investment.make(name or "Islandia", R=R, d=d, g_pk=gpk, τ=tau, A=A, L=L, K=K, g_K=g_K)
 
 
 # The price of a share ------------------------------------------------------------------------------
@@ -588,6 +660,8 @@ class StockPrice(Bounded):
     reach = {"dividend": 3.0, "R": (0.03, 0.12), "g": (-0.02, 0.03), "payout": (0.2, 1.0)}
     graphs = {"price": "_draw_price", "price earnings": "_draw_earnings"}
     main = "p_s"
+    called = "stock_price"
+    real_letters = ("g",)
 
     bounds = {"p_s": "R − g − 0.000097", "PE": "R − g − 0.000097"}
     growth = {"g": "R"}
@@ -631,13 +705,27 @@ class StockPrice(Bounded):
         here = calc("-", 0.05, size(calc("-", Drawing(self).start("PE"), 25)))
         return self._draw("PE", 40, "The price-earnings ratio in ", if_positive(here, "Which other pair of R and g gives a price-earnings ratio of 25?", "Which R and g explain a price-earnings ratio of 25?"))
 
+    def _draw_data(self) -> Graph:
+        """Real share prices beside real GDP, and the price of the model."""
+        return shares_beside_data(self)
 
-def stock_price(dividend: float = 3, R: float = 0.05, g: float = 0, payout: float = 0.5, name: str = "Harbor Boatworks") -> StockPrice:
+
+def stock_price(
+    dividend: float = 3, R: float = 0.05, g: float = Usual(0), payout: float = 0.5, name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> StockPrice:  # fmt: skip
     """The price of a share in Chapter 17: the dividend divided by the interest rate minus the growth of the dividend.
 
     pm.stock_price().plot()                       the price for every interest rate
     pm.stock_price().change(g=0.02).plot()        dividends that grow
     pm.stock_price(g=0.02).change(R=0.07).plot("price earnings")    the price-earnings ratio
+
+    With true data:
+
+    japan = pm.stock_price(country="Japan")               a dividend that grows as fast as real GDP
+    japan.plot("data")                                    real share prices, real GDP, and the price of the model
+    pm.stock_price().plot("data", country="United States")    the same graph for another country
+    japan.sources()                                       where each number comes from
 
     Rates are fractions: 0.05 is 5 percent.
 
@@ -646,10 +734,24 @@ def stock_price(dividend: float = 3, R: float = 0.05, g: float = 0, payout: floa
     g: growth rate of the dividend. It has to be lower than R.
     payout: share of the earnings that the firm pays as dividends
     name: the name of the firm
+    country: a real country, such as "Japan" or "JPN". Then g is the average growth rate of its real GDP, because the data have no
+        dividends. R keeps the value of the book, and you can type another one: the short-term interest rate is no measure of
+        the return that owners of shares ask for. When GDP grew faster than R, choose a higher R.
+    start, end: the first and the last year of the data. Without them, all years since 1990 in which share prices exist too.
+    data: your own table, with the columns year and growth (real GDP, percent a year), and for the graph "data" also share_prices
+        (an index without inflation)
 
-    The graphs are "price" and "price earnings".
+    The graphs are "price", "price earnings", and with a country also "data". The graph "data" needs share prices, which exist for 40 countries.
     """
-    return StockPrice.make(name, dividend=dividend, R=R, g=g, payout=payout)
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, g=g)
+        real = Real(country, start, end, data)
+        facts, note = share_numbers(real)
+        if R - facts["g"] < 1e-4:
+            raise ValueError(f"Real GDP of {the(real.country)} grew by {100 * facts['g']:.3g} percent a year, as fast as R or faster. No dividend can do this forever. Choose a higher R in the same call, such as pm.stock_price(country={real.country!r}, R={facts['g'] + 0.05:.2f}), or other years with start= and end=.")
+        made = StockPrice.make(name or real.country, dividend=dividend, R=R, g=facts["g"], payout=payout)
+        return real.tell(made, facts, note)
+    return StockPrice.make(name or "Harbor Boatworks", dividend=dividend, R=R, g=g, payout=payout)
 
 
 __all__ = ["Consumption", "Investment", "StockPrice", "consumption", "investment", "stock_price"]
