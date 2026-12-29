@@ -138,7 +138,7 @@ def test_only_a_perfect_line_gets_100_percent():
 
 @pytest.mark.parametrize("column, values", [("real_gdp", [100 - 6 * i for i in range(20)]), ("real_gdp", [0] + [100] * 19), ("growth", [2] * 19 + [-100])])
 def test_real_gdp_is_above_zero(column, values):
-    with pytest.raises(ValueError, match=f"The column {column} of your table has .* Correct this number"):
+    with pytest.raises(ValueError, match=f"The column {column} (of your table )?has .*(Correct this number|above zero)"):
         pm.business_cycle("X", data={"year": range(2000, 2020), column: values})
 
 

@@ -79,7 +79,7 @@ def many(what: str) -> bool:
 
 
 PLAIN = ("output", "capital", "consumption", "investment", "depreciation", "employment", "unemployment", "productivity", "net", "labor", "income", "saving")
-WITHOUT = ("GDP", "what ", "how ", "short-run output", "nominal GDP", "real GDP", "total GDP", "Tobin's", "net exports", "net investment", "physical capital per", "human capital per",
+WITHOUT = ("real GDP", "GDP", "what ", "how ", "short-run output", "nominal GDP", "real GDP", "total GDP", "Tobin's", "net exports", "net investment", "physical capital per", "human capital per",
            "total factor productivity", "research productivity", "total wealth", "financial wealth", "labor income", "labor supply at", "labor demand at", "desired capital", "expected inflation", "new money")  # fmt: skip
 
 
