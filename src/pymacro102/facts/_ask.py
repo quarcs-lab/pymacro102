@@ -123,7 +123,7 @@ def choose(what: What, country: object, countries: object, usual: list[str] | No
             group += inside[0] if inside else []
             named += [] if inside else [match(i, world()) or i]
     named, group = ([k.lower() for k in one] for one in (named, group))
-    if len(named) == 1 and not group and (own := next((f for i, f in what.alone.items() if i.lower() == named[0]), None)):
+    if len(named) == 1 and not group and (own := next((f for i, f in what.alone.items() if i.lower() == named[0] and set(columns) <= set(f.columns.values())), None)):
         return own
     months = any(isinstance(i, str) and not re.fullmatch(r"\s*\d{4}\s*", i) for i in (start, end))
     first = None if start is None else int(start) if isinstance(start, (int, np.integer)) else time_of("start", start).year

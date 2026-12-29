@@ -186,7 +186,7 @@ class Lines(Facts):
         self.step = 1
         if dated:
             gap = float(np.median(np.diff(wide.index.to_numpy()).astype("timedelta64[D]").astype(float))) if len(wide) > 1 else 365
-            self.step = 52 if gap < 10 else 12 if gap < 45 else 4 if gap < 120 else 1
+            self.step = 52 if gap < 10 else 12 if gap < 45 else 4 if gap < 120 else 2 if gap < 250 else 1
             if self.step > 1 and (self.years or self.by or self.lines_of == "countries" and len(names) > MANY):
                 wide = self._yearly(wide)
                 dated = False
@@ -218,14 +218,14 @@ class Lines(Facts):
         elif self.by:
             self.path = self._middles(self.path)
         self.path = self.path.dropna(axis=1, how="all")
-        self.path.index.name = "decade" if self.by == "decade" else {1: "year", 4: "quarter", 12: "month", 52: "week"}[self.step]
+        self.path.index.name = "decade" if self.by == "decade" else {1: "year", 2: "date", 4: "quarter", 12: "month", 52: "week"}[self.step]
         self.path.columns.name = None
         self.start, self.end = self.path.index[0], self.path.index[-1]
 
     def _yearly(self, wide: pd.DataFrame) -> pd.DataFrame:
         """The average of each year with at least 80 percent of its months."""
         g = wide.groupby(wide.index.year)
-        return g.mean().where(g.count() >= 0.8 * self.step)
+        return g.mean().where(g.count() >= 0.8 * self.step) if self.step > 2 else g.mean()
 
     def _ends(self, wide: pd.DataFrame, start: object, end: object) -> tuple:
         if self.dated:
@@ -235,6 +235,8 @@ class Lines(Facts):
 
     def _formed(self, wide: pd.DataFrame, names: list[str], first: object) -> pd.DataFrame:
         w, n = wide[names], self.step * (self.average or 1)
+        if self.dated and self.step == 2 and (self.form in ("growth", "change") or self.average):
+            raise ValueError("The dates of these numbers are not equally far apart, so a change over one year is not possible. Compare years with year=, such as year=[2005, 2025].")
         if self.form in ("growth", "log", "index", "relative") and (low := w.columns[(w <= 0).any()]).size:
             raise ValueError(f'form="{self.form}" needs numbers above zero, and the numbers of {self.what.name if self.lines_of == "countries" else low[0].lower()} are zero or below in some {"years" if not self.dated else "months"}. Try form="level".')
         if self.form == "growth":  # over one year, or over the years of average=, as a rate for one year
@@ -334,7 +336,7 @@ class Lines(Facts):
         step = self.step
         if step == 4:
             return f"{t.year} Q{t.quarter}"
-        if step == 12:
+        if step in (2, 12):
             return f"{t:%B %Y}" if long else f"{t:%Y-%m}"
         return f"{t:%B} {t.day}, {t.year}" if long else f"{t:%Y-%m-%d}"
 
@@ -400,6 +402,8 @@ class Lines(Facts):
         n = len(self.levels_of)
         if n > 1 and self.people.words and self.people.marked and self.people.added:
             return f"{n - 1} {self.people.words}, and {the(self.people.marked)}"
+        if n > 2 and "Euro area" in self.levels_of:  # it is no country
+            return f"{n - 1} {self.people.words or 'countries'} and the euro area"
         return f"{n} {self.people.words or 'countries'}" if n > 1 else the(self.levels_of[0])
 
     def _line_said(self, i: str) -> str:
@@ -563,7 +567,7 @@ class Lines(Facts):
 
     def _hover(self, name: str) -> str:
         front = "$" if self.form in ("level", "log") and (self.what.money or self._size and self._size[1]) else ""
-        x = {4: "%{x|%Y Q%q}", 12: "%{x|%B %Y}", 52: "%{x|%B %d, %Y}"}.get(self.step if self.dated else 1, "%{x}s" if self.by == "decade" else "%{x}")
+        x = {2: "%{x|%B %Y}", 4: "%{x|%Y Q%q}", 12: "%{x|%B %Y}", 52: "%{x|%B %d, %Y}"}.get(self.step if self.dated else 1, "%{x}s" if self.by == "decade" else "%{x}")
         return f"<b>{name}</b>, {x}<br>{front}%{{customdata:,.4~g}}{self._back}<extra></extra>"
 
     def _recessions(self, d) -> None:

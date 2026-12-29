@@ -8,9 +8,10 @@ import pandas as pd
 
 from pymacro102._data import PENN as PENN_RATES
 from pymacro102._facts import find, listed, match, world
+from pymacro102._groups import members
 from pymacro102._live import Graph
 from pymacro102._look import axis
-from pymacro102._words import capital, show, the
+from pymacro102._words import capital, show, suggest, the
 from pymacro102.facts._ask import What
 from pymacro102.facts._files import File, Library, bolivia
 from pymacro102.facts._lines import Lines
@@ -268,4 +269,78 @@ def real_exchange_rate(countries=None, *, country=None, start=None, end=None, ye
     return Lines("real_exchange_rate", typed, REAL_RATE, ["Japan"], 1971, model='exchange_rate(country="Japan")', story="When was the country expensive, and when did it become cheaper?" if year is None else "Which countries are expensive, and are they rich?")
 
 
-__all__ = ["exports_and_imports", "trade_balance", "budget_and_trade_deficits", "current_account", "net_foreign_assets", "currency_value", "real_exchange_rate"]
+COINS = {"dollar": ("USD", "United States"), "euro": ("EUR", "Euro area"), "pound": ("GBP", "United Kingdom"), "yen": ("JPY", "Japan"), "yuan": ("CNY", "China")}
+BIG_MAC_SOURCE = "The Economist, Big Mac index, CC BY 4.0"
+BIG_MAC = File("big_mac.csv", {f"{c}_{k}": f"{c}_{k}" for c, _ in COINS.values() for k in ("raw", "adjusted")} | {"dollar_price": "dollar_price"}, BIG_MAC_SOURCE, library=True,
+               shape=lambda t: t.assign(**{i: 100 * t[i] for i in t if i.endswith(("_raw", "_adjusted"))}))  # fmt: skip
+NEW_WAY = "Since July 2022, the price of the United States comes from McDonald's itself, and before it was the average of four cities."
+
+
+class BigMac(Lines):
+    """The Big Mac index: zero is the same price as in the other country."""
+
+    coin, kind_of_index = "dollar", "raw"
+
+    @property
+    def _axis_name(self) -> str:
+        return super()._axis_name if self.what.kind != "rate" else f"{capital(self.kind_of_index)} index against the {self.coin} (percent)"
+
+    def _draw(self, country: str | None = None) -> Graph:
+        return self._with_sign(super()._draw, country)
+
+    def _draw_bars(self, country: str | None = None) -> Graph:
+        return self._with_sign(super()._draw_bars, country)
+
+    def _with_sign(self, draw, country: str | None) -> Graph:
+        """A graph with a list of countries has no room for the whole text, so its question says what the sign means."""
+        usual = self.story
+        if self._crowd and self.what.kind == "rate":
+            self.story = f"Above zero, a currency is overvalued against the {self.coin} by this measure, and below zero, it is undervalued."
+        made = draw(country)
+        self.story = usual
+        return made
+
+
+def big_mac_index(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure="raw", against="dollar", data=None) -> Lines:
+    """The Big Mac index over the years: how far the price of a Big Mac is from its price in the United States, in percent.
+
+    measure: "raw" compares the prices, "adjusted" also takes into account that prices are lower in poor countries, and "price" is the price in dollars.
+    against: the currency of the comparison, "dollar", "euro", "pound", "yen", or "yuan".
+
+    pm.facts.big_mac_index(["Japan", "South Korea", "Argentina"])
+    pm.facts.big_mac_index(["Japan", "South Korea"], measure="adjusted", start=2010)
+    pm.facts.big_mac_index("all", year=2026)
+    """
+    typed = locals()
+    coin = " ".join(str(against).lower().split()).removesuffix("s")
+    coin = {i.lower(): k for k, v in COINS.items() for i in v}.get(coin, coin)
+    if coin not in COINS:
+        raise ValueError(f"The index compares with five currencies, and {against!r} is none of them.{suggest(coin, COINS)} You can choose: {', '.join(repr(i) for i in COINS)}.")
+    code, home = COINS[coin]
+    word = " ".join(str(measure).lower().split())
+    word = {"adjusted index": "adjusted", "raw index": "raw", "dollar price": "price"}.get(word, word)
+    if word == "price" and coin != "dollar":
+        raise ValueError(f'measure="price" is a price in dollars, so it goes without against=. For a comparison with {the(home)}, use measure="raw" or measure="adjusted".')
+    asked = [i for i in ([countries] if isinstance(countries, str) else list(countries) if isinstance(countries, (list, tuple)) else []) + [country] if isinstance(i, str) and members(i) is None]
+    here = {i.lower() for i in BIG_MAC.names()}
+    if data is None and (gone := [k for i in asked if (k := match(i, world())) and k.lower() not in here]):
+        if gone[0] in members("euro area")[0]:
+            raise ValueError(f'The Big Mac index has one price for the whole euro area, and not one for {the(gone[0])}. Write "Euro area".')
+        raise ValueError(f"The Big Mac index has no price for {listed([the(i) for i in dict.fromkeys(gone)])}. It has {len(here) - 1} countries and the euro area. pm.purchasing_power(country={gone[0]!r}) compares the prices of all goods, also for {the(gone[0])}.")
+    if isinstance(countries, str) and countries.lower().strip() in ("euro area", "eurozone", "euro"):
+        typed["countries"] = ["Euro area"]  # one price for the whole area
+    sign = f"Above zero, a Big Mac costs more than in {the(home)}, so the currency is overvalued against the {coin} by this measure. Below zero, it is undervalued."
+    india = {"India": "In India, the numbers are for a Maharaja Mac, a burger with chicken."}
+    whats = {
+        "raw": What(f"{code}_raw", "Big Mac index", f"percent, compared with the {coin}", (BIG_MAC,), note=f"This is the raw index. {sign} {NEW_WAY}", about=india),
+        "adjusted": What(f"{code}_adjusted", "adjusted Big Mac index", f"percent, compared with the {coin}", (BIG_MAC,), note=f"This is the index adjusted for GDP per person. {sign} The Economist calculates its history again when the data on GDP change.", about=india),
+        "price": What("dollar_price", "price of a Big Mac", "US dollars, at the exchange rate of the day", (BIG_MAC,), "amount", True, note=NEW_WAY, about=india),
+    }  # fmt: skip
+    made = BigMac.__new__(BigMac)
+    made.coin, made.kind_of_index = coin, word
+    made.__init__("big_mac_index", typed | {"measure": word}, whats, ["Switzerland", "Euro area", "United Kingdom", "Japan", "China"], model='exchange_rate(country="Japan")', story="Which currencies are cheap, and do they become more expensive over the years?", shade=False)
+    made.typed = typed
+    return made
+
+
+__all__ = ["exports_and_imports", "trade_balance", "budget_and_trade_deficits", "current_account", "net_foreign_assets", "currency_value", "real_exchange_rate", "big_mac_index"]

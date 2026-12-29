@@ -21,7 +21,7 @@ from pymacro102 import _data
 from pymacro102._facts import world
 
 FOLDER = "https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/data/"
-NAMES = {"Korea": "South Korea", "Slovak Republic": "Slovakia", "U.S.": "United States", "S. Korea": "South Korea", "U.K.": "United Kingdom", "UK": "United Kingdom", "USA": "United States"}
+NAMES = {"Korea": "South Korea", "Slovak Republic": "Slovakia", "U.S.": "United States", "S. Korea": "South Korea", "U.K.": "United Kingdom", "Britain": "United Kingdom", "UAE": "United Arab Emirates", "UK": "United Kingdom", "USA": "United States"}
 
 
 @dataclass(frozen=True, eq=False)
