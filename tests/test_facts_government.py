@@ -80,7 +80,7 @@ def test_price_and_value_of_a_currency_are_two_sides():
 def test_currencies_of_a_group_have_no_common_level():
     with pytest.raises(ValueError, match="index"):
         call("currency_value", countries="OECD")
-    with pytest.raises(ValueError, match="one dollar"):
+    with pytest.raises(ValueError, match="One US dollar"):
         call("currency_value", countries="United States")
     with pytest.raises(ValueError, match="index"):
         call("currency_value", form="relative")

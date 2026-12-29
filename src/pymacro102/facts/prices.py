@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 
@@ -10,10 +12,12 @@ from pymacro102._groups import groups
 from pymacro102._live import Graph
 from pymacro102._look import axis
 from pymacro102._regression import Fit, least_squares
+from pymacro102._table import Table
 from pymacro102._words import capital, the
 from pymacro102.facts._ask import What, by_of, time_of, without
+from pymacro102.facts._careful import Careful, form_typed, large, largest_two
 from pymacro102.facts._core import digits, once
-from pymacro102.facts._files import File
+from pymacro102.facts._files import File, bolivia
 from pymacro102.facts._lines import COLORS, COVER, FEWEST, Lines
 from pymacro102.facts._points import Points
 from pymacro102.facts._sources import BEA, BIS, BLS, FED, GID, OECD, WDI
@@ -28,13 +32,13 @@ SHORT = (  # the World Bank has no numbers here for 30 years or more, and its se
 
 
 def _believable(t: pd.DataFrame) -> pd.DataFrame:
-    """Without Zimbabwe from 2001 to 2008: the database has −73 percent for 2007, a year of hyperinflation."""
-    return t[~((t.iso3 == "ZWE") & t.year.between(2001, 2008) & (t.source == "GID"))]
+    """Without Zimbabwe before 2009: the database has falling prices in years of very high inflation, such as −28 percent in 1998 and −73 percent in 2007."""
+    return t[~((t.iso3 == "ZWE") & (t.year < 2009))]
 
 
 def _in_percent(t: pd.DataFrame) -> pd.DataFrame:
     """The file has 100 × the change of the logarithm. The library shows percent everywhere."""
-    return t.assign(**{c: 100 * np.expm1(t[c] / 100) for c in ("inflation", "core_inflation")})
+    return t.assign(**{c: 100 * np.expm1(t[c] / 100) for c in ("inflation", "core_inflation") if c in t})
 
 
 INFLATION_US = File("ch08/fig8-1.csv", {"inflation_cpi": "inflation"}, BLS, country="United States")
@@ -43,12 +47,14 @@ INFLATION_LONGER = File("ch08/inflation_panel.csv", {"inflation": "inflation"}, 
 MONTHS = "Eurostat; OECD Data Explorer; International Monetary Fund, Consumer Price Index; and U.S. Bureau of Labor Statistics, through FRED"
 INFLATION_MONTHS = File("ch10/inflation_panel.csv", {"inflation": "inflation", "core_inflation": "core_inflation"}, MONTHS, shape=_in_percent)
 INFLATION_MONTHS_MORE = File("ch12/cpi_monthly.csv", {"inflation_all": "inflation", "inflation_core": "core_inflation"}, f"{BIS}, consumer prices; {OECD}; Eurostat; International Monetary Fund, Consumer Price Index; and {BLS}")
+_BOLIVIA = bolivia("ch10", {"inflation_log": "inflation"}, "National Statistics Institute of Bolivia, through the International Monetary Fund, Consumer Price Index")
+INFLATION_BOLIVIA = replace(_BOLIVIA, shape=lambda t: _BOLIVIA.shape(t).assign(inflation_log=lambda w: 100 * np.expm1(w.inflation_log / 100)))
 DEFLATOR_US = File("ch02/fig2-5.csv", {"inflation_gdpdef": "deflator_inflation"}, BEA, country="United States")
 DEFLATOR_WORLD = File("ch02/deflator_world.csv", {"inflation": "deflator_inflation"}, WDI)
 
 INFLATION = What("inflation", "inflation", "percent a year", (INFLATION_US, INFLATION_WORLD, INFLATION_LONGER))
 YEAR_AGO = "Each month is compared with the same month one year before."
-INFLATION_BY_MONTH = What("inflation", "inflation", "percent a year", (INFLATION_MONTHS, INFLATION_MONTHS_MORE), note=YEAR_AGO)
+INFLATION_BY_MONTH = What("inflation", "inflation", "percent a year", (INFLATION_MONTHS, INFLATION_MONTHS_MORE, INFLATION_BOLIVIA), note=YEAR_AGO)
 CORE = What("core_inflation", "core inflation", "percent a year", (INFLATION_MONTHS, INFLATION_MONTHS_MORE), note=f"Core inflation leaves out energy and food. {YEAR_AGO}")
 DEFLATOR = What("deflator_inflation", "inflation of the GDP deflator", "percent a year", (DEFLATOR_US, DEFLATOR_WORLD), note="The GDP deflator has the prices of everything that a country produces, and not the ones of what households buy.")
 
@@ -57,11 +63,20 @@ def _is_month(v: object) -> bool:
     return isinstance(v, str) and len(v.strip()) > 4
 
 
-def inflation(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, data=None) -> Lines:
+def _zimbabwe(f: Lines) -> str:
+    """The years of hyperinflation are not in the graph, so a reader has to know it."""
+    if "Zimbabwe" not in f.levels_of or f.what.column != "inflation":
+        return ""
+    return "The numbers of Zimbabwe begin in 2009 here, so its years of hyperinflation are missing. The source has falling prices in many of the years before, such as −73 percent in 2007, and nobody can believe that."
+
+
+def inflation(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, data=None) -> Lines:
     """Inflation over the years, or over the months: how fast prices rise, in percent a year.
 
-    measure: "consumer prices", "core" for consumer prices without energy and food, or "GDP deflator". Core inflation has months and begins in 2015 or later.
-    start, end: a year, or a month such as "2020-01". With a month, you get consumer prices for each month, from 2015 on.
+    start, end: a year, or a month such as "2020-01". With a month, you get consumer prices for each month, from 2015 or 2020 on.
+    measure: "consumer prices", "core" for consumer prices without energy and food, or "GDP deflator". Core inflation has months and begins in 2015 or later. A list such as ["consumer prices", "core"] shows both for one country.
+    form: "level", or "change" for the change in percentage points over one year
+    data: your own table with the columns country, year, and inflation, in percent a year
 
     pm.facts.inflation(["Bolivia", "Peru", "Japan"], start=1990)
     pm.facts.inflation("OECD", country="Japan", start=2000)
@@ -72,7 +87,8 @@ def inflation(countries=None, *, country=None, start=None, end=None, year=None, 
     months = _is_month(start) or _is_month(end) or any("core" in i for i in listed_)
     measures = {"consumer prices": INFLATION_BY_MONTH if months else INFLATION, "core": CORE, "GDP deflator": DEFLATOR}
     first = 1948 if measure is not None and "deflator" in str(measure).lower() else 1960 if not months and "core" not in str(measure).lower() else None
-    return Lines("inflation", typed, measures, ["United States"], first, topic="inflation", model='as_ad(country="Bolivia")', story="When was inflation high, and how long did it stay high?")
+    story = "When was inflation high, and how long did it stay high?" if year is None else "Where was inflation high, and was it high in all countries in the same year?"
+    return Careful("inflation", typed, measures, ["United States"], first, topic="inflation", model='as_ad(country="Bolivia")', story=story, tell=_zimbabwe)
 
 
 # Periods of many years --------------------------------------------------------------------------------------
@@ -85,7 +101,7 @@ class _Year(int):
     """A year, and not the first year of a period."""
 
 
-class Periods(Lines):
+class Periods(Careful):
     """The average of each period of many years: bars for a few countries, and lines for many."""
 
     graphs = {"periods": "_draw"}
@@ -119,15 +135,35 @@ class Periods(Lines):
 
     @property
     def title(self) -> str:
-        return super().title + f", averages of {self.long} years"
+        return super().title + (f", averages of {self.long} years" if len(self.path) > 1 else ", average of the period")
+
+    def _number(self, v: float) -> str:
+        return large(v) + self._back if large(v) else super()._number(v)
+
+    def _decided(self) -> str:
+        """One year of hyperinflation can make the average of twenty years."""
+        found = []
+        for i in self.path:
+            s = self.levels[i]
+            for a, v in self.path[i].dropna().items():
+                w = s.loc[a : self.last[int(a)]].dropna()
+                if v > 20 and w.max() > 0.5 * w.sum():
+                    k = int(w.idxmax())
+                    rest = w.drop(k).mean()
+                    found.append(f"The average of {self._time(a)} in {the(i)} is decided by one year: {k} had {self._number(w[k])}, and without it the average is {self._number(rest)}.")
+        return " ".join(found[:3])
 
     def _said(self) -> str:
         n = self.last[int(self.path.index[-1])] - int(self.path.index[-1]) + 1
+        if len(self.path) == 1:
+            return once(super()._said(), f"Each number is the average of {n} years.", self._decided())
         short = f"The last period has only {n} years." if n < self.long else ""
-        return " ".join(i for i in (super()._said(), f"Each number is the average of {self.long} years.", short) if i)
+        return once(super()._said(), f"Each number is the average of {self.long} years.", short, self._decided())
 
     def _line_said(self, i: str) -> str:
         s = self.path[i].dropna()
+        if len(s) == 1:
+            return f"{capital(the(i))}: {self._number(s.iloc[0])} from {self._time(s.index[0])}."
         return f"{capital(the(i))}: {self._number(s.iloc[0])} from {self._time(s.index[0])}, and {self._number(s.iloc[-1])} from {self._time(s.index[-1])}."
 
     def _timed(self, t: pd.DataFrame) -> pd.DataFrame:
@@ -138,6 +174,19 @@ class Periods(Lines):
     def _x_axis(self, d) -> None:
         super()._x_axis(d)
         d.layout["xaxis"]["title"]["text"] = "First year of each period"
+
+    def _y_axis(self, d, seen: pd.DataFrame, zero: bool = True) -> None:
+        """A period of hyperinflation is cut, so that all other periods stay visible."""
+        most, next_ = largest_two(self.path)
+        self.cut = most > 8 * next_
+        super()._y_axis(d, seen.clip(upper=1.3 * next_) if self.cut else seen, zero)
+
+    @property
+    def source(self) -> str:
+        if not getattr(self, "cut", False):
+            return super().source
+        i, a = self.path.max().idxmax(), self.path.max(axis=1).idxmax()
+        return f"{super().source}. {capital(the(i))} in {self._time(a)} goes far beyond the picture: {self._number(self.path[i][a])}"
 
     def _few(self) -> Graph:
         if self.path.shape[1] > 3:
@@ -162,6 +211,7 @@ def inflation_over_centuries(countries=None, *, country=None, start=None, end=No
     """Average inflation in periods of 20 years, in the United Kingdom since 1737 and in 17 other countries since 1871.
 
     average: the number of years of each period
+    data: your own table with the columns country, year, and inflation, in percent a year
 
     pm.facts.inflation_over_centuries(["United Kingdom", "United States"], start=1877)
     pm.facts.inflation_over_centuries("Japan", average=10)
@@ -173,7 +223,7 @@ def inflation_over_centuries(countries=None, *, country=None, start=None, end=No
 # How many countries -----------------------------------------------------------------------------------------
 
 
-class HighInflation(Lines):
+class HighInflation(Careful):
     """The share of countries with more inflation than a limit, in each year."""
 
     def __init__(self, typed: dict):
@@ -192,6 +242,9 @@ class HighInflation(Lines):
         by, self.by = self.by, None
         super()._read(table, start, end, as_book)
         self.by, w = by, self.path
+        if w.shape[1] < FEWEST:
+            here = f"your table has {'one country' if w.shape[1] == 1 else 'two countries'}" if self.own else f"here is only {the(w.columns[0])}" if w.shape[1] == 1 else "here are only two"
+            raise ValueError(f'This is a share of countries, so it needs at least three of them, and {here}. Choose a group, such as "Latin America and Caribbean". The inflation of one country is in pm.facts.inflation({w.columns[0]!r}).')
         column = groups().set_index("country")["region" if by == "region" else "income"]
         order = ["high", "upper middle", "lower middle", "low"] if by == "income" else sorted(column.dropna().unique())
         parts = {"share of countries": list(w)} if by is None else {f"{i.capitalize()} income" if by == "income" else i: [k for k in w if column.get(k) == i] for i in order}
@@ -234,6 +287,7 @@ def countries_with_high_inflation(countries=None, *, start=None, end=None, by=No
     """The share of countries with high inflation, in percent of all countries with data.
 
     above: what high means, as inflation in percent a year
+    data: your own table with the columns country, year, and inflation, in percent a year, for at least three countries
 
     pm.facts.countries_with_high_inflation("Latin America and Caribbean")
     pm.facts.countries_with_high_inflation(above=10, start=1980)
@@ -250,14 +304,22 @@ PRICE_LEVEL = What("price_level", "price level", "index, 2012 = 100", (
 ), kind="index", note="The price level is the GDP deflator, the prices of everything that a country produces.")  # fmt: skip
 
 
-def price_level(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, data=None) -> Lines:
-    """The price level over the years, as an index: the GDP deflator, with 2012 = 100.
+def price_level(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, average=None, data=None) -> Lines:
+    """The price level over the years, as an index: the GDP deflator, with 2012 = 100. It says how prices change in a country, and not which country is expensive.
+
+    form: "level", "growth" for inflation, "log" for a ratio scale, or "index" with 100 in the first year
+    data: your own table with the columns country, year, and price_level, as an index above zero
 
     pm.facts.price_level(["Bolivia", "Japan"], start=1990, form="index")
     pm.facts.price_level(form="log")
     pm.facts.price_level("OECD", start=2000, form="growth", by="income")
     """
-    return Lines("price_level", locals(), PRICE_LEVEL, ["United States"], model='quantity_theory(country="Bolivia")', story="On a ratio scale, a steeper line is more inflation. When was the line steep?")
+    typed, word = locals(), form_typed({"form": form})
+    if data is None and word in ("level", "log") and (year == 2012 or isinstance(year, list) and set(year) == {2012}):
+        raise ValueError("The price level is 100 in 2012 in every country, so this year says nothing. Choose another year, such as year=2020, and the number says how much prices rose since 2012.")
+    story = {"log": "On a ratio scale, a steeper line is more inflation. When was the line steep?", "growth": "When did prices rise fast?"}.get(word, "When did prices rise fast? Try form=\"log\": there, a steeper line is more inflation.")
+    more = lambda f: "Every country has its own index, so a higher number means that prices rose more since 2012, and not that the country is more expensive." if len(f.levels_of) > 1 and f.form in ("level", "log") else ""  # noqa: E731
+    return Careful("price_level", typed, PRICE_LEVEL, ["United States"], model='quantity_theory(country="Bolivia")', story=story if year is None else "Where did prices rise most since 2012?", tell=more)
 
 
 # Money ------------------------------------------------------------------------------------------------------
@@ -278,12 +340,13 @@ def _money_growth(t: pd.DataFrame) -> pd.DataFrame:
 MONEY_US = File("ch14/fig14-6.csv", {"currency": "currency", "m1": "m1", "m2": "m2"}, FED, country="United States", shape=_money_growth)
 MONEY_WORLD = File("ch14/money_world.csv", {"broad_money_growth": "broad_money"}, WDI, shape=_without_breaks, note="Years in which a country has a new definition of money are left out, such as 2020 in Bolivia.")
 MONEY_YEARS = File("ch14/money_world.csv", {"broad_money_growth": "money_growth"}, WDI, shape=_without_breaks)
-M1 = "M1 has no numbers from May 2020 to April 2021, because savings deposits became a part of it in May 2020."
+M1 = "M1 adds the bank deposits that people can pay with at any time. M1 has no numbers from May 2020 to April 2021, because savings deposits became a part of it in May 2020."
+BROAD = "Broad money is cash and most bank deposits."
 MONEY = {
-    "currency": What("currency", "growth of currency", "percent a year", (MONEY_US,), label="currency"),
-    "M1": What("m1", "growth of M1", "percent a year", (MONEY_US,), label="M1", note=M1),
-    "M2": What("m2", "growth of M2", "percent a year", (MONEY_US,), label="M2"),
-    "broad money": What("broad_money", "growth of broad money", "percent a year", (MONEY_WORLD,), label="broad money"),
+    "currency": What("currency", "growth of currency", "percent a year", (MONEY_US,), label="currency", note=f"Currency is banknotes and coins. {YEAR_AGO}"),
+    "M1": What("m1", "growth of M1", "percent a year", (MONEY_US,), label="M1", note=f"{M1} {YEAR_AGO}"),
+    "M2": What("m2", "growth of M2", "percent a year", (MONEY_US,), label="M2", note=f"M2 also has savings deposits and other deposits for a short time. {YEAR_AGO}"),
+    "broad money": What("broad_money", "growth of broad money", "percent a year", (MONEY_WORLD,), label="broad money", note=f"{BROAD} The end of each year is compared with the end of the year before."),
 }  # fmt: skip
 MONEY_GROWTH = What("money_growth", "money growth", "percent a year", (MONEY_YEARS,), kind="ratio")
 INFLATION_BESIDE = What("inflation", "inflation", "percent a year", (INFLATION_WORLD, INFLATION_LONGER), kind="ratio")
@@ -302,6 +365,8 @@ class Decades(Points):
     @staticmethod
     def _in_decades(x: object) -> object:
         if isinstance(x, str):
+            if x == "years":
+                return "decades"
             for a, b in ((" years.", " decades."), ("In years in which", "In decades in which"), ("between the years", "between the decades"), ("when one year lies", "when one decade lies"), ("so the years are", "so the decades are"), ("over the years", "over the decades"), ("Each point is one year", "Each point is one decade"), ("neighboring years", "neighboring decades"), ("Which years", "Which decades"), ("the year before", "the decade before")):
                 x = x.replace(a, b)
             return x
@@ -316,6 +381,13 @@ class Decades(Points):
 
     def _said(self) -> str:
         return self._in_decades(super()._said())
+
+    def table(self, *args: object, **more: object) -> Table:
+        t = super().table(*args, **more)
+        for name in ("data", "_rows"):
+            if (one := getattr(t, name)) is not None and "meaning" in one:
+                setattr(t, name, one.assign(meaning=[self._in_decades(i) for i in one.meaning]))
+        return t
 
     def _draw_points(self, country: str | None = None) -> Graph:
         g = super()._draw_points(country)
@@ -342,7 +414,7 @@ def _by_decade(typed: dict) -> Points:
         raise ValueError('by="decade" works with the data of the book only. Leave out by= for your own table.')
     t = LEVELS.table()
     first, last = _year("start", typed["start"]) or 1870, _year("end", typed["end"], True) or 2030
-    rows = []
+    rows, ends = [], {}
     for name, w in t.groupby("country"):
         w = w.set_index("time")[["money", "prices"]]
         for a in range(int(first) // 10 * 10, 2030, 10):
@@ -351,14 +423,16 @@ def _by_decade(typed: dict) -> Points:
                 x, y = w.loc[years[0]], w.loc[years[-1]]
                 g = 100 * ((y / x) ** (1 / (years[-1] - years[0])) - 1)
                 rows.append({"country": name, "time": a, "money_growth": g.money, "inflation": g.prices})
+                ends[name] = years[-1]
     whole = pd.DataFrame(rows, columns=["country", "time", "money_growth", "inflation"]).dropna()
     if typed["country"] is not None and find(typed["country"], world()) not in set(t.country):
         raise ValueError(f"The data have no decades of {the(find(typed['country'], world()))}. They have {listed([the(i) for i in sorted(t.country.unique())])}.")
     file = _Ready(LEVELS, whole)
+    until = ends.get("United States" if typed["country"] is None else find(typed["country"], world()), 0)
     x = What("money_growth", "money growth", "percent a year", (file,), kind="ratio")
     y = What("inflation", "inflation", "percent a year", (file,), kind="ratio")
     return Decades("money_growth_and_inflation", typed | {"form": typed["form"] or "level", "start": None, "end": None}, x, y, usual_country="United States", model='quantity_theory(country="Bolivia")',
-                   story="Do decades with fast money growth have high inflation?", note="Each point is one decade, and its label is its first year." + (" The last decade is not over yet." if last >= 2020 else ""))  # fmt: skip
+                   story="Do decades with fast money growth have high inflation?", note="Each point is one decade, and its label is its first year." + (f" The last decade has only the years until {until}." if until % 10 else ""))  # fmt: skip
 
 
 class _Ready:
@@ -399,9 +473,10 @@ def _averages(typed: dict) -> tuple[pd.DataFrame, str]:
 def money_growth_and_inflation(countries=None, *, country=None, start=None, end=None, year=None, form=None, by=None, data=None) -> Points:
     """Money growth and inflation: one point for each country, with averages since 1990.
 
-    form: "log" for ratio scales, or "level". Without it, many countries have ratio scales, and the years of one country have simple ones.
-    by: "decade" gives one point for each decade of one country since 1870
     country: alone, it gives one point for each year. Together with a group, it marks one country.
+    form: "log" for ratio scales, or "level". Without it, many countries have ratio scales, and the years of one country have simple ones. "change" works for the years of one country.
+    by: "decade" gives one point for each decade of one country since 1870
+    data: your own table with the columns country, year, money_growth, and inflation, both in percent a year
 
     pm.facts.money_growth_and_inflation("Latin America and Caribbean", country="Bolivia", start=2000)
     pm.facts.money_growth_and_inflation(country="Bolivia")
@@ -417,10 +492,12 @@ def money_growth_and_inflation(countries=None, *, country=None, start=None, end=
     more = {"model": 'quantity_theory(country="Bolivia")', "story": "Do countries with fast money growth have high inflation?"}
     if data is not None or country is not None and countries is None:
         years = more | {"story": "Do years with fast money growth have high inflation?"} if data is None else more
-        made = Points("money_growth_and_inflation", typed | {"form": form or "level"}, MONEY_GROWTH, INFLATION_BESIDE, **years, note="" if data is not None else MONEY_WORLD.note)
+        made = Points("money_growth_and_inflation", typed | {"form": form or "level"}, MONEY_GROWTH, INFLATION_BESIDE, **years, note="" if data is not None else once(BROAD, MONEY_WORLD.note))
+        if made.over_time and made.country == "Zimbabwe" and data is None:
+            made.text = f"{made.text} The numbers of Zimbabwe begin in 2009 here, because the source has falling prices in years of hyperinflation before."
     else:
         average = "Each average takes all years with data, at least a third of them. A few countries had inflation of more than 100 percent a year in some years, and these years decide their averages." if year is None else ""
-        broad = f"Money is broad money: cash and most bank deposits. {MONEY_WORLD.note}"
+        broad = f"{BROAD} {MONEY_WORLD.note}"
         ratio = "On these ratio scales, 1 percent higher means from 10 to 10.1 percent, and not from 10 to 11 percent."
         ask = typed | {"form": form or "level"}
         try:
@@ -429,14 +506,20 @@ def money_growth_and_inflation(countries=None, *, country=None, start=None, end=
             if form is not None or "logarithm" not in str(wrong):
                 raise
             made = Points("money_growth_and_inflation", ask, MONEY_AVERAGE, INFLATION_AVERAGE, cross=_averages, note=once(average, broad), **more)
+        if "Zimbabwe" in made.points.index and (year is None or 2001 <= year <= 2008) and (start is None or _year("start", start) <= 2008):
+            made.text = f"{made.text} Be careful with Zimbabwe: for its years of hyperinflation, the source has numbers that nobody can believe, such as falling prices in 2007, so its point is much too low."
     made.typed = typed
     return made
 
 
-def money_growth(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, data=None) -> Lines:
+def money_growth(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, data=None) -> Lines:
     """Growth of the quantity of money, in percent a year: currency, M1, and M2 in the United States, and broad money in other countries.
 
-    measure: "currency", "M1", "M2", or "broad money". Other countries than the United States have broad money.
+    Currency is banknotes and coins. M1 adds the deposits that people can pay with at any time, and M2 also has savings deposits. Broad money is cash and most bank deposits.
+
+    measure: "currency", "M1", "M2", or "broad money", or a list of the first three. Other countries than the United States have broad money.
+    form: "level", or "change" for the change in percentage points over one year
+    data: your own table with the columns country, year, and broad_money, as growth in percent a year
 
     pm.facts.money_growth(["Bolivia", "Peru", "Japan"], start=2000)
     pm.facts.money_growth(measure="M2", start=2015)
@@ -445,7 +528,8 @@ def money_growth(countries=None, *, country=None, start=None, end=None, year=Non
     typed = locals()
     others = data is not None or any(i is not None and str(i).lower() not in ("united states", "usa", "['united states']") for i in (countries, country)) or by in ("region", "income")
     ask = typed | ({"measure": "broad money"} if measure is None and others else {})
-    made = Lines("money_growth", ask, MONEY, ["United States"], 1990, several=["currency", "M1", "M2"], topic="money growth", model='quantity_theory(country="Bolivia")', story="When did money grow fast, and did prices follow?")
+    story = "When did money grow fast, and did prices follow?" if year is None else "Where did money grow fast, and did prices rise fast there too?"
+    made = Careful("money_growth", ask, MONEY, ["United States"], 1990, several=["currency", "M1", "M2"], topic="money growth", model='quantity_theory(country="Bolivia")', story=story)
     made.typed = typed
     return made
 
