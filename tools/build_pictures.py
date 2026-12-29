@@ -32,7 +32,7 @@ def take(names: list[str]) -> list[str]:
         browser = p.chromium.launch(executable_path=os.environ.get("PYMACRO102_BROWSER"), args=["--no-sandbox"])
         for name in names:
             small = name.startswith("small-")
-            page = browser.new_page(viewport={"width": 480 if small else 800, "height": 700}, device_scale_factor=1.5)
+            page = browser.new_page(viewport={"width": 480 if small else 620, "height": 700}, device_scale_factor=1.5 if small else 2)
             page.on("pageerror", lambda e, name=name: bad.append(f"{name}: {e}"))
             if plotly:
                 page.route("**/*", lambda r: r.fulfill(path=plotly, content_type="text/javascript", headers={"access-control-allow-origin": "*"}) if "plotly" in r.request.url else r.continue_())
