@@ -556,8 +556,8 @@ def _two_databases(f: Lines) -> str:
 class Loans(Careful):
     """No change over a year goes from the first database to the second one."""
 
-    def _formed(self, wide: pd.DataFrame, names: list[str], first: object) -> pd.DataFrame:
-        t = super()._formed(wide, names, first)
+    def _formed(self, wide: pd.DataFrame, names: list[str], first: object, *more: object) -> pd.DataFrame:
+        t = super()._formed(wide, names, first, *more)
         if self.form == "change" and not self.own:
             t.loc[(t.index > LAST) & (t.index <= LAST + (self.average or 1))] = np.nan
         return t

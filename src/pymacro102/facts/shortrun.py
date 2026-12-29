@@ -149,16 +149,18 @@ class Gap(Output):
     def _together(self) -> bool:
         return self.form == "index" and self.lines_of == "variables" and not self.own and self.BASE in self.levels
 
-    def _formed(self, wide: pd.DataFrame, names: list[str], first: object) -> pd.DataFrame:
+    def _formed(self, wide: pd.DataFrame, names: list[str], first: object, *more: object) -> pd.DataFrame:
         if self.form != "index" or self.lines_of != "variables" or self.own or self.BASE not in wide:
-            return super()._formed(wide, names, first)
-        w = 100 * wide[names] / wide[self.BASE].loc[first:].dropna().iloc[0]
+            return super()._formed(wide, names, first, *more)
+        self.base_at = wide[self.BASE].loc[first:].first_valid_index()
+        w = 100 * wide[names] / wide[self.BASE][self.base_at]
         n = self.step * (self.average or 1)
         return w.rolling(n).mean() if self.average and self.average > 1 else w
 
     @property
     def unit(self) -> str:
-        return f"actual GDP of {self._base} = 100" if self._together else super().unit
+        base = self.years[0][0] if self.years else self._time(self.base_at) if self._together else ""
+        return f"actual GDP of {base} = 100" if self._together else super().unit
 
 
 NORWAY = "The potential output of Norway is about its mainland, without the oil in the sea, and its GDP is about the whole country, so the two do not fit together. pm.facts.short_run_output(\"Norway\") has the difference that the OECD calculates for the mainland."
