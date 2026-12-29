@@ -45,7 +45,7 @@ from pymacro102.models.solow import solow
 from pymacro102.models.taylor import taylor_rule
 from pymacro102.models.trade import trade
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 __all__ = ["as_ad", "augmented_solow", "bathtub", "business_cycle", "consumption", "convergence", "country_profile", "currency_peg", "data", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "learn", "okun_law", "open_economy", "phillips_curve", "production", "purchasing_power", "quantity_theory", "relationship", "romer", "save", "saving_and_investment", "seigniorage", "solow", "solow_romer", "stock_price", "table", "taylor_rule", "trade"]
 
 

@@ -8,7 +8,7 @@ tools/build_notebook.py and tools/build_reference_notebooks.py.
 import subprocess
 from pathlib import Path
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 COMMIT = "28e224ef48145a7c9ca31090e0e81b25fd4c97ba"  # the full name of the commit with this version: it cannot change, but a tag can
 
 HOME = "git+https://github.com/quarcs-lab/pymacro102@"

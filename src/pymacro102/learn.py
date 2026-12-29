@@ -79,7 +79,10 @@ def _typed(kind: type[Model], text: str, name: str, fast: Callable, **real) -> M
     made._fast = short_form
     if len(made._lines) == len(made._numbers):
         raise eq.EquationError(f"The model has numbers but no equation yet. Add one, for example: {kind.example}")
-    return made if all(v is None for v in real.values()) else _with_data(made, fast(**real), name)
+    if all(v is None for v in real.values()):
+        return made
+    base = {kind.arguments.get(i, i): made._numbers[i] for i in getattr(kind, "base_of_data", ()) if i in made._numbers}
+    return _with_data(made, fast(**real, **base), name)
 
 
 def _with_data(made: Model, true: Model, name: str) -> Model:
@@ -536,8 +539,8 @@ def open_economy(text: str, name: str = "Islandia", country: str | None = None, 
 
     `.check()` compares each line with pm.open_economy.
 
-    With country="Japan" and start=1981, the data replace your numbers for R_w and past pi. R_w is then the r_bar of the book, 5, plus
-    the change of the real interest rate abroad, so keep r_bar = 5. `.plot("data")` shows the interest rates and net exports, and
+    With country="Japan" and start=1981, the data replace your numbers for R_w and past pi. R_w is then your r_bar plus
+    the change of the real interest rate abroad. `.plot("data")` shows the interest rates and net exports, and
     `.sources()` says where each number comes from. partner, start, end, and data work as in pm.open_economy.
     """
     return _typed(_abroad.OpenEconomy, text, name, _abroad.open_economy, country=country, partner=partner, start=start, end=end, data=data)

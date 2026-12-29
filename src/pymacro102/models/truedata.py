@@ -127,13 +127,14 @@ def breaks(prices: pd.DataFrame) -> dict[int, str]:
     World Bank keeps such a jump in the deflator, as for Bolivia in 2017, Bangladesh in 2016, or Vietnam in 2010. It looks like this: more than 20
     points above the inflation of consumer prices, while these rise by less than 15 percent, and at least three times as far apart as in each of
     the five years before and after, and 1990 or later, because oil had new prices in 1974 and 1980. In a country that sells oil, the two are often far apart, because the price of its exports moves.
+    A difference between 15 and 20 points is only worth a sentence.
     """
     gap = (prices.deflator_inflation - prices.inflation).dropna()
     found = {}
-    for year in gap.index[(gap.abs() > 20) & (prices.inflation[gap.index].abs() < 15)]:
+    for year in gap.index[(gap.abs() > 15) & (prices.inflation[gap.index].abs() < 15)]:
         before, after = (gap[(gap.index >= a) & (gap.index <= b)].abs() for a, b in ((year - 5, year - 1), (year + 1, year + 5)))
         near = max([*before, *after], default=np.inf)
-        found[int(year)] = "base" if year >= 1990 and len(before) >= 3 and len(after) >= 3 and gap[year] >= 3 * near else "unclear"
+        found[int(year)] = "base" if abs(gap[year]) > 20 and year >= 1990 and len(before) >= 3 and len(after) >= 3 and gap[year] >= 3 * near else "unclear"
     return found
 
 

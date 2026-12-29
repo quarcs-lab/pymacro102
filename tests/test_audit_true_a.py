@@ -337,3 +337,9 @@ def test_a_typed_exchange_rate_needs_the_basket_of_the_data():
     with pytest.raises(ValueError, match="type P_w = 100"):
         pm.learn.exchange_rate(text, country="Japan")
     assert pm.learn.exchange_rate(text.replace("92", "100"), country="Japan").true.facts
+
+
+def test_a_typed_open_economy_builds_the_rate_abroad_on_its_own_r_bar():
+    text = "R_w = 7, a = 0, o = 0, b_nx = 1, b_i = 1, pi_bar = 2, m = 0.5, nu = 1, r_bar = 2, past pi = 2\nY_tilde = a + b_nx (R_w - r_bar) - (b_i + b_nx) m (pi - pi_bar)\npi = past pi + nu Y_tilde + o\nR = r_bar + m (pi - pi_bar)"
+    typed = pm.learn.open_economy(text, country="Japan", start=1981, end=1986)
+    assert typed.R_w == pytest.approx(pm.open_economy(country="Japan", start=1981, end=1986, r_bar=2).R_w)

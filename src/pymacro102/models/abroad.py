@@ -472,6 +472,7 @@ YEARS = 9  # how long the shocks last when nobody says it, in the short form and
 class OpenEconomy(ASAD):
     """The AS/AD framework with net exports: a change of the interest rate abroad is a demand shock."""
 
+    base_of_data = ("r_bar",)  # the interest rate abroad from the data starts at this number
     function = "open_economy"
     keywords = ("R_w", "years of a", "a", "o", "b_nx", "b_i", "π_bar", "m", "ν", "r_bar", "past π")
     arguments = {"π_bar": "pi_bar", "ν": "nu", "past π": "pi_start", "years of a": "years"}

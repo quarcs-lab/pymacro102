@@ -2,7 +2,7 @@
 
 ## 0.7.0
 
-Not released yet. Real data can now set the numbers of a model. Name a country, and look at the model beside the data. The website explains it in [Real data in the models](https://quarcs-lab.github.io/pymacro102/data.html), and [Models with real data](https://quarcs-lab.github.io/pymacro102/models-with-data.html) lists what the data do in each model.
+Real data can now set the numbers of a model. Name a country, and look at the model beside the data. The website explains it in [Real data in the models](https://quarcs-lab.github.io/pymacro102/data.html), and [Models with real data](https://quarcs-lab.github.io/pymacro102/models-with-data.html) lists what the data do in each model.
 
 **Real data in the models**
 
