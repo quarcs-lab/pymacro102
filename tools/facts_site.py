@@ -65,6 +65,11 @@ HOMES = sorted([*ALONE, *(Home(c.number.split()[1], c.title, c.notebook) for c i
 HOMES = [h for h in HOMES if h.figures]
 
 
+def coded(words: str) -> str:
+    """An argument inside a sentence looks like code, so its quotation marks stay straight."""
+    return re.sub(r'(?<![`\w])(\w+=(?:"[^"]*"|\d+)?)(?![`\w])', r"`\1`", words)
+
+
 def first_letter(words: str) -> str:
     return words[0].upper() + words[1:]
 
@@ -161,7 +166,7 @@ def book_figures(name: str) -> str:
     if not found:
         return ""
     rows = "".join(
-        f"- **[Figure {f.number}](gallery.qmd#figure-{f.number.replace('.', '-').lower()}):** {f.shows}.{' ' + first_letter(f.differs.rstrip('.')) + '.' if f.differs else ''}\n" for f in found
+        f"- **[Figure {f.number}](gallery.qmd#figure-{f.number.replace('.', '-').lower()}):** {f.shows}.{' ' + coded(first_letter(f.differs.rstrip('.'))) + '.' if f.differs else ''}\n" for f in found
     )
     return f"## Figures of the book\n\nThe numbers of the figures are the ones of the current edition.\n\n{rows}\n"
 
@@ -228,7 +233,7 @@ def gallery_card(site, f: Figure) -> str:
         raise RuntimeError(f"Figure {f.number} does not run: {source}\n{problem}") from problem
     name = re.match(r"pm\.(facts\.)?(\w+)\(", source)
     to, words = (f"{name[2]}.qmd", "Live graph and more examples") if name[1] else (f"../models/{name[2]}.qmd", "The model with this graph")
-    differs = f"\n**Not the same as in the book:** {first_letter(f.differs.rstrip('.'))}.\n" if f.differs else ""
+    differs = f"\n**Not the same as in the book:** {coded(first_letter(f.differs.rstrip('.')))}.\n" if f.differs else ""
     place = f.number.replace(".", "-").lower() or name[2].replace("_", "-") + ("-adjusted" if "adjusted" in f.call else "")
     book = f"Figure {f.number} of the book." if f.number else "This figure is not in the book."
     return f"""::: {{.g-col-12 .g-col-lg-6 .pm-card .pm-figure #figure-{place}}}

@@ -23,7 +23,7 @@ from build_notebook import FOLDER, INSTALL, badge, build
 from build_notebook import run as run_rows
 from build_site import COMMANDS, functions, help_of, slug
 from facts_pages import FACTS
-from facts_site import HOMES, Home, drawn, first_letter, used_by, wide
+from facts_site import HOMES, Home, coded, drawn, first_letter, used_by, wide
 from figures import MORE
 from reference_content import COMMANDS as COMMAND_WORDS
 from reference_content import LEARN, OWN, TOOLS, TRY, Guide, Learn
@@ -314,7 +314,7 @@ def figures_rows(home: Home) -> list:
     title = f"The data figures of {home.said}"
     out = ["\n\n".join([f"# {title}: {home.title[0].lower()}{home.title[1:]}", badge(home.notebook), f"*A companion to {home.said} of the book [Data Science and Macroeconomic Models]({BOOK}/notebooks/{home.file}.html), by Carlos Mendez.*", "Each cell draws a figure of the book with real data. Then you change the countries or the years, and the question becomes your own.", PRESS]), python(INSTALL)]
     for i, f in enumerate([*home.figures, *MORE.get(home.number, [])], 1):
-        differs = f"\n\nNot the same as in the book: {f.differs.rstrip('.')}." if f.differs else ""
+        differs = f"\n\nNot the same as in the book: {coded(f.differs.rstrip('.'))}." if f.differs else ""
         out += [f"## {i}. {first_letter(f.shows)}\n\n{f'Figure {f.number} of the current edition.' if f.number else 'This figure is not in the book.'}{differs}", python(wide(drawn(f.call)))]
     first = next((f.call for f in home.figures if f.call.startswith("pm.facts.")), "pm.facts.inflation()")
     function = first.split("(")[0]
