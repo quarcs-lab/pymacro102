@@ -19,6 +19,7 @@ from pymacro102._words import show, the
 from pymacro102.models._make import Book
 from pymacro102.models.ideas import grows
 from pymacro102.models.realdata import cloud, named_points
+from pymacro102.models.truedata import not_used, with_note
 
 LABOR = ("persons", "hours", "quality")
 PARTS = (("capital", BLUE), ("labor", SHIFT), ("total factor productivity", ALONG))
@@ -125,7 +126,7 @@ class GrowthAccounting(Book):
         real = self.true.real if self.true is not None else None
         if country is None and real is not None and real.own:
             raise ValueError('This graph compares the decades since 1970, and your table stands in the graph "contributions". Name a country of the list for this one, such as .plot("data", country="China").')
-        return accounting_by_decade(country or (real.country if real is not None else "China"), _share_of(self))
+        return with_note(accounting_by_decade(country or (real.country if real is not None else "China"), _share_of(self)), not_used(self, "α"))
 
 
 def _residual(capital: object, labor: object, rest: object, output: object) -> dict:
@@ -199,7 +200,7 @@ def growth_accounting(
     g_Y, g_K, g_L: growth of output, of capital, and of labor, in percent a year
     alpha: share of capital in income. Without it: 1/3 for your own numbers, and 0.33 for a real country, as in the book.
     country: a real country. Then the three growth rates are averages of the Penn World Table.
-    start, end: the first and the last year of these averages, from 1971 to 2023. Without them: 1990 and 2023. The growth of 1990
+    start, end: the first and the last year of these averages, from 1971 to 2023. Without them: 1990 and 2023, and a later first year for a country whose data begin later. The growth of 1990
         is the growth from 1989 to 1990, so the growth between 1990 and 2023 begins with start=1991. The same year twice gives
         this one year.
     labor: "persons" for workers, "hours" for hours of work, or "quality" for hours weighted with human capital. Without it: "persons".
@@ -223,8 +224,11 @@ def growth_accounting(
     share = SHARE if alpha is None else alpha
     if real.own and real.country in real.mine:
         return _own_accounting(real, share, labor, name)
-    start, end = 1990 if start is None else start, LAST if end is None else end
     t = _rates(labor)
+    if start is None:  # 1990, or the first year of a country whose data begin later
+        begins = t.year[t.country == real.country]
+        start = max(1990, int(begins.min())) if len(begins) else 1990
+    end = LAST if end is None else end
     if not FIRST <= start <= end <= LAST:
         raise ValueError(f"Choose years between {FIRST + 1} and {LAST}, and start is not later than end.")
     if end == FIRST:
@@ -390,7 +394,7 @@ class DevelopmentAccounting(Book):
         if real is None:
             return development_world(country or "Mexico", alpha=_share_of(self))
         mine = {real.country: {i: self.of_data[i] for i in ("y", "KY", "h")}} if real.own and set(self.of_data) >= {"y", "KY", "h"} else None
-        return development_world(country or real.country, real.start, _share_of(self), mine)
+        return with_note(development_world(country or real.country, real.start, _share_of(self), mine), not_used(self, "α"))
 
 
 def relative_to_us(year: int, hours: bool = False) -> pd.DataFrame:

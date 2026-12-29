@@ -21,7 +21,7 @@ from pymacro102._look import ALONG, BLUE, GRAY, INK, QUIET, SHIFT, axis
 from pymacro102._say import tenth
 from pymacro102._words import clean, show, the
 from pymacro102.models.realdata import cloud
-from pymacro102.models.truedata import ZERO, fitted, numbers, real_gdp, short_run_output, trend
+from pymacro102.models.truedata import ZERO, fitted, growth_columns, numbers, real_gdp, short_run_output, trend
 
 US = "United States"
 EARLY = 1960  # before this year, consumer prices of the United States are not in the panel, but the table of the book has the GDP deflator
@@ -58,7 +58,7 @@ def gap_of(table: pd.DataFrame, country: str, real: Real | None = None) -> tuple
         return gap, OFFICIAL, source_of("output_gap", country, table)
     if real is not None and real.own and country in real.mine:
         return gap, TREND, OWN
-    return gap, TREND, source_of("growth", country, table)
+    return gap, TREND, "; ".join(source_of(c, country, table) for c in growth_columns(table, country, 0))
 
 
 def record(real: Real) -> Record:

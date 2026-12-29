@@ -20,6 +20,7 @@ from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.cycledata import okun_graph, output_graph, phillips_graph
 from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
 from pymacro102.models.shortrundata import is_curve_beside_data, is_mp_beside_data, year_numbers
+from pymacro102.models.truedata import not_used, with_note
 from pymacro102.models.yearsdata import okun_numbers, okun_years, phillips_numbers, phillips_years
 
 GAP_NAME = (r"\tilde{Y}_t", "Ỹ<sub>t</sub>")
@@ -543,7 +544,7 @@ class PhillipsCurve(Lasting):
 
     def _draw_data(self, country: str | None = None) -> Graph:
         """The Phillips curve and the data of a real country, one point for each year."""
-        return phillips_years(country, self.true and self.true.real, self._numbers.get("ν", 0.5))
+        return with_note(phillips_years(country, self.true and self.true.real, self._numbers.get("ν", 0.5)), not_used(self, "ν"))
 
 
 def phillips_curve(
@@ -740,7 +741,7 @@ class OkunLaw(Book):
 
     def _draw_data(self, country: str | None = None) -> Graph:
         """Okun's law and the data of a real country, one point for each year."""
-        return okun_years(country, self.true and self.true.real, self._numbers.get("slope", 0.5))
+        return with_note(okun_years(country, self.true and self.true.real, self._numbers.get("slope", 0.5)), not_used(self, "slope"))
 
 
 def level_low(need: object) -> dict:

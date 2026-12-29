@@ -12,7 +12,7 @@ from pymacro102._look import GRAY, INK, axis
 from pymacro102._say import tenth
 from pymacro102._words import clean, show, the
 from pymacro102.models.realdata import cloud, moves_by, named_points
-from pymacro102.models.truedata import gdp_inflation, numbers, path_beside_data, real_gdp
+from pymacro102.models.truedata import gdp_inflation, growth_columns, numbers, path_beside_data, real_gdp
 
 PERIOD = 10  # years: how long each of the two periods of the model of consumption is, when true data set its numbers
 FIRST, LAST = 2000, 2022  # the graph of many countries: most of the saving rates begin before, and some end after
@@ -22,12 +22,12 @@ def signed(x: float, digits: int = 1) -> str:
     return show(round(x, digits)).replace("-", "−")
 
 
-def unbroken(t: pd.DataFrame, least: int, what: str, real: Real) -> pd.DataFrame:
+def unbroken(t: pd.DataFrame, least: int, columns: tuple[str, ...], real: Real) -> pd.DataFrame:
     """The last years without a gap."""
     years = np.asarray(t.index)
     t = t[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]
     if len(t) < least:
-        raise ValueError(f"The data have gaps for {what} of {the(real.country)} in these years. Choose others with start= and end=.")
+        raise real.gaps(columns, len(t), least)
     return t
 
 
@@ -190,7 +190,7 @@ def cost_years(real: Real) -> pd.DataFrame:
     columns = ["investment", "short_rate", "deflator_inflation"]
     if real.has("corporate_tax") and real.rows.corporate_tax.notna().any():
         columns.append("corporate_tax")
-    t = unbroken(real.values(*columns, least=6), 6, "investment and its cost", real)
+    t = unbroken(real.values(*columns, least=6), 6, tuple(columns), real)
     return t.assign(R=100 * ((1 + t.short_rate / 100) / (1 + gdp_inflation(real, t)[0] / 100) - 1))
 
 
@@ -243,7 +243,7 @@ def share_years(real: Real) -> pd.DataFrame:
         t = t.join(prices.rename("prices"), how="inner")
     if len(t) < 2:
         raise ValueError(f"The data have too few years for the growth of real GDP of {the(real.country)}. Choose other years with start= and end=.")
-    t = unbroken(t, 2, "real GDP", real)
+    t = unbroken(t, 2, ("growth", *(["share_prices"] if "prices" in t else [])), real)
     return 100 * t / t.iloc[0]
 
 
@@ -252,7 +252,8 @@ def share_numbers(real: Real) -> tuple[dict[str, Fact | None], str]:
     t = share_years(real)
     first, last = int(t.index[0]), int(t.index[-1])
     g = float((t.gdp.iloc[-1] / 100) ** (1 / (last - first)) - 1)
-    facts = {"g": Fact(g, f"the average growth rate of real GDP, {first} to {last}, in the place of dividends", (first, last), 2, ("growth",), real.source("growth"))}
+    columns = ("growth",) if real.own and real.has("growth") else growth_columns(real.table, real.country, first)
+    facts = {"g": Fact(g, f"the average (compound) growth rate of real GDP, {first} to {last}, in the place of dividends", (first, last), 2, columns, real.source(*columns))}
     rate = real_rate(real, "inflation", (first, last))
     note = ""
     if rate is not None:

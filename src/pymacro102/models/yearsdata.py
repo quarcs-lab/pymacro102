@@ -6,8 +6,8 @@ from functools import lru_cache
 
 import pandas as pd
 
-from pymacro102._data import BANK, BUDGET, IMF, LABOR, OUTLOOK, PENN
-from pymacro102._facts import Fact, Real, span, world
+from pymacro102._data import BANK, BUDGET, IMF, LABOR, LEFT_OUT, OUTLOOK, PENN
+from pymacro102._facts import Fact, Real, same, span, world
 from pymacro102._live import THE_NAME, Graph, calc, if_positive, pick, words
 from pymacro102._look import BLUE, GRAY
 from pymacro102._say import hundredth, several, tenth
@@ -23,7 +23,8 @@ from pymacro102.models.truedata import (
 
 FAST = 25  # percent: with more inflation than this, a change of inflation is not a matter of points any more
 ENOUGH = 15  # years for a line of least squares, or 10 when the student chooses the years
-TREND = "A trend is an estimate, and it is least reliable in the first and in the last years."
+TREND = "A trend is an estimate, and it is least reliable in the first and in the last years: there, even the sign of short-run output can be wrong."
+FAR = 7  # percent: a larger distance from the own trend says more about the trend than about the economy
 
 
 # The points ----------------------------------------------------------------------------------------------
@@ -116,6 +117,13 @@ def _gap_fact(real: Real, value: float, year: int, official: bool) -> Fact:
     return real.fact(value, f"the short-run output of {year}, {said}", [year], *_gap_columns(real, official))
 
 
+def _too_far(gap: float, year: int, official: bool) -> str:
+    """A warning for a distance from the own trend that no economy keeps for long."""
+    if official or abs(gap) <= FAR:
+        return ""
+    return f" For {year}, the estimate is {show(round(float(gap), 1)).replace('-', '−')} percent. This is very far from the trend: a deep crisis or a fast recovery in these years bends the trend itself, so do not trust this number."
+
+
 def okun_numbers(real: Real) -> tuple[dict[str, Fact], str]:
     """Short-run output and the natural rate of the last year, the slope of least squares, and the two growth rates of the last year."""
     _own_columns(real, "unemployment")
@@ -133,14 +141,14 @@ def okun_numbers(real: Real) -> tuple[dict[str, Fact], str]:
     if slope < 0:
         facts["slope"] = real.fact(-slope, f"the slope of least squares over {len(t)} years, {years}, with an R² of {share:.2f}", t.index, "unemployment", *_gap_columns(real, gap_known))
     else:
-        note = f"In these data, unemployment was not lower when output was above potential (R² = {share:.2f}), so slope keeps the value of the book. "
+        note = f"In these data, unemployment was not lower when output was above potential (R² = {share:.2f}), so slope does not come from the data. "
     rates = real.all.set_index("year").growth if real.has("growth") else pd.Series(dtype=float)
     if pd.notna(rates.get(year)) and year - 1 in gaps.index:
         g = float(rates[year])
         facts["g"] = real.fact(g, f"the growth rate of real GDP of {year}", [year], "growth")
         facts["g_bar"] = real.fact(100 * ((1 + g / 100) * (1 + gaps[year - 1] / 100) / (1 + gaps[year] / 100) - 1), f"the growth rate of potential output of {year}, from g and the short-run output of two years", [year], "growth", *_gap_columns(real, gap_known))
     if not (gap_known and known):
-        note += TREND
+        note += TREND + _too_far(t.x.iloc[-1], year, gap_known)
     return facts, note.strip()
 
 
@@ -157,10 +165,24 @@ def phillips_numbers(real: Real) -> tuple[dict[str, Fact], str]:
         slope, _, share = fitted(t.x, t.y)
         fast = f", without {len(whole) - len(t)} years of inflation above {FAST} percent or just after it" if len(whole) > len(t) else ""
         note = f"The data do not set nu. The slope of least squares over {len(t)} years, {span((int(t.index[0]), int(t.index[-1])))}, is {show(round(slope, 2))}, with an R² of {share:.2f}{fast}. "
-    return facts, (note + ("" if official else TREND)).strip()
+    return facts, (note + ("" if official else TREND + _too_far(whole.x.iloc[-1], year, official))).strip()
 
 
 # Points of years -------------------------------------------------------------------------------------------
+
+
+def _named(real: Real | None, country: str | None, kind: str, of: dict) -> None:
+    """The country of the model needs its own points. A graph with too few of them says how many there are."""
+    if real is None or country not in (None, real.country) or real.country in of or real.country in LEFT_OUT:
+        return
+    t = _window(KINDS[kind](real.table, real.country), real)
+    t = t[t.calm.astype(bool)] if kind == "phillips" else t
+    least = 5 if real.country in real.mine else 10 if real.start or real.end else ENOUGH
+    calm = f" (without years of inflation above {FAST} percent)" if kind == "phillips" else ""
+    raise ValueError(
+        f"This graph needs one point for each year, and at least {least} years. For {the(real.country)}, there {'is' if len(t) == 1 else 'are'} {len(t) or 'none'}{calm}"
+        f"{' in the years that you chose' if real.start or real.end else ''}. Choose other years with start= and end=, or another country."
+    )
 
 
 def _points(y: object) -> dict:
@@ -178,6 +200,7 @@ def okun_years(country: str | None, real: Real | None, slope: float) -> Graph:
     if real:
         _own_columns(real, "unemployment")
     table, of, _ = points("okun", real)
+    _named(real, country, "okun", of)
 
     def first(d, facts: dict) -> dict:
         fit = facts["fit"]
@@ -199,6 +222,7 @@ def phillips_years(country: str | None, real: Real | None, nu: float) -> Graph:
     if real:
         _own_columns(real, "inflation")
     table, of, left = points("phillips", real)
+    _named(real, country, "phillips", of)
 
     def first(d, facts: dict) -> dict:
         fit, out = facts["fit"], pick(d.now("me"), d.table("left", [left[i] for i in sorted(of)]))
@@ -238,9 +262,12 @@ def unemployment_graph(model) -> Graph:
     natural, known = natural_rate(real.table, real.country)
     if known:
         more.append(([None if pd.isna(v) else round(float(v), 2) for v in natural.reindex(years)], GRAY, "dot", "an official estimate of the natural rate"))
+    begin = model._before or model  # the sentence is about the numbers before a change
+    book = all(i in model.true.book and same(begin[i], (model.of_data_all or model._numbers)[i]) for i in ("s", "f"))
+    with_ = "s and f of the book" if book else f"s = {show(begin['s'])} and f = {show(begin['f'])}"
     first = (
         f"From {years[0]} to {years[-1]}, the unemployment rate of {where} was {show(round(mean, 1))} percent on average. It was lowest in {rates.idxmin()}, with {show(round(float(rates.min()), 1))} percent, and highest in {rates.idxmax()}, with {show(round(float(rates.max()), 1))} percent. "
-        f"With s and f of the book, the natural rate of the model is {show(round(100 * model['u*'], 1))} percent."
+        f"With {with_}, the natural rate of the model is {show(round(100 * begin['u*'], 1))} percent."
     )  # fmt: skip
     return path_beside_data(
         model, "u*", years, rates.reindex(years), title=f"Unemployment in {where}, {years[0]} to {years[-1]}", said="natural rate", axis_title="Unemployment (percent of the labor force)", unit=" percent", scale=100,

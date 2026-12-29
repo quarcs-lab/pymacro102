@@ -54,7 +54,7 @@ def currency_years(real: Real) -> pd.DataFrame:
         first -= 1
     t = t.loc[first:last]
     if len(t) < 6:
-        raise ValueError(f"The exchange rate or the prices of {the(real.country)} have gaps in these years. Choose others with start= and end=.")
+        raise real.gaps(("exchange_rate", "price_level", "inflation"), len(t), 6)
     return t
 
 
@@ -122,7 +122,7 @@ def peg_numbers(real: Real) -> tuple[dict[str, Fact | None], pd.DataFrame]:
     start = max([i for i in range(1, len(years)) if years[i] - years[i - 1] > 1], default=0)
     t = t.iloc[start:]
     if len(t) < 3:
-        raise ValueError(f"The interest rate or the exchange rate of {the(real.country)} has gaps in these years. Choose others with start= and end=.")
+        raise real.gaps(("short_rate", "exchange_rate"), len(t), 3)
     before = real.all.set_index("year").exchange_rate.reindex([t.index[0] - 1, *t.index]).shift().loc[t.index]
     t = t.assign(loss=100 * (1 - before / t.exchange_rate)).dropna()  # how much of its value in dollars the currency lost in this year
     first, last = int(t.index[0]), int(t.index[-1])

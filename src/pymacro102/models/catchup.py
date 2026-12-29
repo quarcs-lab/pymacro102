@@ -20,6 +20,7 @@ from pymacro102.models.diagram import path_steps
 from pymacro102.models.growthdata import SCHOOLING, human_capital_graph, schooling_of
 from pymacro102.models.ideas import grows
 from pymacro102.models.realdata import cloud, named_points
+from pymacro102.models.truedata import not_used, with_note
 
 PER_WORKER = "output per effective worker"
 FASTER = {
@@ -140,7 +141,7 @@ class Convergence(Meeting):
 
     def _draw_data(self, country: str | None = None) -> Graph:
         """The same graph as "countries", with the country of the model."""
-        return catching_up(country or (self.true.country if self.true is not None else "Bolivia"))
+        return with_note(catching_up(country or (self.true.country if self.true is not None else "Bolivia")), not_used(self))
 
     def _draw_spread(self) -> Graph:
         """Do the average incomes of countries move closer together? The variance of log GDP per person of 84 countries."""
@@ -484,12 +485,14 @@ class AugmentedSolow(Meeting):
         """The steady state of the model beside the income of many countries, with and without human capital."""
         real = self.true.real if self.true is not None else None
         v = self._numbers
-        return human_capital_graph(country, real, v.get("α", 1 / 3), v.get("β", 1 / 3), v.get("g", 0.02) + v.get("d", 0.03))
+        return with_note(human_capital_graph(country, real, v.get("α", 1 / 3), v.get("β", 1 / 3), v.get("g", 0.02) + v.get("d", 0.03)), not_used(self, "α", "β", "g", "d"))
 
 
 def school_fact(row, period: tuple[int, int]) -> Fact:
     """s_H of a country: the average share of the people of working age who were in secondary school."""
-    return Fact(row.schooling / 100, f"the average share of the people of working age who were in secondary school, {period[0]} to {period[1]}", period, period[1] - period[0] + 1, ("schooling",), SCHOOLING)
+    years, all_ = int(row.schooling_years), period[1] - period[0] + 1
+    gaps = f" ({years} {'year' if years == 1 else 'years'} with data)" if years < all_ else ""
+    return Fact(row.schooling / 100, f"the average share of the people of working age who were in secondary school, {period[0]} to {period[1]}{gaps}", period, years, ("schooling",), SCHOOLING)
 
 
 def augmented_solow(
@@ -540,8 +543,10 @@ def augmented_solow(
         real.fits(AugmentedSolow, facts)
         numbers = {"s_K": s_K, "s_H": s_H, "n": n} | {i: v for i, v in facts.items() if v is not None}
         made = augmented_solow(**numbers, g=g, d=d, alpha=alpha, beta=beta, k0=k0, h0=h0, name=name or real.country)
-        derived = {i: "the steady state, which follows from the other numbers" for i, v in (("k", k0), ("h", h0)) if v is None}
-        note = " ".join(i for i in ("The economy starts in its steady state." if len(derived) == 2 else "", "" if row is not None or real.own else f"The data have no schooling of {the(real.country)} for {period[0]} to {period[1]}.") if i)
+        derived = {i: "the steady state with the first numbers of this economy" for i, v in (("k", k0), ("h", h0)) if v is None}
+        note = {tuple(f"={i}" for i in made._numbers): "The economy starts in its steady state."} if len(derived) == 2 else {}
+        if row is None and not real.own:
+            note[()] = f"The data have no schooling of {the(real.country)} for {period[0]} to {period[1]}."
         return real.tell(made, facts, note, derived)
     name = name or "Islandia"
     first = AugmentedSolow.make(name, s_K=s_K, s_H=s_H, n=n, g=g, d=d, α=alpha, β=beta, k=1, h=1)

@@ -15,13 +15,30 @@ import pandas as pd
 
 from pymacro102._data import SMOOTH
 from pymacro102._draw import Drawing
-from pymacro102._facts import find, listed
+from pymacro102._facts import YOURS, find, listed, same
 from pymacro102._live import NAME, Graph, calc, if_positive, level, pick, when, words
 from pymacro102._look import BLUE, INK, axis
-from pymacro102._words import clean
+from pymacro102._words import clean, show
 from pymacro102.models.realdata import cloud
 
 ZERO = {"zerolinewidth": 1.6}
+
+
+def not_used(model, *used: str) -> str:
+    """A graph of the data does not use every number of the model. This sentence says so for the ones that the student moved or typed."""
+    if model.true is None:
+        return ""
+    at = model.of_data_all | model.of_data
+    mine = [i for i, v in model._numbers.items() if i in at and i not in used and i not in model.quiet and (not same(v, at[i]) or model.true.derived.get(i) == YOURS)]
+    if not mine:
+        return ""
+    return f"This graph shows the data. It does not use your number{'s' if len(mine) > 1 else ''} {listed([f'{model._keyword(i)} = {show(model._numbers[i])}' for i in mine])}."
+
+
+def with_note(graph: Graph, *texts: str) -> Graph:
+    """The same graph with these sentences at the start of its last line."""
+    graph._picture.source = " ".join(i for i in (*texts, graph._picture.source) if i)
+    return graph
 
 
 # Trends --------------------------------------------------------------------------------------------------
@@ -52,6 +69,12 @@ def real_gdp(table: pd.DataFrame, country: str) -> pd.Series:
     rates = rates[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]  # the last stretch without a gap
     level_ = 100 * np.cumprod(1 + rates.to_numpy() / 100)
     return pd.Series([100.0, *level_], index=[int(rates.index[0]) - 1, *map(int, rates.index)])
+
+
+def growth_columns(table: pd.DataFrame, country: str, first: int) -> tuple[str, ...]:
+    """The columns behind real_gdp() from this year on, for the line with the sources: the IMF, and the Penn World Table for the years before 1980."""
+    one = table[(table.country == country) & (table.year >= first)]
+    return ("growth", "real_gdp") if (one.growth.isna() & one.real_gdp.notna()).any() else ("growth",)
 
 
 def own_gap(table: pd.DataFrame, country: str, smooth: float = SMOOTH) -> pd.Series:
@@ -94,6 +117,9 @@ def fitted(x: object, y: object) -> tuple[float, float, float]:
 
 # A break in a series ------------------------------------------------------------------------------------
 
+ALSO = {("Chad", 2005): ", but it may also be the oil that Chad began to export in these years"}  # a second possible reason
+
+
 def breaks(prices: pd.DataFrame) -> dict[int, str]:
     """The years of one country in which the GDP deflator and consumer prices are far apart, and why: "base" or "unclear".
 
@@ -120,7 +146,7 @@ def gdp_inflation(real, t: pd.DataFrame) -> tuple[pd.Series, str]:
     odd = {year: why for year, why in breaks(all_).items() if year in t.index}
     for year in (y for y, why in odd.items() if why == "base"):
         prices = float(all_.inflation[year])
-        said.append(f"In {year}, the deflator of the World Bank jumps by {found[year]:.0f} percent, and consumer prices rose by {prices:.0f} percent. This looks like a new base of the national accounts, so consumer prices take its place in this year.")
+        said.append(f"In {year}, the deflator of the World Bank jumps by {found[year]:.0f} percent, and consumer prices rose by {prices:.0f} percent. This looks like a new base of the national accounts{ALSO.get((real.country, year), '')}, so consumer prices take its place in this year.")
         found = found.where(t.index != year, prices)
     if unclear := [y for y, why in odd.items() if why == "unclear"]:
         years = listed([str(y) for y in unclear]) if len(unclear) < 4 else f"{len(unclear)} years between {unclear[0]} and {unclear[-1]}"
@@ -241,7 +267,7 @@ def points_of_years(
     fits = {i: fitted(of[i].x, of[i].y) for i in names}
     facts = {
         "count": row("count", len), "begin": row("begin", lambda t: str(t.index[0])), "end": row("end", lambda t: str(t.index[-1])),
-        "fit": pick(here, d.table("fit", [round(fits[i][0], 3) for i in names])), "fits": pick(here, d.table("fits", [round(100 * fits[i][2]) for i in names])),
+        "fit": pick(here, d.table("fit", [clean(float(f"{fits[i][0]:.6g}")) for i in names])), "fits": pick(here, d.table("fits", [round(100 * fits[i][2]) for i in names])),
     }  # fmt: skip
     d.source = source
     return d.finish(title, d.story([], [], still, [], first(d, facts)), d.sliders([letter]), [], subtitle, places=places, height=height)
@@ -281,4 +307,4 @@ def lines_of_country(
     return d.finish(title, d.story([], [], still, [], first(d, names) if callable(first) else first), [], [], subtitle, places=places, height=height)
 
 
-__all__ = ["breaks", "fitted", "gdp_inflation", "lines_of_country", "natural_rate", "numbers", "own_gap", "path_beside_data", "points_of_years", "real_gdp", "short_run_output", "trend"]
+__all__ = ["breaks", "fitted", "gdp_inflation", "growth_columns", "lines_of_country", "natural_rate", "not_used", "numbers", "own_gap", "path_beside_data", "points_of_years", "real_gdp", "short_run_output", "trend", "with_note"]

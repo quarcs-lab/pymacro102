@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import math
 from collections import defaultdict
 from importlib.resources import files
 
@@ -208,7 +209,7 @@ def test_government_debt_takes_the_budget_of_the_file(country):
         g.append(nominal - 1), i.append(interest * nominal / fiscal[y - 1]["debt"]), d.append(-fiscal[y]["primary_balance"])
         b.append(b[-1] * (1 + i[-1]) / nominal + d[-1])
     k = len(years) - 1
-    assert (m.b, m.g, m.i, m.d) == tuple(pytest.approx(v, rel=1e-3) for v in (b[0], sum(g) / k, sum(i) / k, sum(d) / k))
+    assert (m.b, m.g, m.i, m.d) == tuple(pytest.approx(v, rel=1e-3) for v in (b[0], math.prod(1 + v for v in g) ** (1 / k) - 1, sum(i) / k, sum(d) / k))
     text = m.plot("data").text
     assert f"the equation of the model gives {round(b[-1] + 1e-9, 1):g} percent" in text and f"to {round(fiscal[years[-1]]['debt'] + 1e-9, 1):g} percent of GDP" in text
 

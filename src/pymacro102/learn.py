@@ -23,7 +23,7 @@ from collections.abc import Callable
 
 from pymacro102 import _equations as eq
 from pymacro102._draw import UNNAMED
-from pymacro102._facts import Told, listed, with_data_graph
+from pymacro102._facts import Told, keyed, listed, notes, with_data_graph
 from pymacro102._model import Model
 from pymacro102.models import abroad as _abroad
 from pymacro102.models import accounts as _accounts
@@ -93,7 +93,9 @@ def _with_data(made: Model, true: Model, name: str) -> Model:
     if name in ("Islandia", "Harbor Boatworks"):  # nobody chose this name
         made.name = made.place = true.name
     made.of_data = {i: made._numbers[i] for i in facts}
-    made.true = Told(true.true.country, facts, [], {}, "The other numbers are yours.", true.true.real)
+    others = [i for i in made._numbers if i not in facts and i not in made.quiet]
+    kept = {letters: text for letters, text in keyed(true.true.note) if all(i.removeprefix("=") in facts for i in letters)}  # not a text about a number that is typed here
+    made.true = Told(true.true.country, facts, [], {}, notes("The other numbers are yours." if others else "", kept), true.true.real)
     return with_data_graph(made)
 
 
@@ -499,7 +501,10 @@ def exchange_rate(text: str, name: str = "Islandia", country: str | None = None,
     for 100 US dollars cost in the other country. `.plot("data")` shows the exchange rate over the years, and `.sources()` says where each number comes from.
     start, end, and data work as in pm.exchange_rate.
     """
-    return _typed(_abroad.ExchangeRate, text, name, _abroad.exchange_rate, country=country, start=start, end=end, data=data)
+    made = _typed(_abroad.ExchangeRate, text, name, _abroad.exchange_rate, country=country, start=start, end=end, data=data)
+    if made.true is not None and "P" in made.true.facts and made._numbers.get("P_w", 100) != 100:
+        raise ValueError("The price of the data is the one of goods for 100 dollars in the United States, so type P_w = 100.")
+    return made
 
 
 def currency_peg(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:

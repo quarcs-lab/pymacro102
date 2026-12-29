@@ -27,6 +27,7 @@ def one_year(country: str | None, year: int | None, data: object, *columns: str)
     if year is not None and (isinstance(year, bool) or not isinstance(year, int)):
         raise ValueError(f"year is one year, such as year=2023, and not {year!r}.")
     real = Real(country, None, None, data, since=1950, least=1)
+    real.comparable(*columns)
     columns = tuple(c for c in columns if real.has(c))
     years = [int(i) for i in real.all.dropna(subset=list(columns)).year] if columns else []
     if not years:

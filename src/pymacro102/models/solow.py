@@ -22,6 +22,7 @@ from pymacro102.models.solowsteps import (
     solow_steps,
     transition_steps,
 )
+from pymacro102.models.truedata import not_used, with_note
 
 BASIC = [
     "y = A k^(1/3)",
@@ -530,7 +531,7 @@ class Solow(Model):
 
     def _draw_data(self, country: str | None = None) -> Graph:
         """The steady state of the model beside the income of real countries, with the same productivity everywhere."""
-        return income_graph(country, self.true and self.true.real)
+        return with_note(income_graph(country, self.true and self.true.real, self._numbers.get("d") if self.true else None), not_used(self, "d"))
 
     def _draw_capital_output(self, country: str = "South Korea") -> Graph:
         """The capital-output ratio of real countries, beside the prediction s/d: Figure 5.3."""
@@ -587,7 +588,7 @@ def solow(
         real.fits(Solow, facts)
         d = 0.05 if isinstance(d, Usual) else d
         made = solow(facts["s"] or s, d, A, k0, facts["n"], name or real.country)
-        return real.tell(made, facts, *(("", {}) if k0 is not None else ("The economy starts in its steady state.", {"k": "the steady state, which follows from the other numbers"})))
+        return real.tell(made, facts, *(("", {}) if k0 is not None else ({("k", "s", "n", "=d", "=A"): "The economy starts in its steady state."}, {"k": "the steady state with the first numbers of this economy"})))
     numbers = {"s": s, "d": d, "A": A} | ({} if n is None else {"n": n})
     name = name or "Islandia"
     fast(Solow, name, numbers | {"k": 1}, _rows(n))  # every number is checked before the steady state needs it

@@ -10,9 +10,32 @@ from pymacro102._facts import OWN, Real, across, find, listed, world
 from pymacro102._live import NAME, THE_NAME, Graph, calc, if_positive, pick, words
 from pymacro102._look import BLUE, GRAY, INK, SHIFT, axis
 from pymacro102._say import tenth
-from pymacro102._words import clean, show, the
+from pymacro102._words import capital, clean, show, the
 from pymacro102.models.realdata import cloud, named_points
 from pymacro102.models.truedata import lines_of_country, path_beside_data
+
+# Countries that cannot make their own money: the year in which each one took the money of others.
+EURO = {
+    **dict.fromkeys(("Austria", "Belgium", "Finland", "France", "Germany", "Ireland", "Italy", "Luxembourg", "Netherlands", "Portugal", "Spain"), 1999),
+    "Greece": 2001, "Slovenia": 2007, "Cyprus": 2008, "Malta": 2008, "Slovakia": 2009, "Estonia": 2011, "Latvia": 2014, "Lithuania": 2015, "Croatia": 2023, "Bulgaria": 2026,
+    "Montenegro": 2002, "Kosovo": 2002, "San Marino": 1999, "Monaco": 1999, "Andorra": 2002,
+}  # fmt: skip
+DOLLAR = {"Panama": 1904, "Ecuador": 2000, "El Salvador": 2001, "Timor-Leste": 2000, "Micronesia": 1944, "Marshall Islands": 1944, "Palau": 1944, "Puerto Rico": 1899}
+SHARED = (  # one central bank for several countries
+    "Benin", "Burkina Faso", "Côte d'Ivoire", "Guinea-Bissau", "Mali", "Niger", "Senegal", "Togo", "Cameroon", "Central African Republic", "Chad", "Congo", "Equatorial Guinea", "Gabon",
+    "Antigua and Barbuda", "Dominica", "Grenada", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Anguilla", "Montserrat",
+)  # fmt: skip
+
+
+def money_of_others(country: str, last: int) -> str:
+    """A sentence for a country without its own money in the last year of the data."""
+    where = capital(the(country))
+    for years, name in ((EURO, "the euro"), (DOLLAR, "the US dollar")):
+        if years.get(country, 9999) <= last:
+            since = f"since {years[country]}" if years[country] > 1990 else "for a long time"
+            return f"{where} has used {name} {since}, so it cannot decide alone how much new money there is. Read the model as a what-if."
+    return f"{where} shares its money and its central bank with other countries, so it cannot decide alone how much new money there is. Read the model as a what-if." if country in SHARED else ""
+
 
 ENOUGH = 20  # years with money growth and inflation, as tools/build_data.py counts them
 
@@ -200,4 +223,4 @@ def interest_graph(country: str | None, real: Real | None = None) -> Graph:
     )  # fmt: skip
 
 
-__all__ = ["deficit_graph", "interest_graph", "money_and_prices", "money_growth_graph"]
+__all__ = ["deficit_graph", "interest_graph", "money_and_prices", "money_growth_graph", "money_of_others"]

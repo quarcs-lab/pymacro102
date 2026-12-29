@@ -357,8 +357,8 @@ def solow_romer(
         real.fits(SolowRomer, facts)
         d = 0.05 if isinstance(d, Usual) else d
         made = solow_romer(facts["s"] or s, d, z, l, gamma, facts["n"] or n, N0, A0, K0, name or real.country)
-        derived = {i: "the balanced growth path, which follows from the other numbers" for i, v in (("A", A0), ("K", K0)) if v is None}
-        return real.tell(made, facts, "The economy starts on its balanced growth path." if len(derived) == 2 else "", derived)
+        derived = {i: "the balanced growth path with the first numbers of this economy" for i, v in (("A", A0), ("K", K0)) if v is None}
+        return real.tell(made, facts, {tuple(f"={i}" for i in made._numbers): "The economy starts on its balanced growth path."} if len(derived) == 2 else "", derived)
     name = name or "Islandia"
     first = SolowRomer.make(name, s=s, d=d, z=z, l=l, γ=gamma, n=n, N=N0, A=1, K=1)
     A = z * l * N0 / n if A0 is None else A0

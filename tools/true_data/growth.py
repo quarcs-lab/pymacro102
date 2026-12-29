@@ -6,7 +6,7 @@ PAGES: dict[str, TrueData] = {}
 
 PAGES["solow"] = TrueData(
     call='bolivia = pm.solow(country="Bolivia")',
-    sets="""With `country=`, the data set two numbers of the model: the **investment rate**, as the average since 1990, and the **growth rate of the population** over the same years. The Penn World Table has both for 185 countries.
+    sets="""With `country=`, the data set two numbers of the model: the **investment rate**, as the average since 1990, and the **growth rate of the population** over the same years. The Penn World Table has both for 185 countries. For the other countries of the list, such as Cuba, the function says which number is missing. It also refuses Bermuda, where these statistics give an investment rate of more than 100 percent of GDP.
 
 No data here measure **productivity**, so it stays at 1. The **depreciation rate** is 5 percent, the rate with which the book estimates the capital of real countries. The economy starts in its steady state. The command `.sources()` lists all of this:""",
     graphs=[
@@ -23,12 +23,12 @@ No data here measure **productivity**, so it stays at 1. The **depreciation rate
 }
 pm.solow(data=my_region, country="My region").sources()""",
     own_words="The table can also be a table of pandas, or the name of a CSV file. With one more column, `gdp_per_person` in US dollars of 2021 (PPPs), and at least 10 years between the first and the last one, your region also stands in the graph \"data\".",
-    care="The model has the same productivity in every country here. So the distance between the model and the data is not a mistake in the data. It is what the model leaves unexplained, and the book calls it productivity.",
+    care="The model has the same productivity in every country here. So the distance between the model and the data is not a mistake in the data. It is what the model leaves unexplained, and the book calls it productivity. The income of the model depends on productivity to the power of 3/2. So when the data show one fifth of the prediction, productivity would have to be about one third of the American one, and not one fifth.",
 )
 
 PAGES["growth"] = TrueData(
     call='japan = pm.growth(country="Japan")',
-    sets="""With `country=`, the data set both numbers: **GDP per person in the first year**, and the **constant growth rate** that leads from the first year to the last one. GDP is in national prices, because they are right for the growth of one country over the years. The unit is thousands of US dollars of 2021. The Penn World Table has these data since 1970, and without other years the model takes 1990 to 2023.""",
+    sets="""With `country=`, the data set both numbers: **GDP per person in the first year**, and the **constant growth rate** that leads from the first year to the last one. GDP is in national prices, because they are right for the growth of one country over the years. The unit is thousands of US dollars of 2021. The Penn World Table has these data since 1970, and without other years the model takes 1990 to 2023. Venezuela is left out of every number in dollars, because hyperinflation broke its price data.""",
     graphs=[
         ("Constant growth beside the data", "The model starts and ends where the data do. So look at the years in between: when was income above the line, and when below it?", 'japan.plot("data")'),
         ("Another country, or other years", "From 1970 to 1990, Japan was another economy.", 'pm.growth(country="Japan", start=1970, end=1990).plot("data")'),
@@ -71,7 +71,7 @@ PAGES["romer"] = TrueData(
     call="ideas = pm.romer()",
     sets="""This model keeps the numbers of the book. No data measure the ideas of one country, and countries use the ideas of each other. But the model says something that data can show: in the long run, output per person grows at a **constant rate**, so it is a straight line on a ratio scale.""",
     graphs=[
-        ("Does a real country grow at a constant rate?", "The dashed line has the same growth in every year. The blue line is GDP per person since 1970, in national prices.", 'ideas.plot("data", country="United States")'),
+        ("Does a real country grow at a constant rate?", "The dashed line is a trend with one growth rate, the line of least squares. The blue line is GDP per person since 1970, in national prices.", 'ideas.plot("data", country="United States")'),
         ("A country that changed its speed", "The line of Japan bends: growth was fast at first, and slow later.", 'ideas.plot("data", country="Japan")'),
     ],
     care="A straight line fits the model, but it does not prove it. Other models also have constant growth in the long run. A line that bends does not reject the model either, because a country can be on its way to its balanced growth path.",
@@ -120,7 +120,7 @@ PAGES["augmented_solow"] = TrueData(
     call='bolivia = pm.augmented_solow(country="Bolivia")',
     sets="""With `country=`, the data set three numbers: the **investment rate**, the **growth rate of the population**, and **investment in human capital**. For the last one, the model uses the share of the people of working age who are in secondary school, as the authors of the model did.
 
-The data of schooling have two periods, 1960 to 1985 and 1990 to 2023. The function takes the one that shares most years with yours.""",
+The data of schooling have two periods, 1960 to 1985 and 1990 to 2023. The function takes the one that shares most years with yours. Many countries have gaps in these data, and `.sources()` says how many years stand behind the average.""",
     graphs=[
         ("The model beside the data", "Each point is a country. Move beta to zero, and human capital leaves the model.", 'bolivia.plot("data")'),
         ("The effect of the investment rate", "With human capital, the same rise in investment changes income by more.", 'bolivia.plot("investment rate")'),
@@ -139,7 +139,7 @@ pm.augmented_solow(data=my_region, country="My region", s_H=0.09).sources()""",
 
 PAGES["growth_accounting"] = TrueData(
     call='china = pm.growth_accounting(country="China")',
-    sets="""With `country=`, the data set three growth rates: **real GDP**, the **capital stock**, and **labor**. Each one is the average of the yearly growth rates from 1990 to 2023, in national prices, from the Penn World Table. The share of capital is 0.33 for every real country, as in the book.
+    sets="""With `country=`, the data set three growth rates: **real GDP**, the **capital stock**, and **labor**. Each one is the average of the yearly growth rates from 1990 to 2023, or from a later first year where the data begin later, as in Kazakhstan. They are in national prices, from the Penn World Table. The share of capital is 0.33 for every real country, as in the book.
 
 The growth of productivity is what is left. No statistic measures it directly.""",
     graphs=[

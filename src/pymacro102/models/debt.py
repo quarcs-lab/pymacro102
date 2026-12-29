@@ -293,14 +293,20 @@ class GovernmentDebt(Ratio):
         return 0, level(250, calc("*", calc("most", d.now("b"), if_positive(calc("-", 400, rest), rest, 0)), 1.2))
 
 
+def _yearly(rates: pd.Series) -> float:
+    """The constant growth rate that gives the same nominal GDP in the last year as the rates of all years."""
+    return float((1 + rates).prod() ** (1 / len(rates)) - 1)
+
+
 def debt_numbers(real: Real) -> tuple[dict[str, Fact], pd.DataFrame]:
     """The numbers of the model from the budget: the first debt, and averages of the later years. The table has the numbers of each year."""
-    t = real.values("debt", "budget_balance", "primary_balance", "growth", "deflator_inflation", least=6)
+    columns = ("debt", "budget_balance", "primary_balance", "growth", "deflator_inflation")
+    t = real.values(*columns, least=6)
     prices, said = gdp_inflation(real, t)
     years = np.asarray(t.index)
     t = t[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]  # the last years without a gap
     if len(t) < 6:
-        raise ValueError(f"The debt of {the(real.country)} has gaps in these years. Choose others with start= and end=.")
+        raise real.gaps(columns, len(t), 6)
     before = t.debt.shift()
     t = t.assign(
         g=(1 + t.growth / 100) * (1 + prices / 100) - 1,  # growth of nominal GDP
@@ -312,7 +318,7 @@ def debt_numbers(real: Real) -> tuple[dict[str, Fact], pd.DataFrame]:
     nominal = ("growth", "deflator_inflation", *(["inflation"] if "take its place" in said else []))
     return {
         "i": real.fact(later.i.mean(), f"the average of net interest paid in a year, divided by the debt of the year before, {span_}", later.index, "budget_balance", "primary_balance", "debt"),
-        "g": real.fact(later.g.mean(), f"the average growth rate of nominal GDP, {span_}", later.index, *nominal),
+        "g": real.fact(_yearly(later.g), f"the average (compound) growth rate of nominal GDP, {span_}", later.index, *nominal),
         "d": real.fact(later.d.mean(), f"the average primary deficit, {span_}", later.index, "primary_balance"),
         "b": real.fact(t.debt.iloc[0], f"the government debt at the end of {t.index[0]}", [t.index[0]], "debt"),
     }, t  # fmt: skip
@@ -376,7 +382,7 @@ def government_debt(
         real = Real(country, start, end, data, since=2000)
         real.need("debt", "budget_balance", "primary_balance", "growth", "deflator_inflation")
         facts, t = debt_numbers(real)
-        if facts["i"] < GovernmentDebt.limits["i"][0]:
+        if facts["i"] < 0:
             raise ValueError(
                 f"The government of {the(real.country)} received more interest than it paid, so its net interest rate is {show(100 * facts['i'])} percent of its debt, {span(facts['i'].years)}. "
                 "This model is about a government that pays for its debt. Choose another country, or other years with start= and end=."
@@ -465,11 +471,12 @@ def foreign_numbers(real: Real) -> tuple[dict[str, Fact | None], pd.DataFrame]:
 
     The table has the numbers of each year, and the current accounts of the years added up, all in percent of the GDP of that year.
     """
-    t = real.values("net_exports", "current_account", "growth", "deflator_inflation", least=6)
+    columns = ("net_exports", "current_account", "growth", "deflator_inflation")
+    t = real.values(*columns, least=6)
     years = np.asarray(t.index)
     t = t[years >= max([years[0], *(years[1:][np.diff(years) > 1])])]  # the last years without a gap
     if len(t) < 6:
-        raise ValueError(f"The trade data of {the(real.country)} have gaps in these years. Choose others with start= and end=.")
+        raise real.gaps(columns, len(t), 6)
     owned = pd.Series(NAN, index=t.index)
     if real.country == US and US not in real.mine:
         owned = data("united states").set_index("year").foreign_assets.reindex(t.index)
@@ -488,7 +495,7 @@ def foreign_numbers(real: Real) -> tuple[dict[str, Fact | None], pd.DataFrame]:
     later, span_ = t.iloc[1:], f"{first + 1} to {last}"
     return {
         "nx": real.fact(later.net_exports.mean() / 100, f"the average of net exports divided by GDP, {span_}", later.index, "net_exports"),
-        "g": real.fact(later.g.mean(), f"the average growth rate of nominal GDP, {span_}", later.index, *nominal),
+        "g": real.fact(_yearly(later.g), f"the average (compound) growth rate of nominal GDP, {span_}", later.index, *nominal),
         "f": Fact(begin / 100, f"the net foreign assets at the end of {first}, divided by GDP", (first, first), 1, ("foreign_assets",), OWNED) if begin else None,
     }, t  # fmt: skip
 

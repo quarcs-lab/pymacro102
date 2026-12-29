@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from pymacro102._data import LEFT_OUT, OECD, PENN, data, find_country
-from pymacro102._facts import OWN, Real, across, find, listed, world
+from pymacro102._facts import OWN, Real, across, find, listed, same, world
 from pymacro102._live import CLOCK, NAME, THE_NAME, Graph, calc, if_positive, level, pick, when, words
 from pymacro102._look import ALONG, BLUE, GRAY, INK, SHIFT, axis
 from pymacro102._say import tenth
@@ -22,8 +22,14 @@ NARROW = -3.4  # the model itself predicts smaller differences
 CAPITAL = "Capital is an estimate of the book, by perpetual inventory with 5 percent depreciation"
 
 
-def income_graph(country: str | None, real: Real | None = None) -> Graph:
-    """Is the steady state of the model the income of the data? The model gets only investment and population growth, and the same productivity everywhere."""
+def power(x: object, a: float) -> dict:
+    """x to the power of a, for a number above zero"""
+    return {"$": "value", "of": ["^", 2.0, "side"], "at": {"side": calc("*", calc("log2", x), a)}}
+
+
+def income_graph(country: str | None, real: Real | None = None, d_: float | None = None) -> Graph:
+    """Is the steady state of the model the income of the data? The model gets only investment and population growth, and the same productivity everywhere. d_: the depreciation rate of the student."""
+    wear = DEPRECIATION if d_ is None else float(d_)
     table = real.table if real else world()
     needs = ("investment_rate", "population", "gdp_per_person")
     if real and not real.has(*needs):
@@ -34,12 +40,12 @@ def income_graph(country: str | None, real: Real | None = None) -> Graph:
     me = find(country or (real.country if real else "Bolivia"), table)
     mine = (me, *(real.mine if real else ()))  # these stay, also when they are small
     t = across(table, start, end, {"s": ("investment_rate", "mean"), "n": ("population", "growth"), "y": ("gdp_per_person", "last")}, keep=mine)
-    t = t[(t.s > 0) & (t.s <= 100) & (t.n > -1.9)]  # the slider of d goes down to 0.02, and n + d stays above zero
+    t = t[(t.s > 0) & (t.s <= 100) & (t.n > -100 * min(0.019, 0.95 * wear))]  # the slider of d goes down to 0.02, and n + d stays above zero
     if US not in t.index:
         raise ValueError(f"The data of the United States are not complete from {start} to {end}, and this graph compares every country with them.")
     names = list(t.index)
     find(me, table, names, f" from {start} to {end}")
-    d, places = cloud(me, names, {"d": DEPRECIATION}, None)
+    d, places = cloud(me, names, {"d": wear}, None)
     d.model.shown = {"d": (r"\bar{d}", "d̄")}
     s, n, y = (d.table(i, [clean(float(f"{v:.5g}")) for v in col]) for i, col in (("s", t.s / 100), ("n", t.n / 100), ("y", t.y / t.y[US])))
     us = names.index(US)
@@ -63,11 +69,12 @@ def income_graph(country: str | None, real: Real | None = None) -> Graph:
         f"From {start} to {end}, ", THE_NAME, " invested ", tenth(calc("*", mine[2], 100)), " percent of its GDP, and its population ", moves_by(calc("*", mine[3], 100), unit=" percent a year"), ". ",
         if_positive(here, "Every other country is compared with this one.", words(
             "In the steady state, the model predicts ", mine[0], " times the output per person of the United States. In the data, it is ", mine[1], " times. ",
-            if_positive(calc("-", 0.05, calc("size", calc("-", gap, 1))), "The two are close.", words("The rest, a factor of ", gap, ", is what the model would call productivity.")))),
+            if_positive(calc("-", 0.05, calc("size", calc("-", gap, 1))), "The two are close.", words("The rest is a factor of ", gap, ". In the model, the productivity A of this country would have to be ", power(gap, 2 / 3), " times the one of the United States, because y* depends on A to the power of 3/2.")))),
         " For ", above, f" of the {len(names)} countries, the model predicts more than the data show.",
     )  # fmt: skip
+    begins = "d comes from the book" if same(wear, DEPRECIATION) else "d begins with your number"
     d.source = (
-        f"Investment is the average of {start} to {end}, and population growth the average rate between the two years. GDP per person is the one of {end}. d comes from the book, and it is the same for every country. "
+        f"Investment is the average of {start} to {end}, and population growth the average rate between the two years. GDP per person is the one of {end}. {begins}, and it is the same for every country. "
         f"Countries with at least 1 million people and complete data, without Venezuela, because {LEFT_OUT['Venezuela']}. Data: {f'{OWN} for {the(me)}; the other countries: {PENN}' if real and me in real.mine else real.source('investment_rate', 'population', 'gdp_per_person') if real else PENN}"
     )
     return d.finish(

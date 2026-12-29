@@ -189,7 +189,7 @@ def test_okun_law_with_official_estimates():
 
 def test_a_slope_with_the_wrong_sign_stays_the_one_of_the_book():
     m = pm.okun_law(country="Sudan")
-    assert m["slope"] == 0.5 and "slope" not in m.true.facts and "keeps the value of the book" in m.true.note
+    assert m["slope"] == 0.5 and "slope" not in m.true.facts and "slope does not come from the data" in m.true.note
     assert pm.okun_law(country="Sudan", slope=0.3)["slope"] == 0.3
     with pytest.raises(ValueError, match="slope comes from the data"):
         pm.okun_law(country="Bolivia", slope=0.3)

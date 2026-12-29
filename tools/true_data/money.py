@@ -28,9 +28,11 @@ pm.quantity_theory(data=my_country, country="My country").plot("data")""",
 
 PAGES["seigniorage"] = TrueData(
     call='bolivia = pm.seigniorage(country="Bolivia")',
-    sets="""With `country=`, the model answers a question: **what if new money paid the whole budget deficit?** The data set the average **deficit** since 2000 and the average **growth of real GDP**, from the World Economic Outlook. When a country had a surplus on average, the deficit keeps the value of the book.
+    sets="""With `country=`, the model answers a question: **what if new money paid the whole budget deficit?** The data set the average **deficit** since 2000 and the average **growth of real GDP**, from the World Economic Outlook. When a country had a surplus on average, the deficit does not come from the data, and the function says so.
 
-The **velocity of currency** is in the data only for Bolivia and the United States. For the United States, it is GDP divided by currency. For Bolivia, it is GDP divided by base money, which is currency and the reserves of banks. Every other country has the 12 of the book.""",
+The **velocity of currency** is in the data only for Bolivia and the United States. For the United States, it is GDP divided by currency. For Bolivia, it is GDP divided by base money, which is currency and the reserves of banks. Every other country has the 12 of the book.
+
+Some countries do not make their own money, such as the members of the euro area, Ecuador, or Senegal. The function gives numbers for them too, and it says that this is only a thought experiment.""",
     graphs=[
         ("The money growth that the deficit would need", "This is not what happened. It is the answer of the model to the question above.", "bolivia.plot()"),
         ("Deficits and inflation in many countries", "Each point is a country. The line shows the inflation that would pay for the whole deficit. Most countries lie far below it, because governments also borrow.", 'bolivia.plot("data")'),
@@ -43,7 +45,7 @@ The **velocity of currency** is in the data only for Bolivia and the United Stat
     "base_money": [9.0, 11.0, 11.5, 11.2, 10.9],        # percent of GDP
 }
 pm.seigniorage(data=my_country, country="My country").sources()""",
-    own_words="All three columns are optional. The numbers without a column keep the value of the book.",
+    own_words="All three columns are optional. The numbers without a column keep the value of the book. A table with only a budget surplus gives the model nothing to do, and the function says so.",
     care="The budget balance does not say who lent the money to the government. So the model cannot say how much of a real deficit new money paid. A small change of V also changes the answer a lot when the deficit is close to the ceiling, as in the United States.",
 )
 
@@ -96,10 +98,10 @@ PAGES["okun_law"] = TrueData(
     call='bolivia = pm.okun_law(country="Bolivia")',
     sets="""With `country=`, the data set all five numbers. The **slope** is the one of least squares over all years with data. **Short-run output**, the **natural rate of unemployment**, and the two **growth rates** are the ones of the last year.
 
-Short-run output and the natural rate are never observed. For the United States and most members of the OECD, short-run output is an official estimate. For other countries, this library compares real GDP with its own smooth trend. The natural rate is official for the United States, and the trend of the unemployment rate elsewhere. The command `.sources()` says which one you have, and it gives the R² of the slope:""",
+Short-run output and the natural rate are never observed. For the United States and most members of the OECD, short-run output is an official estimate. For other countries, this library compares real GDP with its own smooth trend. The natural rate is official for the United States, and the trend of the unemployment rate elsewhere. After a deep crisis, even the sign of such an estimate can be wrong, and the function warns you when it is very far from the trend. The command `.sources()` says which one you have, and it gives the R² of the slope:""",
     graphs=[
         ("One point for each year", "The black line has the slope of least squares. The list under the graph has about 110 countries.", 'bolivia.plot("data")'),
-        ("The United States", "Here the slope is close to the one half of the book, and the points lie close to the line.", 'pm.okun_law(country="United States").plot("data")'),
+        ("The United States", "Here the slope is about 0.62, a little above the one half of the book, and the points lie close to the line.", 'pm.okun_law(country="United States").plot("data")'),
         ("The law with the numbers of Bolivia", "What would a deeper recession do to unemployment, according to this slope?", "bolivia.change(Y_tilde=-6).plot()"),
     ],
     own="""my_country = pm.data("countries").query("country == 'Chile'")[["year", "unemployment", "growth"]]

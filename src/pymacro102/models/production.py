@@ -20,6 +20,7 @@ from pymacro102.models.productiondata import (
     productivity_graph,
     relative_income,
 )
+from pymacro102.models.truedata import not_used, with_note
 
 CAUSES = {
     "A": ("Total factor productivity rises, so the same capital and labor produce more", "Total factor productivity falls, so the same capital and labor produce less"),
@@ -182,7 +183,7 @@ class Production(Book):
     def _draw_data(self, country: str | None = None) -> Graph:
         """The income that capital alone predicts, and the one in the data, in the year of the model."""
         real = self.true.real if self.true is not None else None
-        return predicted_income_graph(country, real.start if real is not None else LAST, self._numbers.get("α", 1 / 3), real)
+        return with_note(predicted_income_graph(country, real.start if real is not None else LAST, self._numbers.get("α", 1 / 3), real), not_used(self, "α"))
 
     def _draw_predicted(self, country: str = "China") -> Graph:
         """The income that capital alone predicts, and the actual one, in 110 real countries."""
@@ -298,7 +299,7 @@ def production(
     columns = ("gdp_per_person", "capital_per_person")
     facts = {
         "K": real.fact(capital, f"the capital per person of {year}, {'the unit of every comparison' if rich else 'compared with the United States'}", [year], "capital_per_person"),
-        "A": real.fact(income / capital**alpha, "the productivity of the country of comparison" if rich else f"the productivity with which the model gives the GDP per person of {year}, {show(float(f'{income:.3g}'))} times the American one", [year], *columns),
+        "A": real.fact(income / capital**alpha, "the productivity of the country of comparison" if rich else f"the productivity with which the model gives the GDP per person of {year}, {show(float(f'{income:.3g}'))} times the American one, with alpha = {show(float(alpha))}", [year], *columns),
         "L": real.fact(1, "one person, because GDP and capital are per person", [year]),
     }  # fmt: skip
     facts["A"] = real.fact(income / facts["K"] ** alpha, facts["A"].what, [year], *columns)  # with the rounded K, so that the model gives the income of the data

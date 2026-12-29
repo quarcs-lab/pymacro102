@@ -51,7 +51,7 @@ def test_foreign_debt_takes_trade_and_growth_from_the_files(country):
     g = {y: (1 + IMF[country][y]["growth"] / 100) * (1 + deflator(country, y) / 100) - 1 for y in years}
     nx = {y: BANK[country][y]["net_exports"] for y in years}
     begin = STATES[US][2000]["foreign_assets"] if country == US else 0
-    assert (m.nx, m.g, m.r, m["f"]) == (near(mean(nx.values()) / 100), near(mean(g.values())), 0, near(begin / 100))
+    assert (m.nx, m.g, m.r, m["f"]) == (near(mean(nx.values()) / 100), near(prod(1 + v for v in g.values()) ** (1 / len(g)) - 1), 0, near(begin / 100))
     trade = account = begin
     for y in years:
         trade, account = trade / (1 + g[y]) + nx[y], account / (1 + g[y]) + IMF[country][y]["current_account"]

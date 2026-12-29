@@ -6,9 +6,9 @@ PAGES: dict[str, TrueData] = {}
 
 PAGES["government_debt"] = TrueData(
     call='japan = pm.government_debt(country="Japan")',
-    sets="""With `country=`, the data set all four numbers of the model. The first one is the **debt-GDP ratio** of the first year. The other three are averages of the years after it: the **interest rate**, the **growth rate of nominal GDP**, and the **primary deficit**.
+    sets="""With `country=`, the data set all four numbers of the model. The first one is the **debt-GDP ratio** of the first year. The other three come from the years after it: the average **interest rate**, the constant **growth rate of nominal GDP** that leads from the first year to the last one, and the average **primary deficit**.
 
-The interest rate is what the government paid in a year, divided by its debt of the year before. It is net of the interest that the government received, so it can be very low, as in Japan. The debt and the budget come from the World Economic Outlook, for 184 countries.""",
+The interest rate is what the government paid in a year, divided by its debt of the year before. It is net of the interest that the government received, so it can be very low, as in Japan. The debt and the budget come from the World Economic Outlook. The model works for about 170 countries. It refuses a government that received more interest than it paid, such as the ones of Norway and Estonia, because the interest on its debt is then not the main part of the story.""",
     graphs=[
         ("The debt that the model predicts, and the debt in the data", "The black line uses the same average numbers in every year, and it has all the sliders of the model. The dotted line uses the numbers of each year. What it misses comes from outside the equation.", 'japan.plot("data")'),
         ("The next 60 years, if nothing changes", "This is not a forecast. It shows where the average numbers of the past would lead.", "japan.plot()"),
@@ -29,7 +29,7 @@ pm.government_debt(data=my_city, country="My city").sources()""",
 
 PAGES["foreign_debt"] = TrueData(
     call='usa = pm.foreign_debt(country="United States")',
-    sets="""With `country=`, the data set the **trade balance** and the **growth rate of nominal GDP**. Both are averages of the years after the first one. For the United States, the data also set the **net foreign assets** of the first year.
+    sets="""With `country=`, the data set the **trade balance** and the **growth rate of nominal GDP**. The first one is an average of the years after the first year, and the second one is the constant rate over the same years. For the United States, the data also set the **net foreign assets** of the first year.
 
 The return on foreign assets keeps the value of the book, zero. You can type another one, such as `r=0.02`. For other countries, this library has no data on net foreign assets that it may copy, so `f0` stays at zero and the graph shows the change since the first year.""",
     graphs=[

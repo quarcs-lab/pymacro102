@@ -49,7 +49,7 @@ There are two kinds of files:
 - **Used in:** the graph "data" of `pm.augmented_solow()`, and its investment rate in human capital, Appendix F of the book.
 - **Sources:** Penn World Table 11.0, as below, and the World Development Indicators for the students in secondary schools.
 - **License:** CC BY 4.0, as below.
-- **What was calculated:** averages over each period. The measure of schooling follows N. G. Mankiw, D. Romer, and D. N. Weil (1992).
+- **What was calculated:** averages over each period. The column schooling_years counts the years with data on schooling, because many countries have gaps. The measure of schooling follows N. G. Mankiw, D. Romer, and D. N. Weil (1992).
 
 ## production.csv
 

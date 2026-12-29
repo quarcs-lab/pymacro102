@@ -122,7 +122,7 @@ def schooling(appF: Path) -> None:
     usual = {r["code"]: r["country"] for r in read(HERE / "growth.csv")}
     rows = [
         {"country": usual[r["iso3"]], "code": r["iso3"], "first_year": r["start"], "last_year": r["end"], "first_gdp": r["gdppc_start"], "last_gdp": r["gdppc_end"], "investment_rate": r["s_k"],
-         "population_growth": r["n"], "schooling": r["school"], "oil": r["oil"] == "1", "small": r["small"] == "1"}
+         "population_growth": r["n"], "schooling": r["school"], "schooling_years": r["school_years"] if r["school"] else "0", "oil": r["oil"] == "1", "small": r["small"] == "1"}
         for r in read(appF / "pwt_mrw.csv")
     ]  # fmt: skip
     write("schooling.csv", rows)

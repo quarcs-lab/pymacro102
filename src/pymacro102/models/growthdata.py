@@ -36,6 +36,8 @@ def income_columns(real: Real) -> tuple[str, ...]:
 def income_per_person(real: Real) -> pd.Series:
     """GDP per person in thousands, with the year as the index."""
     columns = income_columns(real)
+    if not (real.country in real.mine and set(columns) <= set(real.own)):
+        real.comparable("gdp_per_person")  # its dollars of 2021 also need the prices of that year
     t = real.values(*columns)
     if len(t) < 2:
         raise ValueError(f"Growth needs two years with data, and there is only one for {the(real.country)}. Choose other years with start= and end=.")
@@ -55,7 +57,7 @@ def growth_numbers(real: Real) -> dict[str, Fact]:
     begin, end = int(t.index[0]), int(t.index[-1])
     unit = "in thousands of US dollars of 2021" if real.source(*columns) != OWN else "in thousands"
     return {
-        "g": real.fact(rate(t.iloc[0], t.iloc[-1], end - begin), f"the average growth rate of GDP per person, {begin} to {end}", (begin, end), *columns),
+        "g": real.fact(rate(t.iloc[0], t.iloc[-1], end - begin), f"the average (compound) growth rate of GDP per person, {begin} to {end}", (begin, end), *columns),
         "y": real.fact(t.iloc[0], f"the GDP per person of {begin}, {unit}", [begin], *columns),
     }
 
@@ -144,10 +146,10 @@ def constant_growth_graph(country: str) -> Graph:
     lines = pd.DataFrame({i: slopes[i][1] + slopes[i][0] * np.array(years) for i in names}, index=years)
     gaps = 100 * (2 ** (logs - lines) - 1)
     far = gaps.abs().idxmax()
-    d.line(years, row("line", [[round(float(v), 4) for v in lines[i]] for i in names]), INK, "%{x}<br>constant growth", width=2, dash="dash")
+    d.line(years, row("line", [[round(float(v), 4) for v in lines[i]] for i in names]), INK, "%{x}<br>trend with one growth rate", width=2, dash="dash")
     d.data.append({"type": "scatter", "mode": "lines", "x": years, "y": row("logs", [[round(float(v), 4) for v in logs[i]] for i in names]), "customdata": row("levels", [[clean(float(f"{v:.4g}")) for v in wide[i]] for i in names]),
                    "line": {"color": "#1565c0", "width": 3}, "hovertemplate": words("<b>", NAME, "</b>, %{x}<br>GDP per person: %{customdata:,.3~g} thousand dollars<extra></extra>")})  # fmt: skip
-    d.legend = [{"mark": "line", "text": words("GDP per person of ", THE_NAME), "color": "#1565c0", "show": True}, {"mark": "dash", "text": "the same average growth in every year", "color": INK, "show": True}]
+    d.legend = [{"mark": "line", "text": words("GDP per person of ", THE_NAME), "color": "#1565c0", "show": True}, {"mark": "dash", "text": "a trend with one growth rate", "color": INK, "show": True}]
     low, high = (row(k, [round(float(v), 3) for v in values]) for k, values in (("low", np.minimum(logs.min(), lines.min()) - 0.4), ("high", np.maximum(logs.max(), lines.max()) + 0.4)))
     ticks = [2.0**i * j for i in range(-3, 9) for j in (1, 1.5)]
     d.layout["xaxis"] = axis("Year", range=[begin, end])

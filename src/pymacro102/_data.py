@@ -314,7 +314,7 @@ COLUMNS: dict[str, dict[str, str]] = {  # what stands in each column
     "catching up": {"gdp_per_person": "US dollars of 2017"},
     "schooling": {
         "first_gdp": "GDP per person in the first year, US dollars of 2021", "last_gdp": "GDP per person in the last year, US dollars of 2021", "investment_rate": "percent of GDP, average", "population_growth": "percent a year",
-        "schooling": "percent of the people of working age who are in secondary school, average", "oil": "True for oil producers", "small": "True for less than 1 million people",
+        "schooling": "percent of the people of working age who are in secondary school, average", "schooling_years": "years with data on schooling in this period", "oil": "True for oil producers", "small": "True for less than 1 million people",
     },
     "oecd": {"joined": "year", "in_figure": "True for the 24 countries of Figure 5.8"},
 }  # fmt: skip
@@ -390,6 +390,10 @@ def find_country(name: object, names: list[str], table: str, why: str = "") -> s
         other = look_up(name, "growth") if table in MISSING else None
         if other:
             raise ValueError(f'There is no country {other!r} in this table. {MISSING[table]}. pm.data("{table}") lists its countries.')
+        from pymacro102._facts import world
+
+        if known := match(name, world()):
+            raise ValueError(f'This table has no data for {the(known)}. pm.data("{table}") lists its countries.')
         raise ValueError(f'There is no country {name!r} in this table.{suggest(str(name).strip(), list(data(table).country.unique()))} pm.data("{table}") lists all of them.')  # fmt: skip
     if one in LEFT_OUT:
         raise ValueError(f"{one} is left out, because {LEFT_OUT[one]}.")
