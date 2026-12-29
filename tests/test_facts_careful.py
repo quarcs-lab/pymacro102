@@ -116,7 +116,7 @@ def test_one_year_decides_the_average_of_twenty():
     assert "decided by one year: 1923" in f.text and "billion percent" in f.text
     p = f.plot().figure
     assert p.layout.yaxis.range[1] < 100 and max(p.data[0].customdata) > 1e9
-    assert "far beyond the picture" in f.plot().page()
+    assert "far beyond the picture" in f.plot().page() and "up to 5.29 billion" in f.plot().page()
     assert "decided" not in facts.inflation_over_centuries().text and facts.inflation_over_centuries().plot().figure.layout.yaxis.range[1] < 10
 
 
@@ -193,6 +193,7 @@ def test_the_exact_real_rate_when_inflation_is_high():
 def test_no_change_goes_from_one_database_to_the_other():
     f = facts.bank_lending("Bolivia", form="change")
     assert 2022 not in f.data["Bolivia"].dropna().index and {2021, 2023} <= set(f.data["Bolivia"].dropna().index)
+    assert not f.plot().figure.data[0].connectgaps
     assert "the first one has 76 percent for Bolivia, and the second one has 63" in f.text
     assert "Bolivia" not in facts.bank_lending(["Chile", "Japan"]).text
     assert "two databases" not in facts.bank_lending("Bolivia", end=2015).text and "database" not in facts.bank_lending("Bolivia", end=2015).text

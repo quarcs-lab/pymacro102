@@ -216,7 +216,7 @@ def _old_or_new(f: Lines) -> str:
     if f.form == "level" and not f.years and f.by is None:
         s = [i for i in f.path if f.path[i].max() > MOVED * f.path[i].min()]
         if s:
-            parts.append(f"The currency of {the(s[0])} lost so much value that most years are a flat line here. Try form=\"log\", a ratio scale, or a later start than {first}.")
+            parts.append(f"The currency of {the(s[0])} lost so much value that the first years are a flat line at zero here. Try form=\"log\", a ratio scale, or a later start than {first}.")
     return " ".join(parts)
 
 

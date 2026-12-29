@@ -562,6 +562,13 @@ class Loans(Careful):
             t.loc[(t.index > LAST) & (t.index <= LAST + (self.average or 1))] = np.nan
         return t
 
+    def _few(self) -> Graph:
+        g = super()._few()
+        if self.form == "change":  # the year between the two databases stays open
+            for t in g._picture.data:
+                t["connectgaps"] = False
+        return g
+
     def _bars(self, wide: pd.DataFrame, names: list[str], as_book: bool) -> None:
         if self.form == "change" and not self.own and any(a <= LAST < b or a == b == LAST + 1 for a, b in self.years):
             raise ValueError(f"The numbers until {LAST} and the ones after it come from two databases, so a change from one to the other says nothing. Choose years until {LAST}, or years after it.")

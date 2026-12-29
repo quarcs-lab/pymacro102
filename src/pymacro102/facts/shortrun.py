@@ -28,7 +28,7 @@ def _trillions(t: pd.DataFrame) -> pd.DataFrame:
 
 REAL_OUTPUT = What("real_output", "real GDP", "trillions of dollars of 2017, at a yearly rate", (
     File("ch11/spending_quarterly.csv", {"gdp": "real_output"}, BEA, country=US, shape=_trillions, note=QUARTERS_OF_A_YEAR),
-    File("penn.csv", {"billions": "real_output"}, PENN, library=True, shape=lambda t: t.assign(billions=t.real_gdp / 1000), unit="billions of dollars of 2021, at purchasing power (PPP)", note=PPP),
+    File("penn.csv", {"billions": "real_output"}, PENN, library=True, shape=lambda t: t.assign(billions=t.real_gdp / 1000), unit="billions of dollars of 2021 at PPP", note=PPP),
     File("ch10/gdp_quarterly_panel.csv", {"gdp_index": "real_output"}, "OECD, Quarterly National Accounts", unit="2019 Q4 = 100", kind="index"),
 ), "amount")  # fmt: skip
 

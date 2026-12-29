@@ -150,8 +150,8 @@ class Periods(Careful):
                 if v > 20 and w.max() > 0.5 * w.sum():
                     k = int(w.idxmax())
                     rest = w.drop(k).mean()
-                    found.append(f"The average of {self._time(a)} in {the(i)} is decided by one year: {k} had {self._number(w[k])}, and without it the average is {self._number(rest)}.")
-        return " ".join(found[:3])
+                    found.append((v, f"The average of {self._time(a)} in {the(i)} is decided by one year: {k} had {self._number(w[k])}, and without it the average is {self._number(rest)}."))
+        return " ".join(text for _, text in sorted(found, reverse=True)[:1])
 
     def _said(self) -> str:
         n = self.last[int(self.path.index[-1])] - int(self.path.index[-1]) + 1
@@ -201,6 +201,9 @@ class Periods(Careful):
                 d.legend.append({"mark": "bar", "text": i, "color": COLORS[n], "traces": [n]})
         self._y_axis(d, self.path)
         d.layout["xaxis"] = axis("Period", type="category", zeroline=False, tickangle=-45)
+        if self.cut:
+            i, a = self.path.max().idxmax(), self.path.max(axis=1).idxmax()
+            d.layout["annotations"] = [{"x": self._time(a), "y": 1, "yref": "paper", "yanchor": "top", "text": f"up to {large(self.path[i][a]) or self._number(self.path[i][a])}", "showarrow": False, "bgcolor": "#ffffff", "borderpad": 3, "font": {"size": 13}}]
         d.layout["barmode"] = "group"
         d.layout["margin"] |= {"r": 24}
         d.source = f"{capital(self._countries_said())}. Data: {self.source}"
