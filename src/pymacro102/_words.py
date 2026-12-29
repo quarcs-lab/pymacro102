@@ -132,6 +132,11 @@ def named(what: str) -> str:
     return what if not first or first[-1].lower() in MASS or many(what) else f"the {what}"
 
 
+def numbers_of(what: str) -> str:
+    """numbers of the trade balance, but entries for the number of jobs"""
+    return f"{'entries for' if 'number of' in what else 'numbers of'} {named(what)}"
+
+
 def the(name: str) -> str:
     """Some countries need an article inside a sentence: the United States."""
     needs = (

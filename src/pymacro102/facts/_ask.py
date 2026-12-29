@@ -11,7 +11,7 @@ import pandas as pd
 
 from pymacro102._facts import find, listed, match, world
 from pymacro102._groups import group_names, groups, members
-from pymacro102._words import capital, named, suggest, the
+from pymacro102._words import capital, numbers_of, suggest, the
 from pymacro102.facts._files import File, Joined, Library
 
 FORMS = {  # what the student types, and what it is
@@ -192,7 +192,7 @@ def everyone(files: tuple[File | Joined | Library, ...]) -> list[str]:
 
 def no_numbers(what: What, names: list[str], own: list[str] | None = None) -> str:
     """Why a country has no numbers here, and which countries have some. own: the countries in the table of the student."""
-    told = f"The data have no numbers of {named(what.name)} for {listed([the(i) for i in names[:3]])}{f' and {len(names) - 3} more countries' if len(names) > 3 else ''}."
+    told = f"The data have no {numbers_of(what.name)} for {listed([the(i) for i in names[:3]])}{f' and {len(names) - 3} more countries' if len(names) > 3 else ''}."
     if own is not None:
         return f"{told} Your table has {listed([the(i) for i in own[:6]])}{' and others' if len(own) > 6 else ''}."
     if why := [what.about[i] for i in names if i in what.about]:

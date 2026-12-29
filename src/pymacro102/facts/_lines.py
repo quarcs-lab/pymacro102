@@ -16,7 +16,7 @@ from pymacro102._live import NAME, Graph, pick, words
 from pymacro102._look import ALONG, BLUE, GAP, GUESS, INK, SHIFT, axis
 from pymacro102._study import said
 from pymacro102._table import Table
-from pymacro102._words import capital, clean, named, small_start, suggest, the
+from pymacro102._words import capital, clean, named, numbers_of, small_start, suggest, the
 from pymacro102.facts._ask import (
     What,
     asked,
@@ -316,7 +316,7 @@ class Lines(Facts):
             mine = wide[[i for i in names if i in wide]].dropna(how="all")
             who_ = listed([the(i) for i in self.people.names[:3]]) if len(self.people.names) < 4 else f"these {len(self.people.names)} countries"
             why = " ".join(w.about[i] for w in self.whats for i in self.people.asked if i in w.about)
-            raise ValueError(f"The data have too few numbers of {named(self.what.name)} for {who_} in this period. They begin {self._on(mine.index[0])} and end {self._on(mine.index[-1])}." + (f" {why}" if why else ""))
+            raise ValueError(f"The data have too few {numbers_of(self.what.name)} for {who_} in this period. They begin {self._on(mine.index[0])} and end {self._on(mine.index[-1])}." + (f" {why}" if why else ""))
         self.levels = wide[good]
         self.levels_of = good if self.lines_of == "countries" else [self.people.names[0]]
         self.path = self._formed(wide, good, first).loc[first:last].dropna(how="all")
@@ -441,7 +441,7 @@ class Lines(Facts):
             mine = wide[[i for i in names if i in wide]].dropna(how="all")
             who_ = listed([the(i) for i in self.people.names[:3]]) if len(self.people.names) < 4 else f"these {len(self.people.names)} countries"
             why = " ".join(w.about[i] for w in self.whats for i in self.people.asked if i in w.about)
-            raise ValueError(f"The data have no numbers of {named(self.what.name)} for {who_} in {listed(list(out))}. They have the years {mine.index[0]} to {mine.index[-1]}." + (f" {why}" if why else ""))
+            raise ValueError(f"The data have no {numbers_of(self.what.name)} for {who_} in {listed(list(out))}. They have the years {mine.index[0]} to {mine.index[-1]}." + (f" {why}" if why else ""))
         if self.what.kind == "index" and self.form in ("level", "log") and len(t) > 1 and t.shape[1] == 1 and t.iloc[:, 0].round(6).nunique() == 1:
             raise ValueError(f"The index is {digits(t.iloc[0, 0]):g} for every country in {t.columns[0]}, because this is its base. Choose another year, or two years with form=\"index\".")
         self.missing = [i for i in self.people.asked if self.lines_of == "countries" and i not in t.index]
