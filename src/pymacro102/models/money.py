@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import copy
 
 from pymacro102._draw import Drawing
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import START_NAME, THE_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK
 from pymacro102._model import Result
@@ -14,6 +15,7 @@ from pymacro102._steps import Steps, change, differ, instead, moves, points, siz
 from pymacro102._steps import goes as from_to
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import Line, before_and_after, cross, path_steps
+from pymacro102.models.growthdata import growth_beside_data, growth_numbers
 from pymacro102.models.moneydata import money_growth_graph
 
 # Growth -------------------------------------------------------------------------------------------
@@ -61,6 +63,8 @@ class Growth(Book):
     axes = (("g", "t_double"), ("g", "t_70"), ("y", "Δy"))
     reach = {"g": (0.0, 0.1), "y": 3.0}
     graphs = {"path": "_draw_path", "doubling time": "_draw_doubling"}
+    called = "growth"
+    real_letters = ("g", "y")
     path_graph = "path"
     main = "y"
     years = 100
@@ -100,6 +104,10 @@ class Growth(Book):
         made._picture.legend = [*made._picture.legend, {"mark": "dots", "text": "without compounding", "color": GAP, "show": True}]
         made._picture.equations = [*d.equation("Δy"), *d.equation("t_double")]
         return made
+
+    def _draw_data(self) -> Graph:
+        """Constant growth beside the income of a real country."""
+        return growth_beside_data(self)
 
     def _solve(self) -> None:
         if self._numbers.get("g") == 0 and any(row.name == "t_double" for row in self._lines):
@@ -161,7 +169,10 @@ class Growth(Book):
         return made
 
 
-def growth(g: float = 0.02, y0: float = 6, name: str = "Islandia") -> Growth:
+def growth(
+    g: float = Usual(0.02), y0: float = Usual(6), name: str | None = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+) -> Growth:  # fmt: skip
     """The constant growth rule of Chapter 3: y grows by the same percentage every year.
 
     pm.growth().plot()                       100 years of growth. Turn on the ratio scale.
@@ -169,13 +180,29 @@ def growth(g: float = 0.02, y0: float = 6, name: str = "Islandia") -> Growth:
     pm.growth().plot("doubling time")        the Rule of 70
     pm.growth().table(years=100, every=10)
 
+    With true data:
+
+    japan = pm.growth(country="Japan")       GDP per person of 1990, and its average growth rate until 2023
+    japan.plot("data")                       constant growth beside the GDP per person in the data
+    japan.sources()                          where each number comes from
+
     g: growth rate, such as 0.02 for 2 percent a year
     y0: income per person in year 0
     name: the name of the economy
+    country: a real country, such as "Japan" or "JPN". Then the data set both numbers. y0 is in thousands of US dollars of 2021,
+        in national prices, and g is the constant rate that leads from the first year to the last one.
+    start, end: the first and the last year of the data. Without them, all years since 1990. The data begin in 1970.
+    data: your own table, with the columns year, real_gdp (millions, without inflation), and population (millions of people), or
+        with the columns year and gdp_per_person
 
-    The graphs are "path" and "doubling time".
+    The graphs are "path", "doubling time", and with a country also "data".
     """
-    return Growth.make(name, g=g, y=y0)
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, g=g, y0=y0)
+        real = Real(country, start, end, data)
+        facts = growth_numbers(real)
+        return real.tell(Growth.make(name or real.country, **facts), facts)
+    return Growth.make(name or "Islandia", g=g, y=y0)
 
 
 # The quantity theory -------------------------------------------------------------------------------

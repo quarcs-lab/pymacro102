@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from pymacro102._draw import Drawing
+from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import Graph, calc, if_positive, level, words
 from pymacro102._look import GAP
 from pymacro102._say import hundredth, minus, percent
 from pymacro102._steps import instead, moves
+from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import path_steps
+from pymacro102.models.growthdata import constant_growth_graph, ideas_beside_data
 
 CAUSES = {
     "z": ("Each researcher finds more ideas", "Each researcher finds fewer ideas"),
@@ -148,7 +151,8 @@ class Romer(Growing):
     ]  # fmt: skip
     axes = (("l", "y*"), ("z", "y*"), ("n", "g_y*"), ("γ", "g_y*"), ("l", "y"), ("z", "A*"), ("n", "y*"), ("A", "y"))
     reach = {"z": (0.5, 10.0), "l": (0.01, 0.75), "γ": (0.1, 1.0), "n": (0.01, 0.06), "A": 3.0, "N": 3.0}
-    graphs = {"path": "_draw_path", "growth": "_draw_growth", "research share": "_draw_share"}
+    graphs = {"path": "_draw_path", "growth": "_draw_growth", "research share": "_draw_share", "data": "_draw_data"}
+    worlds = ("data",)
     exact, approximation = "(1 + n)^γ − 1", "γ n"  # one year is not infinitely short, so growth is a little different from γ n
 
     def _draw_path(self) -> Graph:
@@ -199,6 +203,10 @@ class Romer(Growing):
             notes=[{"moved": ["n"], "text": self._crossing(d)}],
         )  # fmt: skip
 
+    def _draw_data(self, country: str = "United States") -> Graph:
+        """GDP per person of a real country beside a line with constant growth."""
+        return constant_growth_graph(country)
+
 
 def romer(z: float = 1, l: float = 0.1, gamma: float = 0.6, n: float = 0.05, N0: float = 1, A0: float | None = None, name: str = "Islandia") -> Romer:  # noqa: E741
     """The Romer model of Chapter 6: ideas are nonrival, so they raise output per person without end.
@@ -208,6 +216,7 @@ def romer(z: float = 1, l: float = 0.1, gamma: float = 0.6, n: float = 0.05, N0:
     pm.romer(l=0.03).change(l=0.35).plot(steps=True)  a rise in the research share, step by step
     pm.romer().change(n=0.03).plot("growth")         slower population growth means slower growth forever
     pm.romer().plot("research share")                the share that gives the highest path
+    pm.romer().plot("data", country="Japan")         does a real country grow at a constant rate?
 
     z: research productivity, the ideas that each researcher finds in one year
     l: research share, the share of people who do research, such as 0.1 for 10 percent
@@ -217,7 +226,9 @@ def romer(z: float = 1, l: float = 0.1, gamma: float = 0.6, n: float = 0.05, N0:
     A0: stock of ideas in year 0. Without it, the economy starts on its balanced growth path.
     name: the name of the economy
 
-    The graphs are "path", "growth", and "research share". The path has a ratio scale: a straight line is constant growth.
+    The graphs are "path", "growth", "research share", and "data". The path has a ratio scale: a straight line is constant growth.
+    The numbers of the model always come from the book or from you, because no data measure them for one country: ideas cross
+    borders. "data" shows GDP per person of a real country since 1970 beside a line with constant growth.
     """
     Romer.make(name, z=z, l=l, γ=gamma, n=n, N=N0, A=1)  # every number is checked first
     return Romer.make(name, z=z, l=l, γ=gamma, n=n, N=N0, A=z * l * N0 / n if A0 is None else A0)
@@ -256,6 +267,8 @@ class SolowRomer(Growing):
     graphs = {"path": "_draw_path", "growth": "_draw_growth", "capital output": "_draw_ratio"}
     exact, approximation = "g_y*", "3/2 γ n"
     worlds = ()
+    called = "solow_romer"
+    real_letters = ("s", "n")
 
     def _draw_path(self) -> Graph:
         """Output per person over the years, Figure 6.8."""
@@ -271,6 +284,10 @@ class SolowRomer(Growing):
         """The growth rate of output per person over the years: transition dynamics around the balanced growth path."""
         more = "The growth rate on the balanced growth path depends on γ and n, so it stays different forever."
         return self._growth(["s", "z", "l", "d", "γ", "n", "N", "A", "K"], {"n": more, "γ": more})
+
+    def _draw_data(self) -> Graph:
+        """The model from the income of a real country on, beside this income."""
+        return ideas_beside_data(self)
 
     def _draw_ratio(self) -> Graph:
         """The capital-output ratio over the years, equation (8)."""
@@ -289,7 +306,8 @@ class SolowRomer(Growing):
 
 
 def solow_romer(
-    s: float = 0.05, d: float = 0.02, z: float = 1, l: float = 0.1, gamma: float = 2 / 3, n: float = 0.03, N0: float = 1, A0: float | None = None, K0: float | None = None, name: str = "Islandia",  # noqa: E741
+    s: float = Usual(0.05), d: float = Usual(0.02), z: float = 1, l: float = 0.1, gamma: float = 2 / 3, n: float = Usual(0.03), N0: float = 1, A0: float | None = None, K0: float | None = None, name: str | None = None,  # noqa: E741
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
 ) -> SolowRomer:  # fmt: skip
     """The Solow and the Romer model in one, Chapter 6: ideas give growth in the long run, and capital gives transition dynamics.
 
@@ -298,8 +316,15 @@ def solow_romer(
     pm.solow_romer().change(s=0.15).plot("growth")       growth is higher only during the transition
     pm.solow_romer().change(s=0.15).plot("capital output")
 
+    With true data:
+
+    bolivia = pm.solow_romer(country="Bolivia")          investment and population growth of Bolivia, 1990 to 2023
+    bolivia.plot("data")                                 GDP per person beside the long-run growth of the model
+    bolivia.sources()                                    where each number comes from
+
     s: investment rate, the share of output that is invested
-    d: depreciation rate, the share of capital that wears out each year
+    d: depreciation rate, the share of capital that wears out each year. Without it: 0.02, and 0.05 for a real country,
+        the rate with which the book estimates the capital of real countries.
     z: research productivity, the ideas that each researcher finds in one year
     l: research share, the share of people who do research
     gamma: importance of ideas, their exponent in production
@@ -308,9 +333,30 @@ def solow_romer(
     A0: stock of ideas in year 0. Without it, it is the one of the balanced growth path.
     K0: capital in year 0. Without it, it is the one of the balanced growth path.
     name: the name of the economy
+    country: a real country, such as "Bolivia" or "BOL". Then the data set s and n. In this model, a country uses only its own ideas.
+        A real country uses the ideas of the whole world, so read the growth rate of the model with care.
+    start, end: the first and the last year of the data. Without them, all years since 1990.
+    data: your own table, with the columns year, investment_rate (percent of GDP), and population (millions of people). The graph
+        "data" also needs real_gdp (millions, without inflation), or gdp_per_person.
 
-    The graphs are "path", "growth", and "capital output". The path has a ratio scale: a straight line is constant growth.
+    The graphs are "path", "growth", "capital output", and with a country also "data". The path has a ratio scale: a straight
+    line is constant growth.
     """
+    if country is not None or data is not None or start is not None or end is not None:
+        refuse(country, data, s=s, n=n)
+        real = Real(country, start, end, data)
+        facts = {"s": real.mean("investment_rate", 0.01), "n": real.growth("population", 0.01)}
+        if facts["n"] is not None and facts["n"] < SolowRomer.limits["n"][0]:
+            raise ValueError(
+                f"The population of {the(real.country)} {'hardly grew' if facts['n'] > -0.001 else 'became smaller'} ({show(round(100 * facts['n'], 2))} percent a year, {facts['n'].years[0]} to {facts['n'].years[1]}). "
+                "In this model, ideas come only from the researchers of the country itself, so without population growth it has no balanced growth path. A real country also uses the ideas of the rest of the world. "
+                "Choose other years with start= and end=, or another country."
+            )
+        d = 0.05 if isinstance(d, Usual) else d
+        made = solow_romer(facts["s"] or s, d, z, l, gamma, facts["n"] or n, N0, A0, K0, name or real.country)
+        derived = {i: "the balanced growth path, which follows from the other numbers" for i, v in (("A", A0), ("K", K0)) if v is None}
+        return real.tell(made, facts, "The economy starts on its balanced growth path." if len(derived) == 2 else "", derived)
+    name = name or "Islandia"
     first = SolowRomer.make(name, s=s, d=d, z=z, l=l, γ=gamma, n=n, N=N0, A=1, K=1)
     A = z * l * N0 / n if A0 is None else A0
     K = first["KY*"] ** 1.5 * A ** (1.5 * gamma) * (1 - l) * N0 if K0 is None else K0

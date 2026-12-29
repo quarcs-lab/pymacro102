@@ -39,6 +39,17 @@ REAL = [
     'pm.solow(country="Japan", start=1960, end=1990).change(s=0.2)',
     'pm.government_debt(country="Japan")',
     'pm.government_debt(country="Bolivia").change(d=1)',
+    'pm.growth(country="Bolivia")',
+    'pm.growth(country="Argentina", start=1975, end=1990).change(g=0.02)',
+    'pm.production(country="Bolivia")',
+    'pm.production(country="Japan", year=1990).change(K=2)',
+    'pm.solow_romer(country="Bolivia")',
+    'pm.solow_romer(country="United States").change(s=0.3)',
+    'pm.convergence(country="Japan")',
+    'pm.augmented_solow(country="Bolivia")',
+    'pm.augmented_solow(country="Japan", start=2000).change(s_H=0.12)',
+    'pm.growth_accounting(country="Bolivia")',
+    'pm.development_accounting(country="Bolivia", year=1990)',
 ]
 
 # Two different economies in one graph: nothing changed there, and nothing was before.

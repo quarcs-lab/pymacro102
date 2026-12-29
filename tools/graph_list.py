@@ -16,11 +16,11 @@ START, END = "<!-- graphs: written by tools/graph_list.py -->\n", "<!-- end of g
 
 # Each model, and its forms with other graphs. A graph that needs more letters stands with the form that has them.
 FORMS = {
-    "growth": ["pm.growth()"],
+    "growth": ["pm.growth()", 'pm.growth(country="Japan")'],
     "production": ["pm.production()"],
     "solow": ["pm.solow()"],
     "romer": ["pm.romer()"],
-    "solow_romer": ["pm.solow_romer()"],
+    "solow_romer": ["pm.solow_romer()", 'pm.solow_romer(country="Bolivia")'],
     "labor_market": ["pm.labor_market()"],
     "bathtub": ["pm.bathtub()"],
     "quantity_theory": ["pm.quantity_theory()"],

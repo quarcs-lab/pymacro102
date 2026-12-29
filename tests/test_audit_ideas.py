@@ -305,7 +305,7 @@ def test_a_country_with_other_numbers_is_no_data():
     for graph, moves in ((pm.growth_accounting(country="China").plot(), {"g_K": 2.0}), (pm.development_accounting(country="Mexico").plot(), {"h": 1.0})):
         assert "with other numbers" not in graph.title and "with other numbers" in at(graph, **moves).title
         assert "with other numbers" not in at(graph, α=0.4).title  # the share of capital is no number of the country
-        assert re.search(r"= [\d.]+, .* Data: Penn World Table", graph._picture.source)
+        assert re.search(r"= [\d.]+ is the .* Data: Penn World Table", graph._picture.source)
     twice = pm.growth_accounting(country="China").change(g_K=2).change(alpha=0.4).plot()
     assert "with other numbers" in twice.title and "g_K = 10.67" in twice._picture.source
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pymacro102._draw import Drawing
+from pymacro102._facts import OWN, Real, Usual, refuse
 from pymacro102._live import Graph, calc, if_positive, labels, level, was, words
 from pymacro102._look import ALONG, BLUE, INK, axis
 from pymacro102._model import Result
@@ -11,7 +12,14 @@ from pymacro102._steps import RULES, both, differ, neither, one_by_one
 from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar
 from pymacro102.models.diagram import Line, cross, window
-from pymacro102.models.productiondata import capital_and_income_graph, predicted_income_graph, productivity_graph
+from pymacro102.models.productiondata import (
+    FIRST,
+    LAST,
+    capital_and_income_graph,
+    predicted_income_graph,
+    productivity_graph,
+    relative_income,
+)
 
 CAUSES = {
     "A": ("Total factor productivity rises, so the same capital and labor produce more", "Total factor productivity falls, so the same capital and labor produce less"),
@@ -46,8 +54,9 @@ class Production(Book):
     axes = (("K", "Y*"), ("A", "Y*"), ("L", "Y*"), ("K", "y*"), ("K", "r*"), ("L", "w*"), ("K", "w*"), ("L", "r*"), ("A", "y*"), ("α", "y*"))
     reach = {"A": (0.2, 3.0), "K": 3.0, "L": 3.0, "α": (0.1, 0.7)}
     graphs = {"output": "_draw_output", "per person": "_draw_person", "capital market": "_draw_capital", "labor market": "_draw_labor", "shares": "_draw_shares",
-              "predicted income": "_draw_predicted", "capital and income": "_draw_two_countries", "productivity": "_draw_productivity"}  # fmt: skip
-    worlds = ("predicted income", "capital and income", "productivity")
+              "data": "_draw_data", "predicted income": "_draw_predicted", "capital and income": "_draw_two_countries", "productivity": "_draw_productivity"}  # fmt: skip
+    real_letters = ("K", "A")
+    worlds = ("data", "predicted income", "capital and income", "productivity")
     main = "Y*"
 
     def _reasons(self, y: str, more: dict | None = None) -> dict:
@@ -169,6 +178,11 @@ class Production(Book):
             ["labor: w* × L̄ = ⟦w*⟧ × ⟦L⟧", "capital: r* × K̄ = ⟦r*⟧ × ⟦K⟧"], "w* L̄ + r* K̄ = Y*", height=230,
         )  # fmt: skip
 
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The income that capital alone predicts, and the one in the data, in the year of the model."""
+        real = self.true.real if self.true is not None else None
+        return predicted_income_graph(country, real.start if real is not None else LAST, self._numbers.get("α", 1 / 3), real)
+
     def _draw_predicted(self, country: str = "China") -> Graph:
         """The income that capital alone predicts, and the actual one, in 110 real countries."""
         return predicted_income_graph(country)
@@ -230,7 +244,10 @@ def _from_to(what: str, old: object, new: object) -> dict:
     return from_to(what, old, new)
 
 
-def production(A: float = 1, K: float = 1, L: float = 1, alpha: float = 1 / 3, name: str = "Islandia") -> Production:
+def production(
+    A: float = Usual(1), K: float = Usual(1), L: float = Usual(1), alpha: float = 1 / 3, name: str | None = None,
+    country: str | None = None, year: int | None = None, data: object = None,
+) -> Production:  # fmt: skip
     """The production model of Chapter 4: Y = A K^(1/3) L^(2/3), with a competitive market for capital and one for labor.
 
     pm.production(K=8, L=64).plot()                         GDP against capital, with diminishing returns
@@ -239,7 +256,14 @@ def production(A: float = 1, K: float = 1, L: float = 1, alpha: float = 1 / 3, n
     pm.production().plot("shares")                          two thirds for labor, one third for capital
     pm.production(A=4, K=8, name="Mainland").compare(pm.production())     why is one economy richer?
 
-    Three graphs have real data for 110 countries. Choose one of them with country:
+    With true data:
+
+    bolivia = pm.production(country="Bolivia")     capital per person of Bolivia in 2023, compared with the United States
+    bolivia.plot("per person")                     the production function through the income of Bolivia
+    bolivia.plot("data")                           the income that capital alone predicts, beside the one in the data
+    bolivia.sources()                              where each number comes from
+
+    Three more graphs have real data for 110 countries. Choose one of them with country:
 
     pm.production().plot("predicted income")                        can capital alone explain incomes?
     pm.production().plot("capital and income", country="Bolivia")   how large is the part of productivity?
@@ -250,11 +274,48 @@ def production(A: float = 1, K: float = 1, L: float = 1, alpha: float = 1 / 3, n
     L: labor
     alpha: exponent of capital, and the share of capital in GDP. The book uses 1/3.
     name: the name of the economy
+    country: a real country, such as "Bolivia" or "BOL". Then every number is per person and compared with the United States, so
+        L is 1, and Y* is GDP per person. K comes from the data. A is what is left: the productivity with which the
+        model gives exactly the GDP per person of the data. Nobody measures it directly.
+    year: the year of these data, from 1980 to 2023. Without it: 2023.
+    data: your own table, with the columns year, gdp_per_person, and capital_per_person (both in US dollars of 2021, PPPs).
+        Without year=, the last year of your table counts.
 
-    The graphs are "output", "per person", "capital market", "labor market", "shares", "predicted income",
+    The graphs are "output", "per person", "capital market", "labor market", "shares", "data", "predicted income",
     "capital and income", and "productivity".
     """
-    return Production.make(name, A=A, K=K, L=L, α=alpha)
+    if country is None and data is None:
+        if year is not None:
+            raise ValueError('year chooses the data of a real country, for example pm.production(country="Bolivia", year=1990).')
+        return Production.make(name or "Islandia", A=A, K=K, L=L, α=alpha)
+    refuse(country, data, A=A, K=K, L=L)
+    real = one_year(country, year, data, ("gdp_per_person", "capital_per_person"))
+    year = real.start
+    income, capital = relative_income(real, year)
+    Production.make("Islandia", A=1, K=1, L=1, α=alpha)  # alpha is checked first
+    rich = real.country == "United States"
+    columns = ("gdp_per_person", "capital_per_person")
+    facts = {
+        "K": real.fact(capital, f"the capital per person of {year}, {'the unit of every comparison' if rich else 'compared with the United States'}", [year], "capital_per_person"),
+        "A": real.fact(income / capital**alpha, "the productivity of the country of comparison" if rich else f"the productivity with which the model gives the GDP per person of {year}, {show(float(f'{income:.3g}'))} times the American one", [year], *columns),
+        "L": real.fact(1, "one person, because GDP and capital are per person", [year]),
+    }  # fmt: skip
+    facts["A"] = real.fact(income / facts["K"] ** alpha, facts["A"].what, [year], *columns)  # with the rounded K, so that the model gives the income of the data
+    made = Production.make(name or real.country, **facts, α=alpha)
+    return real.tell(made, facts, "Capital per person is an estimate of the book." if real.source(*columns) != OWN else "")
+
+
+def one_year(country: str | None, year: int | None, data: object, columns: tuple[str, ...]) -> Real:
+    """A country in one year: the year of the student, or the last one of the own table, or 2023."""
+    if year is not None and (isinstance(year, bool) or not isinstance(year, int) or not FIRST <= year <= LAST):
+        raise ValueError(f"year is a year from {FIRST} to {LAST}, such as year=2000, and not {year!r}.")
+    real = Real(country, year or None, year or None, data)
+    real.need(*columns)
+    if year is None:
+        mine = real.all.dropna(subset=list(columns)) if real.own else None
+        year = LAST if mine is None or mine.empty else int(mine.year.max())
+        real = Real(country, year, year, data)
+    return real
 
 
 __all__ = ["Production", "goes", "production"]

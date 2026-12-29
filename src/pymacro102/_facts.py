@@ -172,7 +172,7 @@ def sentence(models: list) -> str:
     if not told:
         return ""
     once = [" ".join(dict.fromkeys(i for i in column if i)) for column in list(zip(*told, strict=True))[:3]]
-    sources = "; ".join(dict.fromkeys(s for *_, all_ in told for text in all_ for s in text.split("; ")))
+    sources = "; ".join(dict.fromkeys(s for *_, all_ in told for text in all_ for s in text.split("; ") if s))
     return " ".join(i for i in (*once, f"Data: {sources}") if i)
 
 
