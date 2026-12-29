@@ -12,8 +12,9 @@ from __future__ import annotations
 from contextlib import contextmanager
 
 from pymacro102 import _equations as eq
-from pymacro102._live import calc, if_positive, words
+from pymacro102._live import THE_NAME, THE_START_NAME, calc, if_positive, same, two, words
 from pymacro102._look import ALONG, PALE, QUIET, SHIFT
+from pymacro102._say import about, several
 from pymacro102._words import many, with_article
 
 TINY = 1e-6
@@ -21,6 +22,8 @@ IN_ORDER = " They follow the order of the explanation, and not an order in time.
 RULES = {
     "shift": "Shift of a line: something changed that is not on the axes, so the whole line has a new place.",
     "turn": "Turn of a line: the slope changed. The slope is not on the axes, so this is not a movement along the line.",
+    "form": "Another form of a curve: something changed that is not on the axes, and the curve is higher in one part and lower in another part.",
+    "part": "Shift of a part of a curve: something changed that is not on the axes, and it matters only in this part.",
     "along": "Movement along a line: only numbers on the axes change, so the line stays where it is.",
 }
 
@@ -154,15 +157,20 @@ def one_by_one(d, start: object, rounds: list[tuple[list[str], list[tuple]]], wh
 
 def goes(what: object, old: object, new: object, unit: str = "") -> dict:
     """income rises from 4 to 6"""
-    far = calc("-", new, old)
-    seen = calc("-", size(far), calc("*", size(old), 5e-3))  # a smaller change is hidden when a number is rounded
-    return words(what, if_positive(both(seen, differ(new, old, 1e-9)), words(if_positive(far, " rises", " falls"), " from ", old, " to ", new, unit), words(if_positive(differ(new, old, 1e-9), " stays at about ", " stays at "), new, unit)))  # fmt: skip
+    s = "" if isinstance(what, str) and many(what) else "s"
+    moved = words(if_positive(calc("-", new, old), f" rise{s}", f" fall{s}"), " from ", old, " to ", new, unit)
+    return words(what, if_positive(same(new, old), words(f" stay{s} at ", about(new, old), new, unit), moved))
 
 
 def instead(what: object, old: object, new: object, unit: str = "") -> dict:
-    """After 60 years, income is 4.89, and not 4. For two paths in the same year, where nothing rises or falls."""
-    seen = calc("-", size(calc("-", new, old)), calc("+", calc("*", size(old), 5e-3), 1e-9))
-    return words(what, " is ", new, unit, if_positive(seen, words(", and not ", old), if_positive(differ(new, old, 1e-9), ", almost as before", ", as before")))
+    """After 60 years, income is 4.89, and not 4. For two paths in the same year, where nothing rises or falls.
+
+    For two economies: income is 4.89 in Islandia and 4 in Mainland."""
+    alike = same(new, old)
+    seen = both(neither(alike), calc("-", size(calc("-", new, old)), calc("*", size(old), 5e-3)))
+    one = words(new, unit, if_positive(seen, words(", and not ", old), if_positive(both(alike, neither(differ(new, old, 1e-7))), ", as before", ", almost as before")))
+    other = if_positive(alike, words(about(new, old), new, unit, " in both economies"), words(new, unit, " in ", THE_NAME, " and ", old, unit, " in ", THE_START_NAME))
+    return words(what, " are " if isinstance(what, str) and many(what) else " is ", two(other, one))
 
 
 def because(d, letter: str, up: str = "", down: str = "", *more: str) -> tuple[object, object]:
@@ -174,7 +182,32 @@ def because(d, letter: str, up: str = "", down: str = "", *more: str) -> tuple[o
     return first, moves(d, letter, *(" " + i if isinstance(i, str) else words(" ", i) for i in (more[0], more[-1]))) if more else ""
 
 
-def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape: str, straight: bool, reasons: dict, flip: bool = False) -> None:  # fmt: skip
+def motion(d, x: str, y: str, low: object, high: object, height: list, straight: bool, kinked: bool = False) -> dict[str, object]:
+    """What a line or curve did, seen over the whole picture. The story, the list of moves, and the steps all ask here.
+
+    Each answer is positive when it is true: `moved` at all, `part` when it moved only in one part and stayed in another
+    one, `turned` for a line with another slope, `form` for a curve that is higher in one part and lower in another part, and
+    `end` for a curve that moved everywhere but not at its right end. With none of them, the whole line shifted. `lift` is
+    positive when it went up. Only equations with min or max can keep a part of a curve and move the rest (`kinked`).
+    """
+    dust, no = tiny_move(d.start(y)), -1
+    if straight:
+        gaps = d.gaps_at(x, y, low, high)
+        far = calc("max", [size(g) for g in gaps])
+        return {"moved": calc("-", far, dust), "part": no, "turned": tilted(gaps, height), "form": no, "end": no, "lift": gaps[1]}
+    n = {"n": 100, "even": True} if kinked else {"n": 100}  # a curve can end before the axis does, and then it has no number there
+    every = calc("-", d.sweep(x, low, high, y, **n), d.sweep(x, low, high, y, **n, start=True))
+    most, least = calc("max", every), calc("min", every)
+    moved = calc("-", calc("most", most, calc("*", least, -1)), dust)
+    stays = calc("-", calc("sum", calc("above", dust, size(every))), 2.5) if kinked else no  # one or two points can be the place around which it turns
+    last = calc("-", d.now(y, at={x: high}), d.start(y, at={x: high}))
+    return {
+        "moved": moved, "part": both(moved, stays), "turned": no, "form": both(calc("-", most, dust), calc("-", calc("*", least, -1), dust)),
+        "end": calc("-", dust, size(last)), "lift": calc("+", most, least),
+    }  # fmt: skip
+
+
+def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape: str, straight: bool, reasons: dict, flip: bool = False, kinked: bool = False) -> None:  # fmt: skip
     """The steps of one line or curve, with x on an axis. `reasons` holds the words of `because` for each letter."""
     letters = d.needs(y)
     others = [i for i in letters if i != x]
@@ -193,9 +226,12 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
         what = with_article(name) if " " in y and name else f"{with_article(name)} {shown}" if name and name != y and not name.endswith(f" {y}") else name or shown
     what = reasons.get("said", what)
     near = calc("+", low, calc("*", calc("-", high, low), 0.05))
-    dust = tiny_move(d.start(y))
+    dust, did = tiny_move(d.start(y)), motion(d, x, y, low, high, height, straight, kinked)
+    moved, lift = did["moved"], did["lift"]
     rounds = []
     unit, compare = reasons.get("unit", unit_of(d.meaning.get(y))), reasons.get("compare")
+    if unit == " points":
+        unit = if_positive(same(size(d.now(y)), 1), " point", unit)
     if x in letters:
         first, last = because(d, x, *reasons.get(x, ()))
         last = words(if_positive(differ(d.now(y), d.start(y), 1e-9), last, reasons.get("flat", "")), if_positive(calc("*", d.now(y), -1), reasons.get("below", "")), reasons.get("later", ""))  # fmt: skip
@@ -209,32 +245,25 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
             rounds.append(([x], [("along", f"Movement along the {shape}", words(first, f"{x} is on the axis, so the {shape} stays, and the point moves along it. ", result))]))  # fmt: skip
     for i in others:
         first, last = because(d, i, *reasons.get(i, ()))
-        gaps = [calc("-", d.now(y, at={x: at}), d.start(y, at={x: at})) for at in (near, d.now(x), high)]
-        far = calc("max", [size(g) for g in gaps])  # a curve can end before the axis does, and then it has no number there
-        moved = calc("-", far, dust)
-        # a straight line turns when its slope changed, and a curve when it is higher on one side and lower on the other
-        turned, lift = tilted(gaps, height), gaps[1]
-        if not straight:
-            every = calc("-", d.sweep(x, low, high, y, 40), d.sweep(x, low, high, y, 40, start=True))
-            most, least = calc("max", every), calc("min", every)
-            turned = both(calc("-", most, dust), calc("-", calc("*", least, -1), dust))
-            turned, lift = if_positive(calc("-", dust, size(gaps[2])), 1, turned), calc("+", most, least)
-        turned = if_positive(turned, 1, -1)
         climb = [calc("-", f(y, at={x: high}), f(y, at={x: near})) for f in (d.now, d.start)]
         steeper = if_positive(calc("-", dust, size(climb[0])), "is upright now" if flip else "is flat now", if_positive(calc("-", size(climb[0]), size(climb[1])), *(("becomes flatter", "becomes steeper") if flip else ("becomes steeper", "becomes flatter"))))  # fmt: skip
         other = calc("-", calc("*", calc("*", *climb), -1), TINY)  # it fell, and now it rises
         steeper = if_positive(other, if_positive(climb[0], "now rises, although it fell before", "now falls, although it rose before"), steeper)
         way = if_positive(lift, *(("to the right", "to the left") if flip else ("up", "down")))
+        both_ways = f"at some {x}, {what} is higher than before, and at others it is lower"
+        only = f"{i} is not on the axes, and it matters only in a part of the picture. "
         higher = if_positive(lift, "higher", "lower")
         end = words(f" At {x} = ", d.now(x), ", ", goes(what, d.start(y), d.now(y), unit), ".", last)
         off = f"{i} is not on the axes, so the whole {shape} "
         rounds.append(([i], [
-            ("shift", f"Shift of the {shape}", words(first, off, "shifts ", way, f": at every {x}{'' if straight else ' in the picture'}, {what} is ", higher, " than before.", end), both(moved, neither(turned))),
-            ("turn", f"Turn of the {shape}", words(first, off, words("turns and ", steeper, ".") if straight else "gets another form.", end), both(moved, turned)),
+            ("shift", f"Shift of the {shape}", words(first, off, "shifts ", way, f": at every {x}{'' if straight else ' in the picture'}", if_positive(did["end"], " except at its right end", ""), f", {what} is ", higher, " than before.", end), both(moved, neither(did["turned"]), neither(did["part"]), neither(did["form"]))),
+            *([("turn", f"Turn of the {shape}", words(first, off, "turns and ", steeper, ".", end), both(moved, did["turned"]))] if straight else []),
+            *([("form", f"Another form of the {shape}", words(first, f"{i} is not on the axes, and the {shape} gets another form: {both_ways}.", end), both(did["form"], neither(did["part"])))] if not straight else []),
+            *([("part", f"Shift of a part of the {shape}", words(first, only, if_positive(did["form"], f"There, the {shape} gets another form: {both_ways}. ", words(f"There, the {shape} shifts ", way, f", so {what} is ", higher, " than before. ")), f"The rest of the {shape} stays.", end), did["part"])] if kinked else []),
             ("plain", f"The {shape} stays", words(first, f"But this does not move the {shape}." if i in direct else f"But this leaves the {shape} where it is. It works only {later}."), neither(moved)),
         ]))  # fmt: skip
     own = f" {x} is on the axis, so a change of {x} moves the point to another place on the same {shape}." if compare else f" {x} is on the axis, so a change of {x} moves the point along the {shape}."  # fmt: skip
-    begin = words(f"At {x} = ", d.now(x), f", {what} is ", d.now(y), unit, ".", reasons.get("begin", ""), own if x in letters else "", f" A change of {_or(direct)} {'shifts or turns' if straight else 'shifts'} the whole {shape}." if direct else "", f" A change of {_or(waits)} leaves the {shape} where it is. It works only {later}." if waits else "")  # fmt: skip
+    begin = words(f"At {x} = ", d.now(x), f", {what} is ", d.now(y), unit, ".", reasons.get("begin", ""), own if x in letters else "", f" A change of {_or(direct)} {'shifts or turns' if straight else 'shifts'} the whole {shape}{'' if straight else ', or only a part of it' if kinked else ', or gives it another form'}." if direct else "", f" A change of {_or(waits)} leaves the {shape} where it is. It works only {later}." if waits else "")  # fmt: skip
     one_by_one(d, begin, rounds, words("Together, ", goes(what, d.start(y), d.now(y), unit), "."), free=(x, y))
 
 
@@ -257,7 +286,7 @@ def together(s: Steps, d, letters: list[str], *results: object) -> None:
 
 def points(x: object) -> dict:
     """1 point, 2 points"""
-    return words(size(x), if_positive(calc("-", 5e-4, size(calc("-", size(x), 1))), " point", " points"))
+    return several(size(x), "point")
 
 
 def grows(d, letter: str, who: str) -> object:

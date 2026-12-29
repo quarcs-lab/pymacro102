@@ -32,3 +32,24 @@ ECONOMIES = {
     "augmented_solow": ["pm.augmented_solow()", "pm.augmented_solow().change(s_K=0.3)", "pm.augmented_solow().change(s_H=0.15, n=0.02)", "pm.augmented_solow(k0=5, h0=2).change(beta=0.1)"],
     "institutions": ["pm.institutions()", "pm.institutions().change(noise=0)", "pm.institutions(confound=0).change(phi=1)", "pm.institutions().change(strength=0.2, psi=0)"],
 }  # fmt: skip
+
+# Two different economies in one graph: nothing changed there, and nothing was before.
+TWO = [
+    "pm.growth(g=0.01, y0=10).compare(pm.growth(g=0.03, y0=5, name='Mainland'))",
+    "pm.solow(k0=1).compare(pm.solow(k0=1, s=0.15, name='Mainland'))",
+    "pm.solow(A=1.2, name='Mainland').compare(pm.solow())",
+    "pm.romer().compare(pm.romer(l=0.05, name='Mainland'))",
+    "pm.solow_romer().compare(pm.solow_romer(s=0.15, name='Mainland'))",
+    "pm.bathtub(u0=0.05).compare(pm.bathtub(name='United States'))",
+    "pm.quantity_theory().compare(pm.quantity_theory(g_M=10, name='Mainland'))",
+    "pm.phillips_curve(Y_tilde=2).compare(pm.phillips_curve(Y_tilde=2, nu=1, name='Mainland'))",
+    "pm.as_ad(m=2, o=3, name='Strict').compare(pm.as_ad(m=0.1, o=3, name='Patient'))",
+    "pm.deflationary_spiral(a=-3).compare(pm.deflationary_spiral(a=-3, i_bar=5, name='Mainland'))",
+    "pm.government_debt().compare(pm.government_debt(i=0.05, name='Mainland'))",
+    "pm.foreign_debt().compare(pm.foreign_debt(r=0.02, name='Mainland'))",
+    "pm.open_economy(R_w=7).compare(pm.open_economy(R_w=7, b_nx=0, name='Mainland'))",
+    "pm.dsge(A=0.9).compare(pm.dsge(A=0.95, name='Mainland'))",
+    "pm.convergence().compare(pm.convergence(alpha=0.6, name='Mainland'))",
+    "pm.augmented_solow().compare(pm.augmented_solow(s_K=0.3, name='Mainland'))",
+    "pm.trade().compare(pm.trade(L_s=600, name='Mainland'))",
+]

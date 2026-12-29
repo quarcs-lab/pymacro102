@@ -20,7 +20,8 @@ description-meta: "The rules for equations in pm.learn, with examples."
 - **Powers** use ^ with parentheses: `k^(1/3)`. The sign ⅓ works too.
 - **Stars** mark a steady state: `k* = (s A / d)^(3/2)`.
 - **Greek letters** can be written in words: `pi` becomes π.
-- **Time:** `Δk` is the change of k until the next year, and `past π` is the inflation of last year.
+- **Time:** `Δk` is the change of k until the next year, and `past π` is the inflation of last year. `next k = s y + (1 - d) k` says the same as `Δk = s y - d k`. Write one of them, and not both. The graphs of `pm.learn.solow` need the form with `Δk`.
+- **Large and small numbers:** `M = 21000000000000`, without commas. `M = 2.1e13` is the same number.
 - **Year 0:** `k0 = 2.7` is capital per person in year 0.
 - **Several in one row:** `s = 0.4, d = 0.1` is the same as two lines.
 - **Meaning:** the words after # explain a letter.
@@ -51,6 +52,8 @@ islandia.change("y = A k^(1/2)")           # an equation
 islandia.change("y = A k^(1/2)").check()   # compare your equation with the library
 ```
 
+This works for a model that you type, such as `pm.learn.solow(...)`, and for one in a single line, such as `pm.solow(k0=2.7)`.
+
 ## Models with a known form
 
-For these models, the library knows what to expect. It chooses the right graph, and `.check()` compares your equations with its own. The [reference](reference/index.qmd#learn-models-that-you-type) shows the equations of each one.
+For these models, the library knows what to expect. It chooses the right graph, and `.check()` compares your equations with its own. It gives each line a sign: ✓ for a right line, ≠ for a line that gives other numbers, ≈ for another known form of the same relation, such as the approximation R = i - π, and · for a line that the library does not have. A model with a line of the last kind is not wrong. The library only says nothing about this line. The [reference](reference/index.qmd#learn-models-that-you-type) shows the equations of each one.

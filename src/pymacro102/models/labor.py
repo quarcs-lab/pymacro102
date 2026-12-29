@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-from pymacro102._draw import Drawing
+import math
+from copy import copy
+
+from pymacro102._draw import Drawing, Pair
 from pymacro102._live import CLOCK, Graph, calc, if_positive, level, words
 from pymacro102._look import BLUE, GAP, INK, axis
-from pymacro102._say import goes, hundredth, tenth
-from pymacro102._steps import Steps, both, change, differ, instead, moves, neither, points, size, together
+from pymacro102._say import first_of, goes, hundredth, is_at, tenth
+from pymacro102._steps import Steps, both, change, differ, instead, moves, neither, one_by_one, points, size, together
 from pymacro102._steps import goes as from_to
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import AGAIN, HELD, ORDER, Line, cross, path_steps, window
@@ -18,6 +21,17 @@ CAUSES = {
     "b_s": ("Each additional worker asks for a larger rise of the wage", "Each additional worker asks for a smaller rise of the wage"),
     "τ": ("The tax on labor income rises, so workers need a higher wage from the firm to take home the same amount", "The tax on labor income falls, so workers take home the same amount at a lower wage from the firm"),
 }  # fmt: skip
+
+
+def people(x: object, one: str, more: str) -> object:
+    """1 person finds no job, 2.5 people find no job"""
+    return if_positive(is_at(tenth(x), 1), f"1 person {one}", words(tenth(x), f" people {more}"))
+
+
+def of_100(x: object, one: str, more: str) -> object:
+    """Of 100 people: nobody loses a job, 1 loses a job, 0.9 lose a job"""
+    x = hundredth(x)
+    return first_of((is_at(x, 0), f"nobody {one}"), (is_at(x, 1), f"1 {one}"), otherwise=words(x, f" {more}"))
 
 
 class LaborMarket(Book):
@@ -54,7 +68,7 @@ class LaborMarket(Book):
         "w_net": (r"w_{\text{net}}", "w<sub>net</sub>"), "wedge": (r"\text{wedge}", "wedge"),
     }  # fmt: skip
     axes = (("a_d", "L*"), ("a_d", "w*"), ("a_s", "L*"), ("a_s", "w*"), ("τ", "L*"), ("τ", "w_net"), ("τ", "w*"), ("w_bar", "L"), ("w_bar", "U"), ("a_d", "U"))
-    reach = {"a_d": (40.0, 160.0), "b_d": (0.3, 3.0), "a_s": (0.0, 40.0), "b_s": (0.2, 3.0), "τ": (0.0, 0.6), "w_bar": (0.0, 90.0)}
+    reach = {"a_d": (55.0, 160.0), "b_d": (0.3, 3.0), "a_s": (0.0, 40.0), "b_s": (0.2, 3.0), "τ": (0.0, 0.6), "w_bar": (0.0, 90.0)}
     graphs = {"diagram": "_draw_diagram", "tax": "_draw_tax"}
     main = "L*"
     shape = "line"
@@ -77,21 +91,44 @@ class LaborMarket(Book):
         if self._values.get("L*", 1) <= 0:
             raise ValueError("With these numbers, no wage brings firms and workers together: people ask for more than firms can pay. Choose a higher a_d or a lower a_s.")
 
+    def _usual(self, table) -> str | None:
+        """With a rigid wage, L* is only the employment that a flexible wage would give."""
+        return "L" if "L" in table else super()._usual(table)
+
+    def _with_sliders(self) -> LaborMarket:
+        """A copy for one graph. All its sliders together leave a wage at which somebody works: (1 − τ) a_d stays above a_s."""
+        made = copy(self)
+        both = [self._numbers, *([self._before._numbers] if self._before is not None else [])]
+        a_d, a_s, tax = min(n["a_d"] for n in both), max(n["a_s"] for n in both), max(n.get("τ", 0) for n in both)
+        if (1 - tax) * a_d <= 1.05 * a_s:  # the economy before and the one of now are too far apart for this
+            return made
+        most = tax
+        if "τ" in self._numbers:
+            most = max(tax, min(0.6, int(70 * (1 - a_s / a_d)) / 100))
+        high = max(a_s, min(20 if most else 40, int(0.5 * (1 - most) * a_d)))
+        low = min(a_d, max(math.ceil(1.05 * high / (1 - most)), min(55, int(0.6 * a_d))))
+        why = "Then no wage brings firms and workers together: people ask for more than firms can pay."
+        made.reach = type(self).reach | {"a_d": (low, 160.0), "a_s": (0.0, high), "τ": (0.0, most)}
+        made.limits = type(self).limits | {"a_d": (low, None, why), "a_s": (0, high, why), "τ": (0, most, why)}
+        return made
+
     def _demand(self, d: Drawing) -> Line:
         old = d.start("w*")
+        nobody = words("At the old wage of ", old, ", no firm wants a worker now, because this wage is not below the value of the first worker. ", tenth(d.start("L*")), " people want to work, so the wage falls.")
         return Line(
             "labor demand", "a_d − b_d L", BLUE, {i: CAUSES[i] for i in ("a_d", "b_d")},
             ("The higher wage makes workers more expensive, so firms employ fewer of them.", "The lower wage makes workers cheaper, so firms employ more of them."),
-            lambda here: words("At the old wage of ", old, ", firms want ", tenth(here), " workers now, but ", tenth(d.start("L*")), " people want to work. ", if_positive(calc("-", here, d.start("L*")), "Firms look for more workers than they find, so the wage rises.", "More people look for a job than firms need, so the wage falls.")),
+            lambda here: if_positive(calc("-", here, 0.05), words("At the old wage of ", old, ", firms want ", tenth(here), " workers now, but ", tenth(d.start("L*")), " people want to work. ", if_positive(calc("-", here, d.start("L*")), "Firms look for more workers than they find, so the wage rises.", "More people look for a job than firms need, so the wage falls.")), nobody),
             side=-1,
         )  # fmt: skip
 
     def _supply(self, d: Drawing) -> Line:
         old = d.start("w*")
+        nobody = words("At the old wage of ", old, ", nobody wants to work now. Firms look for ", tenth(d.start("L*")), " workers and find none, so the wage rises.")
         return Line(
             "labor supply", "(a_s + b_s L) / (1 − τ)" if "τ" in d.now_numbers else "a_s + b_s L", INK, {i: CAUSES[i] for i in ("a_s", "b_s", "τ")},
             ("The higher wage brings more people to work.", "At the lower wage, fewer people want to work."),
-            lambda here: words("At the old wage of ", old, ", ", tenth(here), " people want to work now, but firms want ", tenth(d.start("L*")), " workers. ", if_positive(calc("-", d.start("L*"), here), "Firms look for more workers than they find, so the wage rises.", "More people look for a job than firms need, so the wage falls.")),
+            lambda here: if_positive(calc("-", here, 0.05), words("At the old wage of ", old, ", ", people(here, "wants", "want"), " to work now, but firms want ", tenth(d.start("L*")), " workers. ", if_positive(calc("-", d.start("L*"), here), "Firms look for more workers than they find, so the wage rises.", "More people look for a job than firms need, so the wage falls.")), nobody),
             falls=False,
         )  # fmt: skip
 
@@ -102,7 +139,7 @@ class LaborMarket(Book):
 
     def _draw_diagram(self) -> Graph:
         """The labor market: Figures 7.3 to 7.6."""
-        d = Drawing(self)
+        d = Drawing(self._with_sliders())
         lines = [self._demand(d), self._supply(d)]
         rigid = "w_bar" in d.now_numbers
         titles = ("Employment, L", "Wage that firms pay, w" if "τ" in d.now_numbers else "Wage, w")
@@ -110,16 +147,20 @@ class LaborMarket(Book):
         box = self._box(d)
         pairs = cross(d, "L" if rigid else "L*", "w" if rigid else "w*", lines, box, names, titles=titles, on=("L", "w"), steps=not rigid)
         letters = [i for i in self.keywords if i in d.now_numbers]
-        tell = [words(goes(d, "employment", d.now("L" if rigid else "L*"), d.start("L" if rigid else "L*")), ", and ", goes(d, "the wage that firms pay" if "τ" in d.now_numbers else "the wage", d.now("w" if rigid else "w*"), d.start("w" if rigid else "w*")))]
+        somebody = calc("-", d.now("L*"), 1e-9)
+        tell = [if_positive(somebody, words(goes(d, "employment", d.now("L" if rigid else "L*"), d.start("L" if rigid else "L*")), ", and ", goes(d, "the wage that firms pay" if "τ" in d.now_numbers else "the wage", d.now("w" if rigid else "w*"), d.start("w" if rigid else "w*"))), "?")]
         notes = []
         if "τ" in d.now_numbers:
             self._wedge(d, box, "w" if rigid else "w*", "L" if rigid else "L*")
-            notes.append({"moved": ["τ"], "text": words("Workers keep ", tenth(d.now("w_net")), " of the wage of ", tenth(d.now("w" if rigid else "w*")), ". The difference, ", tenth(d.now("wedge")), ", is the tax wedge.")})
+            work = d.now("L" if rigid else "L*")
+            notes.append({"moved": ["τ"], "text": if_positive(calc("least", calc("-", work, 1e-9), calc("-", d.now("τ"), 1e-9)), words("Workers keep ", tenth(d.now("w_net")), " of the wage of ", tenth(d.now("w" if rigid else "w*")), ". The difference, ", tenth(d.now("wedge")), ", is the tax wedge."), "")})
         if rigid:
             self._rigid(d, box)
             rigid_steps(d, lines, pairs, box)
+            d.moves[1]["text"] = self._off_supply(d, pairs[1], box, d.moves[1]["text"])
             none = d.now("U")
-            notes.append({"moved": letters, "text": if_positive(calc("-", none, 1e-6), words("The wage cannot fall below ", d.now("w_bar"), ". So ", tenth(none), " people want a job at this wage and find none."), "The rigid wage does not bind, so everybody who wants a job at this wage has one.")})
+            notes.append({"moved": letters, "text": if_positive(calc("-", none, 1e-6), words("The wage cannot fall below ", d.now("w_bar"), ". ", if_positive(calc("-", d.now("L"), 1e-9), "", "At this wage, no firm wants a worker. "), "So ", people(none, "wants a job at this wage and finds none.", "want a job at this wage and find none.")), "The rigid wage does not bind, so everybody who wants a job at this wage has one.")})
+        d.steps["able"] = somebody
         still = "Which slider moves employment and the wage in the same direction, and which one moves them in opposite directions?"
         if rigid:
             still = "Now lower a_d, the value of a worker. How many people lose their job, and how many would lose it if the wage could fall?"
@@ -134,6 +175,13 @@ class LaborMarket(Book):
 
         names = {*d.names, "L", "w"}
         return eq.write(eq.Reader(eq.split(source.translate(eq.TYPED), ""), names, "").whole(), "html", None, self.shown)
+
+    def _off_supply(self, d: Drawing, supply: Pair, box: tuple, text: object) -> object:
+        """While the rigid wage binds, the number of jobs comes from demand alone, so the point is not on the supply line."""
+        stuck, was_stuck = (calc("-", f("U"), 1e-6) for f in (d.now, d.start))
+        off = words("the line does not move. The rigid wage binds, so employment is not on this line: at a wage of ", d.now("w"), ", ", people(d.now("N"), "wants to work.", "want to work."))
+        before = "the line does not move. Before the change, the rigid wage was binding, and employment was not on this line. Now it is."
+        return if_positive(supply.did(d.start("L"), box[0][1])["moves"], text, if_positive(stuck, off, if_positive(was_stuck, before, text)))
 
     def _wedge(self, d: Drawing, box: tuple, paid: str, work: str) -> None:
         """The tax for each worker: from the wage that firms pay down to the wage that workers keep."""
@@ -158,12 +206,38 @@ class LaborMarket(Book):
 
     def _draw_tax(self) -> Graph:
         """Employment for every tax rate, equation (4)."""
-        m = self._with({"τ"})
-        d = Drawing(m)
+        d = Drawing(self._with({"τ"})._with_sliders())
+        if "w_bar" in d.now_numbers:
+            return self._draw_tax_with_rigid_wage(d)
         return d.curve("τ", "L*", ends=(0, 0.85), height=[0, level(1.6 * d.number("L*"), calc("*", d.now("L*"), 1.2))], reasons={
             "τ": ("The tax on labor income rises", "The tax on labor income falls", "Workers keep less of the wage, so fewer people work.", "Workers keep more of the wage, so more people work."),
             **{i: (*CAUSES[i], "") for i in ("a_d", "b_d", "a_s", "b_s")},
         }, title=words("Employment and the tax rate in ", d.place()))  # fmt: skip
+
+
+    def _draw_tax_with_rigid_wage(self, d: Drawing) -> Graph:
+        """While the rigid wage binds, firms decide how many people work, and the tax changes only how many want to."""
+        made = d.curve("τ", "L", ends=(0, 0.85), height=[0, level(1.6 * d.number("L*"), calc("*", calc("most", d.now("L"), d.now("L*")), 1.2))], still="Raise the tax rate step by step. Is there a part of the line where employment stays the same?", title=words("Employment and the tax rate in ", d.place()))
+        stuck, w0, w1 = calc("-", d.now("U"), 1e-6), d.start("w"), d.now("w")
+        about = if_positive(stuck, words("The rigid wage of ", d.now("w_bar"), " binds at this tax rate, so firms decide how many people work. A small change of the tax does not change employment. It changes the number of people who want to work."), "The rigid wage does not bind at this tax rate, so employment is lower when the tax is higher.")
+        made._picture.story["notes"] = [{"moved": list(d.now_numbers), "text": about}]
+        result = words("At τ = ", d.now("τ"), ", ", from_to("employment", tenth(d.start("L")), tenth(d.now("L"))), ".")
+        pays = if_positive(differ(w1, w0), words(" The wage that firms pay ", if_positive(calc("-", w1, w0), "rises", "falls"), " from ", w0, " to ", w1, "."), "")
+        same = moves(d, "τ", " The rigid wage binds, so firms pay the same wage and employ the same number of people. Workers keep less of the wage, so fewer of them want to work.", " The rigid wage binds, so firms pay the same wage and employ the same number of people. Workers keep more of the wage, so more of them want to work.")
+        rounds = [(["τ"], [("along", "Movement along the line", words(moves(d, "τ", "The tax on labor income rises: ", "The tax on labor income falls: "), change(d, "τ"), ". τ is on the axis, so the line stays, and the point moves along it. ", result, if_positive(differ(w1, w0), pays, same)))])]
+        far = calc("max", calc("size", calc("-", d.sweep("τ", 0, 0.85, "L", 60), d.sweep("τ", 0, 0.85, "L", 60, start=True))))
+        for i, (up, down) in (CAUSES | {"w_bar": ("The rigid wage is higher", "The rigid wage is lower")}).items():
+            if i == "τ":
+                continue
+            why = words(moves(d, i, words(up, ": "), words(down, ": ")), change(d, i), ". ")
+            rounds.append(([i], [
+                ("plain", "Another line", words(why, f"{i} is not on the axes, so this is not a movement along the line. The line itself is different now. ", result, pays), calc("-", far, 1e-6)),
+                ("plain", "The line stays", words(why, "This does not change employment at any tax rate in the picture."), calc("-", 1e-6, far)),
+            ]))  # fmt: skip
+        begin = words("At τ = ", d.now("τ"), ", employment is ", tenth(d.now("L")), ". ", if_positive(stuck, words("The rigid wage of ", d.now("w_bar"), " binds. On the flat part of the line, the tax does not change employment."), "The rigid wage does not bind at this tax rate."))
+        one_by_one(d, begin, rounds, words("Together, ", from_to("employment", tenth(d.start("L")), tenth(d.now("L"))), "."), able=calc("-", d.now("L*"), 1e-9), free=("τ", "L"))
+        made._picture.steps = d.steps
+        return made
 
 
 def rigid_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> None:
@@ -173,10 +247,11 @@ def rigid_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> None:
     was_stuck = calc("-", d.start("U"), 1e-6)
     s = Steps(d, ("w", "L"))
     hide = ("was", "point", "jobless", "guides", "wedge")
-    s.start("Start", words(if_positive(was_stuck, words("The rigid wage of ", w0, " is above the wage at which the lines cross. Firms employ ", tenth(l0), " workers, and ", tenth(d.start("U")), " more people want a job."), words("Labor demand and labor supply cross at a wage of ", w0, " and an employment of ", tenth(l0), ". Everybody who wants a job at this wage has one.")), ORDER))  # fmt: skip
+    s.start("Start", words(if_positive(was_stuck, words("The rigid wage of ", w0, " is above the wage at which the lines cross. Firms employ ", tenth(l0), " workers, and ", people(d.start("U"), "wants a job and finds none.", "want a job and find none.")), words("Labor demand and labor supply cross at a wage of ", w0, " and an employment of ", tenth(l0), ". Everybody who wants a job at this wage has one.")), ORDER))  # fmt: skip
     jobs = from_to("employment", tenth(l0), tenth(l1))
+    others = d.now(f"({'(1 − τ) w' if 'τ' in d.now_numbers else 'w'} − a_s) / b_s", at={"w": w0})  # they want to work at the old wage
     ends = words(
-        if_positive(stuck, words("The market does not clear, and ", jobs, ". At the wage of ", w1, ", ", tenth(d.now("N")), " people want to work, so ", tenth(d.now("U")), " people find no job."), words("The market clears at a wage of ", w1, ": ", jobs, ". Everybody who wants a job at this wage has one.")),
+        if_positive(stuck, words("The market does not clear, and ", jobs, ". At the wage of ", w1, ", ", people(d.now("N"), "wants", "want"), " to work, so ", people(d.now("U"), "finds no job.", "find no job.")), words("The market clears at a wage of ", w1, ": ", jobs, ". Everybody who wants a job at this wage has one.")),
     )  # fmt: skip
     for k, (line, pair) in enumerate(zip(lines, pairs, strict=True)):
         other = lines[1 - k]
@@ -193,15 +268,16 @@ def rigid_steps(d: Drawing, lines: list[Line], pairs: list, box: tuple) -> None:
             with s.drawn():
                 s.arrow([l0, l1], [w0, w1], "along", width=5)
             s.step("along", f"Movement along the {other.word}", words(if_positive(calc("-", w1, w0), *other.along)), both(neither(stuck), neither(was_stuck), differ(w1, w0)), **HELD)  # fmt: skip
-            s.step("gap", "The wage cannot fall", words("The new lines cross at a wage of ", tenth(d.now("w*")), ", but the wage stays at ", w1, ". Firms choose employment from their demand at this wage. With a flexible wage, employment would be ", tenth(d.now("L*")), ". With the rigid wage, it is ", tenth(l1), "."), stuck, hide=("was",))  # fmt: skip
+            s.step("gap", "The rigid wage does not bind any more", words("At the old wage of ", w0, ", firms now want ", tenth(d.now("(a_d − w) / b_d", at={"w": w0})), " workers, but ", if_positive(calc("-", others, 0.05), words("only ", people(others, "wants", "want")), "nobody wants"), " to work. Firms look for more workers than they find, so the wage rises above the rigid wage."), both(was_stuck, neither(stuck), calc("-", w1, calc("+", w0, 1e-6))), hide=("was",))  # fmt: skip
+            s.step("gap", "The rigid wage binds", words("The new lines cross at a wage of ", tenth(d.now("w*")), ", but the wage cannot fall below ", w1, ". Firms choose employment from their demand at this wage. With a flexible wage, employment would be ", tenth(d.now("L*")), ". With the rigid wage, it is ", tenth(l1), "."), stuck, hide=("was",))  # fmt: skip
             s.step("end", if_positive(stuck, "Unemployment", "New equilibrium"), ends)
     s.round(["w_bar"])
     told = moves(d, "w_bar", words("The rigid wage is higher: ", change(d, "w_bar"), ". "), words("The rigid wage is lower: ", change(d, "w_bar"), ". "))  # fmt: skip
     with s.drawn():
         s.arrow([l0, l1], [w0, w1], "along", width=5)
-    s.step("along", "Movement along labor demand", words(told, "The wage is on the axis, so neither line shifts. ", if_positive(calc("-", w1, w0), "Workers are more expensive, so firms move along their demand and employ fewer of them.", "Workers are cheaper, so firms move along their demand and employ more of them.")), differ(w1, w0), hide=hide, again=AGAIN)  # fmt: skip
+    s.step("along", "Movement along labor demand", words(told, "The wage is on the axis, so neither line shifts. ", if_positive(differ(l1, l0), "", "At both wages, no firm wants a worker."), if_positive(neither(differ(l1, l0)), "", if_positive(calc("-", w1, w0), "Workers are more expensive, so firms move along their demand and employ fewer of them.", "Workers are cheaper, so firms move along their demand and employ more of them."))), differ(w1, w0), hide=hide, again=AGAIN)  # fmt: skip
     s.step("end", if_positive(stuck, "Unemployment", "New equilibrium"), ends, differ(w1, w0))
-    s.step("plain", "Nothing changes", words(told, "The rigid wage is below the wage of the market, so it does not bind."), neither(differ(w1, w0)), again=AGAIN)
+    s.step("plain", "Nothing changes", words(told, "The rigid wage is not above the wage of the market, so it does not bind."), neither(differ(w1, w0)), again=AGAIN)
     together(s, d, [*(i for line in lines for i in line.causes), "w_bar"], jobs, ", and ", from_to("the wage", w0, w1))
     s.finish()
 
@@ -216,6 +292,7 @@ def labor_market(
     pm.labor_market().change(a_d=80).plot(steps=True)         a fall in labor demand, step by step
     pm.labor_market(w_bar=55).change(a_d=80).plot()           the same fall when the wage cannot fall
     pm.labor_market().plot("tax")                             employment for every tax rate
+    pm.labor_market(w_bar=65).plot("tax")                     the same when the wage cannot fall
 
     a_d: intercept of labor demand, the value of the first worker for a firm
     b_d: slope of labor demand, the fall of this value with each additional worker
@@ -302,7 +379,7 @@ class Bathtub(Book):
             d.note(rest, 0, words("u* = ", tenth(rest)), INK, yanchor="bottom", yshift=3, xanchor="left", xshift=4)
         u = d.now("100 u", **at)
         with d.part("gap"):
-            d.line([u, u], [d.now(loss, **at), d.now(gain, **at)], GAP, words("change in one month: ", hundredth(d.now("100 Δu", **at)), " points"), width=6)
+            d.line([u, u], [d.now(loss, **at), d.now(gain, **at)], GAP, words("change in one month: ", if_positive(calc("*", d.now("100 Δu", **at), -1), "−", ""), points(hundredth(size(d.now("100 Δu", **at))))), width=6)
         with d.part("point"):
             d.dot(u, d.now(gain, **at), hover=words("month ", CLOCK, "<br>u = ", hundredth(u), " percent"))
         d.layout["xaxis"] = axis("Unemployment rate, u (percent)", range=[0, high])
@@ -320,10 +397,17 @@ class Bathtub(Book):
         inn, out = d.now(gain, **at), d.now(loss, **at)
         net = calc("-", inn, out)
         close = calc("-", 0.004, size(net))
-        first = words("Month ", CLOCK, ": of 100 people in the labor force, ", hundredth(inn), " lose a job, and ", hundredth(out), " find one. ", if_positive(close, "The two flows are equal: this is the natural rate of unemployment.", words("So unemployment ", if_positive(net, "rises", "falls"), " by ", hundredth(size(net)), " points.")))  # fmt: skip
+        first = words("Month ", CLOCK, ": of 100 people in the labor force, ", of_100(inn, "loses a job", "lose a job"), ", and ", of_100(out, "finds one", "find one"), ". ", if_positive(close, "The two flows are equal: this is the natural rate of unemployment.", words("So unemployment ", if_positive(net, "rises", "falls"), " by ", points(hundredth(size(net))), ".")))  # fmt: skip
         tell = [words(goes(d, "the natural rate of unemployment", tenth(rest), tenth(was), " percent"), ", and after ", self.years, " months unemployment is ", tenth(d.now("100 u", year=self.years)), " percent")]
+        change_0 = d.now("100 Δu")
+        still = first_of(
+            (calc("-", 0.004, size(change_0)), "Press Play. The unemployment rate stays the same, although people lose and find jobs every month. Why?"),
+            (calc("-", d.now("s + f"), 1 - 1e-9), "Press Play. Here, s and f are together 1 or more. Does unemployment come closer to its natural rate from one side, or does it jump from one side to the other?"),
+            (change_0, "Press Play. Unemployment rises fast at first. Why does it then slow down?"),
+            otherwise="Press Play. Unemployment falls fast at first. Why does it then slow down?",
+        )
         return d.finish(
-            words("The bathtub model of ", d.place()), d.story([], letters, "Press Play. Unemployment falls fast at first. Why does it then slow down?", [], first, tell),
+            words("The bathtub model of ", d.place()), d.story([], letters, still, [], first, tell),
             d.sliders(letters), [*d.equation("Δu"), *d.equation("u*")], f"inflow = {self._write('s (1 − u)')} &nbsp; and &nbsp; outflow = {self._write('f u')}",
             clock={"last": self.years, "unit": "month", "pace": 260},
         )  # fmt: skip
@@ -342,7 +426,8 @@ class Bathtub(Book):
             ("f", "The unemployed find a job more easily", "The unemployed find a job with more difficulty", words("The path converges to another natural rate, ", tenth(rest), " and not ", tenth(was), " percent. It also gets there ", if_positive(calc("-", d.now("f"), d.start("f")), "faster", "more slowly"), ".")),
             ("u", "More people are unemployed in month 0", "Fewer people are unemployed in month 0", "Both paths converge to the same natural rate. It depends on the two flow rates, and not on the past."),
         ], rest, was, " percent", goal="its natural rate")  # fmt: skip
-        made = d.path("100 u", self.years, "month", rest=rest, label="Unemployment rate, u (percent)", title=words("The unemployment rate of ", d.place()), still="Move f, the job finding rate. What changes: the natural rate, the speed, or both?", first=words("Unemployment starts at ", tenth(d.now("100 u")), " percent and converges to its natural rate, ", tenth(rest), " percent."), tell=[instead("the unemployment rate after 24 months", tenth(d.start("100 u", year=24)), tenth(d.now("100 u", year=24)), " percent")])  # fmt: skip
+        d.steps |= {"able": calc("-", 1 - 1e-9, calc("most", d.now("s + f"), d.start("s + f"))), "why": "The steps need s and f that are together below 1. With more, unemployment jumps from one side of its natural rate to the other."}
+        made = d.path("100 u", self.years, "month", rest=rest, label="Unemployment rate, u (percent)", title=words("The unemployment rate of ", d.place()), still="Move f, the job finding rate. What changes: the natural rate, the speed, or both?", first=self._told_path(d, rest), tell=[instead("the unemployment rate after 24 months", tenth(d.start("100 u", year=24)), tenth(d.now("100 u", year=24)), " percent")])  # fmt: skip
         _rename(made, "100 u", "unemployment rate")
         made._picture.story["outcomes"] = []
         for note in made._picture.layout["annotations"]:
@@ -351,13 +436,50 @@ class Bathtub(Book):
         made._picture.equations = [*d.equation("Δu"), *d.equation("u*")]
         return made
 
+    def _told_path(self, d: Drawing, rest: object) -> object:
+        """The distance to the natural rate shrinks every month by the factor 1 − s − f. Below zero, it also changes its side."""
+        begin, both_flows = d.now("100 u"), d.now("s + f")
+        far = size(calc("-", rest, begin))
+        short = lambda x: if_positive(calc("-", 0.1, far), hundredth(x), tenth(x))  # noqa: E731
+        goal = words("its natural rate, ", short(rest), " percent")
+        starts = words("Unemployment starts at ", short(begin), " percent")
+        return first_of(
+            (calc("-", 0.005, far), words("Unemployment is at ", goal, ", so the path is flat.")),
+            (is_at(both_flows, 2), words(starts, ". Because s and f are both 1, everybody without a job finds one, and everybody with a job loses it, in every month. So unemployment jumps between ", tenth(begin), " and ", tenth(calc("-", 100, begin)), " percent and never converges to ", goal, ".")),
+            (is_at(both_flows, 1), words(starts, " and is at ", goal, ", after one month, because s and f are together 1.")),
+            (calc("-", both_flows, 1), words(starts, " and converges to ", goal, ". Because s and f are together above 1, it jumps from one side of this rate to the other, and the jumps become smaller.")),
+            otherwise=words(starts, " and converges to ", goal, "."),
+        )
+
     def _draw_natural(self) -> Graph:
         """The natural rate for every job separation rate, equation (7)."""
         d = Drawing(self)
-        return d.curve("s", "u*", ends=(0, 0.05), title=words("The natural rate of unemployment in ", d.place()), reasons={
+        made = d.curve("s", "100 u*", ends=(0, 0.05), title=words("The natural rate of unemployment in ", d.place()), reasons={
+            "said": "the natural rate of unemployment", "unit": " percent",
             "s": ("Workers lose their job more often", "Workers lose their job less often", "More jobs are lost each month, so more people are unemployed when the two flows are equal.", "Fewer jobs are lost each month, so fewer people are unemployed when the two flows are equal."),
             "f": ("The unemployed find a job more easily", "The unemployed find a job with more difficulty", "People are unemployed for a shorter time, so fewer of them are unemployed in the same month.", "People are unemployed for a longer time, so more of them are unemployed in the same month."),
         })  # fmt: skip
+        picture = made._picture
+        picture.data, picture.layout = _in_percent(picture.data), _in_percent(picture.layout)
+        picture.layout["xaxis"] |= {"title": {"text": "Job separation rate, s (percent of the workers in one month)", "standoff": 8}, "tickformat": "~%"}
+        picture.layout["yaxis"] |= {"title": {"text": "Natural rate of unemployment, u* (percent)", "standoff": 8}}
+        picture.story |= {"outcomes": [], "tell": [goes(d, "the natural rate of unemployment", d.now("100 u*"), d.start("100 u*"), " percent")]}
+        picture.equations, picture.subtitle = d.equation("u*"), next(d.html(row) for row in d.lines if row.name == "u*")
+        return made
+
+
+def _in_percent(x: object) -> object:
+    """The hover texts and labels of the natural rate: u* = 4.76 percent, and not 100 u* = 4.76."""
+    if isinstance(x, list):
+        found = []
+        for i, part in enumerate(x):
+            found.append(_in_percent(part))
+            if i and isinstance(x[i - 1], str) and x[i - 1].endswith("100 u* = "):
+                found.append(" percent")
+        return found
+    if isinstance(x, dict):
+        return {k: _in_percent(v) for k, v in x.items()}
+    return x.replace("100 u* = %{y:.3~g}", "u* = %{y:.3~g} percent").replace("100 u*", "u*") if isinstance(x, str) else x
 
 
 def _rename(graph: Graph, old: str, new: str) -> None:
@@ -388,7 +510,7 @@ def bathtub_steps(d: Drawing, gain: str, loss: str) -> None:
     with s.drawn():
         d.mark(pc(u0), at(gain, u0, True), hover=words("u = ", percent(u0)))
     s.start(if_positive(calm, "Start: the natural rate", "Start: unemployment is on its way"), words(
-        "At an unemployment rate of ", percent(u0), ", of 100 people in the labor force, ", hundredth(at(gain, u0, True)), " lose a job each month, and ", hundredth(at(loss, u0, True)), " find one. ",
+        "At an unemployment rate of ", percent(u0), ", of 100 people in the labor force, ", of_100(at(gain, u0, True), "loses a job", "lose a job"), " each month, and ", of_100(at(loss, u0, True), "finds one", "find one"), ". ",
         if_positive(calm, "The two flows are equal, so the unemployment rate stays the same.", words("The two lines cross at the natural rate, ", percent(was), ", so unemployment is still changing.")),
     ), hide=clean)  # fmt: skip
     s.round(["u"])
@@ -407,7 +529,7 @@ def bathtub_steps(d: Drawing, gain: str, loss: str) -> None:
     with s.drawn():
         d.line([pc(u1)] * 2, [out, inn], GAP, "", width=6)
         d.dot(pc(u1), inn, hover=words("u = ", percent(u1)))
-    s.step("gap", "The two flows are not equal", words("At an unemployment rate of ", percent(u1), ", ", hundredth(inn), " people of 100 lose a job each month, and ", hundredth(out), " find one. So the unemployment rate will be ", points(hundredth(size(up))), if_positive(up, " higher", " lower"), " after one month."), neither(calm_now), hide=clean)  # fmt: skip
+    s.step("gap", "The two flows are not equal", words("At an unemployment rate of ", percent(u1), ", of 100 people in the labor force, ", of_100(inn, "loses a job", "lose a job"), " each month, and ", of_100(out, "finds one", "find one"), ". So the unemployment rate will be ", points(hundredth(size(up))), if_positive(up, " higher", " lower"), " after one month."), neither(calm_now), hide=clean)  # fmt: skip
     u2 = d.now("u", year=1)
     with s.drawn():
         for source in (gain, loss):
@@ -420,7 +542,7 @@ def bathtub_steps(d: Drawing, gain: str, loss: str) -> None:
     new = differ(rest, was, 1e-6)
     s.step("end", if_positive(new, "A new natural rate", "The same natural rate"), words("Unemployment converges to ", if_positive(new, "a new natural rate, ", "its natural rate, "), percent(rest), ". There, as many people find a job as lose one, so the rate does not change any more."), neither(calm_now), hide=("point", "gap"))  # fmt: skip
     s.step("plain", "Unemployment is at its natural rate", "The two flows are equal, so the unemployment rate does not change.", calm_now, hide=("gap",))
-    ok = calc("-", 0.95, calc("+", d.now("s"), d.now("f")))
+    ok = calc("-", 0.95, calc("most", d.now("s + f"), d.start("s + f")))
     s.finish(ok, "The steps need s and f that are together below 0.95. With more, one month is too long for this story.")
 
 

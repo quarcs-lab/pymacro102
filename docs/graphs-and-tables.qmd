@@ -16,6 +16,8 @@ islandia.plot()     # the graph
 islandia.table()    # the numbers
 ```
 
+Rates have different units in different models. `pm.solow(s=0.4)` is an investment rate of 40 percent, and `pm.is_curve(R=6)` is an interest rate of 6 percent. The [reference](reference/index.qmd) names the unit of each parameter.
+
 ## .plot() {#plot}
 
 ```python
@@ -139,12 +141,12 @@ islandia.change(s=0.6).table()                 # the start and now, side by side
 | Argument | What you can write | Without it |
 |:---|:---|:---|
 | `letters` | One letter or several, each in quotation marks, such as `.table("y", "k")`. They stand first. | All letters |
-| `years` | A whole number from 1 to 2,000. For a model with time. | One moment, and no years |
+| `years` | A whole number from 1 to 2,000. For a model with time. It counts the periods of the model: months in `pm.bathtub()`, and quarters in `pm.dsge()`. There, you can also write `months=` or `quarters=`. | One moment, and no years |
 | `every` | `every=10` shows every tenth year, and `every=1` shows all | A table of more than 12 rows chooses a step by itself, and says it below |
 | `values`: a letter with a list | One letter with several values, such as `s=[0.2, 0.4, 0.6]` | The numbers of the model |
 | `values`: a letter with years | Together with `years`: `s={1: 0.6}` for year 1, or `s=[0.5, 0.6]` for the years 1 and 2 | No shock |
 
-A shock of one year is over in the next year. The capital that it added stays, and it wears out slowly.
+A shock of one year is over in the next year. The capital that it added depreciates slowly. The year of a shock has to be a year of the table.
 
 | Refused | Why |
 |:---|:---|
@@ -192,13 +194,13 @@ pm.save(table, "solow.tex")        # a LaTeX table, also as .html
 | Command | What it does | Example |
 |:---|:---|:---|
 | `.change()` | A copy with a new parameter or a new equation. The start stays in the graph. | `islandia.change(s=0.6).plot()` |
-| `.predict()` | Say what you expect, and then see the answer. `after=` is a year or `"steady state"`. | `islandia.predict(s=0.6, y=3, after="steady state")` |
+| `.predict()` | Say what you expect, and then see the answer. `after=` is a year or `"steady state"`. The words `"up"`, `"down"`, and `"same"` compare the economy with the change and without it, in the same year. | `islandia.predict(s=0.6, y=3, after="steady state")` |
 | `.simulate()` | Many years, or several values of one letter | `islandia.simulate(years=60)` |
 | `.compare()` | Two economies or more, side by side | `islandia.compare(mainland)` |
 | `.equations()` | The equations, as in the book | `islandia.equations()` |
 | `.steps()` | Each **equation** with its numbers. This is not the same as `.plot(steps=True)`, which explains a **graph**. | `islandia.steps()` |
-| `.check()` | Compares your own equations with those of the library | `pm.learn.solow("s = 0.4, d = 0.1, A = 1, k0 = 2.7, y = A k^(1/2)").check()` |
-| `.python()` | The same calculation in plain Python | `islandia.python()` |
+| `.check()` | Compares your own equations with those of the library, line by line: ✓ right, ≠ different, ≈ another known form, such as an approximation for low rates, and · a line that the library does not have | `pm.learn.solow("s = 0.4, d = 0.1, A = 1, k0 = 2.7, y = A k^(1/2)").check()` |
+| `.python()` | The same calculation in plain Python. `years=` is the last period, as in the table. | `islandia.python()` |
 
 [The commands of every model](reference/commands.qmd) shows each one with its result.
 
@@ -206,7 +208,7 @@ pm.save(table, "solow.tex")        # a LaTeX table, also as .html
 
 The first graph of each list is the main one: `.plot()` without a name draws it. **Steps** means that the graph has the button **Step by step** and takes `steps=True`. **Country** means that it takes `country=`.
 
-The models that you type with `pm.learn` have the same names. Each graph needs its letters, so a short model may not have all of them. Then the message says which equation is missing.
+The models that you type with `pm.learn` have the same names. The library adds the lines that you leave out, as long as your lines agree with the book. Only `pm.learn.solow` asks for some of them, and its message says which equation is missing. With an equation that is different from the one of the book, `.plot()` draws your own equation, and the graphs of the book are not available. A line with a letter of your own, such as `gap = u - u*`, is not in the graphs of the book. `.plot(y="gap")` draws it.
 
 <!-- graphs: written by tools/graph_list.py -->
 
@@ -517,7 +519,7 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 | `"diagram"` | Aggregate supply and aggregate demand in Islandia | steps |
 | `"path"` | Inflation and short-run output in Islandia |  |
 | `"loop"` | The inflation-output loop of Islandia |  |
-| `"interest rate"` | The interest rate of the central bank of Islandia |  |
+| `"interest rate"` | The interest rates in Islandia and abroad |  |
 | `"is curve"` | The IS curve of the open economy Islandia | steps |
 | `"net exports"` | Net exports of Islandia |  |
 
@@ -540,7 +542,7 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 
 | Name | What it shows | |
 |:---|:---|:---|
-| `"parts"` | Why is Islandia not as rich as the United States? | steps |
+| `"parts"` | Output per worker in Islandia, compared with the United States | steps |
 | `"countries"` | Why are some countries poor? 142 countries | country |
 
 : {tbl-colwidths="[20,60,20]"}
@@ -554,7 +556,7 @@ The models that you type with `pm.learn` have the same names. Each graph needs i
 | `"path"` | The way of Islandia to its steady state | steps |
 | `"speed"` | The speed of convergence in Islandia | steps |
 | `"countries"` | Do poor countries grow faster? 84 countries | country |
-| `"dispersion"` | Are incomes becoming more equal? 84 countries |  |
+| `"dispersion"` | Do the average incomes of countries move closer together? 84 countries |  |
 
 : {tbl-colwidths="[20,60,20]"}
 

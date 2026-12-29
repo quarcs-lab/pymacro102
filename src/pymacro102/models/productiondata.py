@@ -49,8 +49,8 @@ def predicted_income_graph(country: str) -> Graph:
     d.model.shown, d.model.reach, d.model.parts = {"α": bar("α")}, {"α": (0.2, 1.0)}, ()
     d.shift = ["α"]
     income, capital = wide["income"].loc[LAST], wide["capital"].loc[LAST]
-    xs, tools = d.table("income", [round(float(v), 4) for v in np.log2(income)]), d.table("capital", [round(float(v), 4) for v in np.log2(capital)])
-    actual = d.table("actual", [round(float(v), 4) for v in income])
+    xs, tools = d.table("income", [round(float(v), 6) for v in np.log2(income)]), d.table("capital", [round(float(v), 6) for v in np.log2(capital)])
+    actual = d.table("actual", [round(float(v), 6) for v in income])
     ys = calc("*", tools, d.now("α"))
     ends = [-8.2, 1.6]
     d.line(ends, ends, INK, "", width=1.3, dash="dot")

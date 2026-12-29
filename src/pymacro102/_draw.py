@@ -28,8 +28,8 @@ from pymacro102._live import (
     words,
 )
 from pymacro102._look import ALONG, BLUE, GRAY, GUESS, INK, PALE, QUIET, SHIFT, axis, look
-from pymacro102._say import tenth
-from pymacro102._steps import all_steps, of_a_curve, points, tilted, tiny_move
+from pymacro102._say import counted, tenth
+from pymacro102._steps import all_steps, both, motion, of_a_curve, points, tiny_move
 from pymacro102._words import capital, clean, many, show, the, with_article
 
 UNSEEN = "is so close to the dashed one that this picture cannot show the change"
@@ -99,6 +99,7 @@ class Drawing:
         self.chain: list[dict] = []
         self.moves: list[dict] = []
         self.pairs: list[Pair] = []
+        self.lines_known: dict[tuple, bool] = {}  # which graphs are straight lines
         self.parts: dict[str, tuple[list[int], list[int]]] = {}  # names for some lines and texts, so that a step can hold them back
         self.steps: dict | None = None
         self.source = ""
@@ -219,6 +220,9 @@ class Drawing:
         bold = words("<b>", self.past, "</b>", *(["<br>", hover] if hover else []))
         self.dot(x, y, color=PALE.get(color, color), hover=bold, panel=panel, hollow=True, visible=visible, **more)
         self.data[-1] |= {"twin": ([now[0]], [now[1]]), "key": "ring", "textfont": {"color": QUIET}}
+        for pair in self.pairs:
+            if pair.panel == panel and pair.rides:
+                pair.follows((x, y), now)
         return len(self.data) - 1
 
     def old_name(self, of: int, x, y, text, color=BLUE, panel="", **more) -> None:
@@ -311,7 +315,7 @@ class Drawing:
     def ends(self, x, now_y, start_y, of: int, panel="", now_text=None, color=BLUE) -> None:
         """Names at the right end of the line before the change and of the line of now."""
         apart = calc("side", now_y, start_y)
-        now = NAME if self.named else "now"
+        now = NAME | {"with": {i: i for i in self.now_numbers}, "short": True} if self.named else "now"
         self.note(
             x, now_y, when([*self.shift], now_text or now, now_text or ""), color, panel,
             xanchor="left", xshift=6, yshift=calc("*", apart, 13 if self.timed else 7),
@@ -323,6 +327,8 @@ class Drawing:
         )  # fmt: skip
 
     def axis(self, name: str) -> str:
+        if short := self.model.axis_names.get(name):  # the full meaning is longer than the axis
+            return short + self.model.unit
         meaning = self.meaning.get(name)
         name = eq.readable(name)
         return (f"{capital(meaning)}, {name}" if meaning else name) + self.model.unit
@@ -353,6 +359,11 @@ class Drawing:
         """The numbers on which these letters depend, in the order in which they were typed.
 
         `this_year` leaves out those that work only through the next years: investment changes the capital of next year."""
+        found = self._reached(*sources, this_year=this_year)
+        return [i for i in self.now_numbers if i in found]
+
+    def _reached(self, *sources: str, this_year: bool = False) -> set[str]:
+        """All letters behind these ones: the numbers, and the results between them."""
         found, todo = set(), {i for s in sources for i in _letters(self.tree(s))}
         by_name: dict[str, set[str]] = {}
         for x in self.lines:
@@ -371,7 +382,13 @@ class Drawing:
             if i in time:
                 more = more | {time[i][1]}
             todo |= more - found
-        return [i for i in self.now_numbers if i in found]
+        return found
+
+    def kinked(self, y: str) -> bool:
+        """Does this result use min or max? Then its curve can have a kink, and a change can move one part of it alone."""
+        found = self._reached(y)
+        trees = [self.tree(y), *(eq.plain(side) for row in self.lines if (row.name in found if row.name else True) for side in (row.left, row.right) if side is not None)]
+        return any(_kinks(t) for t in trees)
 
     def html(self, tree: object) -> str:
         """An equation in the notation of the book, for a page."""
@@ -500,11 +517,16 @@ class Drawing:
             "date": i in self.model.dates or None,
             "least": low,
             "most": high,
-            "needs": self.model.waits.get(i),
+            "needs": self._waits(i),
             "fraction": i in self.model.parts,
             "share": bool(self.model.share_limit(i)),
         }
         return {k: v for k, v in ends.items() if v is not None}
+
+    def _waits(self, i: str) -> list[str] | None:
+        """The letters for which this slider waits: `waits` of a model names one letter, or several in a tuple."""
+        of = self.model.waits.get(i, ())
+        return [k for k in ((of,) if isinstance(of, str) else of) if k in self.now_numbers] or None
 
     def others(self, letters: list[str]) -> list[str]:
         """Numbers that the student changed in the command, although the graph has no slider for them."""
@@ -567,8 +589,9 @@ class Drawing:
         if keys and not self.legend:
             same = "dashed, same color: " if len({self.data[i]["line"]["color"] for i in keys.get("dash", [])}) > 1 else "dashed: "  # fmt: skip
             texts = {"dash": words(same, self.past), "ring": words("open point: ", self.past), "frame": words("gray frame: ", self.past)}  # fmt: skip
-            solid = [{"mark": "line", "text": words("solid: ", {"$": "name", "or": "now"}), "color": INK, "traces": keys["dash"]}] if "dash" in keys else []  # fmt: skip
-            full = [{"mark": "point", "text": words("full point: ", {"$": "name", "or": "now"}), "color": INK, "traces": keys["ring"]}] if "ring" in keys and "dash" not in keys else []  # fmt: skip
+            mine = {"$": "name", "or": "now"} | ({"with": {i: self.model.arguments.get(i, i) for i in self.now_numbers}} if self.named else {})
+            solid = [{"mark": "line", "text": words("solid: ", mine), "color": INK, "traces": keys["dash"]}] if "dash" in keys else []  # fmt: skip
+            full = [{"mark": "point", "text": words("full point: ", mine), "color": INK, "traces": keys["ring"]}] if "ring" in keys and "dash" not in keys else []  # fmt: skip
             self.legend = solid + full + [
                 {"mark": k, "text": texts[k], "color": QUIET, "traces": keys[k]} for k in ("dash", "ring", "frame") if k in keys
             ]  # fmt: skip
@@ -592,6 +615,9 @@ class Drawing:
             low = calc("*", high, -1)
         if limit := self.model.share_limit(x):  # a part of a whole, from nobody to everybody
             low, high = 0, 1 if limit == 1 else calc("most", 0.9, self.now(x))
+        elif x0 <= 0 and not values and isinstance(span := self.model.reach.get(x), tuple):  # a tax rate goes from 0 to 60 percent, and not from −5 to 5
+            low = calc("least", span[0], calc("least", self.start(x), self.now(x)))
+            high = calc("most", span[1], calc("most", self.start(x), self.now(x)))
         if ends:
             low, high = ends
         old, new = self.sweep(x, low, high, y, start=True), self.sweep(x, low, high, y)
@@ -658,10 +684,13 @@ class Drawing:
         if flip:
             self.flip()
         # economists say curve, also for a straight one. In the own model of a student, the picture decides.
-        shape = "line" if self.model.keywords == () and self._straight(x, y) else self.model.shape
+        straight, kinked = self._straight(x, y, low, high), self.kinked(y)
+        shape = "line" if self.model.keywords == () and straight else self.model.shape
+        shape = "curve" if shape == "line" and not straight else shape  # a hyperbola is no line
         # a number such as the saving rate is in the model, but it leaves the curve of this year where it is
         direct = [i for i in self.needs(y, this_year=True) if i != x]
-        moved = self.moved_at(x, y, low, high, height)
+        moved = motion(self, x, y, low, high, height, straight, kinked)["moved"]
+        story, too = self.moves_or_turns(shape, x, y, low, high, height, flip), self.moves_too(shape, x, y, low, high, height, flip)
         time = self.model.time
         way, there = f"How the economy gets from one to the other is not on this {shape}.", f"The point moves along the {shape}"
         alone = f"{there}." if x in self.needs(y, this_year=True) else f"{there}. A change of {x} works only through the next {time}s."
@@ -675,7 +704,7 @@ class Drawing:
                 "moved": [x],
                 "text": if_positive(
                     moved,
-                    f"{there.replace('the same', 'the')}, and the whole {shape} shifts too." if x in self.needs(y) else f"{there} The whole {shape} shifts.",
+                    words(there.replace("the same", "the"), ", and ", too, ".") if x in self.needs(y) else words(f"{there} ", story),
                     alone,
                 ),
             },
@@ -683,27 +712,27 @@ class Drawing:
                 "moved": self.shift,
                 "text": if_positive(
                     moved,
-                    when([x], "", self.moves_or_turns(shape, x, y, low, high, height, flip)),
+                    when([x], "", story),
                     words(f"The {shape} stays.", when([*direct, "equation"], "", when([x], f" The other change works only through the next {time}s.", f" This change works only through the next {time}s."))),
                 ),
             },
         ]  # fmt: skip
         what = self.meaning.get(y) or y
         moves = f"brings the point to another place on the {shape}" if rests else f"moves the point along the {shape}"
-        still = still or f"Which slider {moves}, and which one shifts the whole {shape}?"
+        given, still = still, still or f"Which slider {moves}, and which one {f'shifts the whole {shape}' if straight else f'moves the {shape} itself'}?"
         if x not in self.needs(y):
             still = f"Move {x}. Does {y} change?"
-        elif not direct:
+        elif not direct and not given:
             still = f"Move {x}, and watch {y}."
         if values:
-            at = [said(self.value_of(self.now(y, at={x: float(v)}))) for v in values]
+            at = [said(v) if math.isfinite(v) else "no value" for v in (self.value_of(self.now(y, at={x: float(v)})) for v in values)]
             still = f"{x} = {_and(said(float(v)) for v in values)} give {y} = {_and(at)}. What do you notice?"
         if guess is None and not values and self.before is None:  # the words of a class are true only for its own equations
             why = (reasons or {}) if self.model._as_taught() else {}
             if rests:
                 two = "two steady states" if "steady state" in self.meaning.get(y, "") else "the long run before and after"
                 why = {"compare": f"This compares {two}. {way}"} | why
-            of_a_curve(self, x, y, low, high, height, shape, self._straight(x, y), why, flip)
+            of_a_curve(self, x, y, low, high, height, shape, straight, why, flip, kinked)
         letters = [i for i in self.now_numbers if i == x or i in letters]
         return self.finish(
             title or self.title_of(what),
@@ -713,38 +742,72 @@ class Drawing:
             next((self.html(row) for row in self.lines if row.name == y), ""),
         )
 
-    def moved_at(self, x: str, y: str, low, high, height) -> dict:
-        """Positive when the line has another place than before. A growth rate, for example, moves only later years."""
-        return calc("-", calc("max", calc("size", self.gaps_at(x, y, low, high))), tiny_move(self.start(y)))
-
     def gaps_at(self, x: str, y: str, low, high) -> list:
         """How far the line moved, near its left end, at the point, and at its right end."""
         near = calc("+", low, calc("*", calc("-", high, low), 0.05))
         return [calc("-", self.now(y, at={x: at}), self.now(y, at={x: at}, start=True)) for at in (near, self.now(x), high)]
 
-    def moves_or_turns(self, shape: str, x: str, y: str, low, high, height, flip: bool) -> object:
-        """The whole line moves, or it turns: then it also becomes steeper or flatter. When it stays, the words say so."""
-        moved, stays = self.moved_at(x, y, low, high, height), f"The {shape} does not move."
-        if not self._straight(x, y):
-            return if_positive(moved, f"The whole {shape} shifts.", stays)
-        climb = [calc("-", self.now(y, at={x: high}, start=s), self.now(y, at={x: low}, start=s)) for s in ((), True)]
-        gaps = self.gaps_at(x, y, low, high)
-        tilt = tilted(gaps, height)
-        almost = if_positive(calc("-", calc("size", calc("-", gaps[2], gaps[0])), tiny_move(self.start(y))), "almost ", "")
-        steeper = calc("-", calc("size", climb[0]), calc("size", climb[1]))
-        names = ("flatter", "steeper") if flip else ("steeper", "flatter")
-        turns = words(f"The whole {shape} turns and becomes ", if_positive(steeper, *names), ".")
-        other = calc("-", calc("*", calc("*", *climb), -1), tiny_move(0))  # it fell, and now it rises
-        turns = if_positive(other, words(f"The whole {shape} turns: ", if_positive(climb[0], "before, it fell, and now it rises.", "before, it rose, and now it falls.")), turns)
-        return if_positive(moved, if_positive(tilt, turns, words(f"The whole {shape} shifts, and its slope stays ", almost, "the same.")), stays)
+    def moved_at(self, x: str, y: str, low, high, height=()) -> object:
+        """Positive when the line has another place than before. A growth rate, for example, moves only later years."""
+        return motion(self, x, y, low, high, height, False, self.kinked(y))["moved"]
 
-    def _straight(self, x: str, y: str) -> bool:
-        """Is the graph a straight line, before a change and after it?"""
-        x0 = abs(self.start_numbers[x]) or 1
-        for start in (True, False):
-            a, b, c = (self.value_of((self.start if start else self.now)(y, at={x: t * x0})) for t in (0.5, 1, 2))
-            if not math.isfinite(a + b + c) or abs((c - b) - 2 * (b - a)) > 1e-7 * (abs(a) + abs(b) + abs(c)):
+    def moves_or_turns(self, shape: str, x: str, y: str, low, high, height, flip: bool) -> object:
+        """What the line did, as a sentence of its own.
+
+        A line shifts, or it turns and becomes steeper or flatter. A curve shifts, gets another form, or moves only in one part."""
+        straight = self._straight(x, y, low, high)
+        did = motion(self, x, y, low, high, height, straight, self.kinked(y))
+        whole, stays = f"The whole {shape} shifts", f"The {shape} does not move."
+        if not straight:
+            higher, lower = ("further to the right", "further to the left") if flip else ("higher", "lower")
+            form = f"The {shape} gets another form: at some {x} it lies {higher} than before, and at others {lower}."
+            shift = words(whole, if_positive(did["end"], ". Only its right end stays", ""), ".")
+            return if_positive(did["part"], f"Only a part of the {shape} moves. The rest stays.", if_positive(did["form"], form, if_positive(did["moved"], shift, stays)))
+        steeper, other, fell = self._tilts(x, y, low, high, flip)
+        gaps = self.gaps_at(x, y, low, high)
+        almost = if_positive(calc("-", calc("size", calc("-", gaps[2], gaps[0])), tiny_move(self.start(y))), "almost ", "")
+        turns = if_positive(other, words(f"The whole {shape} turns: ", fell, "."), words(f"The whole {shape} turns and becomes ", steeper, "."))
+        return if_positive(did["moved"], if_positive(did["turned"], turns, words(whole, ", and its slope stays ", almost, "the same.")), stays)
+
+    def moves_too(self, shape: str, x: str, y: str, low, high, height, flip: bool) -> object:
+        """The same as the second half of a sentence, after the point moved along the line."""
+        straight = self._straight(x, y, low, high)
+        did = motion(self, x, y, low, high, height, straight, self.kinked(y))
+        whole = f"the whole {shape} "
+        if not straight:
+            return if_positive(did["part"], f"a part of the {shape} moves too", if_positive(did["form"], f"the {shape} gets another form", whole + "shifts too"))
+        steeper, other, fell = self._tilts(x, y, low, high, flip)
+        return words(whole, if_positive(did["turned"], if_positive(other, words("turns too: ", fell), words("turns too and becomes ", steeper)), "shifts too"))
+
+    def _tilts(self, x: str, y: str, low, high, flip: bool) -> tuple[object, object, object]:
+        """Is a line steeper or flatter now, does it go the other way, and the words for that?"""
+        climb = [calc("-", self.now(y, at={x: high}, start=s), self.now(y, at={x: low}, start=s)) for s in ((), True)]
+        steeper = if_positive(calc("-", calc("size", climb[0]), calc("size", climb[1])), *(("flatter", "steeper") if flip else ("steeper", "flatter")))
+        other = calc("-", calc("*", calc("*", *climb), -1), tiny_move(0))
+        return steeper, other, if_positive(climb[0], "before, it fell, and now it rises", "before, it rose, and now it falls")
+
+    def _straight(self, x: str, y: str, low, high) -> bool:
+        """Is the graph a straight line over the whole picture: before a change, after it, and with every slider at its ends?"""
+        from pymacro102._live import Scene
+
+        if (key := (x, y, repr(low), repr(high))) in self.lines_known:
+            return self.lines_known[key]
+        self.lines_known[key] = False
+        here, letters = self.state.__dict__, {x, *self.needs(y)}
+        moves = [{s["letter"]: v} for s in self.sliders([i for i in self.now_numbers if i in letters]) for v in (s["values"][0], s["values"][-1])]
+        spots = [(True, {}), (False, {}), *((False, m) for m in moves)]
+        for k, (start, move) in enumerate(spots):
+            scene = Scene(self.engine, self.before, State(**here | {"now": self.now_numbers | move}))
+            first, last = scene.resolve(low), scene.resolve(high)
+            places = [first + (last - first) * i / 8 for i in range(9)]
+            ys = scene.resolve([(self.start if start else self.now)(y, at={x: p}) for p in places])
+            if not all(map(math.isfinite, ys)):
+                if k < 2:
+                    return False
+                continue
+            if max(abs(c - 2 * b + a) for a, b, c in zip(ys, ys[1:], ys[2:])) > 1e-7 * max(map(abs, ys)) + 1e-10:
                 return False
+        self.lines_known[key] = True
         return True
 
     def flip(self) -> None:
@@ -857,7 +920,7 @@ class Drawing:
         ends = []
         for one in ys:
             new, old = self.years(years, one), self.years(years, one, start=True)
-            said = f"{_name(self.meaning.get(one)) or f'value of {one}'} after {years} {unit}s"
+            said = f"{_name(self.meaning.get(one)) or f'value of {one}'} after {counted(years, unit)}"
             ends.append(
                 {"now": calc("last", new), "start": calc("last", old), "words": said, "plain": with_article(said)}
                 | ({"many": True} if many(said) else {})
@@ -988,8 +1051,8 @@ class Drawing:
             if key == "old":
                 self.data[-1]["key"], made.of = "dash", len(self.data) - 1
         self.pairs.append(made)
-        self.moves.append({"n": int(panel or 1), "name": capital(name), "color": color, "text": made.said(pivot, straight, tilts or {}, rides, self.year)})  # fmt: skip
         made.rides = rides
+        self.moves.append({"n": int(panel or 1), "name": capital(name), "color": color, "text": made.said(pivot, straight, tilts or {}, rides, self.year)})  # fmt: skip
         return made
 
     def shifted(self, pair: Pair, place: object) -> None:
@@ -1218,8 +1281,10 @@ class Pair:
         self.free, self.ways = free, ()
         self.small = calc("*", span, 0.008)
         self.moved = calc("-", calc("most", *(calc("size", self.gap(i)) for i in ends)), self.small)
-        self.hidden = calc("-", calc("most", *(calc("size", self.gap(i)) for i in ends)), 0.05)  # it moved, but a long axis can hide it
+        self.hidden = calc("-", calc("most", *(calc("size", self.gap(i)) for i in ends)), calc("least", 0.05, calc("*", span, 5e-4)))  # it moved, but a long axis can hide it
         self.straight, self.rides = True, True
+        # positive until the point is drawn: is it on this line now, was it there before, and did it move?
+        self.on, self.left, self.went = ({"$": "calc", "do": "+", "a": 1, "b": 0} for _ in range(3))
         self.moving, self.lately = -1, ""  # did it move since last year, and the words for it
 
     def at(self, key: str, place: object) -> dict:
@@ -1229,6 +1294,27 @@ class Pair:
     def gap(self, place: object) -> dict:
         """How far the line of now is from the other one: up, or to the right for a turned line."""
         return calc("-", self.at("now", place), self.at("old", place))
+
+    def follows(self, old: tuple, now: tuple) -> None:
+        """The point of the picture goes from `old` to `now`. Is this a movement along this line? Only then do the words say so."""
+        def off(key: str, at: tuple) -> dict:
+            across, up = at if not self.turned else at[::-1]
+            return calc("size", calc("-", self.at(key, across), up))
+
+        near = calc("/", self.small, 80)
+        far = calc("most", *(calc("-", calc("size", calc("-", b, a)), calc("*", calc("+", calc("size", a), 1), 1e-6)) for a, b in zip(old, now, strict=True)))
+        for test, found in ((self.on, calc("-", near, off("now", now))), (self.left, calc("-", near, off("old", old))), (self.went, far)):
+            test.clear()
+            test.update(found)
+
+    def forms(self) -> object:
+        """Positive for a curve that is higher in one part of the picture than before, and lower in another part."""
+        if self.straight or "of" not in self.trees["now"]:
+            return -1
+        steps = {"$": "sweep", "x": self.free, "from": self.ends[0], "to": self.ends[1], "n": 40, "even": True}
+        every = calc("-", {**steps, **self.trees["now"]}, {**steps, **self.trees["old"]})
+        dust = calc("/", self.small, 80)
+        return both(calc("-", calc("max", every), dust), calc("-", calc("*", calc("min", every), -1), dust))
 
     def did(self, pivot: object, span: object) -> dict[str, object]:
         """The same in small parts, for the steps: how far the line moved at the pivot, and if it turned there."""
@@ -1244,7 +1330,7 @@ class Pair:
             "jump": jump, "shifts": calc("-", calc("size", jump), dust), "turns": calc("-", calc("size", tilt), dust),
             "goes": if_positive(jump, "to the right" if turned else "up", "to the left" if turned else "down"),
             "tilts": if_positive(flat, "is upright now" if turned else "is flat now", more_words),
-            "moves": calc("-", calc("most", *(calc("size", self.gap(i)) for i in self.ends)), dust),
+            "moves": calc("-", calc("most", *(calc("size", self.gap(i)) for i in self.ends)), dust), "forms": self.forms(),
         }  # fmt: skip
 
     def said(self, pivot: object, straight: bool, tilts: dict, rides: bool = True, first: int | None = None) -> dict:
@@ -1254,8 +1340,9 @@ class Pair:
         moves up" is right only as long as this is also what happened since last year. Later, the words say where the
         line is, compared with the dashed line of the same year, and what it did since last year.
         """
-        still = if_positive(self.hidden, UNSEEN, "does not move. The change is a movement along the line" if rides else "does not move")
         jump, shape = self.gap(pivot), "line" if straight else "curve"
+        along = if_positive(self.went, if_positive(self.on, if_positive(self.left, f". The change is a movement along the {shape}", ". The point was not on it before, and now it is"), ", and the point is not on it"), ", and the point stays where it is")
+        still = if_positive(self.hidden, UNSEEN, words("does not move", along) if rides else "does not move")
         jumps = calc("-", calc("size", jump), self.small)
         self.shifts = calc("least", self.moved, jumps)
         there = if_positive(self.hidden, f"the {shape} {UNSEEN}.", f"the {shape} is where it would be without the change.")
@@ -1279,8 +1366,10 @@ class Pair:
             lies = if_positive(self.moved, words("the line ", lies, "."), there)
         else:
             tilt = -1
-            moves = if_positive(self.moved, if_positive(jump, *(f"the whole curve shifts {i}." for i in self.ways or ("up", "down"))), words("the curve ", still, "."))  # fmt: skip
-            lies = if_positive(self.moved, if_positive(jump, "the whole curve lies higher than without the change.", "the whole curve lies lower than without the change."), there)  # fmt: skip
+            form, here = self.forms(), if_positive(jumps, words(" At the point of now, it lies ", if_positive(jump, "higher", "lower"), " than the dashed curve."), "")
+            form_ = words("the curve gets another form.", here)
+            moves = if_positive(form, form_, if_positive(self.moved, if_positive(jump, *(f"the whole curve shifts {i}." for i in self.ways or ("up", "down"))), words("the curve ", still, ".")))  # fmt: skip
+            lies = if_positive(form, words("the curve has another form than without the change.", here), if_positive(self.moved, if_positive(jump, "the whole curve lies higher than without the change.", "the whole curve lies lower than without the change."), there))  # fmt: skip
         if first is None:
             return moves
         begins = calc("-", first + 0.5, CLOCK)  # positive in the first year, in which the change comes
@@ -1358,6 +1447,13 @@ def diamond(x: object, y: object, letter: str, guess: float) -> dict:
 def _and(parts) -> str:
     parts = list(parts)
     return " and ".join(parts) if len(parts) < 3 else ", ".join(parts[:-1]) + ", and " + parts[-1]
+
+
+def _kinks(tree: object) -> bool:
+    """Is there min or max in this expression?"""
+    if not isinstance(tree, list):
+        return False
+    return tree[0] == "call" and tree[1] in ("min", "max") or any(_kinks(x) for x in (tree[2] if tree[0] == "call" else tree[1:]))
 
 
 def _letters(tree: object) -> set[str]:

@@ -89,7 +89,7 @@ STRICT, PATIENT = pm.as_ad(m=2, o=3), pm.as_ad(m=0.1, o=3)
     ("how-far-does-an-interest-rate-reach", "which is 33 percent", lambda: round(100 * (1 - pm.stock_price(g=0.03, R=0.06)["p_s"] / pm.stock_price(g=0.03)["p_s"])), 33),
     ("how-far-does-an-interest-rate-reach", "dividends grow by 2 percent a year", lambda: pm.stock_price(g=0.02)["p_s"], 100),
     ("would-you-spend-a-tax-rebate", "Its total wealth", lambda: C(y_today=2, y_future=3.95)["X"], C()["X"]),
-    ("who-gains-from-trade", "move **z_s** above 4", lambda: pm.trade(z_s=6)["gain_n"] < pm.trade(z_s=4)["gain_n"], True),
+    ("who-gains-from-trade", "move **z_s** from 2 to 8", lambda: pm.trade(x_s=150, z_s=8)["p"], 18.75),
     ("who-gains-from-trade", "one quarter of the wage in the North", lambda: pm.trade()["w_s"] / pm.trade()["w_n"], 0.25),
     ("one-crisis-from-start-to-end", "Output is 3.3 percent below potential", lambda: round(path(pm.as_ad(b=1, m=1, nu=0.5, years=3, a=-2, f=3), "Y_tilde")[1], 1), -3.3),
     ("machines-or-schools", "Machines. Each kind", lambda: pm.augmented_solow(s_K=0.15, s_H=0.2)["y*"] > pm.augmented_solow(s_K=0.1, s_H=0.25)["y*"], True),

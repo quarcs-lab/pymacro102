@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Callable
 from functools import lru_cache
 from importlib.resources import files
@@ -14,13 +15,36 @@ OECD = "OECD, Members and partners"
 WORLD_BANK = "World Bank, World Development Indicators, broad money growth and inflation of consumer prices, 1990 to 2025, CC BY 4.0"
 UNITED_STATES = "U.S. Bureau of Economic Analysis (real GDP), Congressional Budget Office (potential GDP and natural rate), and Bureau of Labor Statistics (prices and unemployment), 1929 to 2025, via FRED"
 LEFT_OUT = {"Venezuela": "hyperinflation broke its price data in 2023"}
-SHORT = {
+MISSING = {  # why a country that is in other tables is not in this one
+    "production": "This table has only countries with data since 1960",
+    "capital output": "This table has only countries with data since 1960, and it leaves out Venezuela",
+    "catching up": "This table leaves out oil producers, countries with fewer than 1 million people, and countries without data since 1960",
+}
+SHORT = {  # other names of a country, without accents and without "the"
     "usa": "united states",
     "us": "united states",
+    "united states of america": "united states",
     "uk": "united kingdom",
+    "britain": "united kingdom",
+    "great britain": "united kingdom",
     "korea": "south korea",
-    "turkey": "türkiye",
-    "turkiye": "türkiye",
+    "republic of korea": "south korea",
+    "turkey": "turkiye",
+    "czech republic": "czechia",
+    "ivory coast": "cote d'ivoire",
+    "burma": "myanmar",
+    "holland": "netherlands",
+    "swaziland": "eswatini",
+    "cape verde": "cabo verde",
+    "macedonia": "north macedonia",
+    "east timor": "timor-leste",
+    "macau": "macao",
+    "palestine": "state of palestine",
+    "russian federation": "russia",
+    "viet nam": "vietnam",
+    "dr congo": "democratic republic of the congo",
+    "democratic republic of congo": "democratic republic of the congo",
+    "republic of the congo": "congo",
 }
 
 
@@ -65,7 +89,7 @@ def _catching_up() -> pd.DataFrame:
 
 TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
     "production": (
-        "GDP, capital, and total factor productivity per person in 111 countries, relative to the United States, by year, 1980 to 2023 (Chapter 4)",
+        "GDP per person, capital per person, and total factor productivity in 111 countries, relative to the United States, by year, 1980 to 2023 (Chapter 4)",
         f"{PENN}. Capital is an estimate of the book, by perpetual inventory with 5 percent depreciation",
         _production,
     ),
@@ -85,7 +109,7 @@ TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
         _oecd,
     ),
     "money growth": (
-        "average growth of the money supply and average inflation in 128 countries, 1990 to 2025 (Chapter 8)",
+        "simple averages of the yearly growth of the money supply and of yearly inflation in 128 countries, 1990 to 2025 (Chapter 8)",
         WORLD_BANK,
         _money,
     ),
@@ -100,14 +124,14 @@ TABLES: dict[str, tuple[str, str, Callable[[], pd.DataFrame]]] = {
         _accounting,
     ),
     "catching up": (
-        "GDP per person in 84 countries, by year, 1960 to 2019 (Appendix E)",
+        "GDP per person in 84 countries, without oil producers and without countries of fewer than 1 million people, by year, 1960 to 2019 (Appendix E)",
         PENN10,
         _catching_up,
     ),
 }
 COLUMNS: dict[str, dict[str, str]] = {  # what stands in each column
     "production": {"income": "GDP per person, United States = 1", "capital": "capital per person, United States = 1", "productivity": "total factor productivity, United States = 1"},
-    "money growth": {"money_growth": "percent a year", "inflation": "percent a year"},
+    "money growth": {"money_growth": "percent a year, simple average", "inflation": "percent a year, simple average"},
     "united states": {
         "gdp": "trillions of US dollars of 2022", "potential_gdp": "trillions of US dollars of 2022", "short_run_output": "percent of potential GDP", "inflation": "percent",
         "change_of_inflation": "percentage points", "unemployment": "percent of the labor force", "natural_unemployment": "percent of the labor force",
@@ -115,8 +139,9 @@ COLUMNS: dict[str, dict[str, str]] = {  # what stands in each column
     "growth": {"gdp_per_person": "US dollars of 2021", "investment_rate": "percent of GDP"},
     "capital output": {"investment_rate": "percent of GDP, average since 1990", "capital_output": "capital in years of GDP"},
     "accounting": {
-        "gdp": "millions of US dollars of 2021, for growth over the years", "capital": "millions of US dollars of 2021, for growth over the years", "workers": "millions of people",
-        "hours": "hours of work a year for each worker", "human_capital": "index", "output": "millions of US dollars of 2021, for comparisons of countries", "output_now": "millions of US dollars, current prices", "capital_now": "millions of US dollars, current prices",
+        "gdp": "millions of US dollars of 2021, national prices", "capital": "millions of US dollars of 2021, national prices", "workers": "millions of people",
+        "hours": "hours of work a year for each worker", "human_capital": "index", "output": "millions of US dollars of 2021, chained PPPs",
+        "output_now": "millions of US dollars of 2021, current PPPs", "capital_now": "millions of US dollars of 2021, current PPPs",
     },  # fmt: skip
     "catching up": {"gdp_per_person": "US dollars of 2017"},
     "oecd": {"joined": "year", "in_figure": "True for the 24 countries of Figure 5.8"},
@@ -152,17 +177,31 @@ def data(name: str | None = None) -> pd.DataFrame:
     return table
 
 
+def _plain(name: str) -> str:
+    """The Gambia becomes gambia, and Côte d'Ivoire becomes cote d'ivoire."""
+    letters = unicodedata.normalize("NFKD", name.strip().lower().replace("\u2019", "'"))
+    return "".join(c for c in letters if not unicodedata.combining(c)).removeprefix("the ")
+
+
+def look_up(name: object, table: str) -> str | None:
+    """The name of a country in this table, from a name or from a code such as JPN, or None."""
+    every = data(table).drop_duplicates("country")
+    word = _plain(str(name))
+    word = SHORT.get(word, word)
+    found = every.country[(every.country.map(_plain) == word) | (every.code == str(name).strip().upper())]
+    return str(found.iloc[0]) if len(found) else None
+
+
 def find_country(name: object, names: list[str], table: str, why: str = "") -> str:
     """The name of a country as the graph writes it, from a name or from a code such as JPN."""
     from pymacro102._words import suggest, the
 
-    every = data(table).drop_duplicates("country")
-    word = str(name).strip()
-    lower = SHORT.get(word.lower(), word.lower())
-    found = every.country[(every.country.str.lower() == lower) | (every.code == word.upper())]
-    if len(found) == 0:
-        raise ValueError(f'There is no country {name!r} in this table.{suggest(word, list(every.country))} pm.data("{table}") lists all of them.')  # fmt: skip
-    one = str(found.iloc[0])
+    one = look_up(name, table)
+    if one is None:
+        other = look_up(name, "growth") if table in MISSING else None
+        if other:
+            raise ValueError(f'There is no country {other!r} in this table. {MISSING[table]}. pm.data("{table}") lists its countries.')
+        raise ValueError(f'There is no country {name!r} in this table.{suggest(str(name).strip(), list(data(table).country.unique()))} pm.data("{table}") lists all of them.')  # fmt: skip
     if one in LEFT_OUT:
         raise ValueError(f"{one} is left out, because {LEFT_OUT[one]}.")
     if one not in names:

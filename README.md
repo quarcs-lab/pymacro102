@@ -273,7 +273,7 @@ pm.save(islandia.plot(), "solow.html")         # a web page that keeps the slide
 
 The graphs with real data are in Chapters 4, 5, 8, and 9, and in Appendices D and E. The data come from these sources:
 
-- **Income, capital, and productivity:** the [Penn World Table](https://doi.org/10.34894/FABVLR), versions 11.0 and 10.0 (CC BY 4.0).
+- **Income, capital, and productivity:** the Penn World Table, versions [11.0](https://doi.org/10.34894/FABVLR) and [10.0](https://doi.org/10.15141/S5Q94M) (CC BY 4.0).
 - **Money growth and inflation:** the [World Development Indicators](https://datacatalog.worldbank.org/search/dataset/0037712) of the World Bank (CC BY 4.0).
 - **The United States since 1929:** the Bureau of Economic Analysis, the Congressional Budget Office, and the Bureau of Labor Statistics, through [FRED](https://fred.stlouisfed.org/series/GDPC1).
 

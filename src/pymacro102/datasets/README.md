@@ -12,10 +12,11 @@ The files come from public databases. `tools/build_data.py` writes them from the
 ## money.csv
 
 - **What it holds:** the average growth of broad money and the average inflation of consumer prices, in percent a year, from 1990 to 2025, for 128 countries, and the number of years behind each average.
+- **Which average:** the simple average of the yearly rates, as in the book. A few years of very high inflation count a lot in it. For Peru, the simple average of inflation is 227 percent, and the constant (compound) rate that gives the same rise of prices is 26 percent. Without very high inflation, the two are almost the same.
 - **Used in:** the graph "countries" of `pm.quantity_theory()`, Figure 8.4 of the book.
 - **Source:** World Bank, World Development Indicators, series FM.LBL.BMNY.ZG and FP.CPI.TOTL.ZG. https://datacatalog.worldbank.org/search/dataset/0037712
 - **License:** CC BY 4.0, as below.
-- **Difference from the book:** the book fills missing inflation rates from the Global Database of Inflation, and it shows 165 countries. That database states no license, so this file uses the World Development Indicators alone. It keeps the countries with at least 20 years behind both averages, and with at most 5 years of difference between the two. So a hyperinflation is in both averages, or in none of them. Argentina, Venezuela, and Zimbabwe are therefore not in the file.
+- **Difference from the book:** the book fills missing inflation rates from the Global Database of Inflation, and it shows 165 countries. That database states no license, so this file uses the World Development Indicators alone. It keeps the countries with at least 20 years behind both averages, and with at most 5 years of difference between the two. The rule removes the largest mismatches, such as Argentina, Venezuela, and Zimbabwe. But it compares only the number of years, so the years behind the two averages are not always the same: Angola has 35 years of inflation, with the very high rates of the 1990s, and 30 years of money. In 71 of the 128 countries, the two numbers of years differ.
 
 ## united_states.csv
 
@@ -27,7 +28,7 @@ The files come from public databases. `tools/build_data.py` writes them from the
 
 ## growth.csv
 
-- **What it holds:** GDP per person in US dollars of 2021 (`gdp_per_person`) and gross investment in percent of GDP (`investment_rate`), for 185 countries, from 1950 to 2023. Some countries begin later.
+- **What it holds:** GDP per person in US dollars of 2021 (`gdp_per_person`) and gross investment in percent of GDP (`investment_rate`), for 185 countries, from 1950 to 2023. Some countries begin later. Some investment rates are not plausible, such as 9,672 percent in Bermuda. The table keeps them as in the source, and the graph "investment" leaves out rates below 0 or above 100 percent.
 - **Used in:** the graphs "convergence" and "investment" of `pm.solow()`, Figures 5.8, 5.9, and 5.10 of the book.
 - **Source:** Penn World Table 11.0. Feenstra, Robert C., Robert Inklaar, and Marcel P. Timmer (2015), "The Next Generation of the Penn World Table", American Economic Review 105(10), 3150-3182. https://doi.org/10.34894/FABVLR
 - **License:** Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
@@ -41,16 +42,16 @@ The files come from public databases. `tools/build_data.py` writes them from the
 
 ## accounting.csv
 
-- **What it holds:** output, capital, workers, hours of work, and human capital, by country and year, from 1970 to 2023. Growth over the years uses the columns in constant national prices (`gdp`, `capital`), and comparisons of countries use the columns in international prices (`output`, `output_now`, `capital_now`).
+- **What it holds:** output, capital, workers, hours of work, and human capital, by country and year, from 1970 to 2023. Growth over the years uses the columns in constant national prices (`gdp`, `capital`), and comparisons of countries use the columns in international prices (`output`, `output_now`, `capital_now`). All of them are in millions of US dollars of 2021. International prices are purchasing power parities (PPPs). `output` uses chained PPPs, and `output_now` and `capital_now` use the current PPPs of each year. So "now" does not mean dollars of each year.
 - **Used in:** `pm.growth_accounting()` and `pm.development_accounting()`, Appendix D of the book.
 - **Source:** Penn World Table 11.0, as above. The numbers have five digits.
 - **License:** CC BY 4.0, as above.
 
 ## catching_up.csv
 
-- **What it holds:** GDP per person in US dollars of 2017, for 84 countries with complete data from 1960 to 2019.
-- **Used in:** the graph "countries" of `pm.convergence()`, Appendix E of the book.
-- **Source:** Penn World Table 10.0. Feenstra, Inklaar, and Timmer (2015), as above.
+- **What it holds:** GDP per person in US dollars of 2017, for 84 countries with complete data from 1960 to 2019. The book leaves out the oil producers, such as Ecuador and Nigeria, and the countries with fewer than 1 million people. Another sample can give another result.
+- **Used in:** the graphs "countries" and "dispersion" of `pm.convergence()`, Appendix E of the book.
+- **Source:** Penn World Table 10.0. Feenstra, Inklaar, and Timmer (2015), as above. https://doi.org/10.15141/S5Q94M
 - **License:** CC BY 4.0, as above.
 
 ## oecd.csv

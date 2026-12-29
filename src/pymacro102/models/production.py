@@ -7,7 +7,7 @@ from pymacro102._live import Graph, calc, if_positive, labels, level, was, words
 from pymacro102._look import ALONG, BLUE, INK, axis
 from pymacro102._model import Result
 from pymacro102._say import goes, tenth
-from pymacro102._steps import one_by_one
+from pymacro102._steps import RULES, both, differ, neither, one_by_one
 from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar
 from pymacro102.models.diagram import Line, cross, window
@@ -80,13 +80,16 @@ class Production(Book):
         d.ends(high, d.now("A side^α", at={"side": high}), d.start("A side^α", at={"side": high}), of)
         d.layout["xaxis"] = axis("Capital per person, k", range=[0, high])
         d.layout["yaxis"] = axis("GDP per person, y*", range=d.range([old], [new, y1]))
-        same = calc("-", 1e-9, calc("size", calc("-", k1, k0)))
+        same = neither(differ(k1, k0, 1e-9))
+        alone = both(same, *(neither(differ(d.now(i), d.start(i), 1e-9)) for i in ("A", "α")))
+        larger = calc("-", d.now("α"), d.start("α"))
         one_by_one(d, words("Capital per person is ", k1, ", and GDP per person is ", y1, "."), [
             (["K"], [("along", "Movement along the curve", words(_why(d, "K"), "Each person has ", if_positive(calc("-", k1, k0), "more", "less"), " capital. Capital per person is on the axis, so the curve stays, and the economy moves along it. ", _from_to("GDP per person", y0, y1), "."))]),
             (["L"], [("along", "Movement along the curve", words(_why(d, "L"), "The same capital is shared among ", if_positive(calc("-", d.now("L"), d.start("L")), "more", "fewer"), " people, so capital per person ", if_positive(calc("-", k1, k0), "rises", "falls"), ". It is on the axis, so the economy moves along the curve. ", _from_to("GDP per person", y0, y1), "."), calc("*", same, -1))]),
-            *(([i], [("shift", "Shift of the curve", words(_why(d, i), f"{d.model.arguments.get(i, i)} is not on the axes, so the whole curve shifts. ", _from_to("GDP per person", y0, y1), "."))]) for i in ("A", "α")),
+            (["A"], [("shift", "Shift of the curve", words(_why(d, "A"), "A is not on the axes, so the whole curve shifts ", if_positive(calc("-", d.now("A"), d.start("A")), "up", "down"), ". ", _from_to("GDP per person", y0, y1), "."))]),
+            (["α"], [("turn", "Another form of the curve", words(_why(d, "α"), "alpha is an exponent and not on the axes, so the curve gets another form. It stays where it is at k = 1. It is ", if_positive(larger, "higher", "lower"), " than before above k = 1, and ", if_positive(larger, "lower", "higher"), " below k = 1. ", _from_to("GDP per person", y0, y1), "."))]),
         ], words("Together, ", _from_to("GDP per person", y0, y1), "."))  # fmt: skip
-        notes = [{"moved": ["K", "L"], "text": if_positive(same, "Capital per person is the same, so GDP per person is the same: the production function has constant returns to scale.", "")}]
+        notes = [{"moved": ["K", "L"], "text": if_positive(alone, "Capital per person is the same, so GDP per person is the same: the production function has constant returns to scale.", if_positive(same, "Capital per person is the same, so K and L together change nothing here: the production function has constant returns to scale.", ""))}]
         return d.finish(
             words("GDP per person in ", d.place()), d.story([d.outcome("y*")], letters, "Double K and L at the same time. What happens to GDP per person?", notes),
             d.sliders(letters), d.equation("y*"), self._line_html("y*"),
@@ -108,17 +111,18 @@ class Production(Book):
         lines = [
             Line(f"demand for {noun}", source, BLUE, {i: CAUSES[i] for i in ("A", other, "α")},
                  (f"The higher {what} makes {noun} more expensive, so firms want to use less of it.", f"The lower {what} makes {noun} cheaper, so firms want to use more of it."),
-                 lambda here: words(f"At the old {what} of ", old, f", the demand for {noun} is ", tenth(here), " now, and the supply is ", d.now(x), ". ", if_positive(calc("-", here, d.now(x)), f"Firms compete for {noun}, so the {what} rises.", f"Some {noun} finds no use, so the {what} falls.")),
+                 lambda here: words(f"At the old {what} of ", old, f", the demand for {noun} is ", _beside(here, d.now(x), " now, and the supply is ", ""), ". ", if_positive(calc("-", here, d.now(x)), f"Firms compete for {noun}, so the {what} rises.", f"Some {noun} finds no use, so the {what} falls.")),
                  straight=False, inverse=inverse, word=f"demand curve for {noun}"),
             Line(f"supply of {noun}", x, INK, {x: CAUSES[x]},
                  (f"The supply of {noun} is fixed, so only the {what} moves: it rises until firms want exactly the {noun} that exists.", f"The supply of {noun} is fixed, so only the {what} moves: it falls until firms want exactly the {noun} that exists."),
-                 lambda here: words(f"At the old {what} of ", old, f", the demand for {noun} is ", d.start(x), ", and the supply is ", d.now(x), " now. ", if_positive(calc("-", d.now(x), d.start(x)), f"Some {noun} finds no use, so the {what} falls.", f"Firms compete for {noun}, so the {what} rises.")),
+                 lambda here: words(f"At the old {what} of ", old, f", the demand for {noun} is ", _beside(d.start(x), d.now(x), ", and the supply is ", " now"), ". ", if_positive(calc("-", d.now(x), d.start(x)), f"Some {noun} finds no use, so the {what} falls.", f"Firms compete for {noun}, so the {what} rises.")),
                  turned=True, tag=0.93, word=f"supply curve of {noun}"),
         ]  # fmt: skip
         right = window(d, x, 2.2 * d.number(x), room=1.25)
         top = window(d, price, 2.3 * d.number(price), room=1.25)
         low = calc("*", right, 0.04)
-        cross(d, x, price, lines, ((low, right), (0, top)), (noun, f"the {what}"), titles=(f"{noun.capitalize()}, {x}", f"{what.capitalize()}, {price}"))
+        demand_line, _ = cross(d, x, price, lines, ((low, right), (0, top)), (noun, f"the {what}"), titles=(f"{noun.capitalize()}, {x}", f"{what.capitalize()}, {price}"))
+        _another_form(d, demand_line, x, noun)
         letters = ["A", "K", "L", "α"]
         more = if_positive(calc("-", d.now(x), d.start(x)), higher, lower)
         notes = [
@@ -186,6 +190,31 @@ class Production(Book):
             one, two = (self.place, other.place) if self.place != other.place else ("the first economy", "the second one")
             found.text = f"GDP per person of {the(one)} is {show(self['y*'] / other['y*'])} times that of {the(two)}: {show(skill)} from productivity × {show(tools)} from capital per person."
         return found
+
+
+def _beside(demand: object, supply: object, between: str, after: str) -> object:
+    """Demand and supply at the old price. When they are close, both can be the same after rounding, so words tell the difference."""
+    near = calc("-", calc("*", supply, 0.01), calc("size", calc("-", demand, supply)))
+    more = if_positive(calc("-", demand, supply), "larger", "smaller")
+    return if_positive(near, words("now slightly ", more, " than the supply of ", supply), words(demand, between, supply, after))
+
+
+def _another_form(d: Drawing, pair, x: str, noun: str) -> None:
+    """A change of alpha does not shift the demand curve to one side: the old curve and the new one cross once."""
+    gap, (low, high) = pair.gap(d.now(x)), pair.ends
+    cross_once = calc("*", calc("*", pair.gap(low), pair.gap(high)), -1)  # positive when they cross inside the picture
+    seen = both(cross_once, *(calc("-", calc("size", pair.gap(end)), pair.small) for end in (low, high)))
+    move = next(m for m in d.moves if m["name"] == f"Demand for {noun}")
+    move["text"] = if_positive(seen, "the curve gets another form, and it crosses the old one.", move["text"])
+    says = if_positive(gap, "higher than before", "lower than before")
+    form = if_positive(cross_once, "it is higher than before in one part of the picture, and lower in the other part", words("in this picture, it is ", says, f" at every {x}"))
+    for one in d.steps["rounds"]:
+        for step in one["steps"] if one["letters"] == ["α"] else []:
+            if step["kind"] == "shift":
+                step |= {
+                    "kind": "turn", "name": f"Another form of the demand curve for {noun}", "rule": RULES["turn"],
+                    "text": words(_why(d, "α"), f"alpha is an exponent, so the demand curve for {noun} gets another form: ", form, f". At {x} = ", d.now(x), f", the marginal product of {noun} is ", says, f". The supply curve of {noun} stays."),
+                }  # fmt: skip
 
 
 def _why(d: Drawing, letter: str) -> object:

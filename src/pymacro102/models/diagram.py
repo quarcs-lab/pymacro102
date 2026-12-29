@@ -20,6 +20,7 @@ from pymacro102._draw import Drawing, Pair
 from pymacro102._equations import readable
 from pymacro102._live import Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, axis
+from pymacro102._say import counted
 from pymacro102._steps import Steps, both, capital, change, differ, goes, moves, neither, size, together
 from pymacro102._steps import instead as compared
 
@@ -53,6 +54,7 @@ class Line:
     tag: float = 0.97  # where its name stands, as a part of the axis
     side: int = 1  # the side of its name when it does not move: 1 is above, or to the right of an upright line
     word: str = ""  # its name in a sentence: the labor demand curve
+    pivot: str = ""  # where a straight line turns when only its slope changes, when this is not the equilibrium
     by: str = "y"  # `along` looks at the number on the vertical axis, or with "x" at the one on the horizontal axis
 
     def __post_init__(self) -> None:
@@ -85,7 +87,7 @@ def cross(
     for line in lines:
         ends = (low, high) if line.turned else (left, right)
         hover = f"{line.name}<br>{readable(across)} = %{{x:.3~g}}<br>{readable(up)} = %{{y:.3~g}}"
-        pivot = d.now(y, **at) if line.turned else d.now(x, **at)
+        pivot = d.now(line.pivot) if line.pivot else d.now(y, **at) if line.turned else d.now(x, **at)
         pairs.append(d.pair(panel, line.of, line.of, up if line.turned else across, ends, span[line.turned], line.color, line.name, hover, line.turned, pivot, line.straight, at=at, even=line.straight, ways=_ways(line)))  # fmt: skip
     if labels:
         with d.part("tags"):
@@ -193,7 +195,10 @@ def cross_steps(d, x, y, lines, pairs, box, names, unit, start="", end=None, pan
             if line.of == letter:  # the letter is the place of the whole line
                 off = f"The supply is fixed at {own}, so the whole {line.word} " if line.turned else f"The height of this line is {own}, so the whole {line.word} "
             keeps = f" The {other.word} stays."
-            s.step("shift", f"Shift of the {line.word}", words(reason, off, "shifts ", goes_, ".", keeps), did["moves"] if not line.straight else both(did["shifts"], neither(did["turns"])), again=AGAIN, **HELD)  # fmt: skip
+            s.step("shift", f"Shift of the {line.word}", words(reason, off, "shifts ", goes_, ".", keeps), both(did["moves"], neither(did["forms"])) if not line.straight else both(did["shifts"], neither(did["turns"])), again=AGAIN, **HELD)  # fmt: skip
+            if not line.straight:
+                here = if_positive(did["shifts"], words(" At the old equilibrium, it is ", if_positive(did["jump"], "higher", "lower"), " than before."), "")
+                s.step("form", f"Another form of the {line.word}", words(reason, f"{own} is not on the axes, and the {line.word} gets another form: it is higher than before in one part of the picture, and lower in another part.", here, keeps), did["forms"], again=AGAIN, **HELD)  # fmt: skip
             if line.straight:
                 s.step("turn", f"Turn of the {line.word}", words(reason, off, "turns and ", did["tilts"], ".", keeps), did["turns"], again=AGAIN, **HELD)  # fmt: skip
             if line.gap:
@@ -242,13 +247,13 @@ def path_steps(d, y: str, years: int, what: str, rounds: list[tuple], rest: obje
         arrow(0)
         s.step("plain", "At once", words(reason, if_positive(jump, words(compared(f"In {time} 0, {what}", d.start(y), d.now(y), unit), "."), f"In {time} 0, {what} does not change.")), again=AGAIN)  # fmt: skip
         arrow(years)
-        s.step("end", f"After {years} {time}s", words(compared(f"After {years} {time}s, {what}", d.start(y, year=years), d.now(y, year=years), unit), ". ", later))  # fmt: skip
+        s.step("end", f"After {counted(years, time)}", words(compared(f"After {counted(years, time)}, {what}", d.start(y, year=years), d.now(y, year=years), unit), ". ", later))  # fmt: skip
     letters = [r[0] for r in rounds if r[0] in d.now_numbers]
     if len(letters) > 1:
         from pymacro102._steps import one_or_more
 
         s.round([], whole=True)
-        s.step("end", "All changes together", words(compared(f"After {years} {time}s, {what}", d.start(y, year=years), d.now(y, year=years), unit), ". The dashed line shows the path without the changes."), one_or_more(d, letters, -1, 1))  # fmt: skip
+        s.step("end", "All changes together", words(compared(f"After {counted(years, time)}, {what}", d.start(y, year=years), d.now(y, year=years), unit), ". The dashed line shows the path without the changes."), one_or_more(d, letters, -1, 1))  # fmt: skip
     s.finish()
 
 

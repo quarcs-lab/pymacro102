@@ -7,21 +7,36 @@ import re
 from pymacro102 import _equations as eq
 from pymacro102._draw import Drawing
 from pymacro102._equations import ALWAYS
-from pymacro102._live import CLOCK, Graph, calc, if_positive, level, when, words
-from pymacro102._look import BLUE, GAP, INK, axis
-from pymacro102._say import tenth
-from pymacro102._steps import Steps, change, instead, moves
+from pymacro102._live import CLOCK, NAME, START_NAME, Graph, calc, if_positive, level, when, words
+from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
+from pymacro102._say import first_of, is_at, minus, tenth
+from pymacro102._steps import Steps, both, change, instead, moves, points
+from pymacro102._words import show
 from pymacro102.models._make import Book, bar, dated
-from pymacro102.models.asadsteps import shock_steps
-from pymacro102.models.shortrun import GAP_NAME, ZERO, standing
+from pymacro102.models.asadsteps import below_zero, shock_steps
+from pymacro102.models.shortrun import GAP_NAME, ZERO, Lasting, standing, two_rates
 
 DOTS = {"mode": "lines+markers", "marker": {"size": 7}}
-LONG = 60  # after so many years, what is left of a shock is too small to see
+LONG = 60  # more years than any shock of these models lasts
 
 
-class ASAD(Book):
+class Other:
+    """The other economy of a comparison, or the one before a change, asked for its numbers like a drawing."""
+
+    def __init__(self, d: Drawing):
+        self._d = d
+
+    def now(self, source: str, **more) -> dict:
+        return self._d.start(source, **more)
+
+    def years(self, n: object, source: str, **more) -> dict:
+        return self._d.years(n, source, start=True, **more)
+
+
+class ASAD(Lasting):
     """Aggregate demand and aggregate supply: a shock, and the way back to the steady state."""
 
+    lasts = "years of a"
     keywords = ("o", "a", "f", "years of a", "π_bar", "m", "ν", "b", "r_bar", "past π")
     arguments = {"π_bar": "pi_bar", "ν": "nu", "past π": "pi_start", "years of a": "years"}
     also = {"nu": "ν", "pi_bar": "π_bar", "past pi": "past π"}
@@ -48,13 +63,14 @@ class ASAD(Book):
         "Y_tilde": "short-run output (percent)",
         "π": "inflation (percent)",
         "R": "real interest rate of the central bank (percent)",
+        "R_ff": "real interest rate of the central bank (percent)",
         "i": "nominal interest rate of the central bank (percent)",
         "share": "share of the inflation gap that is left after a year",
-        "sacrifice": "sacrifice ratio, output lost for each point of inflation (percent)",
+        "sacrifice": "sacrifice ratio, output lost for each point by which inflation falls (percent)",
     }
     shown = {
         "o": bar("o"), "a": bar("a"), "f": bar("f"), "years of a": ("T", "T"), "π_bar": bar("π"), "m": bar("m"), "ν": bar("ν"), "b": bar("b"), "r_bar": bar("r"),
-        "past π": (r"\pi_{t-1}", "π<sub>t−1</sub>"), "π": (r"\pi_t", "π<sub>t</sub>"), "Y_tilde": GAP_NAME, "R": dated("R"), "i": dated("i"), "share": (r"\lambda", "λ"),
+        "past π": (r"\pi_{t-1}", "π<sub>t−1</sub>"), "π": (r"\pi_t", "π<sub>t</sub>"), "Y_tilde": GAP_NAME, "R": dated("R"), "R_ff": ("R^{ff}_t", "R<sub>t</sub><sup>ff</sup>"), "i": dated("i"), "share": (r"\lambda", "λ"),
         "sacrifice": (r"\text{sacrifice ratio}", "sacrifice ratio"),
     }  # fmt: skip
     axes = (("o", "π"), ("a", "Y_tilde"), ("f", "Y_tilde"), ("m", "Y_tilde"), ("m", "share"))
@@ -76,8 +92,36 @@ class ASAD(Book):
 
     @classmethod
     def rows_of(cls, letters: set[str]) -> list[str]:
-        demand = "Y_tilde = a − b f − b m (π − π_bar)" if "f" in letters else "Y_tilde = a − b m (π − π_bar)"
-        return [demand, "π = past π + ν Y_tilde + o", "R = r_bar + m (π − π_bar)", "i = R + π", "share = 1 / (1 + b m ν)", "sacrifice = 1 / ν"]  # fmt: skip
+        demand, rates = "Y_tilde = a − b m (π − π_bar)", ["R = r_bar + m (π − π_bar)", "i = R + π"]
+        if "f" in letters:  # R is the rate that firms pay, as in the IS/MP diagram and in the book
+            demand, rates = "Y_tilde = a − b f − b m (π − π_bar)", ["R_ff = r_bar + m (π − π_bar)", "R = R_ff + f", "i = R_ff + π"]
+        return [demand, "π = past π + ν Y_tilde + o", *rates, "share = 1 / (1 + b m ν)", "sacrifice = 1 / ν"]  # fmt: skip
+
+    def _read(self, text: str) -> None:
+        super()._read(text)
+        two_rates(self)
+        if "f" in self._numbers:  # the number of years also counts for the risk premium, so it does not wait for a
+            self.waits = {}
+
+    def _solve(self) -> None:
+        """The AD curve has to be steeper than the AS curve when a central bank answers inflation with a lower real rate."""
+        have = self._numbers
+        b = have.get("b", have.get("b_i", 0) + have.get("b_nx", 0))
+        if "m" in have and have.get("ν", 0) > 0 and b > 0 and have["m"] < 0 and 1 + b * have["m"] * have["ν"] < 1e-9:
+            raise ValueError(
+                f"m (response of the central bank to inflation) cannot be {show(have['m'])} here. It has to be larger than -1 / (b nu) = {show(-1 / (b * have['ν']))}. "
+                "With so negative a response, higher inflation raises demand so much that the AD curve is not steeper than the AS curve, and the model has no sensible equilibrium."
+            )
+        super()._solve()
+
+    def _library(self):
+        """The equations of a student get the same calm year 0 as the short form, so that the graph shows what a shock changes."""
+        made = super()._library()
+        if made is not None and self._before is None:
+            made._before = self._fast(self._numbers)._before
+            if made._before is not None:
+                made._before.years, made._before.place = made.years, made.place
+        return made
 
     def _plan(self) -> dict:
         """Year 0 is the calm year before anything changes: inflation is on the target that the central bank had then."""
@@ -95,39 +139,72 @@ class ASAD(Book):
         d.shift = letters
         return d, letters
 
-    def _total(self, d: Drawing) -> object:
+    def _total(self, d: Drawing | Other) -> object:
         """Short-run output of all years together: the cost of a disinflation, or of a shock."""
-        total = calc("sum", d.years(LONG, "Y_tilde", first=1))
-        size = calc("size", total)
+        # each point of output moves inflation by ν, and in the end inflation is on target. Without an answer, output is away from potential only during the shock.
+        total = if_positive(calc("-", d.now("m"), 1e-9), calc("/", calc("-", calc("-", d.now("π_bar"), d.now("past π")), d.now("o")), d.now("ν")), calc("sum", d.years(LONG, "Y_tilde", first=1)))
+        size, under = calc("size", total), below_zero(d, self.years)[0]
+        most = calc("max", calc("size", d.years(self.years, "Y_tilde")))
+        much = if_positive(calc("-", size, 0.05), tenth(size), size)
         return if_positive(
-            calc("least", calc("-", size, 0.02), calc("+", d.now("m"), 1e-9)), words("All years together, the economy ", if_positive(total, "gains ", "loses "), tenth(size), " percent of the potential output of one year."),
-            if_positive(calc("least", calc("-", calc("max", calc("size", d.years(self.years, "Y_tilde"))), 0.01), calc("+", d.now("m"), 1e-9)), "All years together, output is as high as without the change: the boom and the recession cancel out.", ""),
+            calc("least", calc("-", size, 5e-3), calc("+", d.now("m"), 1e-9)),
+            if_positive(
+                under, words("If the nominal rate could fall below zero, the economy would ", if_positive(total, "gain ", "lose "), much, " percent of the potential output of one year in all years together."),
+                words("All years together, the economy ", if_positive(total, "gains ", "loses "), much, " percent of the potential output of one year."),
+            ),
+            if_positive(calc("least", calc("-", most, 0.01), calc("+", d.now("m"), 1e-9)), if_positive(
+                under, "If the nominal rate could fall below zero, the gains and the losses of short-run output in all years together would add up to zero.",
+                "All years together, the gains and the losses of short-run output add up to zero: the boom and the recession cancel out.",
+            ), ""),
         )  # fmt: skip
 
-    def _never(self, d: Drawing) -> object:
+    def _never(self, d: Drawing | Other) -> object:
         """A central bank that does not react leaves inflation where the shock has put it."""
         away = calc("-", -1e-9, d.now("m"))
         last = d.now("π", year=self.years)
         far = calc("size", calc("-", last, d.now("π_bar")))
-        return if_positive(
-            away, "The central bank breaks the Taylor principle: with m below zero, the real interest rate falls when inflation rises, so inflation moves away from its target, faster and faster.",
-            if_positive(calc("-", far, 0.05), words(f"After {self.years} years, inflation is still ", tenth(last), " percent, and the target is ", d.now("π_bar"), " percent."), ""),
+        ever = calc("max", calc("size", calc("-", d.years(self.years, "π", first=1), d.now("π_bar"))))  # the last years can be too large for a number
+        return first_of(
+            (minus(d.now("1 + b m ν")), "With so negative an m, higher inflation raises demand so much that the AD curve is not steeper than the AS curve. The model has no sensible equilibrium for these numbers."),
+            (is_at(d.now("1 + b m ν"), 0), "With this m, the AD curve and the AS curve have the same slope. The model has no equilibrium for these numbers."),
+            (both(away, calc("-", ever, 5e-4)), "The central bank breaks the Taylor principle: with m below zero, the real interest rate falls when inflation rises, so inflation moves away from its target, faster and faster."),
+            (away, "The central bank breaks the Taylor principle: with m below zero, the real interest rate falls when inflation rises. Any small shock would now move inflation away from its target, faster and faster."),
+            (calc("-", far, 0.05), words(f"After {self.years} years, inflation is still ", tenth(last), " percent, and the target is ", d.now("π_bar"), " percent.")),
         )  # fmt: skip
 
-    def _below(self, d: Drawing) -> object:
+    def _below(self, d: Drawing | Other, graph: str = ' See .plot("interest rate").') -> object:
         """The rule can ask for a nominal rate below zero, and no central bank can do that."""
-        rates = d.years(self.years, "i")
-        many = calc("sum", calc("above", -0.005, rates))
-        told = words("The rule asks for a nominal interest rate below zero in ", many, if_positive(calc("-", many, 1), " years", " year"), ", down to ", tenth(calc("min", rates)), ' percent. At the zero lower bound, the central bank cannot follow its rule. See .plot("interest rate").')
-        return if_positive(calc("-", -0.005, calc("min", rates)), told, "")
+        under, many, lowest = below_zero(d, self.years)
+        return if_positive(under, words("The rule asks for a nominal interest rate below zero in ", many, ", down to ", tenth(lowest), " percent. At the zero lower bound, the central bank cannot follow its rule.", graph), "")
+
+    def _question(self, d: Drawing) -> object:
+        """The first question, for an economy in which nothing moved yet."""
+        fall = d.now("past π − π_bar")
+        calm = calc("-", 1e-9, calc("+", calc("size", d.now("o")), calc("size", d.now(self.demand or ("a − b f" if "f" in d.now_numbers else "a")))))
+        return first_of(
+            (both(calm, calc("-", fall, 5e-4)), words("Inflation was ", d.now("past π"), " percent in year 0, and the target is ", d.now("π_bar"), " percent. What does the disinflation cost, and in which years?")),
+            (both(calm, calc("-", minus(fall), 5e-4)), words("Inflation was ", d.now("past π"), " percent in year 0, and the target is ", d.now("π_bar"), " percent. Is output above or below potential on the way to the target?")),
+            (calm, self.first_shock(d)),
+            otherwise="Move m. What changes in year 1, and what changes in the years after?",
+        )  # fmt: skip
+
+    def first_shock(self, d: Drawing) -> object:
+        return "Oil becomes expensive: move o to 2. How do inflation and output move in the years after?"
+
+    def _noticed(self) -> list[str]:
+        """Every number of these paths, also one without a slider."""
+        return [i for i in self.keywords if i in self._numbers]
 
     def _story(self, d: Drawing, letters: list[str], year: object, name: tuple) -> dict:
-        first = words(*name, "inflation is ", d.now("π", year=year), " percent, and ", _small(standing(d.now("Y_tilde", year=year))), ".")
-        fall = d.now("past π − π_bar")
-        new = words("Inflation was ", d.now("past π"), " percent, and the new target is ", d.now("π_bar"), " percent. What does the disinflation cost, and in which years?")
-        still = if_positive(calc("-", calc("size", fall), 5e-4), new, "Oil becomes expensive: move o to 2. How does the economy return to its steady state?")
-        notes = [{"moved": letters, "text": f(d)} for f in (self._total, self._never, self._below)]
-        return d.story([], letters, still, notes, first)
+        def year_1(one: Drawing | Other, *opening: object) -> dict:
+            return words(*opening, "inflation is ", one.now("π", year=year), " percent, and ", _small(standing(one.now("Y_tilde", year=year))), ".")
+
+        tests = (self._total, self._never, self._below)
+        if d.named:  # two economies: each one has a name, and its own sentences
+            first, *rest = [text for one, who in ((d, NAME), (Other(d), START_NAME)) for text in (year_1(one, who, ": in year 1, "), *(f(one) for f in tests))]
+            return d.story([], letters, self._question(d), [{"moved": "any", "text": text, "own": True} for text in rest], first)
+        notes = [{"moved": self._noticed(), "text": f(d)} for f in tests]
+        return d.story([], letters, self._question(d), notes, year_1(d, *name))
 
     def _draw_diagram(self) -> Graph:
         """The AS and AD curves of one year, beside the paths of inflation and of short-run output: Figures 13.5 to 13.15."""
@@ -225,37 +302,60 @@ class ASAD(Book):
         story = self._story(d, letters, 1, ("In year 1, ",))
         return d.finish(words("The inflation-output loop of ", d.place()), story, d.sliders(letters), [*d.equation("Y_tilde"), *d.equation("π")])
 
+    def _rates(self) -> list[tuple[str, str, str]]:
+        """The lines of the graph of the interest rates: the letter, the color, and the name."""
+        rows = [("i", INK, "nominal rate, i"), ("R", BLUE, "real rate, R")]
+        if "f" in self._numbers:
+            rows = [("i", INK, "nominal rate, i"), ("R_ff", BLUE, "real rate, R<sup>ff</sup>"), ("R", SHIFT, "real rate that firms pay, R")]
+        return rows
+
+    def _rates_name(self, d: Drawing) -> tuple[object, str]:
+        """The title of this graph, and the name of its axis."""
+        if "f" in self._numbers:
+            return words("The interest rates of the central bank and of firms in ", d.place()), "Interest rate (percent)"
+        return words("The interest rate of the central bank of ", d.place()), "Interest rate of the central bank (percent)"
+
+    def _another_rate(self, d: Drawing) -> object:
+        """A sentence about a rate that is not the one of the central bank."""
+        if "f" not in self._numbers:
+            return ""
+        return if_positive(d.now("f"), words(" Banks add a risk premium of ", points(d.now("f")), ", so firms pay a real rate of ", d.now("R", year=1), " percent."), "")
+
     def _draw_rate(self) -> Graph:
         """The interest rate that the rule asks for in each year, and the zero lower bound."""
-        self._need("interest rate", "i", "R")
+        friction = "f" in self._numbers
+        self._need("interest rate", "i", "R", *(["R_ff"] if friction else []))
         d, letters = self._drawn()
         letters = [*letters, *(["r_bar"] if "r_bar" in d.now_numbers else [])]
         n = self.years
         years, d.timed = list(range(n + 1)), True
         ends = [-0.3, n + 0.3]
-        found = []
-        for y, color, name in (("i", INK, "nominal rate, i"), ("R", BLUE, "real rate, R")):
+        rates, found = self._rates(), []
+        for y, color, name in rates:
             new, old = d.years(n, y), d.years(n, y, start=True)
             d.old(years, old, new, color, f"year %{{x}}<br>{name}: %{{y:.3~g}} percent")
             d.line(years, new, color, f"year %{{x}}<br>{name}: %{{y:.3~g}} percent", **DOTS)
             found += [new, old]
-        high, least = calc("max", found[0]), calc("most", 0, calc("max", found[1]))
-        top = level(6, calc("*", calc("most", high, least), 1.35))
+        high = calc("most", calc("max", found[0]), 0)
+        for one in found[2::2]:
+            high = calc("most", high, calc("max", one))
         lowest = calc("least", calc("least", calc("min", found[0]), calc("min", found[2])), 0)
+        share = 0.22 if len(rates) < 3 else 0.32  # the names of the lines need this part of the height above the lines
+        top = level(6, calc("most", calc("*", high, 1.35 if len(rates) < 3 else 1.5), calc("+", high, calc("*", calc("+", high, calc("size", lowest)), share))))
         low = calc("*", level(1, calc("*", calc("size", lowest), 1.2)), -1)
         d.data.append({"type": "scatter", "mode": "lines", "hoverinfo": "skip", "x": [ends[0], ends[1], ends[1], ends[0]], "y": [0, 0, low, low], "fill": "toself", "fillcolor": "rgba(120,120,120,0.16)", "line": {"width": 0}})
         d.note(ends[1], low, "below the zero lower bound", GAP, xanchor="right", yanchor="bottom", xshift=-5, yshift=3)
-        for k, (text, color) in enumerate((("nominal rate, i", INK), ("real rate, R", BLUE))):
+        for k, (_, color, text) in enumerate(rates):
             d.note(ends[1], top, text, color, xanchor="right", yanchor="top", yshift=-3 - 18 * k)
         d.layout["xaxis"] = axis("Year", range=ends, zeroline=False)
-        d.layout["yaxis"] = axis("Interest rate of the central bank (percent)", range=[low, top], **ZERO)
+        d.layout["yaxis"] = axis(self._rates_name(d)[1], range=[low, top], **ZERO)
         d.layout["margin"] |= {"r": 20}
         one, react = calc("+", 1, d.now("m")), d.now("m")
-        first = words("In year 1, the rule asks for a real rate of ", d.now("R", year=1), " percent. With inflation at ", d.now("π", year=1), " percent, this is a nominal rate of ", d.now("i", year=1), " percent.",
+        first = words("In year 1, the rule asks for a real rate of ", d.now("R_ff" if friction else "R", year=1), " percent. With inflation at ", d.now("π", year=1), " percent, this is a nominal rate of ", d.now("i", year=1), " percent.", self._another_rate(d),
                       when(["m"], if_positive(calc("-", react, 1e-9), words(" For each point of inflation, the central bank moves the nominal rate by ", one, " points. This is more than one for one, so the real rate rises too: the Taylor principle."), " The central bank moves the nominal rate by no more than inflation, so the real rate does not rise: it breaks the Taylor principle."), ""))  # fmt: skip
-        still = "Give the central bank a large fall in demand: move a to −4. Can it still follow its rule?"
-        notes = [{"moved": letters, "text": self._below(d)}]
-        return d.finish(words("The interest rate of the central bank of ", d.place()), d.story([], letters, still, notes, first), d.sliders(letters), [*d.equation("R"), *d.equation("i")])  # fmt: skip
+        still = "Give the central bank a large fall in demand: move a down by 4 points. Can it still follow its rule?"
+        notes = [{"moved": self._noticed(), "text": self._below(d, "")}]
+        return d.finish(self._rates_name(d)[0], d.story([], letters, still, notes, first), d.sliders(letters), [*(d.equation("R_ff") if friction else []), *d.equation("R"), *d.equation("i")])  # fmt: skip
 
 
 def _small(text: dict) -> dict:
@@ -284,8 +384,9 @@ def as_ad(
     a: aggregate demand shock from year 1 on, in percent of potential output
     years: how many years the demand shock and the risk premium last
     f: risk premium of a financial crisis, the financial friction, from year 1 on. Without it, firms borrow at the rate of the central bank.
+        With it, R is the real rate that firms pay, and R_ff is the real rate of the central bank, as in pm.is_mp.
     pi_bar: inflation target
-    m: response of the central bank to inflation, in the policy rule R = r_bar + m (π − pi_bar)
+    m: response of the central bank to inflation, in the policy rule R = r_bar + m (π − pi_bar). It has to be larger than -1 / (b nu).
     nu: sensitivity of inflation to short-run output, the slope of the AS curve
     b: sensitivity of output to the interest rate
     r_bar: marginal product of capital, which is also the real interest rate in the steady state
@@ -305,6 +406,10 @@ def as_ad(
 
 
 # A stuck interest rate -----------------------------------------------------------------------------
+
+
+FAR = 30  # percent: about the size of the Great Depression in the United States
+TOO_FAR = f"Numbers of more than {FAR} percent are no forecast. The straight lines of the model are made for small distances from potential, and long before this, economic policy would change."
 
 
 class Spiral(Book):
@@ -345,6 +450,17 @@ class Spiral(Book):
     first_year = 1
     when = 1
 
+    def _read(self, text: str) -> None:
+        super()._read(text)
+        two_rates(self)
+
+    def _simulate_years(self, years: int, shocks: dict):
+        found = super()._simulate_years(years, shocks)
+        rows = [i for i in ("Y_tilde", "π") if i in found.data]
+        if rows and float(found.data[rows].abs().max().max()) > FAR:
+            found._more["note"] = " ".join(i for i in (found._more["note"], TOO_FAR) if i)
+        return found
+
     @classmethod
     def rows_of(cls, letters: set[str]) -> list[str]:
         return ["R = i_bar − past π + f" if "f" in letters else "R = i_bar − past π", "Y_tilde = a − b (R − r_bar)", "π = past π + ν Y_tilde", "factor = 1 + b ν"]
@@ -375,20 +491,29 @@ class Spiral(Book):
                     d.note(0.8, top, text, color, panel, xanchor="left", yanchor="top", yshift=-3 - 18 * k)
         d.two_panels()
         d.layout["margin"] |= {"r": 20}
-        gap = d.now("Y_tilde")
-        calm = calc("-", 1e-6, calc("size", gap))
-        grow = d.now("factor")
-        told = words("In year 1, the real interest rate is ", d.now("R"), " percent, and ", _small(standing(gap)), ".", if_positive(
-            calm, " Inflation does not change, so the economy stays here. But any small shock would move it away.",
-            words(if_positive(gap, " Inflation rises, and the nominal rate does not move, so the real rate falls and the boom becomes larger", " Inflation falls, and the nominal rate does not move, so the real rate rises and the recession becomes deeper"), ": each year, the output gap is ", grow, " times as large. In year 2, it is ", d.now("Y_tilde", year=1), " percent, and in year 3, ", d.now("Y_tilde", year=2), " percent."),
-        ))  # fmt: skip
+        paid = "the real interest rate that firms pay" if "f" in d.now_numbers else "the real interest rate"
+
+        def told(of, *opening: object) -> dict:
+            """What one economy does. `of` is d.now, or d.start for the other economy of a comparison."""
+            gap, one = of("Y_tilde"), Other(d) if of == d.start else d
+            calm = calc("-", 1e-6, calc("size", gap))
+            far = calc("most", *(calc("max", calc("size", one.years(n, y))) for y in ("Y_tilde", "π")))
+            why = if_positive(gap, " Inflation rises, and the nominal rate does not move, so the real rate falls and the boom becomes larger", " Inflation falls, and the nominal rate does not move, so the real rate rises and the recession becomes deeper")
+            return words(*opening, f"n year 1, {paid} is ", of("R"), " percent, and ", _small(standing(gap)), ".", if_positive(
+                calm, " Inflation does not change, so the economy stays here. But any small shock would move it away.",
+                words(why, ": each year, the output gap is ", of("factor"), " times as large. In year 2, it is ", of("Y_tilde", year=1), " percent, and in year 3, ", of("Y_tilde", year=2), " percent."),
+            ), if_positive(calc("-", far, FAR), " " + TOO_FAR, ""))  # fmt: skip
+
+        first = told(d.now, "I")
+        if d.named:
+            first = words(told(d.now, NAME, ": i"), " ", told(d.start, START_NAME, ": i"))
         reasons = {
             "i_bar": ("The nominal interest rate is stuck at a higher level", "The nominal interest rate is stuck at a lower level"), "a": ("Spending is higher at every interest rate", "Spending is lower at every interest rate"),
             "f": ("Banks add a larger risk premium to every loan", "Banks add a smaller risk premium"), "b": ("Investment reacts more strongly to the interest rate", "Investment reacts less strongly to the interest rate"),
             "ν": ("Prices react more strongly to short-run output", "Prices react less strongly to short-run output"), "r_bar": ("The marginal product of capital is higher", "The marginal product of capital is lower"), "past π": ("Inflation was higher last year", "Inflation was lower last year"),
         }  # fmt: skip
         s = Steps(d, ())
-        s.start("Start", words("In year 1, the real interest rate is ", d.start("R"), " percent, short-run output is ", d.start("Y_tilde"), " percent, and inflation is ", d.start("π"), " percent."))
+        s.start("Start", words(f"In year 1, {paid} is ", d.start("R"), " percent, short-run output is ", d.start("Y_tilde"), " percent, and inflation is ", d.start("π"), " percent."))
         for i in letters:
             s.round([i])
             why = words(moves(d, i, words(reasons[i][0], ": ", change(d, i), ". "), words(reasons[i][1], ": ", change(d, i), ". ")))
@@ -396,12 +521,18 @@ class Spiral(Book):
                 was, now = (tuple(f(y, year=t) for y in ("R", "Y_tilde", "π")) for f in (d.start, d.now))
                 with s.drawn():
                     d.arrow([t + 1] * 2, [was[1], now[1]], GAP, 1, "2")
-                numbers = words(instead(f"In year {t + 1}, the real interest rate", was[0], now[0], " percent"), ". ", instead("Short-run output", was[1], now[1], " percent"), ". ", instead("Inflation", was[2], now[2], " percent"), ".")
+                numbers = words(instead(f"In year {t + 1}, {paid}", was[0], now[0], " percent"), ". ", instead("Short-run output", was[1], now[1], " percent"), ". ", instead("Inflation", was[2], now[2], " percent"), ".")
                 before = why if not t else words("The nominal rate stays, but people expect the inflation of last year, ", d.now("past π", year=t), " percent. ")
                 s.step("plain", f"Year {t + 1}", words(before, numbers), again="Now the next change." if not t else None)
         s.finish()
-        still = "Raise i_bar to 5, and then lower a to −3. Why does the recession become deeper every year?"
-        return d.finish(words("A stuck interest rate in ", d.place()), d.story([], letters, still, [], told), d.sliders(letters), [*d.equation("R"), *d.equation("Y_tilde"), *d.equation("π"), *d.equation("factor")])  # fmt: skip
+        # the nominal rate that brings output to potential in year 1. Below zero, no central bank can set it.
+        need = d.now("r_bar + past π + a / b − f" if "f" in d.now_numbers else "r_bar + past π + a / b")
+        still = first_of(
+            (calc("-", 1e-6, calc("size", d.now("Y_tilde"))), "Raise i_bar by 3 points, and then lower a by 3 points. Why does the recession become deeper every year?"),
+            (calc("-", need, -1e-9), "Which value of i_bar would stop this in year 1? Move it and see."),
+            otherwise="Can a lower i_bar alone stop this in year 1? If not, which other slider can?",
+        )
+        return d.finish(words("A stuck interest rate in ", d.place()), d.story([], letters, still, [], first), d.sliders(letters), [*d.equation("R"), *d.equation("Y_tilde"), *d.equation("π"), *d.equation("factor")])  # fmt: skip
 
 
 def deflationary_spiral(i_bar: float = 2, a: float = 0, b: float = 1, nu: float = 0.5, r_bar: float = 2, pi_start: float = 0, f: float | None = None, name: str = "Islandia") -> Spiral:

@@ -9,6 +9,8 @@ from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Context, Decimal
 from fractions import Fraction
 
+HUGE = 1e15  # from here on, a person reads 2.5 × 10^15 and not the zeros
+
 
 def clean(value: float) -> float:
     """Take away the dust of computer arithmetic: 400.00000000000006 becomes 400.0."""
@@ -25,11 +27,11 @@ def nice(value: float) -> float:
 
 
 def typed(value: float) -> str:
-    """A number as a student types it: 1/3 and not 0.333333333333."""
+    """A number as a student types it: 1/3 and not 0.333333333333, and 20000000000000 and not 2e+13."""
     part = Fraction(value).limit_denominator(12)
     if part.denominator in (3, 6, 7, 9, 11, 12) and abs(float(part) - value) < 1e-9:
         return f"{part.numerator}/{part.denominator}"
-    return f"{clean(value):.12g}"
+    return f"{Decimal(repr(clean(value))).normalize():f}"
 
 
 def show(value: object, places: int | None = None) -> str:
@@ -39,7 +41,13 @@ def show(value: object, places: int | None = None) -> str:
     number = clean(value)  # type: ignore[arg-type]
     if number != number:
         return ""
-    exact = Decimal(number)  # 1.125 becomes 1.13, as students learn it
+    if number in (float("inf"), float("-inf")):
+        return "∞" if number > 0 else "−∞"
+    exact = Decimal(repr(number))  # 1.125 becomes 1.13, and 2.025 becomes 2.03, as students learn it
+    if abs(number) >= HUGE:
+        size = exact.adjusted()
+        text = f"{show(float(exact.scaleb(-size)))} × 10^{size}"
+        return text if places is None else text.replace("-", "−")
     if places is not None:
         return f"{exact.quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP):,}".replace("-", "−")
     if abs(number) >= 1:
@@ -64,11 +72,13 @@ def capital(words: str) -> str:
 
 def many(what: str) -> bool:
     """Exports fall, and the wage falls. The first noun decides: people rise in number, and the number of people rises."""
-    first = re.split(r" (?:of|per|for|from|in|on|to|at|that|with|by|after|minus) ", f"{what} ")[0].split()
-    return bool(first) and first[-1].endswith("s") and not first[-1].endswith(("ss", "us", "is", "ics", "news"))
+    first = re.split(r" (?:of|per|for|from|in|on|to|at|that|with|by|after|minus|who|which|as) ", f"{what} ")[0].split()
+    return bool(first) and (first[-1] == "people" or first[-1].endswith("s")) and not first[-1].endswith(("ss", "us", "is", "ics", "news"))
 
 
-PLAIN = ("output", "capital", "consumption", "investment", "depreciation", "employment", "unemployment", "productivity", "net")
+PLAIN = ("output", "capital", "consumption", "investment", "depreciation", "employment", "unemployment", "productivity", "net", "labor", "income", "saving")
+WITHOUT = ("GDP", "what ", "how ", "short-run output", "nominal GDP", "real GDP", "total GDP", "Tobin's", "net exports", "net investment", "physical capital per", "human capital per",
+           "total factor productivity", "research productivity", "total wealth", "financial wealth", "labor income", "labor supply at", "labor demand at", "desired capital", "expected inflation", "new money")  # fmt: skip
 
 
 def with_article(what: str) -> str:
@@ -77,8 +87,9 @@ def with_article(what: str) -> str:
     return (
         what
         if many(what)
+        or re.fullmatch(r"\S{1,2}|Δ\S+|\S*[_*]\S*", what)  # a letter such as y, Δk, k*, or g_k
         or first.lower() in PLAIN and (not after or after.split(" ")[0] in ("per", "in", "of", "after", "today"))
-        or what.startswith(("GDP", "what ", "how ", "short-run output", "nominal GDP", "real GDP", "Tobin's", "net exports"))
+        or what.startswith(WITHOUT)
         or what.startswith("inflation")
         and not what.startswith("inflation target")
         else f"the {what}"
@@ -97,7 +108,9 @@ def the(name: str) -> str:
         "Dominican Republic",
         "Democratic Republic",
         "Central African",
+        "State of",
+        "Comoros",
     )
     if name == "Euro area":
         return "the euro area"
-    return f"the {name}" if name.startswith(needs) else name
+    return f"the {name}" if name.startswith(needs) or name.endswith(" Islands") else name

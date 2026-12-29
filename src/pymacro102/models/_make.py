@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 
 from pymacro102 import _equations as eq
 from pymacro102._draw import Drawing
-from pymacro102._live import Graph
-from pymacro102._model import Model, Result, _neighbors
+from pymacro102._live import Graph, words
+from pymacro102._model import Model, Result, _neighbors, _theirs
 from pymacro102._words import typed
 
 
@@ -31,9 +32,30 @@ def fast(kind, name: str, numbers: dict[str, float], equations: list[str] | None
 def plus_and_minus(model, letter: str) -> tuple[str, str]:
     """What a line such as Δk = s y − d k adds, and what it takes away."""
     line = next((x for x in model._lines if x.name == letter), None)
-    if line is None or not (isinstance(line.right, eq.Two) and line.right.sign == "-"):
+
+    def terms(tree: object, sign: int = 1) -> Iterator[tuple[int, object]]:
+        """The parts of a sum with their signs, in the order of the student."""
+        if isinstance(tree, eq.Two) and tree.sign in "+-":
+            yield from terms(tree.left, sign)
+            yield from terms(tree.right, sign if tree.sign == "+" else -sign)
+        elif isinstance(tree, eq.Minus):
+            yield from terms(tree.inside, -sign)
+        elif isinstance(tree, eq.Two) and tree.sign == "*" and isinstance(tree.left, eq.Minus):  # −(n + d) k
+            yield -sign, eq.Two("*", tree.left.inside, tree.right, tree.spoken)
+        else:
+            yield sign, tree
+
+    def together(parts: list) -> str:
+        tree = parts[0]
+        for one in parts[1:]:
+            tree = eq.Two("+", tree, one)
+        return eq.text(tree)
+
+    found = list(terms(line.right)) if line is not None and line.right is not None else []
+    gains, losses = ([t for s, t in found if s == sign] for sign in (1, -1))
+    if not gains or not losses:
         raise ValueError(f"This graph needs a line such as {model.example}.")
-    return eq.text(line.right.left), eq.text(line.right.right)
+    return together(gains), together(losses)
 
 
 def own_letters(kind, text: str) -> str:
@@ -99,8 +121,8 @@ class Book(Model):
 
     def _own_names(self, numbers: dict[str, object]) -> dict[str, object]:
         found = super()._own_names(numbers)
-        words = {self.arguments.get(i, i): i for i in self.optional}
-        return {words.get(i, i): v for i, v in found.items()}
+        known = {self.arguments.get(i, i): i for i in self.optional}
+        return {known.get(i, i): v for i, v in found.items()}
 
     def predict(self, *lines: str, after: int | str | None = None, **numbers):
         more = self._with({i for i in self._own_names(numbers) if i in self.optional})
@@ -119,6 +141,24 @@ class Book(Model):
 
     # Typed models --------------------------------------------------------------------------------
 
+    def _strange(self, library: Model) -> list[eq.Line]:
+        """The lines that a graph of the library would not show: a law of motion or a number that the library does not share,
+        an equation for a letter that the library takes as a number, and results with letters of the student."""
+        own = [x for x in self._own_lines(library) if not x.is_open]
+        for x in self._lines:
+            if x in own or not x.name or x.name in library.inputs or not (x.is_number or x.name.startswith("next ")):
+                continue
+            if (theirs := _theirs(library, x.name)) and self._differences(x, [library, *_neighbors(library, self.inputs)[:4]], theirs[1]):
+                own.append(x)
+        return own
+
+    def _additions(self, own: list[eq.Line], library: Model) -> bool:
+        """True when own letters only add to the model, because the student typed at least one main result of the library.
+        Without one, an own letter can stand for a result of the library, such as c for c_today."""
+        letters = all(x.name not in library._values and not x.name.startswith("next ") for x in own)
+        results = {library.main, *(y for _, y in library.axes)} & {x.name for x in self._lines if x.name and not x.is_number}
+        return letters and bool(results)
+
     def _library(self) -> Model | None:
         """The same economy as the library writes it, when the equations of the student give the same results."""
         if self._as_taught() or self._fast is None:
@@ -135,27 +175,56 @@ class Book(Model):
                 return None
             for mine, theirs in near:
                 shared = [i for i in mine._values if i in theirs._values and i not in mine._numbers]
-                if not shared or any(abs(mine._values[i] - theirs._values[i]) > 1e-6 * max(1, abs(theirs._values[i])) for i in shared):
+                if mine is m and (own := self._strange(theirs)) and not self._additions(own, theirs):
                     return None
+                if not shared and not any((x.name or "").startswith("next ") for x in m._lines) or any(abs(mine._values[i] - theirs._values[i]) > 1e-6 * max(1, abs(theirs._values[i])) for i in shared):
+                    return None
+            other = self._as_long_as(m, other)
             other.name, other.place, other.years, other._two = m.name, m.place, m.years, m._two
             found.append(other)
         made = found[0]
-        made._before = found[1] if before is not None else None
+        if before is not None:  # without a change, an economy with a shock starts from the calm one, as in the short form
+            made._before = found[1]
         return made
+
+    @staticmethod
+    def _as_long_as(mine: Model, other: Model) -> Model:
+        """A typed model without a number of years has no end of its change, so the change lasts through the whole graph."""
+        for i in other._numbers:
+            endless = i.startswith("years of ") and i not in mine._numbers and mine._plan().get(i[9:], {}).get("last") == eq.ALWAYS
+            if endless:
+                return type(other).make(other.name, **(other._numbers | {i: other.limits[i][1]}))
+        return other
 
     def _plot(self, graph, x, y) -> Graph:
         graph = graph.replace("_", " ").replace("-", " ") if isinstance(graph, str) else graph
         if x is None and y is None and graph not in self.worlds and not self._as_taught():
             if (whole := self._library()) is not None:
-                return whole._plot(graph, None, None)
+                return self._also_typed(whole._plot(graph, None, None), whole)
             if graph is not None and graph in self.graphs:
                 raise ValueError(f"The graph {graph!r} belongs to the equations of the book, and this model has other ones. "
                                  ".plot() draws your equation, and .check() compares it with the book.")  # fmt: skip
+            if graph is None and self._fast is not None:
+                own = [x.name for x in self._strange(self._fast(self._numbers))]
+                if stock := next((i[5:] for i in own if i.startswith("next ")), None):  # an own law of motion: show where it leads
+                    return Drawing(self, plan=self._plan()).path(stock, self.years, self.time)
             if graph is None and (pair := self._typed_pair()):
                 return Drawing(self).curve(*pair)
         if x is None and y is None and (graph is None or graph in self.graphs):
             return self._key_graph(graph)
         return super()._plot(graph, x, y)
+
+    def _also_typed(self, made: Graph, library: Model) -> Graph:
+        """A graph of the library says which lines of the student it does not show."""
+        own = [x for x in self._strange(library) if x.name not in library._values]
+        if not own:
+            return made
+        lines = " and ".join(eq.text(x) for x in own[:2])
+        more = f"This graph does not show your {'line' if len(own) == 1 else 'lines'} {lines}. " + f'.plot(y="{own[0].name}") draws {"it" if len(own) == 1 else "the first one"}.'
+        story = made._picture.story
+        still = words(story["still"], " ", more) if story["still"] else more
+        made._picture.story = story | {"still": still, "notes": [*story["notes"], {"moved": [i["letter"] for i in story["inputs"]], "text": more}]}
+        return made
 
     def plot(self, graph=None, *args, **options) -> Graph:
         return super().plot(graph.replace("_", " ").replace("-", " ") if isinstance(graph, str) else graph, *args, **options)

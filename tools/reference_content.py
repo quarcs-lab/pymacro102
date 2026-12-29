@@ -43,7 +43,7 @@ k* = (s A / d)^(3/2)    # capital per person in the steady state""",
             """s = 0.4, d = 0.08, A = 1, k0 = 2.7
 n = 0.02                      # population growth rate
 y = A k^(1/3)                 # output per person
-Δk = s y - (n + d) k          # net investment
+Δk = s y - (n + d) k          # change in capital per person
 k* = (s A / (n + d))^(3/2)    # capital per person in the steady state""",
         ),
     ),
@@ -210,7 +210,7 @@ COMMANDS = {
         ],
         [
             ("the change", "one or more parameters of the model, such as `s=0.6`"),
-            ("your guess", 'a result, such as `y=3`, or a direction: `y="up"`, `y="down"`, `y="same"`'),
+            ("your guess", 'a result, such as `y=3`, or a direction: `y="up"`, `y="down"`, `y="same"`. A direction compares the economy with the change and without it, in the same year.'),
             ("after", '`after=20` for a year, or `after="steady state"` for the long run. This is also the usual choice.'),
         ],
         [
@@ -250,9 +250,9 @@ COMMANDS = {
             ),
             (
                 "Another equation",
-                "What if capital had weaker diminishing returns? The steady state has another formula then, so it needs a new "
-                "line too. Equations stand in quotation marks.",
-                'islandia.change("y = A k^(1/2)", "k* = (s A / d)^2", "y* = s A^2 / d").plot()',
+                "What if capital had weaker diminishing returns? The steady state has other formulas then, so k*, y*, and r* "
+                "need new lines too. Equations stand in quotation marks.",
+                'islandia.change("y = A k^(1/2)", "k* = (s A / d)^2", "y* = s A^2 / d", "r* = 1/2 × d / s").plot()',
             ),
             (
                 "Step by step",
@@ -435,7 +435,8 @@ COMMANDS = {
         ],
         [],
         [
-            "It works for the models under `pm.learn` that the library knows, and not for `pm.learn.model`.",
+            "It works for the models that the library knows, and not for `pm.learn.model`.",
+            "≈ marks another known form of the same relation, such as an approximation for low rates, and · marks a line that the library does not have.",
             "≠ does not always mean a mistake. Maybe you wanted to try something new.",
         ],
         "Repair the last model, and run `.check()` again until every line has a ✓.",

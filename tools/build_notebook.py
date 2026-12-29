@@ -184,7 +184,7 @@ An earthquake destroys half of the capital. All parameters stay the same.
 **Predict:** does the steady state change? In which year does Islandia grow fastest?""",
     code("pm.solow().change(k0=4).plot(steps=True)"),
     told(
-        r"""No line shifts, so the steady state is still $k^* = 8$. Only the position of the economy changes. Output per person falls from 2 to 1.59 at once, and then it comes back year by year: it is 1.80 after 10 years and 1.95 after 30 years."""
+        r"""No line shifts, so the steady state is still $k^* = 8$. Only the position of the economy changes. Output per person falls from 2 to 1.59 at once, and then it comes back year by year: it is 1.80 after 10 years and 1.95 after 30 years. It grows fastest in the first year, by 1.9 percent, because it is farthest below its steady state then."""
     ),
     r"""How fast is this growth? Divide capital accumulation by $k_t$:
 
@@ -216,10 +216,12 @@ Total GDP grows in the steady state, because the number of people grows. Its gro
 
 **Capital and investment.** In the steady state, the capital-output ratio is $K^*/Y^* = \bar{s}/\bar{d}$. So countries that invest more should have more capital for each unit of output. Each point is a country, and the line is the model.
 
-**Try this:** move **d** until the line goes through the middle of the points. Then choose a country in the list.""",
+**Try this:** move **d** until the line goes through the middle of the points. This capital was calculated with a depreciation rate of 5 percent for every country. Is your d also 0.05? Then choose a country in the list.""",
     code('pm.solow().plot("capital output", country="South Korea")'),
     told(
-        """Countries with a higher investment rate have a higher capital-output ratio, as the model predicts. The points do not lie on one line. Depreciation differs between countries, and many countries are not in their steady state.
+        """Countries with a higher investment rate have a higher capital-output ratio, as the model predicts. The line goes through the middle of the points at $\\bar{d} = 0.08$, and not at 0.05. The reason is growth. When GDP grows at the rate $g$, capital has to grow at the same rate, and the ratio settles at $\\bar{s}/(\\bar{d} + g)$. So the d of this graph is depreciation plus the growth rate of GDP.
+
+The points do not lie on one line. Depreciation is not the reason, because it is the same number for every country here. But growth differs between countries, and many countries are not in their steady state.
 
 Be careful with one point: this estimate of capital comes from the same investment data, so the graph is not an independent test of the model."""
     ),
@@ -232,14 +234,14 @@ Be careful with one point: this estimate of capital comes from the same investme
 
 Investment is only one part of the story. In the model, twice the investment rate gives 1.41 times the output per person, so productivity has to explain most of a large gap."""
     ),
-    """**Do poor countries catch up?** The orange points are 24 members of the OECD, and the gray points are the other countries. The horizontal axis shows GDP per person in the first year, and the vertical axis shows growth since then.
+    """**Do poor countries catch up?** The orange points are the 24 countries that joined the OECD by 1973, and the gray points are the other countries. Some of them are members today. The horizontal axis shows GDP per person in the first year, and the vertical axis shows growth since then.
 
 **Predict:** did the poorer countries grow faster? Look at the orange points first, and then at all points.""",
     code('pm.solow().plot("convergence", country="Bolivia")'),
     told(
-        """Among the 24 members of the OECD, the poorer countries grew faster. A country with half the GDP per person of another one grew 0.7 percentage points faster each year. Among all 110 countries, this difference is only 0.1 points.
+        """Among the 24 early members of the OECD, the poorer countries grew faster. A country with half the GDP per person of another one grew 0.7 percentage points faster each year. Among all 110 countries, this difference is only 0.1 percentage points.
 
-The model gives a reason. Economies converge to their own steady states. The members of the OECD are similar, so their steady states are close to each other. In the world, investment rates and productivity differ a lot, so a poor country can already be near its own steady state."""
+The model gives a reason. Economies converge to their own steady states. The early members of the OECD are similar, so their steady states are close to each other. In the world, investment rates and productivity differ a lot, so a poor country can already be near its own steady state."""
     ),
     """## 10. The same results in plain Python
 

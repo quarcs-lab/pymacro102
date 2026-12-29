@@ -81,7 +81,8 @@ def money(ch08: Path) -> None:
     """Average money growth and inflation since 1990, from the World Development Indicators alone: Figure 8.4.
 
     The book fills missing inflation rates from a second database. This file does not, and it keeps only the countries in which both averages have
-    at least 20 years and differ by at most 5 years. So a hyperinflation is in both averages, or in none of them.
+    at least 20 years and differ by at most 5 years. This removes the largest mismatches. It compares only the number of years, so the years behind the two
+    averages are not always the same.
     """
     usual = {r["code"]: r["country"] for r in read(HERE / "growth.csv")}
     names = {r["iso3"]: r["country"] for r in read(ch08 / "countries.csv")}

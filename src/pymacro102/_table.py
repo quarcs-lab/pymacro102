@@ -12,11 +12,13 @@ import numpy as np
 import pandas as pd
 
 from pymacro102 import _data
+from pymacro102._equations import LATIN
 from pymacro102._look import BLUE, FONT, INK, QUIET
-from pymacro102._words import capital, clean, show
+from pymacro102._words import HUGE, capital, clean, show
 
 RULE, LINE, TINT = "#191919", "#e8e8e8", "#eef4fc"
 ROWS = 12  # a longer table shows only some of its years
+TIMES = ("year", "month", "quarter")
 STEPS = (1, 2, 5, 10, 20, 50, 100, 200, 500)
 
 
@@ -269,7 +271,7 @@ def _some(t: pd.DataFrame, every: int | None) -> tuple[pd.DataFrame, str]:
     """All rows of a short table. Of many years, only some, with the first one and the last one."""
     if every is not None and (int(every) != every or every < 1):
         raise ValueError(f"every= needs a number of rows, such as every=10, not {every!r}.")
-    unit = t.index.name if t.index.name in ("year", "month") else None
+    unit = t.index.name if t.index.name in TIMES else None
     if every is None:
         if unit is None or len(t) <= ROWS + 1:
             return t, ""
@@ -293,7 +295,7 @@ def _is_text(column: pd.Series) -> bool:
 
 
 def _is_name(index: pd.Index) -> bool:
-    return index.name not in ("year", "month") and not pd.api.types.is_numeric_dtype(index)
+    return index.name not in TIMES and not pd.api.types.is_numeric_dtype(index)
 
 
 def _aligned(values, decimals: int | None = None) -> list[str]:
@@ -307,13 +309,18 @@ def _aligned(values, decimals: int | None = None) -> list[str]:
     needed = max((len(show(v).partition(".")[2]) for v in numbers), default=0)
     largest = max((abs(v) for v in numbers), default=0)
     room = 2 if largest == 0 else max(0, min(6, 2 - int(np.floor(np.log10(largest)) if largest < 1 else 0)))
-    places = min(needed, 0 if largest >= 1000 else room) if decimals is None else decimals
+    if largest >= HUGE:
+        return ["" if v != v else show(v) for v in values]
+    if largest >= 1000:  # no decimals, unless a small number of the same column needs them: 1.36 above 3,351.20
+        smallest = min(abs(v) for v in numbers if v)
+        room = max(0, min(2, 2 - int(np.floor(np.log10(smallest)))))
+    places = min(needed, room) if decimals is None else decimals
     return ["" if v != v else f"{_round(v, places):,}".replace("-", "−") for v in values]
 
 
 def _round(value: float, places: int) -> Decimal:
     """The same rounding as in every sentence and graph: 1.125 becomes 1.13."""
-    found = Decimal(clean(value)).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
+    found = Decimal(repr(clean(value))).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
     return found if found else abs(found)
 
 
@@ -322,50 +329,68 @@ def _name(i: object) -> str:
     return i if isinstance(i, str) else show(i).replace(",", "").replace("-", "−")
 
 
-LETTER = re.compile(r"(Δ?)([A-Za-zα-ωπ]|[A-Z]{2})(?:_?(\d|(?<=_)[A-Za-z])|_(bar))?(\*?)")  # k, Δk, k*, KY*, g_k, and r_bar
+LETTER = re.compile(r"(Δ?)([A-Za-zα-ωℓ]|[A-Z]{2})(?:_?(\d+)|_(\w+))?(\*?)")  # k, Δk, k*, KY*, g_k, r_bar, Y_tilde, and y_today
+SMALL = re.compile(r"([A-Za-z]{2,})_([A-Za-z]|[A-Z]\w*)(\*?)")  # apples_n and share_TFP
+MARKS = {"bar": "\u0304", "tilde": "\u0303"}
 
 
 def _letter(name: str, head: bool = True) -> str:
-    """Δk becomes Δ and an italic k, as in a book. A word stays as it is."""
+    """Δk becomes Δ and an italic k, as in a book, and y_today gets a small word. A word stays as it is."""
 
     def one(word: str) -> str:
+        if found := SMALL.fullmatch(word):
+            return f'<span class="letter">{found[1]}<sub>{found[2]}</sub>{found[3]}</span>'
         found = LETTER.fullmatch(word)
         if not found or word in ("a",) and " " in name:
             return html.escape(word)
-        change, letter, small, bar, star = found.groups()
-        letter += "\u0304" if bar else ""
+        change, letter, digit, small, star = found.groups()
+        letter += MARKS.get(small, "")
+        small = digit or ("" if small in MARKS else small)
         return f'<span class="letter">{change}<i>{letter}</i>{f"<sub>{small}</sub>" if small else ""}{star}</span>'
 
-    return one(name) if LETTER.fullmatch(name) else " ".join(one(w) for w in capital_word(name, head).split(" "))
+    return one(name) if _is_letter(name) else " ".join(one(w) for w in capital_word(name, head).split(" "))
+
+
+def _is_letter(word: str) -> bool:
+    return bool(LETTER.fullmatch(word) or SMALL.fullmatch(word))
 
 
 def capital_word(name: str, head: bool = True) -> str:
-    """The name of a column starts with a capital letter. In a row, a letter looks as students type it."""
-    name = name.replace("_", " ")
-    return capital(name) if head and not LETTER.fullmatch(name.split(" ")[0]) else name
-
-
-GREEK = {"π": r"\pi", "γ": r"\gamma", "α": r"\alpha", "β": r"\beta", "δ": r"\delta", "Δ": r"\Delta "}
+    """The name of a column starts with a capital letter. In a row, a name looks as students type it: half_life."""
+    if any(_is_letter(w) for w in name.split(" ")):  # change of π
+        return capital(name) if head and not _is_letter(name.split(" ")[0]) else name
+    return capital(name.replace("_", " ")) if head else name
 
 
 def _latex(name: str, head: bool = True) -> str:
     def one(word: str) -> str:
+        if found := SMALL.fullmatch(word):
+            return rf"$\mathrm{{{found[1]}}}_{{\mathrm{{{found[2]}}}}}{'^*' if found[3] else ''}$"
         found = LETTER.fullmatch(word)
         if not found or word in ("a",) and " " in name:
             return _safe(word)
-        change, letter, small, bar, star = found.groups()
+        change, letter, digit, small, star = found.groups()
         change = r"\Delta " if change else ""
-        letter = rf"\mathit{{{letter}}}" if len(letter) > 1 else GREEK.get(letter, letter)
-        letter = rf"\bar{{{letter}}}" if bar else letter
-        return f"${change}{letter}{f'_{{{small}}}' if small else ''}{'^*' if star else ''}$"
+        letter = rf"\mathit{{{letter}}}" if len(letter) > 1 else "\\" + LATIN[letter] if letter in LATIN else letter
+        if small in MARKS:
+            letter, small = rf"\{small}{{{letter}}}", ""
+        small = digit or small or ""
+        small = f"_{{{small}}}" if len(small) == 1 or small.isdigit() else rf"_{{\mathrm{{{small}}}}}" if small else ""
+        return f"${change}{letter}{small}{'^*' if star else ''}$"
 
-    if LETTER.fullmatch(name):
+    if _is_letter(name):
         return one(name)
     return " ".join(one(w) for w in capital_word(name, head).split(" "))
 
 
+SIGNS = {"−": "$-$", "×": r"$\times$", "Δ": r"$\Delta$", "≥": r"$\geq$", "≤": r"$\leq$", "∞": r"$\infty$", "Ỹ": r"$\tilde{Y}$"} | {
+    letter: rf"$\{word}$" for letter, word in LATIN.items()
+}
+
+
 def _safe(text: str) -> str:
-    return re.sub(r"([%$#&_{}])", r"\\\1", text)
+    """Words for LaTeX. A Greek letter inside a sentence needs its command, because the usual LaTeX does not know the sign."""
+    return "".join(SIGNS.get(c, c) for c in re.sub(r"([%$#&_{}])", r"\\\1", text))
 
 
 def _small(text: str, wide: int = 15) -> str:
@@ -382,6 +407,9 @@ def _bold(cell: str) -> str:
 
 
 def _number(text: str) -> str:
+    if "∞" in text or "×" in text:
+        front, _, size = text.replace("−", "-").replace("∞", r"\infty").partition(" × 10^")
+        return f"${front} \\times 10^{{{size}}}$" if size else f"${front}$"
     return f"${text.replace('−', '-').replace(',', '{,}')}$" if text.startswith("−") else text
 
 

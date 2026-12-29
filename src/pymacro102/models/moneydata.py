@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from pymacro102._data import WORLD_BANK, data, find_country
+from pymacro102._data import WORLD_BANK, data, find_country, look_up
 from pymacro102._live import NAME, THE_NAME, Graph, calc, pick, words
 from pymacro102._look import INK, axis
 from pymacro102._say import tenth
@@ -21,11 +21,10 @@ def money_growth_graph(country: str) -> Graph:
     try:
         me = find_country(country, names, "money growth")
     except ValueError:
-        every = data("growth").drop_duplicates("country")
-        known = every.country[(every.country.str.lower() == str(country).strip().lower()) | (every.code == str(country).strip().upper())]
-        if len(known) == 0:
+        known = look_up(country, "growth")
+        if known is None:
             raise
-        raise ValueError(f"The World Bank has fewer than {ENOUGH} years of money growth or of inflation for {the(known.iloc[0])}, or the two are from different years, so this graph leaves it out.") from None
+        raise ValueError(f"The World Bank has fewer than {ENOUGH} years of money growth or of inflation for {the(known)}, or very different numbers of years for the two, so this graph leaves it out.") from None
     d, places = cloud(me, names, {"g_Y": 3}, None)
     d.shift = ["g_Y"]
     money, prices = d.table("money", [round(float(v), 3) for v in t.money_growth]), d.table("prices", [round(float(v), 3) for v in t.inflation])
@@ -44,10 +43,10 @@ def money_growth_graph(country: str) -> Graph:
     d.layout["margin"] |= {"r": 24}
     above = calc("sum", calc("above", calc("-", prices, calc("-", money, d.now("g_Y"))), 0))
     first = words(
-        "Since 1990, the money supply of ", THE_NAME, " grew by ", tenth(g), " percent a year on average, and prices rose by ", tenth(p), " percent. If real GDP grows by ", d.now("g_Y"),
+        "Since 1990, the yearly growth rate of the money supply of ", THE_NAME, " was ", tenth(g), " percent on average, and yearly inflation was ", tenth(p), " percent. If real GDP grows by ", d.now("g_Y"),
         " percent and velocity is constant, the quantity theory predicts ", tenth(calc("-", g, d.now("g_Y"))), " percent. ", above, f" of the {len(names)} countries lie above the line.",
     )  # fmt: skip
-    d.source = f"Each country has at least {ENOUGH} years of both numbers. Data: {WORLD_BANK}"
+    d.source = f"Simple averages of the yearly rates, so a few years of very high inflation count a lot. At least {ENOUGH} years are behind each average, and not always the same years. Data: {WORLD_BANK}"
     return d.finish(
         f"Money growth and inflation in {len(names)} countries",
         d.story([], [], "Which value of g_Y puts about half of the countries above the line?", [], first),

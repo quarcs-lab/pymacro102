@@ -41,10 +41,17 @@ Rules:
 - Comparative statics are a copy: pm.solow().change(s=0.6).plot() keeps the start in the graph.
 - pm.solow().change(s=0.6).plot(steps=True) traces the change in small steps. .steps() is another command: it shows each
   equation with its numbers.
-- An economy without k0 starts in its steady state.
-- pm.solow().predict(s=0.6, y=3, after="steady state") shows a prediction beside the answer.
-- Rates and shares are fractions, so s=0.4 is 40 percent and n=0.02 is 2 percent a year.
-- Parameters have no bar in the code: s is s-bar of the book. Displayed equations show the bars.
+- A Solow economy without k0 starts in its steady state. Other models have a usual start: read their help.
+- pm.solow().predict(s=0.6, y=3, after="steady state") shows a prediction beside the answer. "up" and "down"
+  compare the economy with the change and without it, in the same year.
+- Units differ between models, so read the help first. In most models, rates are fractions: s=0.4 is 40 percent, and n=0.02
+  is 2 percent a year. In the short-run models (is_curve, is_mp, phillips_curve, okun_law, as_ad, deflationary_spiral,
+  open_economy) and in quantity_theory, seigniorage, fisher, and growth_accounting, rates are in percent: i=4 is 4 percent.
+  In government_debt, i and g are fractions, and d and b0 are percent of GDP. Tax rates are always fractions. Other shares
+  are fractions too, with three exceptions in percent of GDP: sigma in seigniorage, and d and b0 in government_debt.
+- Most parameters have no bar in the code: s is s-bar of the book. Seven names keep it, because the short letter means
+  something else: r_bar, pi_bar, u_bar, i_bar, g_bar, w_bar, and W_bar. Displayed equations show the bars.
+- years= counts the periods of a model: months in bathtub, and quarters in dsge.
 - In equations, a space means "times", and AK is one name. Powers need parentheses: k^(1/3).
 - A wrong name gives a message that lists the right ones. Read it, and do not guess again.
 - For students: ask for a prediction before you show a result.

@@ -15,12 +15,17 @@
   function show(x, places) {
     x = clean(x);
     if (Number.isNaN(x)) return "?";
+    if (Math.abs(x) >= 1e15) {
+      const [front, zeros] = Math.abs(x).toExponential(11).split("e");
+      return (x < 0 ? "\u2212" : "") + show(Number(front)) + " \u00d7 10^" + Number(zeros);
+    }
     let s;
+    const size = Math.abs(x) * (Math.abs(x) < 1e9 ? 1 + 1e-14 : 1); // 2.025 is a little less inside the computer, and it becomes 2.03
     if (places !== undefined || Math.abs(x) >= 1) {
-      const [whole, part] = Math.abs(x).toFixed(places ?? 2).split(".");
+      const [whole, part] = size.toFixed(places ?? 2).split(".");
       s = whole.replace(/\B(?=(\d{3})+$)/g, ",") + "." + part;
       if (places !== undefined) return (x < 0 ? "\u2212" : "") + s;
-    } else s = Math.abs(x) < 1e-6 ? "0" : Number(Math.abs(x).toPrecision(3)).toFixed(9);
+    } else s = Math.abs(x) < 1e-6 ? "0" : Number(size.toPrecision(3)).toFixed(9);
     if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
     return (x < 0 && s !== "0" ? "\u2212" : "") + s;
   }
@@ -118,12 +123,12 @@
   // The recipes ------------------------------------------------------------------------------
   const TWO = {
     "+": (a, b) => a + b, "-": (a, b) => a - b, "*": (a, b) => a * b, "/": (a, b) => (b === 0 ? NaN : a / b),
-    side: (a, b) => (a >= b ? 1 : -1), most: Math.max, least: Math.min, above: (a, b) => (a > b * (1 + 1e-9) ? 1 : 0),
+    side: (a, b) => (a >= b ? 1 : -1), same: (a, b) => (show(a) === show(b) ? 1 : 0), most: Math.max, least: Math.min, above: (a, b) => (a > b * (1 + 1e-9) ? 1 : 0),
   };
   const ONE = {
     max: (a) => Math.max(...a.filter(Number.isFinite)), min: (a) => Math.min(...a.filter(Number.isFinite)),
     sum: (a) => a.reduce((x, y) => x + y, 0), last: (a) => a[a.length - 1],
-    round: (a) => (a < 0 ? -1 : 1) * Math.floor(Math.abs(a) + 0.5), log2: (a) => Math.log2(a), size: (a) => Math.abs(a), root: (a) => (a > 0 ? Math.sqrt(a) : 0),
+    round: (a) => (a < 0 ? -1 : 1) * Math.floor(clean(Math.abs(a)) + 0.5), log2: (a) => Math.log2(a), size: (a) => Math.abs(a), root: (a) => (a > 0 ? Math.sqrt(a) : 0),
     middle: (a) => { const s = [...a].sort((x, y) => x - y); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; },   // the median
     walk: (a) => { let s = 0; return a.map((x) => (s += x)); },
   };
@@ -219,11 +224,23 @@
         }
         case "when": return this.resolve(this.moved(r.moved).length ? r.then : r.else);
         case "if": return this.resolve(this.resolve(r.test) > 0 ? r.then : r.else);
-        case "name": return "or" in r && !this.state.named ? r.or : r.start ? this.state.startName : r.article ? this.state.the : this.state.name;
+        case "two": return this.resolve(this.state.named ? r.then : r.else);
+        case "name": {
+          const s = this.state;
+          if ("or" in r && !s.named) return r.or;
+          return (r.start ? (r.article ? s.startThe : s.startName) : r.article ? s.the : s.name) + (r.with && s.named && s.opened ? this.otherNumbers(r) : "");
+        }
         default: throw new Error("unknown recipe " + r.$);
       }
     }
     said(x) { return typeof x === "number" ? show(x) : String(x); }
+    otherNumbers(r) {                             // after a slider moved, the name stands beside other numbers: Strict, with m = 0.5
+      const { now, opened } = this.state, was = (i) => (i in opened ? opened[i] : now[i]);
+      const moved = Object.keys(r.with).filter((i) => i in now && Math.abs(now[i] - was(i)) > 1e-9 * Math.max(1e-9, Math.abs(opened[i] || 0)));
+      if (!moved.length) return "";
+      if (r.short) return ",<br>changed";
+      return moved.length > 2 ? ", with other numbers" : ", with " + moved.map((i) => r.with[i] + " = " + show(now[i])).join(" and ");
+    }
 
     // The sentence under the title -----------------------------------------------------------
     story(s) {
@@ -237,6 +254,8 @@
         return said.join(" ");
       }
       const inputs = s.inputs.filter((i) => changed.includes(i.letter));
+      let differ = "", late = !!first;            // how two economies differ comes first, or at the end when the model tells about each of them
+      if (this.state.named && first && !first.includes(this.state.name) && !first.includes(this.state.startName)) { said[0] = "For " + this.state.the + ": " + first; late = false; }   // about one of the two
       const outcomes = s.outcomes.map((o) => ({ words: o.words, plain: o.plain, many: o.many, now: this.resolve(o.now), start: this.resolve(o.start) }));
       const tell = (s.tell || []).map((t) => this.resolve(t));
       if (outcomes.some((o) => !Number.isFinite(o.now)) || tell.some((t) => t.includes("?"))) return [...said, "The model has no answer for these numbers. Move a slider back."].join(" ");
@@ -249,21 +268,40 @@
             if (is(1)) return "the same " + words;
             if (is(0.5)) return "half the " + words;
             if (r >= 0.995 && r < 1.005) return "almost the same " + words;   // and not "1 times the income"
-            if (r < 0.995) return show(100 * r >= 1 ? Math.floor(100 * r + 0.5) : 100 * r) + " percent of the " + words;
+            if (r < 0.995) return show(100 * r >= 1 ? Math.floor(clean(100 * r) + 0.5) : 100 * r) + " percent of the " + words;
             return (is(2) ? "twice" : show(r) + " times") + " the " + words;
           };
           const than = this.state.named ? " of " + this.state.startThe : "";
           said.push("With " + join(news.concat(inputs.map((i) => times(start[i.letter], now[i.letter], i.words)))) + ", " + this.state.the + " has "
             + join(outcomes.map((o) => times(o.start, o.now, o.words))) + than + (s.late || "") + ".");
         } else {
-          const goes = (a, b, many) => (Math.abs(b - a) < 0.0005 * Math.max(1, Math.abs(a)) ? (show(a) !== show(b) ? "hardly change" + (many ? "" : "s") + " (" + show(b) + ", not " + show(a) + ")" : (many ? "stay at " : "stays at ") + show(b))
-            : this.state.named ? (many ? "are " : "is ") + show(b) + " instead of " + show(a) : (b > a ? "rise" : "fall") + (many ? "" : "s") + " from " + show(a) + " to " + show(b));
+          const goes = (a, b, many, names) => {    // rises from 2 to 4, or for two economies: is 4 in Islandia and 2 in Mainland
+            const s = many ? "" : "s", are = many ? "are " : "is ", alike = show(a) === show(b);
+            const about = Math.abs(b - a) <= 1e-7 * Math.max(1, Math.abs(a)) ? "" : "about ";
+            if (this.state.named) return alike ? are + about + show(b) + " in both economies" : are + show(b) + (names ? " in " + this.state.the : "") + " and " + show(a) + (names ? " in " + this.state.startThe : "");
+            if (alike) return "stay" + s + " at " + about + show(b);
+            if (Math.abs(b - a) < 0.0005 * Math.max(1, Math.abs(a))) return "hardly change" + s + " (" + show(b) + ", not " + show(a) + ")";
+            return (b > a ? "rise" : "fall") + s + " from " + show(a) + " to " + show(b);
+          };
+          let names = true;
+          const results = tell.length ? tell : outcomes.map((o) => {
+            const text = o.plain + " " + goes(o.start, o.now, o.many, names);
+            names = names && show(o.start) === show(o.now);   // each name stands once in the sentence
+            return text;
+          });
           said.push("With " + join(news.concat(inputs.map((i) => i.said ? i.said[now[i.letter]] : (i.shown || i.letter) + " = " + show(now[i.letter]) + " instead of " + show(start[i.letter])))) + ", "
-            + join(tell.length ? tell : outcomes.map((o) => o.plain + " " + goes(o.start, o.now, o.many))) + ".");
+            + join(results) + ".");
         }
+      } else if (this.state.named) {               // no sentence compares the two, so at least say how they differ
+        const has = (name, of) => name + " has " + join(inputs.map((i) => (i.shown || i.letter) + " = " + show(of[i.letter])));
+        const mine = has(this.state.the, now);
+        differ = mine[0].toUpperCase() + mine.slice(1) + ", and " + has(this.state.startThe, start) + ".";
       }
-      for (const n of s.notes) if (this.moved(n.moved).length) said.push(this.resolve(n.text));
-      return said.filter(Boolean).join(" ");
+      for (const n of s.notes) {
+        const text = this.moved(n.moved).length ? this.resolve(n.text) : "";
+        if (text && (n.own || !said.some((t) => t.includes(text.trim())))) said.push(text);   // a note can say again what the first sentence said
+      }
+      return (late ? [...said, differ] : [differ, ...said]).filter(Boolean).join(" ");
     }
     equation(html, free) {                        // the letters of the equation become the numbers of now
       if (free) html = html.replace(/ = \u27e6![^\u27e7]+\u27e7$/, "");   // the equation of a whole line: letters on the axes stay letters
@@ -330,7 +368,7 @@
     text(h, v) {
       const { now } = this.scene.state, fixed = h.of === undefined && h.i in now && !(h.i in this.scene.engine.model.moves);
       const x = h.of !== undefined ? this.scene.resolve(h.of) : v[h.i], ten = 10 ** (h.places || 2);
-      const s = show(fixed ? x : Math.round(x * ten) / ten, h.places && !h.result ? h.places : undefined);   // a result has two decimals
+      const s = show(fixed ? x : ONE.round(x * ten) / ten, h.places && !h.result ? h.places : undefined);   // a result has two decimals
       return s[0] === "\u2212" && !h.result ? "(" + s + ")" : s;
     }
     // `shown` are the pictures that are open, `fresh` is the newest one with its sentence, and `short` leaves out the small lines
@@ -480,6 +518,10 @@
   const plain = (text) => String(text ?? "").replace(/<br\s*\/?\s*>/gi, "; ").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
   function numberProblem(raw, rule) {
     const x = Number(raw.replace(/\u2212/g, "-").replace(/,/g, ""));
+    if (raw.includes(",") && !/^[-+\u2212]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(raw.trim())) {   // 1,000 is a thousand, and 5,5 is a number with a decimal comma
+      const point = raw.trim().replace(",", ".");
+      return Number.isFinite(Number(point.replace(/\u2212/g, "-"))) ? "Write decimals with a point: " + point + " and not " + raw.trim() + "." : "Write a number without commas, and decimals with a point.";
+    }
     if (!raw.trim() || !Number.isFinite(x)) return "Enter a finite number.";
     if (rule.positive && x <= 0) return "Enter a number greater than zero.";
     if (rule.fraction && Math.abs(x) >= 1) return "Use a fraction between −1 and 1, excluding the ends: 0.2 means 20 percent.";
@@ -487,6 +529,14 @@
     if (rule.most != null && x > rule.most) return "Enter a number no greater than " + show(rule.most) + ".";
     if (rule.whole && !Number.isInteger(x)) return "Enter a whole number.";
     return "";
+  }
+  // A slider such as the years of a shock does nothing while there is no shock. It can wait for one letter or for several.
+  function waits(c, sliders, now) {
+    const needs = c.needs || [];
+    if (!needs.length || needs.some((i) => now[i] !== 0)) return "";
+    const names = needs.map((i) => (sliders.find((s) => s.letter === i) || {}).shown || i);
+    return "Set " + (names.length < 3 ? names.join(" or ") : names.slice(0, -1).join(", ") + ", or " + names[names.length - 1])
+      + " first: this value takes effect when " + (names.length > 1 ? "one of them is not zero." : "it is not zero.");
   }
   // The same resolved points that Plotly receives, including comparisons and the current teaching step.
   // Hidden traces and future years of a game never enter this table. Work is deferred until it is opened.
@@ -872,7 +922,7 @@
         const seen = c.date ? String(x) : show(x);
         range.value = near(x); range.setAttribute("aria-valuetext", seen); if (!box.invalid) box.value = seen;
         row.classList.toggle("moved", scene.moved([c.letter]).length > 0);
-        hint.textContent = [c.whole ? "Use a whole number." : "", c.needs && state.now[c.needs] === 0 ? "Set " + c.needs + " first; this value takes effect when it is nonzero." : ""].filter(Boolean).join(" ");
+        hint.textContent = [c.whole ? "Use a whole number." : "", waits(c, page.sliders, state.now)].filter(Boolean).join(" ");
         hint.hidden = !hint.textContent;
       } });
     }
@@ -988,7 +1038,7 @@
     }));
   }
 
-  const parts = { show, clean, value, ratio, finish, walk, stepped, Engine, Scene, start, load };
+  const parts = { show, clean, value, numberProblem, waits, ratio, finish, walk, stepped, Engine, Scene, start, load };
   if (typeof module === "object" && module.exports) module.exports = parts;
   else { window.pymacro102 = parts; load(JSON.parse(document.getElementById("page").textContent)); }
 })();

@@ -4,7 +4,8 @@ What is on the horizontal axis of the diagram: k, capital per person. What moves
   investment             s y = s A k^(1/3)    s and A rotate the whole curve up (it still starts at zero)
   depreciation           d k, or (n + d) k    d and n rotate the straight line around zero
 The two lines do not decide what happens this year. This year k is given, and the distance between the lines at this k is
-net investment, the change of k. A shift is a jump straight up or down at this k, and no movement along a line. After it
+the change of k. Without population growth, this is net investment. With it, new people need capital too, so net investment is
+positive also in the steady state, and only capital per person is constant. A shift is a jump straight up or down at this k, and no movement along a line. After it
 the lines stay, and k changes year by year: that is the movement along both lines, which fades near the steady state.
 """
 
@@ -59,6 +60,7 @@ def solow_steps(d, invest, wear, rest: tuple, outputs: tuple, high: object, tall
     r0, r1 = rest
     people = "n" in d.now_numbers
     line = "(n + d) k line" if people else "depreciation line"
+    net = "The difference" if people else "Net investment"
     s = Steps(d, ("k", "y"), "", 0, since=True, hide=("tags",))
     old = {"hide": ("rest", "gap", "point", "was")}
     g0, w0, g1, w1 = d.start("s y"), d.start(loss), d.now("s y"), d.now(loss)
@@ -81,7 +83,7 @@ def solow_steps(d, invest, wear, rest: tuple, outputs: tuple, high: object, tall
         if_positive(calm, "Start: the economy is in its steady state", "Start: the economy is in transition"),
         if_positive(
             calm,
-            words("Investment and ", "the (n + d) k line" if people else "depreciation", " cross at k = ", k0, ": investment adds ", g0, f" to capital per person each year, and {takes} ", w0, ". Net investment is zero, so capital per person does not change."),
+            words("Investment and ", "the (n + d) k line" if people else "depreciation", " cross at k = ", k0, ": investment adds ", g0, f" to capital per person each year, and {takes} ", w0, f". {net} is zero, so capital per person does not change."),
             words("Capital per person is k = ", k0, ". Investment adds ", g0, f" each year, and {takes} ", w0, ". The two lines cross at the steady state, k* = ", r0, ", so the economy is still in transition."),
         ),
         hide=("rest", "was", "gap", "point"),
@@ -143,13 +145,14 @@ def solow_steps(d, invest, wear, rest: tuple, outputs: tuple, high: object, tall
     # All changes together: k needs years ------------------------------------------------------------
     s.round([], whole=True)
     with s.drawn():
-        d.line([k1, k1], [w1, g1], GAP, words("net investment: Δk = ", d.now("Δk")), width=6)
+        d.line([k1, k1], [w1, g1], GAP, words("change in capital per person: Δk = " if people else "net investment: Δk = ", d.now("Δk")), width=6)
         dot(g1, w1)
     moved_rest = calc("-", size(calc("-", r1, r0)), calc("*", r0, 1e-4))
     stood = calc("-", 1e-9, size(calc("-", k1, k0)))
+    moving = "Capital per person is not constant" if people else "Net investment is not zero"
     s.step(
-        "gap", if_positive(both(calm, stood), "Net investment is not zero at the old steady state", "Net investment is not zero"),
-        words("At k = ", k1, ", investment adds ", g1, f" to capital per person, and {takes} ", w1, if_positive(up, words(". Net investment is positive, so k grows by ", up, " in the first year."), words(". Net investment is negative, so k falls by ", size(up), " in the first year."))),
+        "gap", if_positive(both(calm, stood), f"{moving} at the old steady state", moving),
+        words("At k = ", k1, ", investment adds ", g1, f" to capital per person, and {takes} ", w1, if_positive(up, words(f". {net} is positive, so k grows by ", up, " in the first year."), words(f". {net} is negative, so k falls by ", size(up), " in the first year."))),
         neither(calm_now), hide=("rest", "gap", "was", "point"),
     )  # fmt: skip
     at, was = d.now("k", year=CLOCK), d.now("k", year=calc("-", CLOCK, 1))
@@ -165,6 +168,11 @@ def solow_steps(d, invest, wear, rest: tuple, outputs: tuple, high: object, tall
             words(goes(words("In year ", CLOCK, ", capital per person"), was, at), ". k is on the axis, so the economy moves along both lines, and neither line shifts. Now investment adds ", gain, f", and {takes} ", lost, ", so k ", if_positive(up, "grows", "falls"), " by ", size(new_k), " in the next year."),
             neither(calm_now) if t == 1 else both(neither(calm_now), several), hide=("rest", "was", "point"), year=t,
         )  # fmt: skip
+    # far below the steady state, the distance between the lines first becomes larger: it is largest at 19 percent of k*
+    wider = calc("-", d.now("Δk", year=1), d.now("Δk"))
+    grows = f"Year after year, capital per person grows, and the economy moves along both lines. At first, investment rises by more than the {line}, so the distance between the two lines becomes larger. Later, diminishing returns bring the two lines closer. The growth rate of capital per person falls from the first year on."
+    slows = "Year after year, capital per person grows, and the economy moves along both lines. Because of diminishing returns, each unit of capital adds less output and less investment than the one before. So the two lines come closer, and growth slows down."
+    falls = f"Year after year, capital per person falls, and the economy moves along both lines. Because of diminishing returns, investment falls by less than the {line}. So the two lines come closer, and the fall slows down."
     path = d.sweep("k", k1, r1, "k", 40, even=True)
     with s.drawn():
         for source in ("s y", loss):
@@ -172,11 +180,13 @@ def solow_steps(d, invest, wear, rest: tuple, outputs: tuple, high: object, tall
         name(k1, calc("least", g1, w1), "year 0")
     s.step(
         "along", "The whole transition: along both lines",
-        if_positive(up, "Year after year, capital per person grows, and the economy moves along both lines. Because of diminishing returns, each unit of capital adds less output and less investment than the one before. So the two lines come closer, and growth slows down.", "Year after year, capital per person falls, and the economy moves along both lines. Because of diminishing returns, investment falls by less than the capital that has to be replaced. So the two lines come closer, and the fall slows down."),
+        if_positive(up, if_positive(wider, grows, slows), falls),
         neither(calm_now), hide=("rest", "gap", "point", "was"),
     )  # fmt: skip
     y0, y1 = outputs
     there = d.now("k", year=20)
+    left = size(calc("-", there, r1))  # the distance that is left after 20 years
+    slow = calc("most", calc("-", left, calc("*", size(calc("-", k1, r1)), 0.1)), calc("-", left, calc("*", r1, 0.1)))
     with s.drawn():
         name(r1, d.now(loss, at={"k": r1}), "steady state")
     lines_moved = calc("most", moved, turned)
@@ -185,13 +195,16 @@ def solow_steps(d, invest, wear, rest: tuple, outputs: tuple, high: object, tall
     s.step(
         "end", if_positive(moved_rest, "The new steady state", "The same steady state"),
         words(
-            "The economy converges to ", if_positive(moved_rest, "a new steady state, ", "its steady state, "), "k* = ", r1, ". There, net investment is zero again. ",
+            "The economy converges to ", if_positive(moved_rest, "a new steady state, ", "its steady state, "), "k* = ", r1, ". There, capital per person is constant. " if people else ". There, net investment is zero. ",
             if_positive(
                 moved_rest,
                 words(earns, "The level of output has changed, but its growth rate in the long run is zero, as before. "),
                 words(if_positive(lines_moved, "Both lines moved, but they cross at the same capital per person. ", "No line moved, so they cross at the same place. "), if_positive(other_output, earns, "")),
             ),
-            if_positive(calc("-", size(calc("-", there, r1)), calc("*", r1, 0.005)), words("The transition is long: after 20 years, k is ", there, "."), ""),
+            if_positive(
+                calc("-", left, calc("*", r1, 0.005)),
+                words(if_positive(slow, "The transition is long: after", "After"), " 20 years, k is ", there, if_positive(slow, ".", ", close to the steady state.")), "",
+            ),
         ),
         neither(calm_now), hide=("point", "gap"),
     )  # fmt: skip
@@ -239,7 +252,7 @@ def output_steps(d) -> None:
 
 
 def golden_rule_steps(d) -> None:
-    """Output and consumption in the steady state forevery investment rate."""
+    """Output and consumption in the steady state for every investment rate."""
     y, c = _uses(d)
     result = words("In the steady state, ", y, ", and ", c, ".")
 
@@ -262,7 +275,8 @@ def transition_steps(d, rest: object, old_rest: object, years: int, loss: tuple[
     higher = if_positive(calc("-", rest, old_rest), "higher", "lower")
     there = words("The capital of this year is given, so ", goes("output per person in year 0", d.start("y"), d.now("y")), ".")
     net = d.now("Δk")
-    then = if_positive(calc("-", size(net), 1e-9), if_positive(net, " Net investment is positive now, so capital and output grow year by year, fastest at the beginning.", " Net investment is negative now, so capital and output fall year by year, fastest at the beginning."), "")  # fmt: skip
+    what = ("Capital per person rises now", "Capital per person falls now") if "n" in d.now_numbers else ("Net investment is positive now", "Net investment is negative now")
+    then = if_positive(calc("-", size(net), 1e-9), if_positive(net, f" {what[0]}, so output grows year by year, fastest at the beginning.", f" {what[1]}, so output falls year by year, fastest at the beginning."), "")  # fmt: skip
     level = words(late, ". Output per person converges to a ", higher, " level, ", rest, " and not ", old_rest, ". This is a level effect: the growth rate changes only during the transition, and in the long run it is zero again.")  # fmt: skip
     s = Steps(d)
     s.start("Start", words("Output per person is ", d.now("y"), " in year 0. ", if_positive(differ(rest, d.now("y"), 5e-4), words("It converges to its steady state, ", rest, "."), "It is in its steady state, so the path is flat.")))

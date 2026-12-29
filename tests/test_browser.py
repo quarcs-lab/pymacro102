@@ -155,6 +155,16 @@ def test_the_sliders_move_every_graph_of_the_model(opened, typed, width):
         assert not errors
 
 
+# The names of the axes that leave the picture at the top, at the bottom, or at a side.
+CUT = """chart => {
+  const all = chart.querySelector(".main-svg").getBoundingClientRect();
+  return [...chart.querySelectorAll("[class*=ytitle], [class*=xtitle]")].filter(e => {
+    const one = e.getBoundingClientRect();
+    return one.top < all.top - 1 || one.bottom > all.bottom + 1 || one.left < all.left - 1 || one.right > all.right + 1;
+  }).map(e => e.textContent).join("; ");
+}"""
+
+
 @pytest.mark.parametrize("width", [390, 800])
 @pytest.mark.parametrize("name", ECONOMIES)
 def test_every_model_opens_on_a_phone_and_on_a_computer(opened, name, width):
@@ -164,6 +174,7 @@ def test_every_model_opens_on_a_phone_and_on_a_computer(opened, name, width):
         made = model.plot(one)
         graph, errors = opened(made, width=width)
         assert graph.locator("body").evaluate("e => e.scrollWidth <= e.clientWidth + 1"), (one, "the page is too wide")
+        assert not graph.locator("#chart").evaluate(CUT), (one, "the name of an axis does not fit")
         if made._picture.sliders:
             slider = made._picture.sliders[0]
             value = slider["values"][3 * len(slider["values"]) // 4]

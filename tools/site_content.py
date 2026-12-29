@@ -74,7 +74,7 @@ In the end, investment only replaces the capital that wears out. This is the **s
             ),
             (
                 "Population growth",
-                "New people need capital too, so the line of depreciation becomes steeper.",
+                "New people need capital too, so the straight line is steeper than depreciation alone, the dotted line.",
                 "pm.solow(d=0.08, n=0.02).change(n=0.03).plot()",
             ),
             (
@@ -86,12 +86,12 @@ In the end, investment only replaces the capital that wears out. This is the **s
         [
             (
                 "The capital-output ratio",
-                "The model predicts K*/Y* = s/d. Move **d** until the line goes through the middle of the points.",
+                "The model predicts K*/Y* = s/d. Move **d** until the line goes through the middle of the points. The best d is larger than the depreciation rate of 5 percent in these data, because GDP also grows: then K/Y = s/(d + g).",
                 'pm.solow().plot("capital output", country="South Korea")',
             ),
             (
                 "Do poor countries catch up?",
-                "Look at the orange points, the members of the OECD, and then at all countries. The two answers are different.",
+                "Look at the orange points, the 24 countries that joined the OECD by 1973, and then at all countries. The two answers are different.",
                 'pm.solow().plot("convergence", country="Bolivia")',
             ),
             (

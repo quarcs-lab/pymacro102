@@ -140,19 +140,19 @@ But Mainland is also four times as productive.
 
 **Predict:** would Bolivia be richer or poorer than it is?""",
          'pm.production().plot("predicted income", country="Bolivia")',
-         "Much richer. With American productivity, the capital of Bolivia would give ⟦100 * pm.data('production').set_index(['country', 'year']).loc[('Bolivia', 2023), 'capital'] ** (1/3) : 0⟧ percent of American income. Its real income is ⟦100 * pm.data('production').set_index(['country', 'year']).loc[('Bolivia', 2023), 'income'] : 0⟧ percent. Almost all poor countries are above the line, so capital alone cannot explain why they are poor."),
+         "Much richer. With American productivity, the capital of Bolivia would give ⟦100 * pm.data('production').set_index(['country', 'year']).loc[('Bolivia', 2023), 'capital'] ** (1/3) : 0⟧ percent of American income. Its actual income is ⟦100 * pm.data('production').set_index(['country', 'year']).loc[('Bolivia', 2023), 'income'] : 0⟧ percent. Almost all poor countries are above the line, so capital alone cannot explain why they are poor."),
         ("Or is it schooling?", """Workers with more schooling can do more. So we split the gap of a country into three parts: capital, human capital, and productivity.
 
 **Predict:** which of the three parts is the smallest for India?
 
 **Try this:** replace India by a country that you know.""",
          'pm.development_accounting(country="India").plot()',
-         "Productivity. Workers in India produce ⟦100 * pm.development_accounting(country='India')['y'] : 0⟧ percent of the output of workers in the United States. Human capital is ⟦100 * pm.development_accounting(country='India')['h'] : 0⟧ percent of the American one, and productivity is only ⟦100 * pm.development_accounting(country='India')['TFP'] : 0⟧ percent."),
+         "Productivity. Workers in India produce ⟦100 * pm.development_accounting(country='India')['y'] : 0⟧ percent of the output of workers in the United States. Human capital is ⟦100 * pm.development_accounting(country='India')['h'] : 0⟧ percent of the American one, and the part of productivity is only ⟦100 * pm.development_accounting(country='India')['TFP'] : 0⟧ percent. This part also counts the capital that higher productivity would bring. Capital is not the reason here: compared with its output, India has more of it than the United States."),
         ("How did a country catch up?", """Japan grew fast between 1970 and 1990.
 
 **Predict:** which part gave the most: more machines, more workers, or higher productivity? Is this the same after 1990?""",
-         'fast = pm.growth_accounting(country="Japan", start=1970, end=1990, name="1970 to 1990")\nslow = pm.growth_accounting(country="Japan", start=1990, end=2023, name="1990 to 2023")\nfast.compare(slow).table("g_Y", "from capital", "from labor", "g_A")',
-         "Capital gave ⟦pm.growth_accounting(country='Japan', start=1970, end=1990)['from capital'] : 1⟧ points of growth a year between 1970 and 1990, and productivity gave ⟦pm.growth_accounting(country='Japan', start=1970, end=1990)['g_A'] : 1⟧ points. After 1990, both parts are small, and productivity gives ⟦pm.growth_accounting(country='Japan', start=1990, end=2023)['g_A'] : 1⟧ points. A country can grow for some time with more machines, but diminishing returns make this harder every year."),
+         'fast = pm.growth_accounting(country="Japan", start=1971, end=1990, name="1970 to 1990")\nslow = pm.growth_accounting(country="Japan", start=1991, end=2023, name="1990 to 2023")\nfast.compare(slow).table("g_Y", "from capital", "from labor", "g_A")',
+         "Capital gave ⟦pm.growth_accounting(country='Japan', start=1971, end=1990)['from capital'] : 1⟧ points of growth a year between 1970 and 1990, and productivity gave ⟦pm.growth_accounting(country='Japan', start=1971, end=1990)['g_A'] : 1⟧ points. After 1990, both parts are small, and productivity gives ⟦pm.growth_accounting(country='Japan', start=1991, end=2023)['g_A'] : 1⟧ points. A country can grow for some time with more machines, but diminishing returns make this harder every year."),
     ],
     ("The first three graphs come from one production function. Look at the exponent of capital: it is one third, so eight times the capital gives only twice the output. Productivity has the exponent one. The last two graphs turn the same function around, and calculate productivity as the part that is left.", ["pm.production()", "pm.development_accounting()"]),
     [
@@ -172,13 +172,13 @@ STORIES.append(Story(
     "Raise the investment rate again and again, and see what happens. Then let some people look for ideas.",
     ["solow", "romer", "solow_romer"],
     ["5", "6"],
-    "A new government in Islandia promises fast growth forever. Its plan is simple: invest more. In the first years, the plan works very well. In this lesson you follow it for some decades, look for its limit, and find out what the plan forgot.",
+    "A new government in Islandia promises fast growth forever. Its plan is simple: invest more. In the first years, output rises. In this lesson you follow it for some decades, look for its limit, and find out what the plan forgot.",
     [
         ("The first plan", """The investment rate rises from 40 to 50 percent of output.
 
 **Predict:** how does output per person look over the next 60 years: a straight line up, a curve that becomes flat, or a jump?""",
          'pm.solow().change(s=0.5).plot("transition")',
-         "A curve that becomes flat. In the first year, growth is a success. After 30 years, output per person is ⟦after(pm.solow().change(s=0.5), 'y', 30) : 2⟧, close to its new steady state of ⟦pm.solow(s=0.5)['y*'] : 2⟧. Then growth is over."),
+         "A curve that becomes flat. Growth is highest in the first year, and even then it is only ⟦100 * (after(pm.solow().change(s=0.5), 'y', 1) / 2 - 1) : 1⟧ percent. After 30 years, output per person is ⟦after(pm.solow().change(s=0.5), 'y', 30) : 2⟧, close to its new steady state of ⟦pm.solow(s=0.5)['y*'] : 2⟧. Then growth is over."),
         ("Do it again", """The government is disappointed and raises the rate again, from 50 to 60, to 70, and to 80 percent.
 
 **Predict:** does each step of 10 points bring the same gain?""",
@@ -243,11 +243,11 @@ STORIES.append(Story(
 **Predict:** what happens to capital per person, and to the income of those who survive?""",
          'pm.solow().change(k0=12).plot("transition")',
          "Capital per person rises from 8 to 12, because fewer people share it. Output per person rises to ⟦after(pm.solow(k0=12), 'y', 0) : 2⟧. Then it falls back to 2, because investment is not enough to replace so much capital for each person. Total output is lower, and the loss of life is not in this number at all. Historians report higher wages in Europe after the plague of the 14th century."),
-        ("How long does a recovery take?", """The time to recover has a number: the **half-life**, the years until half of the gap is gone.
+        ("How long does a recovery take?", """The time to recover has a number: the **half-life**, the years until half of the gap to the steady state is gone.
 
-**Predict:** an economy has only half of the output of its steady state. Is half of the gap gone after 5, 10, or 30 years?""",
+**Predict:** an economy has only half of the output of its steady state. After how many years has it three quarters: 5, 10, or 30?""",
          "pm.convergence(start=0.5).plot()",
-         "After about ⟦pm.convergence(start=0.5)['exact_half_life'] : 0⟧ years. Far below the steady state, capital is scarce and very productive, so the first part of the recovery is fast. The last part is slow."),
+         "After about 10 years: output is then ⟦100 * after(pm.convergence(start=0.5), 'y', 10) : 0⟧ percent of its steady state. The point in the graph stands at ⟦pm.convergence(start=0.5)['exact_half_life'] : 1⟧ years, because economists measure the gap in logs. Half of this log gap is gone when output is ⟦100 * 0.5 ** 0.5 : 0⟧ percent of the steady state. Far below the steady state, capital is scarce and very productive, so the first part of the recovery is fast. The last part is slow."),
         ("Does a scar stop growth?", """Now Islandia also has new ideas every year, so it grows in the long run. A bombing destroys three quarters of its capital. The ideas survive in books and in heads.
 
 **Predict:** does the economy return to its old path, or to a lower one that is parallel?""",
@@ -287,7 +287,7 @@ STORIES.append(Story(
 **Predict:** Mainland is the poorer country. Does it grow faster?""",
          'poorer = pm.solow(k0=0.5, s=0.15, name="Mainland")\nislandia.compare(poorer).table("k", "g_k", "k*")',
          "No. In year 0, capital grows by ⟦100 * (0.4 * 1 - 0.1) : 0⟧ percent a year in Islandia and by ⟦100 * (0.15 * 0.5 ** (1/3) / 0.5 - 0.1) : 0⟧ percent in Mainland. So the simple rule, that poor countries grow faster, can fail even in this simple model."),
-        ("Countries that are alike", """Now real countries. The horizontal axis shows GDP per person in the first year, and the vertical axis shows growth since then. The orange points are 24 members of the OECD.
+        ("Countries that are alike", """Now real countries. The horizontal axis shows GDP per person in the first year, and the vertical axis shows growth since then. The orange points are the 24 countries that joined the OECD by 1973.
 
 **Predict:** in which group does the rule hold, in the orange group or among all countries?
 
@@ -303,7 +303,7 @@ STORIES.append(Story(
 
 **Predict:** after how many years is an economy that starts at one quarter of the output of its steady state above 90 percent of it?""",
          "pm.convergence(start=0.25).table(years=50, every=5)",
-         "After about ⟦next(t for t, y in enumerate(pm.convergence(start=0.25).simulate(years=80).data['y']) if y >= 0.9) : 0⟧ years. Catching up takes about one generation, and only when nothing goes wrong on the way."),
+         "After about ⟦next(t for t, y in enumerate(pm.convergence(start=0.25).simulate(years=80).data['y']) if y >= 0.9) : 0⟧ years. This is the fast case, in which the share of capital is one third. With a share of three quarters, convergence has the speed of 2 percent a year that studies find for countries with the same steady state. Then it takes about ⟦round(next(t for t, y in enumerate(pm.convergence(start=0.25, alpha=0.75).simulate(years=200).data['y']) if y >= 0.9), -1) : 0⟧ years, and only when nothing goes wrong on the way."),
     ],
     ("The growth rate of capital is investment per unit of capital, minus depreciation. Capital has diminishing returns, so this rate falls when capital rises. It is zero in the steady state, and each country has its own.", ["pm.solow()", "pm.convergence()"]),
     [
@@ -386,7 +386,7 @@ STORIES.append(Story(
          "It moves toward ⟦100 * pm.bathtub(s=0.02, f=0.1)['u*'] : 0⟧ percent. After 6 months it is ⟦100 * after(pm.bathtub(u0=None).change(s=0.02, f=0.1), 'u', 6) : 0⟧ percent, and after a year ⟦100 * after(pm.bathtub(u0=None).change(s=0.02, f=0.1), 'u', 12) : 0⟧ percent. If the crisis ends earlier, unemployment never arrives at this number."),
         ("A wage that is too high", """Now another reason. A law says that nobody can earn less than 60, and the wage of the market is 55.
 
-**Predict:** how many people have no job because of this law? Do all of them have lost a job that they had before?""",
+**Predict:** how many people have no job because of this law? Did all of them lose a job that they had before?""",
          "pm.labor_market().change(w_bar=60).plot(steps=True)",
          "At 60, firms hire 40 people, and 50 people want to work, so 10 people find no job. Only 5 of them had one before. The other 5 begin to look for work, because the wage is attractive. In other markets, where one firm has power over wages, a minimum wage does not have to cost jobs. The model leaves this out."),
         ("Will a website for jobs help?", """The government pays for a website on which firms and workers find each other faster.
@@ -420,7 +420,7 @@ STORIES.append(Story(
     ["8"],
     "The government of Islandia needs money for 4 percent of GDP. It does not want to raise taxes, and no bank gives it a loan. So the central bank prints the money. Nobody receives a bill. In this lesson you look for the people who pay.",
     [
-        ("It seems to work", """The curve shows how much the government can buy with new money, for every rate of inflation.
+        ("It seems to work", """The curve shows how much the government can buy with new money, for every rate of money growth.
 
 **Predict:** how much inflation does a deficit of 4 percent of GDP need: 4 percent, about 20 percent, or more than 80 percent?""",
          "pm.seigniorage().change(sigma=4).plot()",
@@ -444,7 +444,7 @@ STORIES.append(Story(
 
 **Predict:** is the farmer happy? Who is not?""",
          "pm.fisher(i=10, pi_e=5).change(pi=40).plot()",
-         "The farmer expected a real rate of 5 percent, and it is ⟦pm.fisher(i=10, pi=40)['R'] : 0⟧ percent. The farmer pays back with coins that are worth much less. The lender loses the same amount. The largest borrower of the country is the government itself."),
+         "The farmer expected a real rate of 5 percent. By the simple rule it is ⟦pm.fisher(i=10, pi=40)['R'] : 0⟧ percent, and exactly it is ⟦100 * (1.1 / 1.4 - 1) : 0⟧ percent. The farmer pays back with coins that are worth much less. The lender loses the same amount. The largest borrower of the country is the government itself."),
         ("People run away from money", """People learn. They spend their wages on the day on which they receive them, so each coin changes hands more often: velocity rises from 12 to 16.
 
 **Predict:** the government still wants 4 percent of GDP. Is inflation higher or lower than before?""",
@@ -452,7 +452,7 @@ STORIES.append(Story(
          "Higher: ⟦pm.seigniorage(sigma=4, V=16)['π'] : 0⟧ percent, and not ⟦pm.seigniorage(sigma=4)['π'] : 0⟧. People hold less cash, so there is less to tax, and the rate has to rise. Higher inflation then makes people hold even less cash. This is how a high inflation can become a hyperinflation."),
         ("Real countries", """**Predict:** find Türkiye in the list. Is its point near the line of the quantity theory?""",
          'pm.quantity_theory().plot("countries", country="Türkiye")',
-         "In Türkiye, money grew by ⟦pm.data('money growth').set_index('country').money_growth['Türkiye'] : 0⟧ percent a year on average since 1990, and prices by ⟦pm.data('money growth').set_index('country').inflation['Türkiye'] : 0⟧ percent. No country in the graph had very high inflation without fast money growth. The other direction is less strict: in Vietnam, money also grew by ⟦pm.data('money growth').set_index('country').money_growth['Vietnam'] : 0⟧ percent a year, and prices by only ⟦pm.data('money growth').set_index('country').inflation['Vietnam'] : 0⟧ percent, because the economy grew fast and people began to use much more money. Some of the most extreme cases are missing here, because the World Bank has no complete data for them."),
+         "In Türkiye, the yearly growth of money was ⟦pm.data('money growth').set_index('country').money_growth['Türkiye'] : 0⟧ percent on average since 1990, and yearly inflation was ⟦pm.data('money growth').set_index('country').inflation['Türkiye'] : 0⟧ percent. These are simple averages, so a few years of very high inflation count a lot. No country in the graph had very high inflation without fast money growth. The other direction is less strict: in Vietnam, the growth of money was ⟦pm.data('money growth').set_index('country').money_growth['Vietnam'] : 0⟧ percent on average, and inflation was only ⟦pm.data('money growth').set_index('country').inflation['Vietnam'] : 0⟧ percent, because the economy grew fast and people began to use much more money. Some of the most extreme cases are missing here, because the World Bank has no complete data for them."),
     ],
     ("Three equations stand behind this lesson. The first one says what new money can buy. The second one connects money with prices. The third one says what inflation does to a loan or to savings.", ["pm.seigniorage()", "pm.quantity_theory()", "pm.fisher()"]),
     [
@@ -531,7 +531,7 @@ STORIES.append(Story(
     [
         ("Bad news", """A foreign customer cancels large orders. At the interest rate of today, 5 percent, output would be 3 percent below potential.
 
-**Your task:** move **R** until output is back at zero.""",
+**Your task:** move **R** until output is back at potential.""",
          "pm.is_curve().change(a=-3).plot()",
          "A real interest rate of 3.5 percent. The order from abroad does not come back. But loans are cheaper now, so firms build and families buy, and this fills the gap."),
         ("But you do not set this rate", """Your button does not say **real interest rate**. It sets the nominal rate $i$, which is 7 percent today, and inflation is 2 percent.
@@ -546,7 +546,7 @@ STORIES.append(Story(
          "Looser. The real rate falls from 5 to ⟦pm.is_mp(pi=4)['R'] : 0⟧ percent, loans become cheap, and output rises to ⟦pm.is_mp(pi=4)['Y_tilde'] : 0⟧ percent above potential. This boom raises inflation further. Doing nothing was a decision."),
         ("How much is enough?", """**Predict:** inflation is 4 percent. Is a nominal rate of 9 percent enough to bring inflation down, or does it only stop the boom?""",
          "pm.is_mp(pi=4).change(i=10).plot(steps=True)",
-         "With 9 percent, the real rate is 5 percent, so output is at zero, and inflation stays at 4 percent. To bring it down, you need more, for example 10 percent. Then output is ⟦pm.is_mp(pi=4, i=10)['Y_tilde'] : 0⟧ percent. When inflation rises by one point, a central bank has to raise its rate by **more** than one point. This is called the Taylor principle."),
+         "With 9 percent, the real rate is 5 percent, so output is at potential, and inflation stays at 4 percent. To bring it down, you need more, for example 10 percent. Then output is ⟦pm.is_mp(pi=4, i=10)['Y_tilde'] : 0⟧ percent. When inflation rises by one point, a central bank has to raise its rate by **more** than one point. This is called the Taylor principle."),
         ("Your information is wrong", """Back to the bad news of Section 1. You cut your rate to 5.5 percent, so the real rate is 3.5 percent, and you keep the real rate there. But the customer changed its mind, and the orders arrived after all. You learn this only four years later.
 
 **Predict:** what happens to inflation in these four years?""",
@@ -605,7 +605,7 @@ STORIES.append(Story(
 
 **Predict:** after the fall in demand of 3 percent, does its nominal rate go below zero?""",
          'pm.as_ad(m=2).change(a=-3).plot("interest rate")',
-         "It falls from 4 to ⟦after(pm.as_ad(m=2, a=-3), 'i', 1) : 1⟧ percent. With a shock of more than twice this size, the rule would ask for a rate below zero, and people would rather hold cash. The next lesson begins there."),
+         "It falls from 4 to ⟦after(pm.as_ad(m=2, a=-3), 'i', 1) : 1⟧ percent. With a shock a little more than twice this size, the rule would ask for a rate below zero, and people would rather hold cash. The next lesson begins there."),
     ],
     ("In the AD curve, look for $\\bar{m}$, the response of the bank. A strict bank has a flat AD curve: a small rise of inflation costs much output. A patient bank has a steep one.", ["pm.as_ad()"]),
     [
@@ -614,7 +614,7 @@ STORIES.append(Story(
         "After a demand shock, there is no such choice. A strong answer helps both.",
     ],
     ("The people of a fourth country believe that their central bank always brings inflation back to 2 percent, so they expect 2 percent also in the year of the shock and after it. What happens to the AS curve in year 2? What does this mean for the lost output?",
-     "Without the shock, the AS curve is back at its old place in year 2, because expected inflation never moved. So no recession is needed to bring inflation down, and the loss is much smaller. This is why central banks care so much about what people believe."),
+     "Without the shock, the AS curve is back at its old place in year 2, because expected inflation never moved. So no recession is needed after year 1, and the total loss is smaller. This is why central banks care so much about what people believe."),
 ))
 
 STORIES.append(Story(
@@ -669,7 +669,7 @@ STORIES.append(Story(
 STORIES.append(Story(
     "which-shock-was-it",
     "Which shock was it?",
-    "Three recessions of the same size and three different reasons. Be the detective, and then open the files of 1974, 1982, and 2009.",
+    "Three recessions and three different reasons. Be the detective, and then open the files of 1974, 1982, and 2009.",
     ["as_ad", "dsge", "phillips_curve"],
     ["9", "13", "15"],
     "Output in Islandia is 1 percent below potential. The newspaper wants to know who is to blame. The central bank says that it was the oil price. The unions say that people have no money to spend. A professor says that productivity fell. All three explain the recession. In this lesson you find the clue that separates them.",
@@ -684,16 +684,16 @@ STORIES.append(Story(
 **Predict:** which curve shifts, and along which curve does the economy move?""",
          "pm.as_ad().change(a=-2).plot(steps=True)",
          "The AD curve shifts to the left, and the economy moves down along the AS curve. So output and inflation both fall. After an oil shock, the AS curve shifts up, and the economy moves along the AD curve, so inflation rises when output falls. When only one curve shifts, the economy moves along the other one. So the direction of output and inflation tells you which curve it was."),
-        ("The third suspect", """Productivity falls by 5 percent: machines stand still, or a new rule makes work slower.
+        ("The third suspect", """Productivity falls by 5 percent: a trade route closes, or a new rule makes work slower.
 
 **Predict:** the professor says that people are worth less to their firms. What happens to the real wage and to employment?""",
          "pm.dsge().change(A=0.95).plot(steps=True)",
-         "Labor demand shifts down. The real wage falls to ⟦pm.dsge(A=0.95)['w*'] : 2⟧, employment falls to ⟦pm.dsge(A=0.95)['L*'] : 2⟧, and output falls by ⟦100 * (1 - pm.dsge(A=0.95)['Y*']) : 0⟧ percent. Output for each worker falls too."),
+         "Labor demand shifts down. The real wage falls to ⟦pm.dsge(A=0.95)['w*'] : 2⟧, employment falls to ⟦pm.dsge(A=0.95)['L*'] : 2⟧, and output falls by ⟦100 * (1 - pm.dsge(A=0.95)['Y*']) : 0⟧ percent. Output for each worker falls too. In this model, wages are flexible, so potential output falls together with output."),
         ("A look-alike", """Now a sales tax of 5 percent, with the old productivity.
 
 **Predict:** employment and the wage of the workers are exactly as in the last graph. How can you see that it was not productivity?""",
          'before = pm.dsge(name="Before")\nproductivity = before.change(A=0.95, name="Productivity")\ntax = before.change(tau=0.05, name="Sales tax")\nbefore.compare(productivity, tax).table("L*", "w*", "Y*")',
-         "Divide output by employment. With lower productivity, each worker makes less: ⟦pm.dsge(A=0.95)['Y*'] / pm.dsge(A=0.95)['L*'] : 3⟧ and not 1. With the tax, each worker makes even a little more, ⟦pm.dsge(tau=0.05)['Y*'] / pm.dsge(tau=0.05)['L*'] : 3⟧, because fewer workers share the same machines. So the second clue is output per worker."),
+         "Divide output by employment. With lower productivity, each worker makes less: ⟦pm.dsge(A=0.95)['Y*'] / pm.dsge(A=0.95)['L*'] : 3⟧ and not 1. With the tax, each worker makes even a little more, ⟦pm.dsge(tau=0.05)['Y*'] / pm.dsge(tau=0.05)['L*'] : 3⟧, because fewer workers share the same machines. So the second clue is output per worker. But look also at how many hours the machines run: when firms use their workers and machines less, output per worker falls too, without any loss of productivity."),
         ("Three real files", """Each point is one year of the United States. The horizontal axis shows short-run output, and the vertical axis shows the change of inflation.
 
 **Predict:** 1974, 1982, and 2009 were bad years. In which of them did inflation rise? Which suspect fits each year?
@@ -710,7 +710,7 @@ STORIES.append(Story(
     ("A detective needs a model, because the same symptom has several causes. The AD and the AS curve say how output and inflation move together. The labor market of the DSGE model says how employment and wages move together.", ["pm.as_ad()", "pm.dsge()"]),
     [
         "Output and inflation in the same direction point to demand. Opposite directions point to supply.",
-        "Output per worker separates a loss of productivity from other reasons.",
+        "Output per worker separates a loss of productivity from other reasons, as long as firms use their workers and machines as much as before.",
         "Two suspects can act at the same time, and then the clues are weaker.",
     ],
     ("In 2021 and 2022, inflation in many countries rose fast, output was above potential, and energy became expensive. Which suspects do you have? Which clue would you look for next?",
@@ -738,7 +738,7 @@ STORIES.append(Story(
 
 **Predict:** how much does the household spend today now?""",
          "pm.consumption().change(y_today=2, y_future=5 - 1.05).plot(steps=True)",
-         "Nothing. Its total wealth is ⟦pm.consumption(y_today=2, y_future=3.95)['X'] : 2⟧ as before, so its consumption does not change. It puts the coin in the bank and pays the tax with it later. This is **Ricardian equivalence**: a tax cut that is paid later is no gift."),
+         "Nothing. Its total wealth is ⟦pm.consumption(y_today=2, y_future=3.95)['X'] : 2⟧ as before, so its consumption does not change. It borrows ⟦-pm.consumption(y_today=2, y_future=3.95)['f_future'] : 2⟧ today, and not ⟦-pm.consumption()['f_future'] : 2⟧, so it has less to pay back later, and the difference is just enough for the tax. This is **Ricardian equivalence**: a tax cut that is paid later is no gift."),
         ("The second household", """This household has the same income, but no bank gives it a loan. So it consumes just what it earns.
 
 **Predict:** it reads the same newspaper and knows about the future tax. What does it do with the coin?""",
@@ -749,7 +749,7 @@ STORIES.append(Story(
 **Predict:** it cannot borrow either. Does this matter? How much does it spend when the coin comes with the future tax?""",
          "pm.consumption(y_today=5, y_future=2, b_max=0).change(y_today=6, y_future=2 - 1.05).plot(steps=True)",
          "It does not matter, because this household does not want to borrow. Consumption today stays at ⟦pm.consumption(y_today=6, y_future=0.95, b_max=0)['c_today'] : 2⟧, so it behaves like the first household. So the income of a household does not tell you what it does with a coin. Ask whether it would like to borrow and cannot."),
-        ("A rumor", """No coin arrives today. But the government promises one for next year, and people believe it.
+        ("A rumor", """No coin arrives today. But the government promises one for the future, and people believe it. Another country gives the money, so nobody has to pay for the coin later.
 
 **Predict:** does the first household spend more today? And the second one?""",
          'free = pm.consumption().change(y_future=6, name="Can borrow")\ntight = pm.consumption(b_max=0).change(y_future=6, name="Cannot borrow")\npm.consumption(name="No rumor").compare(free, tight).table("c_today", "c_future")',
@@ -803,10 +803,10 @@ STORIES.append(Story(
 **Predict:** both read that saving pays more now. Do both consume less today?""",
          'borrower = pm.consumption(name="Borrower")\nsaver = pm.consumption(y_today=5, y_future=1, name="Saver")\nborrower.compare(\n    borrower.change(R=0.5, name="Borrower, high rate"), saver, saver.change(R=0.5, name="Saver, high rate")\n).table("c_today", "c_future")',
          "The borrower consumes ⟦100 * (1 - pm.consumption(R=0.5)['c_today'] / pm.consumption()['c_today']) : 0⟧ percent less today. The saver changes almost nothing today, ⟦100 * (1 - pm.consumption(y_today=5, y_future=1, R=0.5)['c_today'] / pm.consumption(y_today=5, y_future=1)['c_today']) : 0⟧ percent, and has much more in the future. A higher rate makes saving more attractive, and it also makes savers richer, so the two effects work against each other."),
-        ("All together", """The IS curve adds up what everybody does. Its slope says how far output falls when the real rate rises by one point.
+        ("All together", """The IS curve adds up what everybody does. Its slope says how far output falls when the real rate rises by one point. In the next graph, the real rate is 6 percent, one point above the marginal product of capital, and people begin to take larger loans for their houses.
 
-**Predict:** in a country where most people have large loans for their houses, is the curve flatter or steeper?""",
-         "flexible = pm.is_curve(b=1)\nsensitive = pm.is_curve(b=3, name=\"Many loans\")\nflexible.change(R=6).compare(sensitive.change(R=6)).plot()",
+**Predict:** in a country where most people have large loans, is the curve flatter or steeper?""",
+         "pm.is_curve(b=1, R=6).change(b=3).plot(steps=True)",
          "Flatter: the same rise of the rate takes away ⟦-pm.is_curve(b=3, R=6)['Y_tilde'] : 0⟧ percent of output, and not ⟦-pm.is_curve(b=1, R=6)['Y_tilde'] : 0⟧ percent. The number $\\bar{b}$ of the IS curve is a summary of factories, houses, and families. It is different in each country, and it can change over time."),
     ],
     ("One idea stands behind the firm and the share: a machine, a share, and a bank account have to give the same return. The Euler equation gives the plan of a family. The IS curve is the sum of all these decisions.", ["pm.investment()", "pm.stock_price()", "pm.is_curve()"]),
@@ -847,7 +847,7 @@ STORIES.append(Story(
 **Predict:** is the ratio lower than without the cut after 20 years?""",
          'keep = pm.government_debt(name="No cut")\ncut = pm.government_debt(d=0, g=0.02, name="Cut, and slower growth")\nkeep.compare(cut).plot()',
          "No. After 20 years, it is ⟦after(pm.government_debt(d=0, g=0.02), 'b', 20) : 0⟧ percent with the cut, and ⟦after(pm.government_debt(), 'b', 20) : 0⟧ percent without it. And later, the ratio with the cut rises faster, because interest is above growth. If growth stays at 4 percent, the same cut brings the ratio down to ⟦after(pm.government_debt(d=0), 'b', 20) : 0⟧ percent. So the result of austerity depends on what it does to growth. Usually, growth suffers for some years and not forever, so the truth lies between the two."),
-        ("Inflation as a way out", """The central bank could print money. Prices would rise faster, and GDP in money too: nominal growth is 8 percent, and not 4 percent. The interest rate of the old loans is still 3 percent.
+        ("Inflation as a way out", """The central bank could print money. Prices would rise faster, and GDP in money too: nominal growth, the g of the model, is 8 percent, and not 4 percent. The interest rate of the old loans is still 3 percent.
 
 **Predict:** what happens to the ratio?""",
          "pm.government_debt().change(g=0.08).plot(steps=True)",
@@ -880,7 +880,7 @@ STORIES.append(Story(
 
 **Predict:** the North is better at both. Who has more to consume after the border opens: the North, the South, or both?""",
          "pm.trade().plot()",
-         "Both. Each person in the North gains ⟦pm.trade()['gain_n'] : 0⟧ percent, and each person in the South gains ⟦pm.trade()['gain_s'] : 0⟧ percent. In the North, a computer costs 10 apples that nobody makes, and in the South it costs 50. So the North makes computers, the South makes apples, and they trade at a price between the two."),
+         "Both. A person in the North has 120 more apples and as many computers as before. A person in the South has twice as many computers and as many apples as before. When we count both goods together, trade is as good as ⟦pm.trade()['gain_n'] : 0⟧ percent more of both goods without trade in the North, and ⟦pm.trade()['gain_s'] : 0⟧ percent more in the South. In the North, a computer costs 10 apples that nobody makes, and in the South it costs 50. So the North makes computers, the South makes apples, and they trade at a price between the two."),
         ("The North becomes even better", """A new method doubles everything in the North: 320 apples or 32 computers.
 
 **Predict:** is this bad for the workers in the South, who are now even less productive than their competitors?""",
@@ -890,7 +890,7 @@ STORIES.append(Story(
 
 **Predict:** do the workers in the North win or lose from this?""",
          "pm.trade().change(x_s=150).plot(steps=True)",
-         "They win. Apples are what they buy, and apples become cheaper. With a computer, they now get ⟦pm.trade(x_s=150)['p'] : 1⟧ apples. A country gains when its partner becomes better at making the goods that the country imports. It can lose when the partner becomes better at making the goods that the country exports. To see this, move **z_s** above 4, so that computers from the South compete with those from the North."),
+         "They win. Apples are what they buy, and apples become cheaper. With a computer, they now get ⟦pm.trade(x_s=150)['p'] : 1⟧ apples. A country gains when its partner becomes better at making the goods that the country imports. It can lose when the partner becomes better at making the goods that the country exports. To see this, move **z_s** from 2 to 8, so that computers from the South compete with those from the North: the price of a computer falls to ⟦pm.trade(x_s=150, z_s=8)['p'] : 1⟧ apples, and the North consumes less than at the start."),
         ("Inside the country", """Before trade, some people in the North grew apples. Now apples come from abroad, and the demand for the workers of these farms falls. If they cannot move to a computer factory, their market looks like this.
 
 **Predict:** what happens to their wage and to their jobs?""",
@@ -929,7 +929,7 @@ STORIES.append(Story(
 
 **Predict:** the rate in Islandia stays at 5 percent. What happens to its currency today?""",
          "pm.exchange_rate().change(i_w=0.06).plot(steps=True)",
-         "It loses about 1 percent of its value: one unit now buys ⟦pm.exchange_rate(i_w=0.06)['E'] : 3⟧ units of foreign money, and not ⟦pm.exchange_rate()['E'] : 2⟧. From this lower value, it is expected to rise again, and this gain makes up for the lower interest. So the exchange rate takes the shock, and the interest rate of Islandia stays free."),
+         "It loses about 1 percent of its value: one unit now buys ⟦pm.exchange_rate(i_w=0.06)['E'] : 3⟧ units of foreign money, and not ⟦pm.exchange_rate()['E'] : 2⟧. From this lower value, it is expected to rise again, and this gain takes the place of the lower interest. So the exchange rate takes the shock, and the interest rate of Islandia stays free."),
         ("A currency that is fixed", """Now Islandia has a fixed exchange rate. Again, Mainland raises its rate to 6 percent.
 
 **Predict:** what does the central bank of Islandia have to do?""",
@@ -948,15 +948,15 @@ STORIES.append(Story(
         ("What the promise is good for", """So why does anybody fix a currency? In this country, prices rose by 20 percent a year, and in Mainland by 2 percent.
 
 **Predict:** without a peg, what happens to the currency over ten years?""",
-         'pm.exchange_rate(pi=0.2, n=10).plot("long run")',
-         "It loses most of its value, because the exchange rate follows the difference in inflation. With a peg that people believe, inflation in the country cannot stay far above the one of Mainland for long. A government that nobody trusts can borrow the trust of another central bank."),
+         'pm.exchange_rate(pi=0.2).plot("long run")',
+         "It loses most of its value. After ten years, it buys only ⟦100 * (1.02 / 1.2)**10 : 0⟧ percent of the foreign money of today, as you can read at year 10 of the graph. The exchange rate follows the difference in inflation. This is **purchasing power parity**. With a peg that people believe, inflation in the country cannot stay far above the one of Mainland for long. A government that nobody trusts can borrow the trust of another central bank."),
         ("Doubt", """Now investors expect that Islandia gives up the peg, and that its currency then falls by 20 percent.
 
 **Predict:** which interest rate does the bank need so that investors stay?""",
          "pm.currency_peg().change(fall=0.2).plot(steps=True)",
          "About ⟦100 * pm.currency_peg(fall=0.2)['i'] : 0⟧ percent, and not 5. No economy can live with such a rate for long, so the doubt can bring the end that it expects. Argentina gave up its peg to the dollar in 2002, after more than three years of recession."),
     ],
-    ("The first equation compares the return at home with the return abroad. With a floating currency, the exchange rate makes them equal. With a fixed one, only the interest rate can do this. This is the **policy trilemma**: of a fixed exchange rate, free flows of capital, and an own monetary policy, a country can have only two.", ["pm.exchange_rate()", "pm.currency_peg()"]),
+    ("The interest rates and the exchange rate belong together, because investors compare the return at home with the return abroad. This is **uncovered interest parity**. With a floating currency, the exchange rate makes them equal. With a fixed one, only the interest rate can do this. This is the **policy trilemma**: of a fixed exchange rate, free flows of capital, and an own monetary policy, a country can have only two.", ["pm.exchange_rate()", "pm.currency_peg()"]),
     [
         "With a floating currency, the exchange rate moves after a shock from abroad, and the central bank stays free to choose its interest rate. Output can still change.",
         "A fixed currency gives stable prices for trade, and it imports the interest rate of another country.",
@@ -980,7 +980,7 @@ STORIES.append(Story(
 
 **Predict:** you see only laws and income, and not the climate. Do islands with better laws look richer?""",
          "pm.institutions(phi=0, psi=0, confound=1).plot()",
-         "Yes. The line of the regression rises, with a slope of ⟦pm.institutions(phi=0, psi=0, confound=1)['OLS'] : 2⟧, although the true effect is zero. A newspaper would write that better laws raise income. The climate did it, and the graph does not show the climate. This is an **omitted variable**."),
+         "Yes. The line of the regression rises, with a slope of ⟦pm.institutions(phi=0, psi=0, confound=1)['OLS'] : 2⟧, although the true effect is zero. A newspaper would write that better laws raise income. The climate did it, and the graph does not show the climate. This is an **omitted variable**. Income can also change laws, when rich islands pay for better courts. This **reverse causality** makes the slope too large as well. These islands do not have it."),
         ("A world in which laws matter", """In the second world, laws have a true effect of 1. But nobody can measure laws exactly. An expert looks at an island for a week and writes down a number, which is sometimes too high and sometimes too low.
 
 **Predict:** there is no climate problem now. Does the regression find 1?""",
@@ -1000,7 +1000,7 @@ STORIES.append(Story(
 
 **Predict:** the simple regression was fooled there. Is the instrument fooled too?""",
          'pm.institutions(phi=0, psi=0, confound=1).plot("instrument")',
-         "No. It says ⟦abs(round(pm.institutions(phi=0, psi=0, confound=1)['IV'], 6)) : 0⟧, which is right. A good method can also say that there is no effect."),
+         "No. It says ⟦abs(round(pm.institutions(phi=0, psi=0, confound=1)['IV'], 6)) : 0⟧, which is right. A good method can also say that there is no effect. The text of the graph adds a warning: the instrument is weak in this world, so with 64 random islands, luck could move this answer away from zero."),
         ("Then what do laws do?", """Suppose that better laws raise productivity by half.
 
 **Predict:** does this only raise output directly, or does it also change where investors build factories?""",
@@ -1011,7 +1011,7 @@ STORIES.append(Story(
     [
         "Two things can go together without one causing the other.",
         "An omitted variable and a bad measure stay a problem in the largest data set.",
-        "A good instrument moves only the cause. Whether this is true is a question of history and economics, and not of statistics.",
+        "A good instrument changes the result only through the cause, and it is not related to the omitted factors. Whether this is true is a question of history and economics, and not of statistics.",
     ],
     ("A study finds that countries with more hospitals have more sick people. A minister wants to close hospitals. Name the omitted variable or the wrong direction. Then describe an accident that could show the true effect of a new hospital.",
      "Countries and cities with more sick people build more hospitals, so the direction is the other way around, and age or poverty can be behind both. An accident could be a lottery that decides which of many similar towns gets a new hospital first. The towns that win and the towns that lose differ only by luck, so a later difference in health comes from the hospital."),
@@ -1050,7 +1050,7 @@ STORIES.append(Story(
 
 **Predict:** the interest rate is still 3 percent. Is the debt ratio on its way to a steady state?""",
          "pm.government_debt(b0=60, d=1).change(b0=80, d=3, g=0.03).plot()",
-         "No. Interest and growth are now equal, so the old debt neither grows nor shrinks, and each deficit is added to it. After 20 years, the ratio is ⟦after(pm.government_debt(b0=80, d=3, g=0.03), 'b', 20) : 0⟧ percent. When the crisis is over, the deficit has to fall, or growth has to come back."),
+         "No. The interest rate and the growth rate are now equal, so the old debt stays the same compared with GDP, and each primary deficit is added to the ratio. After 20 years, the ratio is ⟦after(pm.government_debt(b0=80, d=3, g=0.03), 'b', 20) : 0⟧ percent. When the crisis is over, the deficit has to fall, or growth has to come back."),
         ("The decades after", """For ten years, banks are careful, and the investment rate is lower: 0.3, and not 0.4. After year 10, it is 0.4 again.
 
 **Predict:** is Islandia poorer forever?""",

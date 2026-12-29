@@ -18,6 +18,7 @@ import re
 import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 
 import numpy as np
 
@@ -65,7 +66,14 @@ def readable(name: str) -> str:
     return name.replace("Y_tilde", "Ỹ")
 
 
-FUNCTIONS: dict[str, Callable] = {"sqrt": math.sqrt, "ln": math.log, "exp": math.exp, "min": min, "max": max}
+
+
+def _of_all(choose: Callable) -> Callable:
+    """min or max, as the browser has them: without an answer when one of the numbers has none, such as 1 / 0."""
+    return lambda *a: math.nan if any(x != x for x in a) else choose(*a)
+
+
+FUNCTIONS: dict[str, Callable] = {"sqrt": math.sqrt, "ln": math.log, "exp": math.exp, "min": _of_all(min), "max": _of_all(max)}
 TYPED = str.maketrans(
     {"×": "*", "·": "*", "∙": "*", "⋅": "*", "−": "-", "–": "-", "÷": "/", "∆": "Δ", "≈": "=", "“": '"'}
 )
@@ -183,8 +191,22 @@ class Token:
     space: bool  # a space stands before it
 
 
-def split(source: str, where: str) -> list[Token]:
-    """Cut a line into numbers, words, and signs."""
+POWER_OF_TEN = re.compile(r"((?:\d+(?:\.\d+)?|\.\d+))([eE][-+]?\d+)(?![\w.])")  # 2e13, as a computer writes it
+
+
+def split(source: str, where: str, names: set[str] | dict = frozenset()) -> list[Token]:
+    """Cut a line into numbers, words, and signs. `names` are the letters of the model."""
+
+    def digits(found: re.Match) -> str:
+        """2e13 becomes 20000000000000. When e is a letter of the model, 2e-3 can also be 2 e − 3."""
+        letter = re.match(r"[eE]\d*", found[2])[0]
+        if letter in names or letter[0] in names:
+            raise EquationError(where + f"{found[0]} can mean two things: a very large or very small number, or {found[1]} times {letter}. Write the number without e, or put a space before {letter}.")
+        if abs(int(found[2][1:])) > 40:
+            raise EquationError(where + f"{found[0]} is too large or too small for this library.")
+        return f"{Decimal(found[0]):f}"
+
+    source = re.sub(r"(?<![\w.])" + POWER_OF_TEN.pattern, digits, source)
     source = re.sub(r"[⁰¹²³⁴⁵⁶⁷⁸⁹]+", lambda m: "^" + m.group().translate(SMALL), source)
     source = re.sub(r"∛\s*(\([^()]*\)|[^\W\d_]\w*\*?|\d+)", r"(\1)^(1/3)", source)
     if "**" in source:
@@ -283,9 +305,9 @@ class Reader:
                     and isinstance(tree.right, Number)
                 )
                 if after_division and not (fraction and token.space):
-                    top, below = text(tree.left), text(tree.right)
+                    part, more = text(tree), token.text if token.kind == "word" else f"{token.text}...)" if token.text == "(" else token.text
                     raise self.fail(
-                        f"{top}/{below} {token.text} can mean two things. Write ({top}/{below}) × {token.text}, "
+                        f"{part} {more} can mean two things. Write ({part}) × {more}, "
                         f"or put everything below the line in parentheses."
                     )
                 tree, after_division = Two("*", tree, self.power(), spoken=False), False
@@ -445,7 +467,7 @@ def read(source: str) -> list[Line]:
             name = " ".join(words)
             if name in FUNCTIONS or name in ("past", "next"):
                 raise EquationError(where + f"{name} has a fixed meaning. Choose another name.")
-            plain = bool(re.fullmatch(r"[-+]?[\d.,/ ()]+|\?.*", right))
+            plain = bool(re.fullmatch(r"(?:[-+]?(?:[\d.,/ ()]|\d[eE][-+]?\d)+)|\?.*", right))
             if name in names:
                 if plain and (names[name] or right[:1] == "?" or not asks):
                     raise EquationError(where + f"{name} already has a line. Keep one of them.")
@@ -465,7 +487,7 @@ def read(source: str) -> list[Line]:
         elif re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", right):
             raise EquationError(where + f"Write a large number without a comma: {right.replace(',', '')}")
         else:
-            lines.append(Line(name, tree, Reader(split(right, where), set(names), where).whole(), meaning))
+            lines.append(Line(name, tree, Reader(split(right, where, names), set(names), where).whole(), meaning))
     _check_time(lines, set(names))
     return lines
 
@@ -474,6 +496,8 @@ def _check_time(lines: list[Line], names: set[str]) -> None:
     """A model with time needs a start."""
     for line in lines:
         name = line.name or ""
+        if name.startswith("next ") and f"Δ{name[5:]}" in names:
+            raise EquationError(f"Δ{name[5:]} and {name} both say how {name[5:]} goes on. Keep one of them.")
         if name.startswith("next ") and name[5:] not in names:
             raise EquationError(f"{name} needs a start. Add a line such as {name[5:]} = 1.")
         if name.startswith("past ") and not line.is_number:
@@ -706,7 +730,8 @@ def write(tree: object, style: str, numbers: dict[str, str] | None = None, shown
         return tree.text
     if isinstance(tree, Name):
         if numbers is not None and tree.name in numbers:
-            return numbers[tree.name].replace("-", "−" if style in ("text", "html") else "-")
+            said = numbers[tree.name].replace("-", "−" if style in ("text", "html") else "-")
+            return re.sub(r" × 10\^(\d+)", r" \\times 10^{\1}", said) if style == "latex" else said
         return _write_name(tree.name, style, shown)
     if isinstance(tree, Minus):
         return ("-" if style in ("latex", "python") else "−") + part(tree.inside, 3)
@@ -720,15 +745,23 @@ def write(tree: object, style: str, numbers: dict[str, str] | None = None, shown
     sign = tree.sign
     if sign == "^":
         base = part(tree.left, 5)
-        if isinstance(tree.left, Name) and tree.left.name.endswith("*") and style != "python" and not numbers:
+        fence = (r"\left(", r"\right)") if style == "latex" else ("(", ")")
+        written = isinstance(tree.left, Name) and shown and style in ("latex", "html") and not (numbers and tree.left.name in numbers) and shown.get(tree.left.name)
+        if written and (r"\frac" in base or "/" in re.sub("</?su[bp]>", "", base)) and base[:1] != "(":
+            base = f"{fence[0]}{base}{fence[1]}"  # K/Y is one letter here, and the power belongs to all of it
+        if isinstance(tree.left, Name) and tree.left.name.endswith("*") and style != "python" and not numbers and base[:1] != "(" and r"\left(" not in base:
             base = f"({base})"
         if style == "python":
             return f"{base} ** {part(tree.right, 5)}"
         if style == "text":
             return f"{base}^{part(tree.right, 5)}"
-        small = write(tree.right, "text", numbers)
+        # an exponent is one small line, such as 1/3, and its letters have the same notation as everywhere else
+        letters = sorted(letters_in(tree.right))
+        marks = {i: numbers[i] if numbers and i in numbers else f"⟪{n}⟫" for n, i in enumerate(letters)}
+        small = write(tree.right, "text", marks | {"×": numbers.get("×", True) if numbers is not None else False})
+        small = re.sub(r"⟪(\d+)⟫", lambda n: _write_name(letters[int(n[1])], style, shown), small)
         if style == "latex":
-            small = "".join(f"\\{LATIN[c]} " if c in LATIN else c for c in small)
+            small = re.sub(r"\b(ln|exp|min|max)\(", r"\\\1(", small.replace(" × ", r" \times "))
         return (
             f"{base}^{{{small.replace('−', '-')}}}"
             if style == "latex"
@@ -819,6 +852,22 @@ def text(tree: object) -> str:
 ALWAYS = 9999  # the last year of a change that stays
 
 
+def _exists(line: Line) -> tuple[str, str]:
+    """A steady state that does not exist for some numbers, such as (1 + g) d / (g − i) when g is equal to i.
+
+    Nothing else in the program needs it, so the program goes on without it.
+    """
+    right = line.right
+    if line.name not in NEED_NOT_EXIST or not (isinstance(right, Two) and right.sign == "/" and letters_in(right.right)):
+        return "", ""
+    below = right.right
+    if isinstance(below, Two) and below.sign == "-":
+        test, words = f"{write(below.left, 'python')} != {write(below.right, 'python')}", f"{text(below.left)} is equal to {text(below.right)}"
+    else:
+        test, words = f"{write(below, 'python')} != 0", f"{text(below)} is zero"
+    return f" if {test} else float('nan')", f"{', and ' if line.meaning else ''}nan (it does not exist) when {words}"
+
+
 def python(
     lines: list[Line],
     numbers: dict[str, float],
@@ -826,8 +875,12 @@ def python(
     years: int,
     plan: dict | None = None,
     unit: str = "year",
+    first: int = 0,
 ) -> str:
-    """The Python program that does the same calculation. A plan names the years in which a shock comes."""
+    """The Python program that does the same calculation. A plan names the years in which a shock comes.
+
+    `first` is the number of the first year, and `years` the number of the last one.
+    """
     found, order = solve([x for x in lines if not (x.name or "").startswith("next ")], numbers)
     later = [x for x in lines if (x.name or "").startswith("next ")]
     code: list[tuple[str, str]] = []
@@ -852,7 +905,8 @@ def python(
     body: list[tuple[str, str]] = []
     for group in [*order, *([x] for x in later)]:
         if len(group) == 1 and group[0].name:
-            body.append((write(group[0], "python"), group[0].meaning))
+            exists, why = _exists(group[0])
+            body.append((write(group[0], "python") + exists, group[0].meaning + why))
         elif all(
             letters_in(x.left) | letters_in(x.right) <= {y.name for y in lines if not y.is_open} and not x.name
             for x in group
@@ -879,8 +933,8 @@ def python(
             )
             seed = "[" + ", ".join(show(found[n]) for n in names) + "]"
             body += [
-                (f"solution = root(distance, {seed}, method='lm')", "start near the answer selected by the model"),
-                ("if not solution.success or not np.isfinite(solution.x).all() or not np.allclose(distance(solution.x), 0, rtol=0, atol=1e-8 * max(1, np.max(np.abs(solution.x)))):", ""),
+                (f"solution = root(distance, {seed}, method='hybr', tol=1e-12)", "start near the answer selected by the model"),
+                ("if not np.isfinite(solution.x).all() or not np.allclose(distance(solution.x), 0, rtol=0, atol=1e-8 * max(1, np.max(np.abs(solution.x)))):", ""),
                 (f"    raise ValueError('Could not solve for {words}. Check the equations and the starting values.')", ""),
                 (f"{words}{',' if len(names) == 1 else ''} = solution.x", "solve them together"),
             ]
@@ -888,7 +942,7 @@ def python(
     steps = moves(lines)
     if steps:
         body = [("    " + c, m) for c, m in [*timed, *body]]
-        code.append((f"for {unit} in range({years + 1}):", f"from {unit} 0 through {unit} {years}"))
+        code.append((f"for {unit} in range({f'{first}, ' if first else ''}{years + 1}):", f"from {unit} {first} through {unit} {years}"))
         code += body
         code.append((f"    if {unit} < {years}:", "advance only before the final period"))
         for letter, (how, through) in steps.items():

@@ -43,7 +43,7 @@ LESSONS.append(Lesson(
     "How does a small growth rate turn into a large difference in income?",
     "Constant growth, the ratio scale, and the Rule of 70.",
     ["growth"],
-    "One percent more growth a year sounds small. After some decades, it decides whether a country is poor or rich. In this notebook you type the rule of constant growth, draw it on two scales, and calculate how long it takes until income doubles.",
+    "One percentage point more growth a year sounds small. After some decades, it decides whether a country is poor or rich. In this notebook you type the rule of constant growth, draw it on two scales, and calculate how long it takes until income doubles.",
     [
         ("The constant growth rule", r"""Income per person grows by the same percentage every year:
 
@@ -58,7 +58,7 @@ In the code, we write the increase in one year, $\Delta y = \bar{g}\,y$. A space
 
 **Predict:** what is the shape of constant growth on a ratio scale? What does a change of **g** do to it?""",
          "pm.growth().change(g=0.03).plot()",
-         "Constant growth is a straight line on a ratio scale, and its slope is the growth rate. With 3 percent, the line is steeper. After 100 years, income is ⟦after(pm.growth(g=0.03), 'y', 100) : 1⟧, and not ⟦after(pm.growth(), 'y', 100) : 1⟧."),
+         "Constant growth is a straight line on a ratio scale, and its slope is almost exactly the growth rate. With 3 percent, the line is steeper. After 100 years, income is ⟦after(pm.growth(g=0.03), 'y', 100) : 1⟧, and not ⟦after(pm.growth(), 'y', 100) : 1⟧."),
         ("", """A higher start is another kind of change. Move **y0** in the graph above, and compare.
 
 **Predict:** two countries grow by 2 percent a year, and the first one is twice as rich in year 0. Does the ratio of their incomes change over time?""",
@@ -171,16 +171,18 @@ The stock of ideas $A_t$ has no depreciation. In the code, $\bar{\ell}$ is `l`, 
         ("A rise in research productivity", r"""Researchers become better: each of them finds eight times as many ideas, so $\bar{z}$ rises from 1 to 8.
 
 **Predict:** does output per person jump in year 0? Is growth higher forever, or only for some time?""",
-         "pm.romer(gamma=0.7).change(z=8).plot(steps=True)",
-         "Nothing jumps in year 0, because the stock of ideas is still the old one. Then growth is very high for some years, and it slows down step by step. In the long run, the growth rate is the old one, but the path is ⟦pm.romer(gamma=0.7, z=8)['y*'] / pm.romer(gamma=0.7)['y*'] : 1⟧ times higher. This is a **level effect**."),
+         "pm.romer().change(z=8).plot(steps=True)",
+         "Nothing jumps in year 0, because the stock of ideas is still the old one. Then growth is very high for some years, and it slows down step by step. In the long run, the growth rate is the old one, but the path is ⟦pm.romer(z=8)['y*'] / pm.romer()['y*'] : 1⟧ times higher. This is a **level effect**."),
         ("A rise in the research share", r"""Now more people do research: $\bar{\ell}$ rises from 3 to 35 percent.
 
 **Predict:** this change has a cost. What happens to output per person in year 0?""",
          "pm.romer(l=0.03).change(l=0.35).plot(steps=True)",
-         "Output per person falls at once, from ⟦pm.romer(l=0.03)['y'] : 2⟧ to ⟦pm.romer(l=0.03).change(l=0.35)['y'] : 2⟧, because fewer people produce it. After some years, the additional ideas more than make up for this loss."),
+         "Output per person falls at once, from ⟦pm.romer(l=0.03)['y'] : 2⟧ to ⟦pm.romer(l=0.03).change(l=0.35)['y'] : 2⟧, because fewer people produce it. But there are many more new ideas every year. Already in year 2, output per person is ⟦after(pm.romer(l=0.03).change(l=0.35), 'y', 2) : 2⟧, and without the change it would be ⟦after(pm.romer(l=0.03), 'y', 2) : 2⟧."),
         ("What decides growth in the long run?", r"""On the balanced growth path, the growth rate is
 
 $$g_y^* = \gamma\,\bar{n}$$
+
+This is an approximation for small rates. In whole years, the exact rate is $(1+\bar{n})^{\gamma} - 1$, which is a little lower here.
 
 **Predict:** population growth falls from 5 to 3 percent a year. What happens to the growth of output per person?""",
          'pm.romer().change(n=0.03).plot("growth")',
@@ -287,8 +289,8 @@ $$\pi^* = \bar{g}_M - \bar{g}_Y$$
          "A rate of 3 percent. The money supply then grows as fast as the goods. With a money growth of 5 percent, inflation is ⟦pm.quantity_theory()['π*']⟧ percent."),
         ("", """**Predict:** the central bank lets the money supply grow by 10 percent a year, and not by 5 percent. How does the path of the price level change? Is there a jump in year 0?""",
          'pm.quantity_theory().change(g_M=10).plot("price level", steps=True)',
-         "Inflation rises from 2 to ⟦pm.quantity_theory(g_M=10)['π*']⟧ percent a year. The price level does not jump in year 0. The two paths move apart, and the distance grows every year."),
-        ("Money and prices around the world", """Does this work outside of Islandia? Each point in the next graph is a real country, with its average money growth and its average inflation since 1990. The line is the quantity theory.
+         "Inflation rises from about 2 to about ⟦pm.quantity_theory(g_M=10)['π*']⟧ percent a year. The price level does not jump in year 0. The two paths move apart, and the distance grows every year."),
+        ("Money and prices around the world", """Does this work outside of Islandia? Each point in the next graph is a real country, with the averages of its yearly money growth and of its yearly inflation since 1990. The line is the quantity theory.
 
 **Predict:** do the points rise from the left to the right? Set **g_Y** to zero: do most countries lie above or below the line then?""",
          'pm.quantity_theory().plot("countries", country="Bolivia")',
@@ -301,10 +303,12 @@ Here $\bar{V} = 12$ is the velocity of currency.
 
 **Predict:** the deficit rises from 3 to 5 percent of GDP. Does inflation rise by two thirds too?""",
          "pm.seigniorage().change(sigma=5).plot(steps=True)",
-         "It rises much more, from ⟦pm.seigniorage()['π'] : 0⟧ to ⟦pm.seigniorage(sigma=5)['π'] : 0⟧ percent a year. The curve becomes flatter, because people lose more and more of the value of their money. The revenue has a ceiling of 1/12 of GDP, about 8 percent. Very high inflation begins in the budget of the government."),
+         "It rises much more, from ⟦pm.seigniorage()['π'] : 0⟧ to ⟦pm.seigniorage(sigma=5)['π'] : 0⟧ percent a year. The curve becomes flatter, because the revenue depends on the share of new money in all money, and this share cannot become larger than 100 percent. The revenue has a ceiling of 1/12 of GDP, about 8 percent. Very high inflation begins in the budget of the government."),
         ("The real interest rate", r"""A bank pays a **nominal** interest rate $i$. What counts for a saver is the **real** rate, in goods. The Fisher equation connects them:
 
 $$R = i - \pi$$
+
+This is an approximation that is good for low rates. Exactly, $1 + R = (1 + i)/(1 + \pi)$, with rates as fractions.
 
 **Predict:** the bank pays 4 percent, and inflation is 8 percent. Is the saver richer or poorer after one year?""",
          "pm.fisher().change(pi=8).plot(steps=True)",
@@ -322,7 +326,7 @@ $$R = i - \pi$$
     ],
     ("Both models are one line each:", "g_M, g_Y = 5, 3\nprint(\"Inflation:\", g_M - g_Y, \"percent\")\n\ni, pi = 4, 8\nprint(\"Real interest rate:\", i - pi, \"percent\")"),
     [
-        ("**Hyperinflation.** A government prints money to pay its bills, and the money supply grows by 100 percent a year. What does the quantity theory say about inflation? Use `pm.quantity_theory(g_M=100)`.", "It is about 97 percent a year, so prices almost double each year. With such large numbers, the rule for growth rates is only an approximation."),
+        ("**Hyperinflation.** A government prints money to pay its bills, and the money supply grows by 100 percent a year. What does the quantity theory say about inflation? Use `pm.quantity_theory(g_M=100)`.", "The rule gives 97 percent a year, so prices almost double each year. With such large numbers, the rule for growth rates is only an approximation. Exactly, inflation is ⟦100 * (2 / 1.03 - 1) : 0⟧ percent."),
         ("**Faster money.** People pay with their phones, and velocity grows by 1 percent a year. Is the same money growth more or less inflationary? Use `g_V=1`.", "More. Inflation rises by one point, from 2 to ⟦pm.quantity_theory(g_V=1)['π*']⟧ percent."),
         ("**A loan for a house.** You have a loan with a fixed nominal rate. Do you hope for more or for less inflation than expected?", "For more. Your payments stay the same in money, and they are worth less in goods. Your bank hopes for the opposite."),
     ],
@@ -359,9 +363,9 @@ $$u_t - \bar{u} = -\frac{1}{2}\,\tilde{Y}_t$$
          "No, it rises by ⟦pm.okun_law(g=0)['change of u']⟧ point. The economy can produce 2 percent more each year. When output stays the same, some workers are not needed any more."),
         ("The United States since 1929", """Now the data. The left side shows actual and potential GDP of the United States on a ratio scale, and the right side shows short-run output.
 
-**Predict:** which two events before 1950 have the largest numbers on the right? How large was the deepest recession after 1950?""",
+**Predict:** which two events before 1950 have the largest numbers on the right? After 1950, how far below potential was output in the deepest year?""",
          'pm.okun_law().plot("actual and potential")',
-         "The Great Depression, with output ⟦-pm.data('united states').set_index('year').short_run_output[1933] : 0⟧ percent below potential in 1933, and the Second World War, with output ⟦pm.data('united states').set_index('year').short_run_output[1944] : 0⟧ percent above potential in 1944. After 1950, the deepest one is 1982, with ⟦-pm.data('united states').set_index('year').short_run_output[1982] : 1⟧ percent below potential. Nobody published potential GDP before 1949, so the dotted part is an estimate, and its first years are not reliable: 1929 was no boom of 25 percent."),
+         "The Great Depression, with output ⟦-pm.data('united states').set_index('year').short_run_output[1933] : 0⟧ percent below potential in 1933, and the Second World War, with output ⟦pm.data('united states').set_index('year').short_run_output[1944] : 0⟧ percent above potential in 1944. After 1950, the deepest year is 1982, with ⟦-pm.data('united states').set_index('year').short_run_output[1982] : 1⟧ percent below potential. These are averages of whole years, and a quarter can be deeper: in the second quarter of 2020, output was 8.8 percent below potential, but the average of 2020 is only ⟦-pm.data('united states').set_index('year').short_run_output[2020] : 1⟧ percent below potential. Nobody published potential GDP before 1949, so the dotted part is an estimate, and its first years are not reliable: 1929 was no boom of 25 percent."),
         ("", """Each point in the next graph is one year of the United States since 1960.
 
 **Predict:** is the slope of one half a good description of these points? Move **slope** until the squared misses are as small as possible.""",
@@ -386,7 +390,7 @@ In the code, `past pi` is the inflation of last year.
 
 **Predict:** do all years lie close to a line, as with the law of Okun? Move **nu** until the squared misses are as small as possible, and find the years that stay far away.""",
          'pm.phillips_curve().plot("united states")',
-         "The points rise, but they are far from any line. The squared misses are smallest with a nu of about 0.35. In 1974, the price of oil raised inflation by almost 5 points, while output was below potential. In 2023, inflation fell by almost 4 points, while output was above potential. Inflation shocks move the points away from the line, and this is why the equation has $\\bar{o}$."),
+         "The points rise, but they are far from any line. The squared misses are smallest with a nu of about 0.35. In 1974, after the jump of the price of oil, inflation rose by almost 5 points, although output was below potential. In 2023, inflation fell by almost 4 points, while output was above potential. Inflation shocks move the points away from the line, and this is why the equation has $\\bar{o}$."),
     ],
     ("The inflation of each year is the one of last year, plus the effect of the boom:", "pi, nu, output = 2, 0.5, 2\n\nfor year in range(1, 6):\n    pi = pi + nu * output\n    print(\"Year\", year, \" inflation:\", pi, \"percent\")"),
     [
@@ -419,7 +423,7 @@ $$\tilde{Y}_t = \bar{a} - \bar{b}\,(R_t - \bar{r})$$
 **Predict:** what happens to the curve this time?""",
          "pm.is_curve().change(a=2).plot(steps=True)",
          "The curve **shifts** to the right. At the same interest rate, output is ⟦pm.is_curve(a=2)['Y_tilde']⟧ percent above potential. A shift of the curve comes from everything that is not on the two axes."),
-        ("", """**Predict:** people become pessimistic, and they consume less. Which value of the interest rate brings output back to zero? Move **R** in the graph, and find it.""",
+        ("", """**Predict:** people become pessimistic, and they consume less. Which value of the interest rate brings output back to potential? Move **R** in the graph, and find it.""",
          "pm.is_curve().change(a=-2).plot()",
          "An interest rate of 4 percent. The lower rate brings back in investment what is missing in consumption. This is the task of a central bank, and the next chapter shows how it works."),
         ("The multiplier", r"""When a household spends less, somebody else earns less, and then spends less too. With a marginal propensity to consume of $\bar{x}$, the first effect becomes larger:
@@ -526,10 +530,10 @@ $$\text{AD: } \tilde{Y}_t = \bar{a} - \bar{b}\,\bar{m}\,(\pi_t - \bar{\pi}) \qqu
 
 **Predict:** is output above potential in all nine years? What happens in year 10, when the shock ends?""",
          "pm.as_ad(years=9).change(a=2).plot(steps=True)",
-         "In year 1, output is ⟦after(pm.as_ad(years=9, a=2), 'Y_tilde', 1) : 0⟧ percent above potential. Then inflation rises each year, the central bank raises its rate, and output returns to zero with an inflation near 4 percent. In year 10, the AD curve shifts back, and output falls to about ⟦after(pm.as_ad(years=9, a=2), 'Y_tilde', 10) : 0⟧ percent. The boom has to be paid back: over all years, the gains and the losses of output add up to zero."),
+         "In year 1, output is ⟦after(pm.as_ad(years=9, a=2), 'Y_tilde', 1) : 0⟧ percent above potential. Then inflation rises each year, the central bank raises its rate, and output returns to potential with an inflation near 4 percent. In year 10, the AD curve shifts back, and output falls to about ⟦after(pm.as_ad(years=9, a=2), 'Y_tilde', 10) : 0⟧ percent. The boom has to be paid back: over all years, the gains and the losses of output add up to zero."),
         ("", """**Predict:** in the next graph, each point is one year, with output on the horizontal axis and inflation on the vertical one. In which direction does the economy go around?""",
          'pm.as_ad(years=9).change(a=2).plot("loop")',
-         "Against the clock. First, output rises, and then inflation. After the shock, output falls below potential, and then inflation comes down."),
+         "Counterclockwise. First, output rises, and then inflation. After the shock, output falls below potential, and then inflation comes down."),
     ],
     ("Two curves give one equation for inflation in each year. The loop below traces the oil shock:", "pi, target, m, nu, b = 2, 2, 0.5, 1, 2\nshock = {1: 2}\n\nfor year in range(1, 7):\n    o = shock.get(year, 0)\n    pi = (pi + o + nu * b * m * target) / (1 + nu * b * m)    # AS and AD together\n    output = -b * m * (pi - target)\n    print(\"Year\", year, \" inflation:\", round(pi, 3), \" output:\", round(output, 3))"),
     [
@@ -557,7 +561,7 @@ The next graph starts with a housing crash: demand is 2 percent lower, and the c
 **Predict:** which curve does the premium move? What happens to output?""",
          "pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2).change(f=4).plot(steps=True)",
          "The MP curve. It shifts up by 4 points, because firms now pay the rate of the central bank plus the premium. The rate for firms rises to ⟦pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2, f=4)['R']⟧ percent, although the central bank did not do anything. The economy moves along the IS curve, and output falls to ⟦pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2, f=4)['Y_tilde']⟧ percent."),
-        ("The zero lower bound", """The central bank wants to bring output back to zero.
+        ("The zero lower bound", """The central bank wants to bring output back to potential.
 
 **Predict:** lower **i** in the graph above as far as it goes. Is this enough?""",
          "pm.is_mp(i=2, pi=2, a=-2, b=1, r_bar=2, f=4).change(i=0).plot(steps=True)",
@@ -569,7 +573,7 @@ The next graph starts with a housing crash: demand is 2 percent lower, and the c
          "The AD curve shifts to the left. In year 1, output is ⟦after(pm.as_ad(b=1, m=1, nu=0.5, years=8, a=-2, f=4), 'Y_tilde', 1) : 1⟧ percent, and inflation falls to ⟦after(pm.as_ad(b=1, m=1, nu=0.5, years=8, a=-2, f=4), 'π', 1) : 1⟧ percent. The AS curve then shifts down each year, and prices begin to fall. This graph assumes that the central bank can follow its rule. The graph \"interest rate\" shows that it would need a rate below zero."),
         ("The deflationary spiral", r"""What happens when the nominal rate is stuck at $\bar{\imath}$? People expect the inflation of last year, so the real rate is $R_t = \bar{\imath} - \pi_{t-1}$.
 
-In 1929, demand fell by 3 percent, and the nominal rate stayed at 5 percent.
+Here is a simple picture of the years after 1929: demand falls by 3 percent, and the nominal rate stays at 5 percent.
 
 **Predict:** falling inflation changes the real rate. In which direction? Does the recession end by itself?""",
          'spiral = pm.learn.deflationary_spiral("""\n    i_bar = 5                     # nominal rate, which is stuck\n    a = -3                        # aggregate demand shock\n    b = 1, nu = 0.5, r_bar = 2\n    past pi = 0                   # inflation of last year\n    R = i_bar - past pi           # real interest rate\n    Y_tilde = a - b (R - r_bar)   # the IS curve\n    pi = past pi + nu Y_tilde     # the Phillips curve\n""")\nspiral.plot()',
@@ -615,17 +619,17 @@ $$A_{t+1} - 1 = \rho\,(A_t - 1)$$
 
 **Predict:** does the tax change labor demand or labor supply? What does it do to output?""",
          "pm.dsge().change(tau=0.1).plot(steps=True)",
-         "Labor demand shifts down, because a firm keeps only 90 percent of what a worker produces. Employment falls to ⟦pm.dsge(tau=0.1)['L*'] : 2⟧, as after a fall of productivity by 10 percent. Output falls by less, to ⟦pm.dsge(tau=0.1)['Y*'] : 2⟧, because workers are as productive as before."),
+         "Labor demand shifts down, because a firm keeps only 90 percent of what a worker produces. Employment falls to ⟦pm.dsge(tau=0.1)['L*'] : 2⟧, as after a fall of productivity by 10 percent. Output falls by less, to ⟦pm.dsge(tau=0.1)['Y*'] : 2⟧, because total factor productivity is the same as before."),
         ("A sticky wage", """Many wages stand in contracts. Now the nominal wage is fixed at 0.75, and the price level rises by 5 percent, for example because of a monetary expansion.
 
 **Predict:** what happens to the real wage, and to employment?""",
          "pm.dsge(W_bar=0.75).change(P=1.05).plot(steps=True)",
-         "The real wage falls from 0.75 to ⟦0.75 / 1.05 : 2⟧. Labor is cheaper for firms, so they hire more people: employment rises from ⟦pm.dsge(W_bar=0.75)['L'] : 2⟧ to ⟦pm.dsge(W_bar=0.75, P=1.05)['L'] : 2⟧. With a flexible wage, the same expansion would change nothing. So a sticky wage gives monetary policy its power."),
+         "The real wage falls from 0.75 to ⟦0.75 / 1.05 : 2⟧. Labor is cheaper for firms, so they hire more people: employment rises from ⟦pm.dsge(W_bar=0.75)['L'] : 2⟧ to ⟦pm.dsge(W_bar=0.75, P=1.05)['L'] : 2⟧. With a flexible wage, the same expansion would change no real variable, because the nominal wage would rise by 5 percent too. So a sticky wage gives monetary policy its power."),
     ],
     ("The equilibrium is a short formula, and the shock is a loop:", "K, l, c, rho = 1, 0.9, 0.6, 0.958\nA = 0.97\n\nfor quarter in range(0, 21):\n    if quarter % 5 == 0:\n        L = (2 / 3 * A * K ** (1 / 3) * l / c) ** (3 / 4)\n        print(\"Quarter\", quarter, \" employment:\", round(L, 4), \" output:\", round(A * K ** (1 / 3) * L ** (2 / 3), 4))\n    A = 1 + rho * (A - 1)"),
     [
         ("**A lasting shock.** Compare rho = 0.958 with rho = 0.5. Which economy is back in its steady state first? Use `pm.dsge(A=0.97, rho=0.5).plot(\"impulse response\")`.", "The one with rho = 0.5. Half of the shock is gone after one quarter."),
-        ("**A sticky wage in a recession.** Productivity falls to 0.95 while the nominal wage stays at 0.75. Is employment lower than with a flexible wage? Use `pm.dsge(W_bar=0.75).change(A=0.95).plot()`.", "Yes. Employment is ⟦pm.dsge(W_bar=0.75, A=0.95)['L'] : 2⟧, and with a flexible wage it is ⟦pm.dsge(A=0.95)['L*'] : 2⟧. The wage cannot fall, so firms employ fewer people."),
+        ("**A sticky wage in a recession.** Productivity falls to 0.95 while the nominal wage stays at 0.75. Is employment lower than with a flexible wage? Use `pm.dsge(W_bar=0.75).change(A=0.95).plot()`.", "Yes. Employment is ⟦pm.dsge(W_bar=0.75, A=0.95)['L'] : 2⟧, and with a flexible wage it is ⟦pm.dsge(A=0.95)['L*'] : 2⟧. It was ⟦pm.dsge(W_bar=0.75)['L'] : 2⟧ before the recession, because a wage of 0.75 is above the market-clearing wage. So the recession lowers employment by ⟦100 * (1 - pm.dsge(W_bar=0.75, A=0.95)['L'] / pm.dsge(W_bar=0.75)['L']) : 0⟧ percent with the sticky wage, and by only ⟦100 * (1 - pm.dsge(A=0.95)['L*']) : 0⟧ percent with a flexible one. The wage cannot fall, so firms employ fewer people."),
     ],
 ))
 
@@ -650,7 +654,7 @@ The second equation is the **Euler equation**.
 
 **Predict:** the household earns 1 today and 5 in the future. Does it consume 1 today?""",
          'mine = pm.learn.consumption("""\n    y_today = 1, y_future = 5       # labor income\n    f_today = 0                     # financial wealth\n    R = 0.05                        # real interest rate\n    beta = 1                        # weight of the future\n    X = f_today + y_today + y_future / (1 + R)   # total wealth\n    c_today = X / (1 + beta)        # consumption today\n    c_future = beta (1 + R) c_today # the Euler equation\n""")\nmine.plot()',
-         "No. Its total wealth is ⟦pm.consumption()['X'] : 2⟧, and it consumes ⟦pm.consumption()['c_today'] : 2⟧ today. For this, it borrows ⟦-pm.consumption()['saving'] : 2⟧. It **smooths its consumption**: the two periods are almost the same, though the incomes are very different."),
+         "No. Its total wealth is ⟦pm.consumption()['X'] : 2⟧, and it consumes ⟦pm.consumption()['c_today'] : 2⟧ today. For this, it borrows ⟦-pm.consumption()['f_future'] : 2⟧. It **smooths its consumption**: the two periods are almost the same, though the incomes are very different."),
         ("More income today", """**Predict:** the household gets one more unit of income today. Does it consume all of it today?""",
          "pm.consumption().change(y_today=2).plot(steps=True)",
          "No. Consumption today rises by only one half, from ⟦pm.consumption()['c_today'] : 2⟧ to ⟦pm.consumption(y_today=2)['c_today'] : 2⟧. The rest goes to the future. So the marginal propensity to consume is one half here. With more periods, it would be even smaller. This is the **permanent income hypothesis**."),
@@ -738,26 +742,26 @@ LESSONS.append(Lesson(
 
 $$\Delta b_{t+1} = \frac{i - \bar{g}}{1 + \bar{g}}\,b_t + \bar{d}$$
 
-**Predict:** the debt is 99.5 percent of GDP, and the primary deficit is 2 percent. The interest rate is 3 percent, and GDP grows by 4 percent. Does the ratio rise forever?""",
-         'mine = pm.learn.government_debt("""\n    b0 = 99.5                          # debt-GDP ratio in year 0 (percent)\n    i = 0.03                           # interest rate\n    g = 0.04                           # growth rate of GDP\n    d = 2                              # primary deficit (percent of GDP)\n    Δb = (i - g) / (1 + g) × b + d     # change of the ratio\n    b* = (1 + g) d / (g - i)           # steady state\n""")\nmine.plot()',
-         "It rises, but not forever. It converges to ⟦pm.government_debt()['b*'] : 0⟧ percent of GDP. At this ratio, growth takes away each year just as much as the deficit adds."),
+**Predict:** the debt is 99.5 percent of GDP, and the primary deficit is 2 percent. The interest rate is 3 percent, and nominal GDP grows by 4 percent. Does the ratio rise forever?""",
+         'mine = pm.learn.government_debt("""\n    b0 = 99.5                          # debt-GDP ratio in year 0 (percent)\n    i = 0.03                           # nominal interest rate\n    g = 0.04                           # growth rate of nominal GDP\n    d = 2                              # primary deficit (percent of GDP)\n    Δb = (i - g) / (1 + g) × b + d     # change of the ratio\n    b* = (1 + g) d / (g - i)           # steady state\n""")\nmine.plot()',
+         "It rises, but not forever. It converges to ⟦pm.government_debt()['b*'] : 0⟧ percent of GDP. At this ratio, growth takes away each year just as much as the interest and the primary deficit add."),
         ("When the interest rate is above growth", """Investors become nervous, and the interest rate rises to 5 percent. Growth and the deficit stay the same.
 
 **Predict:** is there still a steady state to which the ratio converges?""",
          "pm.government_debt().change(i=0.05).plot(steps=True)",
-         "No. After 60 years, the ratio is ⟦after(pm.government_debt(i=0.05), 'b', 60) : 0⟧ percent of GDP, and not ⟦after(pm.government_debt(), 'b', 60) : 0⟧ percent, and it rises faster every year. The debt now grows by itself, even without a new deficit."),
+         "No. After 60 years, the ratio is ⟦after(pm.government_debt(i=0.05), 'b', 60) : 0⟧ percent of GDP, and not ⟦after(pm.government_debt(), 'b', 60) : 0⟧ percent, and it rises faster every year. The **ratio** now grows by itself, even without a primary deficit: the debt grows by 5 percent a year with its interest, and GDP by only 4 percent."),
         ("The primary surplus", r"""To hold the ratio where it is, the government needs a primary surplus of
 
 $$\text{surplus} = \frac{i - \bar{g}}{1 + \bar{g}}\,b_t$$
 
 **Predict:** with $i = 0.05$ and $\bar{g} = 0.04$, how large does it have to be, in percent of GDP? Is it more or less than 2 percent?""",
          "pm.government_debt(i=0.05).table()",
-         "It has to be ⟦pm.government_debt(i=0.05)['stabilizing'] : 2⟧ percent of GDP. This is not a large number. But the government has a deficit of 2 percent now, so it would have to change its budget by about 3 percent of GDP."),
+         "It has to be ⟦pm.government_debt(i=0.05)['stabilizing'] : 2⟧ percent of GDP. This is not a large number. But the government has a deficit of 2 percent now, so it would have to change its budget by about 3 percent of GDP. The table has no number for the steady state, because the ratio does not converge when i is above g."),
         ("Stable or unstable?", """The next graph shows the change of the ratio for every ratio. Above the horizontal axis, the ratio rises, and below it, the ratio falls.
 
 **Predict:** move **i** from 0.03 to 0.05. How does the slope of the line change, and what does this mean?""",
          'pm.government_debt().plot("dynamics")',
-         "With i below g, the line falls. To the left of the steady state, the ratio rises, and to the right of it, the ratio falls, so the economy converges. With i above g, the line rises, and the economy moves away from the steady state."),
+         "With i below g, the line falls. To the left of the steady state, the ratio rises, and to the right of it, the ratio falls, so the economy converges. With i above g, the line rises. Here it is above zero at every ratio, so the ratio rises without end. With a primary surplus, the line can cross zero, but the ratio moves away from this point: the steady state is unstable."),
         ("Austerity", """The government stops its primary deficit: d is zero. The interest rate is 3 percent again.
 
 **Predict:** how fast does the ratio fall?""",
@@ -791,7 +795,7 @@ Without trade, the price of a computer is the number of apples that a worker giv
 
 **Predict:** who can consume more than before, the North, the South, or both?""",
          "pm.trade().plot()",
-         "Both. A person in the North consumes 200 apples and 8 computers with trade, and 80 apples and 8 computers without it. A person in the South consumes 50 apples and 2 computers, and before it was 50 apples and 1 computer. In terms of welfare, the North gains ⟦pm.trade()['gain_n'] : 0⟧ percent and the South ⟦pm.trade()['gain_s'] : 0⟧ percent."),
+         "Both. A person in the North consumes 200 apples and 8 computers with trade, and 80 apples and 8 computers without it. A person in the South consumes 50 apples and 2 computers, and before it was 50 apples and 1 computer. For the welfare of a person in the North, trade is as good as ⟦pm.trade()['gain_n'] : 0⟧ percent more of both goods without trade, and in the South, it is as good as ⟦pm.trade()['gain_s'] : 0⟧ percent more."),
         ("A larger South", """The number of workers in the South grows from 400 to 600.
 
 **Predict:** more apples come to the world market. What happens to the price of a computer? Does the North gain or lose?""",
@@ -805,7 +809,7 @@ Without trade, the price of a computer is the number of apples that a worker giv
 $$\Delta f_{t+1} = \frac{\bar{r} - \bar{g}}{1 + \bar{g}}\,f_t + \overline{nx}$$
 
 **Predict:** the country has a trade deficit of 3 percent of GDP every year. Does its foreign debt grow without an end?""",
-         'debt = pm.learn.foreign_debt("""\n    f0 = 0                             # net foreign assets (share of GDP)\n    nx = -0.03                         # trade balance (share of GDP)\n    g = 0.04                           # growth rate of GDP\n    r = 0                              # return on foreign assets\n    Δf = (r - g) / (1 + g) × f + nx    # change of net foreign assets\n    f* = (1 + g) nx / (g - r)          # steady state\n""")\ndebt.plot()',
+         'debt = pm.learn.foreign_debt("""\n    f0 = 0                             # net foreign assets (share of GDP)\n    nx = -0.03                         # trade balance (share of GDP)\n    g = 0.04                           # growth rate of nominal GDP\n    r = 0                              # return on foreign assets\n    Δf = (r - g) / (1 + g) × f + nx    # change of net foreign assets\n    f* = (1 + g) nx / (g - r)          # steady state\n""")\ndebt.plot()',
          "No. It converges to ⟦-100 * pm.foreign_debt()['f*'] : 0⟧ percent of GDP, because GDP grows too. This is the same mathematics as for government debt."),
         ("", """**Predict:** foreign lenders now ask for a return of 5 percent, which is more than the growth of GDP. What happens?""",
          "pm.foreign_debt().change(r=0.05).plot(steps=True)",
@@ -829,7 +833,7 @@ LESSONS.append(Lesson(
     [
         ("The exchange rate in the long run", r"""The exchange rate $E_t$ is the foreign money that one unit of the own currency buys. When $E$ rises, the own currency **appreciates**.
 
-A basket of goods should cost the same in both countries. This is the **law of one price**:
+A good should cost the same in both countries when we count in one currency. This is the **law of one price**. For a whole basket of goods, it is called **purchasing power parity**:
 
 $$E_t\,P_t = P_t^w \qquad\text{so}\qquad \bar{E} = \frac{P^w}{P}$$
 
@@ -838,13 +842,17 @@ $$E_t\,P_t = P_t^w \qquad\text{so}\qquad \bar{E} = \frac{P^w}{P}$$
          "It is ⟦pm.exchange_rate()['E_bar']⟧. One unit of the own currency buys 0.92 units of the foreign one."),
         ("Inflation and the exchange rate", """**Predict:** inflation at home is 4 percent a year, and abroad it is 2 percent. What happens to the own currency over 25 years?""",
          'pm.exchange_rate().change(pi=0.04).plot("long run")',
-         "It loses about 2 percent of its value each year. After 25 years, it is worth ⟦100 * (1 - (1.02 / 1.04)**25) : 0⟧ percent less than in the beginning. In the long run, the exchange rate follows the price levels."),
-        ("The exchange rate in the short run", """Prices are sticky, so in the short run something else decides. The central bank at home raises its interest rate from 5 to 6 percent, for five years.
+         "It loses about 2 percent of its value each year. After 25 years, it is worth ⟦100 * (1 - (1.02 / 1.04)**25) : 0⟧ percent less than in the beginning. In the long run, the exchange rate follows the price levels. This is purchasing power parity in growth rates."),
+        ("The exchange rate in the short run", r"""Prices are sticky, so in the short run something else decides. Investors compare a bond at home with a bond abroad. Both give the same return when
+
+$$1 + i_t = (1 + i^w)\,\frac{E_t}{E^e_{t+1}}$$
+
+This is **uncovered interest parity**. The central bank at home raises its interest rate from 5 to 6 percent, for five years.
 
 **Predict:** does the own currency become stronger or weaker? When is the change largest?""",
          'pm.exchange_rate(n=5).change(i=0.06).plot("path", steps=False)',
-         "It becomes stronger at once, from 0.92 to ⟦pm.exchange_rate(n=5, i=0.06)['E'] : 3⟧. Everybody wants the currency that pays more. After that, it loses value year by year, until it is back at 0.92. This loss takes away the additional interest, so both currencies give the same return."),
-        ("A fixed exchange rate", r"""The central bank can promise that the exchange rate never changes. Investors who trust this **peg** want the same interest in both countries. When they expect a fall of the currency, the interest rate has to pay for it:
+         "It becomes stronger at once, from 0.92 to ⟦pm.exchange_rate(n=5, i=0.06)['E'] : 3⟧. Everybody wants the currency that pays more. After that, it loses value year by year, until it is back at 0.92. This expected loss takes away the additional interest, so both currencies give the same return in every year."),
+        ("A fixed exchange rate", r"""The central bank can promise that the exchange rate never changes. Investors who trust this **peg** want the same interest in both countries. When they expect a fall of the currency, the interest rate has to pay for it. This is uncovered interest parity again, with $E_{fix}$ in the place of $E_t$:
 
 $$1 + i_t = (1 + i^w)\,\frac{E_{fix}}{E^e_{t+1}}$$
 
@@ -862,7 +870,7 @@ $$\tilde{Y}_t = \bar{a} - \bar{b}_i\,(R_t - \bar{r}) + \bar{b}_{nx}\,(\bar{R}^w 
 
 **Predict:** is this good or bad for output at home in year 1? And in year 10, when it ends?""",
          "pm.open_economy().change(R_w=7).plot(steps=True)",
-         "In year 1, the own currency becomes weaker, net exports rise, and output is ⟦after(pm.open_economy(R_w=7), 'Y_tilde', 1) : 0⟧ percent above potential. Then inflation rises year by year, the central bank at home raises its rate too, and output returns to zero. When the rate abroad falls again in year 10, output at home is ⟦after(pm.open_economy(R_w=7), 'Y_tilde', 10) : 1⟧ percent. A decision abroad has moved the economy at home for many years."),
+         "In year 1, the own currency becomes weaker, net exports rise, and output is ⟦after(pm.open_economy(R_w=7), 'Y_tilde', 1) : 0⟧ percent above potential. Then inflation rises year by year, the central bank at home raises its rate too, and output returns to potential. When the rate abroad falls again in year 10, output at home is ⟦after(pm.open_economy(R_w=7), 'Y_tilde', 10) : 1⟧ percent. A decision abroad has moved the economy at home for many years."),
         ("", """**Predict:** the next graph shows net exports in each year. Are they above zero during all nine years?""",
          'pm.open_economy().change(R_w=7).plot("net exports")',
          "They are highest in year 1, and then they fall a little, because the interest rate at home rises too. They stay above zero as long as the rate abroad is higher. After year 9, they are below zero for some time."),
@@ -906,14 +914,16 @@ We can measure output, capital, and labor. The growth of productivity is what is
          "In the 1970s and 1980s. Growth became slower in each decade, as in an economy that comes closer to its steady state."),
         ("Development accounting", r"""The second question compares countries in one year. Output per worker, relative to the United States, has three parts:
 
-$$\frac{y}{y_{US}} = \underbrace{\Big(\frac{K/Y}{(K/Y)_{US}}\Big)^{\frac{\alpha}{1-\alpha}}}_{\text{capital}} \times \underbrace{\frac{h}{h_{US}}}_{\text{human capital}} \times \text{TFP}$$
+$$\frac{y}{y_{US}} = \underbrace{\Big(\frac{K/Y}{(K/Y)_{US}}\Big)^{\frac{\alpha}{1-\alpha}}}_{\text{capital}} \times \underbrace{\frac{h}{h_{US}}}_{\text{human capital}} \times \underbrace{\Big(\frac{A}{A_{US}}\Big)^{\frac{1}{1-\alpha}}}_{\text{productivity}}$$
+
+The part of productivity has the exponent $1/(1-\alpha)$, and it is not $A$ itself. Higher productivity also brings more capital, and this effect is counted here.
 
 **Predict:** workers in Mexico produce about 29 percent of the output of workers in the United States. Is this because Mexico has too little capital?""",
          'pm.development_accounting(country="Mexico").plot()',
-         "No. Mexico has even more capital for each unit of output than the United States. Its human capital is about three quarters of the American one, and its productivity is about one third. So productivity explains most of the gap."),
+         "No. Mexico has even more capital for each unit of output than the United States. Its human capital is about three quarters of the American one, and the part of productivity is about one third. So productivity explains most of the gap. (Productivity $A$ itself is about ⟦100 * pm.development_accounting(country='Mexico')['TFP'] ** 0.67 : 0⟧ percent of the American one.)"),
         ("All countries", """**Predict:** each point is a country. On the dotted line, productivity explains the whole gap. Are the poorest countries on the line?""",
          'pm.development_accounting().plot("countries", country="Bolivia")',
-         "They are above it, but not far. Poor countries also have less capital and less human capital, so productivity does not explain everything. But it explains the largest part. This leads to the next question, and accounting cannot answer it: why is productivity so different?"),
+         "Almost all of them are above it. Their human capital is only about half of the American one, so productivity does not explain everything. Capital is not the reason: compared with its output, the typical poor country has about as much capital as the United States. Productivity explains the largest part. This leads to the next question, and accounting cannot answer it: why is productivity so different?"),
     ],
     ("The residual is one line:", "g_Y, g_K, g_L, alpha = 3, 3, 1.5, 1 / 3\nprint(\"Growth of productivity:\", round(g_Y - alpha * g_K - (1 - alpha) * g_L, 2), \"percent\")\n\ntable = pm.data(\"accounting\")\nmexico = table[table.country == \"Mexico\"].set_index(\"year\")\ngrowth = 100 * mexico[[\"gdp\", \"capital\", \"workers\"]].pct_change().loc[1990:2023].mean()\nprint(growth.round(2))"),
     [
@@ -933,36 +943,36 @@ LESSONS.append(Lesson(
     ["convergence"],
     "The Solow model says that an economy below its steady state grows faster. In this notebook you calculate how fast, and then you ask 84 countries whether it is true.",
     [
-        ("The speed of convergence", r"""Near its steady state, an economy closes the same share of the gap every year:
+        ("The speed of convergence", r"""The gap to the steady state is measured in logs, $\ln \hat{y}^* - \ln \hat{y}$. Near its steady state, an economy closes the same share of this gap every year:
 
 $$\beta = (1-\alpha)\,(\bar{n} + \bar{g} + \bar{d})$$
 
 **Predict:** with a share of capital of one third, is it closer to 1, 5, or 20 percent a year?""",
-         'mine = pm.learn.convergence("""\n    alpha = 1/3                       # share of capital in income\n    n = 0.01, g = 0.02, d = 0.05      # population, technology, depreciation\n    beta = (1 - alpha) (n + g + d)    # speed of convergence\n    half_life = ln(2) / beta          # years until half of the gap is gone\n""")\nmine.steps()',
-         "It is ⟦100 * pm.convergence()['β'] : 1⟧ percent a year, so half of the gap is gone after ⟦pm.convergence()['half_life'] : 0⟧ years."),
+         'mine = pm.learn.convergence("""\n    alpha = 1/3                       # share of capital in income\n    n = 0.01, g = 0.02, d = 0.05      # population, technology, depreciation\n    beta = (1 - alpha) (n + g + d)    # speed of convergence\n    half_life = ln(2) / beta          # years until half of the log gap is gone\n""")\nmine.steps()',
+         "It is ⟦100 * pm.convergence()['β'] : 1⟧ percent a year, so half of the log gap is gone after ⟦pm.convergence()['half_life'] : 0⟧ years."),
         ("The way to the steady state", """The economy in the next graph has three quarters of the output of its steady state.
 
 **Predict:** the solid line is the exact path, and the dotted line is the approximation. Which one is faster?""",
          "pm.convergence().plot()",
-         "The exact path. Half of the gap is gone after ⟦pm.convergence()['exact_half_life'] : 1⟧ years, and not after 13. Far below the steady state, capital is scarce and very productive, so the economy grows faster than the approximation says."),
-        ("A larger share of capital", """Studies of many countries find a speed near 2 percent a year, much slower than in our model.
+         "The exact path. Half of the log gap is gone after ⟦pm.convergence()['exact_half_life'] : 1⟧ years, and not after 13. Far below the steady state, capital is scarce and very productive, so the economy grows faster than the approximation says."),
+        ("A larger share of capital", """Studies that control for the steady state of each country find a speed near 2 percent a year, much slower than in our model. This is **conditional convergence**: a country grows faster when it is far below its own steady state.
 
 **Predict:** which share of capital gives this speed? Move the point in the next graph.""",
          'pm.convergence().plot("speed")',
          "A share of 0.75. This is far above the share of machines and buildings in income, which is one third. It is less strange when capital also includes human capital. Appendix F follows this idea."),
-        ("", """**Predict:** with this larger share, how many years does it take until half of the gap is gone?""",
+        ("", """**Predict:** with this larger share, how many years does it take until half of the log gap is gone?""",
          "pm.convergence().change(alpha=0.75).plot(steps=True)",
          "It takes ⟦pm.convergence(alpha=0.75)['half_life'] : 0⟧ years near the steady state, and not ⟦pm.convergence()['half_life'] : 0⟧. Weak diminishing returns mean slow convergence."),
-        ("Do poor countries grow faster?", """Each point is one of 84 countries. The horizontal axis shows GDP per person in the first year, and the vertical axis shows growth until 2019. The line is a regression.
+        ("Do poor countries grow faster?", """Each point is one of 84 countries. The horizontal axis shows GDP per person in the first year, and the vertical axis shows growth until 2019. The line is a regression without any controls, so it tests **absolute convergence**: do poorer countries grow faster, whatever their steady states are?
 
 **Predict:** did poorer countries grow faster since 1960? **Try this:** press **Play**, and stop at 2000.""",
          'pm.convergence().plot("countries", country="Bolivia")',
-         "Since 1960, they did not: the line is almost flat, and its slope is not statistically different from zero. Since 2000, they did: the line falls, and the slope is significant. The model does not say that all countries converge to the same income. Each one converges to its **own** steady state."),
-        ("Are incomes becoming more equal?", r"""Poor countries can grow faster and incomes can still move apart, because each country also has its own good and bad years. We measure the spread with the variance of log GDP per person.
+         "Since 1960, these data do not show it: the line is almost flat, and its slope is not statistically different from zero. Since 2000, poorer countries grew faster on average: the line falls, and the slope is significant. But the speed is only 0.36 percent a year, far below the 2 percent of conditional convergence. The model does not say that all countries converge to the same income. Each one converges to its **own** steady state."),
+        ("Do average incomes move closer together?", r"""Poor countries can grow faster and incomes can still move apart, because each country also has its own good and bad years. We measure the spread between countries with the variance of log GDP per person. Each country counts once, and inequality inside a country is not part of this number.
 
 **Predict:** did the spread become smaller since 1960? And since 2000? **Try this:** press **Play**, and stop at 2000.""",
          'pm.convergence().plot("dispersion")',
-         "Since 1960, it became much larger: the variance almost doubled, from 0.92 to 1.76. Since 2000, it fell a little, from 1.89 to 1.76. Catching up alone would have brought it to 1.65, but new shocks in each country added 0.11. So faster growth of poor countries is necessary for more equal incomes, and it is not sufficient."),
+         "Since 1960, it became much larger: the variance almost doubled, from 0.92 to 1.76. Since 2000, it fell a little, from 1.89 to 1.76. This change is small beside the 95 percent interval of each year, so it is not yet statistically clear. Without new shocks, the variance would have fallen to 1.65, but the shocks in each country added 0.11. So faster growth of poor countries is necessary for a smaller spread, and it is not sufficient."),
     ],
     ("The regression in plain Python. The slope gives the speed of convergence:", "import numpy as np\n\ntable = pm.data(\"catching up\").pivot(index=\"country\", columns=\"year\", values=\"gdp_per_person\")\n\nfor start in (1960, 2000):\n    years = 2019 - start\n    growth = np.log(table[2019] / table[start]) / years\n    slope, constant = np.polyfit(np.log(table[start]), growth, 1)\n    print(start, \" slope:\", round(slope, 5), \" speed:\", round(-100 * np.log(1 + slope * years) / years, 2), \"percent a year\")"),
     [
@@ -987,7 +997,7 @@ $$\hat{y} = \hat{k}^{\alpha}\,\hat{h}^{\beta} \qquad \Delta \hat{k} = \bar{s}_K\
 
 **Predict:** the economy starts with half of its long-run capital. Does it take 10, 50, or more than 100 years to come close to the steady state?""",
          'mine = pm.learn.augmented_solow("""\n    s_K = 0.2, s_H = 0.1              # investment rates\n    n = 0.01, g = 0.02, d = 0.03\n    alpha = 1/3, beta = 1/3           # shares of physical and human capital\n    k0 = 10, h0 = 5                   # capital in year 0\n    y = k^alpha h^beta                # output per effective worker\n    Δk = s_K y - (n + g + d) k        # physical capital\n    Δh = s_H y - (n + g + d) h        # human capital\n""")\nmine.plot()',
-         "More than 100 years. Near the steady state, only 2 percent of the gap closes each year."),
+         "More than 100 years. Near the steady state, only about 2 percent of the gap closes each year."),
         ("A rise in the investment rate", """The economy is in its steady state. Then the investment rate in machines rises from 20 to 30 percent.
 
 **Predict:** in the Solow model without human capital, output would rise by 22 percent in the long run. Is it more or less here?""",
@@ -1007,7 +1017,7 @@ $$\lambda = (1 - \alpha - \beta)\,(\bar{n}+\bar{g}+\bar{d})$$
 
 **Predict:** is convergence faster or slower than without human capital?""",
          'pm.augmented_solow().plot("speed")',
-         "Slower: ⟦100 * pm.augmented_solow()['λ'] : 0⟧ percent a year, and not ⟦100 * pm.augmented_solow()['λ_S'] : 0⟧. The half-life is ⟦pm.augmented_solow()['half_life'] : 0⟧ years. This is close to the usual estimate in the data."),
+         "Slower: ⟦100 * pm.augmented_solow()['λ'] : 0⟧ percent a year, and not ⟦100 * pm.augmented_solow()['λ_S'] : 0⟧. The half-life of the log gap is ⟦pm.augmented_solow()['half_life'] : 0⟧ years. This is close to the usual estimate of conditional convergence, 2 percent a year."),
     ],
     ("The loop now has two stocks:", "s_K, s_H, n, g, d, a, b = 0.2, 0.1, 0.01, 0.02, 0.03, 1 / 3, 1 / 3\nk, h = 10, 5\n\nfor year in range(150):\n    y = k**a * h**b\n    k, h = k + s_K * y - (n + g + d) * k, h + s_H * y - (n + g + d) * h\n\nprint(\"Output after 150 years:\", round(k**a * h**b, 2))\nprint(\"Steady state:\", round(pm.augmented_solow()[\"y*\"], 2))"),
     [
@@ -1047,17 +1057,17 @@ $$\beta = \frac{3}{2}\,\bar{\phi} + \frac{1}{2}\,\bar{\psi}$$
 
 **Predict:** now this factor goes away too. What is the slope?""",
          "pm.institutions(noise=0).change(confound=0).plot(steps=True)",
-         "It is ⟦pm.institutions(noise=0, confound=0)['OLS'] : 0⟧, the true effect. Before, the regression gave the credit of the climate to the institutions. In real data, we cannot simply switch off these two mistakes."),
-        ("An instrument", """Hundreds of years ago, deadly fevers decided where settlers stayed and which laws they made. The fevers of that time have no other effect on income today. So they are an **instrument**.
+         "It is ⟦pm.institutions(noise=0, confound=0)['OLS'] : 0⟧, the true effect. Before, the regression gave the credit of the climate to the institutions. In real data, we cannot simply switch off these two mistakes. There is also a third one, **reverse causality**: rich countries can pay for better courts, so income also changes institutions. This makes the slope too large as well. These islands do not have it."),
+        ("An instrument", """Hundreds of years ago, deadly fevers decided where settlers stayed and which laws they made. On these islands, the fevers of that time have no other effect on income today, and they are not related to the omitted factor or to the error of measurement. So they are an **instrument**.
 
 **Predict:** the left graph shows what the fevers did to institutions, and the right one shows what they did to income. How do you get the effect of institutions from the two slopes?""",
          'pm.institutions().plot("instrument")',
          "Divide the second slope by the first one: ⟦pm.institutions()['ρ'] : 1⟧ divided by ⟦pm.institutions()['π'] : 1⟧ is ⟦pm.institutions()['IV'] : 0⟧, the true effect. Move **noise** and **confound**: the answer stays the same."),
         ("", """**Predict:** the instrument has only a weak effect on institutions: strength is 0.1. Look at the first stage. Would you trust the ratio of the two slopes?""",
          'pm.institutions().change(strength=0.1).plot("instrument")',
-         "Be careful. In this graph, the ratio is still right, because the islands were built without any correlation between the fevers and the other factors. In real data, there is always a little, and a weak instrument makes a small mistake very large."),
+         "Be careful. In this graph, the ratio is still right, because the islands were built without any correlation between the fevers and the other factors. In real data, there is always a little, and a weak instrument makes a small mistake very large. With 64 random islands and this strength, 95 percent of the estimates lie between about −8 and 10. The F statistic of the first stage is typically about 0.6, and a common rule asks for more than 10."),
     ],
-    ("The same estimates from random islands. With only 64 of them, each sample is a little different:", "import numpy as np\n\nrng = np.random.default_rng(1)\nfever, climate, own, luck, error = rng.normal(size=(5, 64))\ntrue = 5 - 0.6 * fever + 0.5 * climate + 0.8 * own\nincome = 2 + true + 0.5 * climate + 0.5 * luck\nmeasured = true + error\n\nprint(\"Simple regression:\", round(np.cov(measured, income)[0, 1] / np.var(measured, ddof=1), 2))\nprint(\"With the instrument:\", round(np.cov(fever, income)[0, 1] / np.cov(fever, measured)[0, 1], 2))"),
+    ("The same estimates from random islands. With only 64 of them, each sample gives other numbers, and the estimate with the instrument moves a lot:", "import numpy as np\n\nrng = np.random.default_rng(1)\nfever, climate, own, luck, error = rng.normal(size=(5, 64))\ntrue = 5 - 0.6 * fever + 0.5 * climate + 0.8 * own\nincome = 2 + true + 0.5 * climate + 0.5 * luck\nmeasured = true + error\n\nprint(\"Simple regression:\", round(np.cov(measured, income)[0, 1] / np.var(measured, ddof=1), 2))\nprint(\"With the instrument:\", round(np.cov(fever, income)[0, 1] / np.cov(fever, measured)[0, 1], 2))"),
     [
         ("**Many samples.** Change the number in `default_rng(1)` and run the cell again, ten times. Which of the two estimates moves more from sample to sample?", "The one with the instrument. It is close to the truth in the middle of many samples, but it is less precise. This is the price for the correct answer."),
         ("**A bad instrument.** Suppose that the fevers of the past also make people ill today, and this lowers income. Is the estimate with the instrument still right?", "No. The instrument would then have a second way to income, and the estimate would give all of it to institutions."),

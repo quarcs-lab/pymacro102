@@ -7,7 +7,7 @@ import re
 
 from pymacro102 import _equations as eq
 from pymacro102._draw import Drawing
-from pymacro102._live import CLOCK, Graph, calc, if_positive, level, when, words
+from pymacro102._live import CLOCK, START_NAME, THE_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, GRAY, GUESS, INK, axis
 from pymacro102._model import Model, Result
 from pymacro102._say import goes, tenth
@@ -45,6 +45,7 @@ WITH_POPULATION = [
     "r* = 1/3 × (n + d) / s",
     "g_Y* = n",
 ]
+PER_PERSON = "change in capital per person"  # with population growth, this is not net investment: new people need capital too
 GOLDEN = 1 / 3  # the exponent of capital is the investment rate with the highest consumption in the steady state
 
 
@@ -112,6 +113,8 @@ class Solow(Model):
     def _read(self, text: str) -> None:
         super()._read(text)
         self.rows = WITH_POPULATION if "n" in self._numbers else BASIC
+        if "n" in self._numbers and self.meaning.get("Δk") == type(self).meaning["Δk"]:
+            self.meaning["Δk"] = PER_PERSON
 
     def _solve(self) -> None:
         n, d = self._numbers.get("n", 0), self._numbers.get("d")
@@ -172,7 +175,7 @@ class Solow(Model):
     # The steady state ---------------------------------------------------------------------------
 
     def _warning(self) -> str:
-        """Another equation for output or for capital needs another k*, because its line does not follow by itself."""
+        """Another equation for output or for capital needs another k*, y*, and r*, because these lines do not follow by themselves."""
         if not {"k*", "Δk"} <= set(self._values) or "k" not in self._numbers:
             return ""
         try:
@@ -180,12 +183,25 @@ class Solow(Model):
             left = there["Δk"]
         except (ValueError, ZeroDivisionError, OverflowError):
             return ""
-        if abs(left) <= 0.01 * max(abs(self["k*"]) * self._numbers.get("d", 0.1), 1e-9):
+        others = [i for i in ("y*", "r*") if i in self._values and "y" in self._values]
+        if abs(left) > 0.01 * max(abs(self["k*"]) * self._numbers.get("d", 0.1), 1e-9):
+            what = "capital per person is not constant" if "n" in self._numbers else "net investment is not zero"
+            lines = " and ".join(["k*", *others]) if len(others) < 2 else "k*, y*, and r*"
+            return f"But {what} at this k*, because k* comes from another equation. Write new lines for {lines}, or watch where the years lead."
+        right = {"y*": there["y"] if "y" in self._values else 0.0}
+        if "r*" in others:  # the marginal product of capital in the steady state
+            k = self["k*"]
+            high, low = (self.change(k=k * part)["y"] for part in (1.001, 0.999))
+            right["r*"] = (high - low) / (0.002 * k)
+        old = [i for i in others if abs(self[i] - right[i]) > 0.01 * abs(right[i])]
+        if not old:
             return ""
-        return "But net investment is not zero at this k*, because k* comes from another equation. Write new lines for k* and y* too, or watch where the years lead."
+        return f"But {' and '.join(old)} still belong{'' if len(old) > 1 else 's'} to another production function. Write {'new lines' if len(old) > 1 else 'a new line'} for {'them' if len(old) > 1 else 'it'} too."
 
     def solve(self) -> Result:
         result = super().solve()
+        # a table has no Play button, so the task of the graph is left out
+        result.text = re.sub(r"\s*(Press Play to follow the transition\. Then|This economy does not move\. Raise s, and then press Play:).*?forever\?", "", result.text)
         if (more := self._warning()) not in result.text:
             result.text = f"{result.text} {more}".strip()
         return result
@@ -232,7 +248,8 @@ class Solow(Model):
 
     def _loss(self, d: Drawing) -> tuple[str, str]:
         """The name of the line that takes capital away, and the words for what it takes."""
-        if "n" in d.now_numbers:
+        change = next((x for x in self._lines if x.name == "Δk"), None)
+        if "n" in d.now_numbers and (change is None or "n" in eq.letters_in(change.right)):
             return "(n̄ + d̄)k", "depreciation and population growth take away"
         return "depreciation", "depreciation takes away"
 
@@ -306,7 +323,7 @@ class Solow(Model):
         with d.part("gap"):
             d.line(
                 [d.now("k", **at)] * 2, [d.now(loss, **at), d.now(gain, **at)], GAP,
-                words("net investment: Δk = ", d.now(f"{gain} − ({loss})", **at)), width=6,
+                words(f"{PER_PERSON if 'n' in d.now_numbers else 'net investment'}: Δk = ", d.now(f"{gain} − ({loss})", **at)), width=6,
             )  # fmt: skip
         with d.part("point"):
             d.dot(d.now("k", **at), d.now(gain, **at), color=INK, hover=words("year ", CLOCK, "<br>k = ", d.now("k", **at)))
@@ -320,9 +337,10 @@ class Solow(Model):
         plus, minus = d.now(gain, **at), d.now(loss, **at)
         net = calc("-", plus, minus)
         close = calc("-", calc("*", minus, 0.004), calc("size", net))
+        rest, what = ("Capital per person does not change", "The difference") if "n" in d.now_numbers else ("Net investment is zero", "Net investment")
         first = words(
             "Year ", CLOCK, ": investment adds ", plus, f" to capital per person, and {takes} ", minus, ". ",
-            if_positive(close, "Net investment is zero: this is the steady state.", if_positive(net, words("Net investment is ", net, ", so capital per person grows."), words("Net investment is ", net, ", so capital per person falls."))),
+            if_positive(close, f"{rest}: this is the steady state.", words(f"{what} is ", net, ", so capital per person ", if_positive(net, "grows.", "falls."))),
         )  # fmt: skip
         ends = self._steady(d, "y"), self._steady(d, "y", start=True)
         tell = [words(goes(d, "capital per person in the steady state", new_rest, old_rest), ", and ", goes(d, "output per person", *ends))]
@@ -331,7 +349,12 @@ class Solow(Model):
             again = words("the economy now has a steady state, with an output per person of ", ends[0])
             gone = "the economy loses all its capital in the end, and output per person converges to 0"
             tell = [if_positive(self._lost(d), gone, if_positive(rests, if_positive(rested, tell[0], again), never))]
-        still = "Press Play to follow the transition. Then raise s: does output per person grow forever?"
+        gains, loses = d.now(gain, year=0), d.now(loss, year=0)
+        calm = calc("-", calc("*", loses, 0.004), calc("size", calc("-", gains, loses)))
+        still = if_positive(
+            calm, "This economy does not move. Raise s, and then press Play: does output per person grow forever?",
+            "Press Play to follow the transition. Then raise s: does output per person grow forever?",
+        )  # fmt: skip
         return d.finish(
             words("The Solow diagram of ", d.place()),
             d.story([], letters, still, [], first, tell),
@@ -397,12 +420,30 @@ class Solow(Model):
             transition_steps(d, self._steady(d, "y"), self._steady(d, "y", start=True), self.years, self._loss(d))
         y0, late = (d.now("y"), d.start("y")), (d.now("y", year=self.years), d.start("y", year=self.years))
         after = f", and after {self.years} years it is "
-        tell = [words(goes(d, "output per person in year 0", *y0), after, late[0], if_positive(differ(*late, 5e-3), words(" instead of ", late[1]), ", as without the change" if not d.named else ", as in the other economy"))]  # fmt: skip
-        speed = tenth(calc("*", calc("-", calc("/", d.now("y", year=1), d.now("y")), 1), 100))
-        first = if_positive(calc("-", calc("size", speed), 0.05), words("In the first year, output per person ", if_positive(speed, "grows", "falls"), " by ", calc("size", speed), " percent."), "In year 0, output per person is in its steady state." if "y*" in d.names else "")  # fmt: skip
+        if not d.named:
+            tell = [words(goes(d, "output per person in year 0", *y0), after, late[0], if_positive(differ(*late, 5e-3), words(" instead of ", late[1]), ", as without the change"))]
+        else:
+            tell = [words(goes(d, "output per person in year 0", *y0), ", ", goes(d, f"and after {self.years} years it", *late))]
+
+        def speed(of) -> dict:
+            return tenth(calc("*", calc("-", calc("/", of("y", year=1), of("y")), 1), 100))
+
+        def runs(of, whose: object, calm: object) -> dict:
+            """What output per person does in the first year. `whose` stands behind it when two economies are in the graph."""
+            rate = speed(of)
+            grows = words("output per person", whose, if_positive(rate, " grows", " falls"), " by ", calc("size", rate), " percent")
+            return if_positive(calc("-", calc("size", rate), 0.05), grows, calm)
+
+        if d.named:
+            both_run = [runs(of, words(" of ", who), words("output per person of ", who, " hardly changes")) for of, who in ((d.now, THE_NAME), (d.start, START_NAME))]
+            first = words("In the first year, ", both_run[0], ", and ", both_run[1], ".")
+        else:
+            at_rest = differ(d.now("y"), self._steady(d, "y"), 1e-6)
+            calm = if_positive(at_rest, "In the first year, output per person hardly changes.", "In year 0, output per person is in its steady state.") if "y*" in d.names else ""
+            first = if_positive(calc("-", calc("size", speed(d.now)), 0.05), words("In the first year, ", runs(d.now, "", ""), "."), calm)
         made = d.path(
             "y", self.years, first=first, tell=tell, rest=self._steady(d, "y"), rests=self._converges(d), ratio="offer",
-            still="Is output per person in its steady state? Raise s, and then lower k0. Which change has a permanent effect?",
+            still="Raise s, and then lower k0. Which change has a permanent effect?",
             room=d.twice_the_first("y", self.years),
         )  # fmt: skip
         made._picture.equations = [row for i in ("Δk", "y*") for row in d.equation(i)]
@@ -466,9 +507,19 @@ class Solow(Model):
                     t.pop(key, None)
             picture.data += note.data
             picture.layout["annotations"] += note.layout["annotations"]
-            far = calc("-", calc("-", best, d.now("c*")), calc("*", best, 5e-4))
             more = calc("-", d.now("s"), GOLDEN)
-            lesson = if_positive(far, if_positive(more, words("This investment rate is above the golden rule of 1/3: with s = 1/3, consumption would be ", best, ", and it would also be higher during the transition."), words("This investment rate is below the golden rule of 1/3: with s = 1/3, consumption would be ", best, " in the steady state, but lower at first.")), "This is the golden rule: no other investment rate gives more consumption in the steady state.")  # fmt: skip
+            exact = calc("-", 5e-4, calc("size", more))  # 0.333 is 1/3
+            near = calc("-", calc("*", best, 0.01), calc("-", best, d.now("c*")))  # rounded, both numbers can be the same
+            lesson = if_positive(
+                exact, "This is the golden rule: no other investment rate gives more consumption in the steady state.",
+                if_positive(
+                    near, words("This investment rate is a little ", if_positive(more, "above", "below"), " the golden rule of 1/3, so consumption is almost at its highest."),
+                    if_positive(
+                        more, words("This investment rate is above the golden rule of 1/3: with s = 1/3, consumption would be ", best, ", and it would also be higher during the transition."),
+                        words("This investment rate is below the golden rule of 1/3: with s = 1/3, consumption would be ", best, " in the steady state, but lower at first."),
+                    ),
+                ),
+            )  # fmt: skip
             picture.story["notes"] = [{"moved": ["s", "d", "A", "n"], "text": lesson}]
         return made
 

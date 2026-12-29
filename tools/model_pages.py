@@ -16,7 +16,7 @@ PAGES["growth"] = Page(
     "How does a small growth rate turn into a large difference in income?",
     """A variable with **constant growth** rises by the same percentage every year. Each year, the growth comes on top of all the growth before, so the increases become larger and larger. This is **compounding**.
 
-A **ratio scale** draws constant growth as a straight line, and the slope of the line is the growth rate. The **Rule of 70** gives the doubling time: 70 divided by the growth rate in percent.""",
+A **ratio scale** draws constant growth as a straight line, and the slope of the line is almost exactly the growth rate. The **Rule of 70** gives the doubling time: 70 divided by the growth rate in percent.""",
     [
         ("Income over 100 years", "The dotted line grows by the same amount each year, without compounding. Turn on the **ratio scale**, and look at the shape again.", "pm.growth().plot()"),
         ("One more point of growth", "Growth rises from 2 to 3 percent. The two paths start together, and the distance between them grows.", "pm.growth().change(g=0.03).plot()"),
@@ -93,7 +93,9 @@ PAGES["romer"] = Page(
     "What can keep income per person rising, decade after decade?",
     """An idea is **nonrival**: one person can use it without taking it away from another one. So one new idea raises the output of every worker. In the Romer model, a part of the people does research, and the stock of ideas never wears out.
 
-In the long run, the economy is on a **balanced growth path**, where output per person grows at a constant rate. This rate depends on population growth and on the importance of ideas. A better research productivity or a larger research share raises the **level** of the path, and not its slope.""",
+In the long run, the economy is on a **balanced growth path**, where output per person grows at a constant rate. This rate depends on population growth and on the importance of ideas. A higher research productivity raises the **level** of the path, and not its slope. A larger research share does the same, as long as the share is not too large: more researchers find more ideas, but fewer people produce output.
+
+The growth rate is about γ n. This is an approximation for small rates. In whole years, the exact rate is (1 + n)^γ − 1, and the graphs use this number: with γ = 0.6 and n = 0.05, it is 2.97 percent, and not 3.""",
     [
         ("The balanced growth path", "The scale is a ratio scale, so a straight line is constant growth.", "pm.romer(gamma=0.7).plot()"),
         ("A rise in the research share, step by step", "Fewer people produce output, and more people look for ideas. Output per person falls at once, and then it grows faster for many years.", "pm.romer(l=0.03).change(l=0.35).plot(steps=True)"),
@@ -102,7 +104,7 @@ In the long run, the economy is on a **balanced growth path**, where output per 
         ("The best research share", "More researchers give more ideas, but fewer people produce output. One share gives the highest path.", 'pm.romer().plot("research share")'),
     ],
     [],
-    [("Figure 6.2", "the balanced growth path", "pm.romer(gamma=0.7).plot()"), ("Figure 6.3", "a rise in research productivity", "pm.romer(gamma=0.7).change(z=8).plot()"), ("Figure 6.4", "a rise in the research share", "pm.romer(l=0.03, gamma=0.7).change(l=0.35).plot()")],
+    [("Figure 6.2", "the balanced growth path", "pm.romer(gamma=0.7).plot()"), ("Figure 6.3", "a rise in research productivity", "pm.romer().change(z=8).plot()"), ("Figure 6.4", "a rise in the research share", "pm.romer(l=0.03).change(l=0.35).plot()")],
 )
 TRIED["romer"] = Try(
     "z=1, l=0.1, gamma=0.6, n=0.05, N0=1",
@@ -140,7 +142,7 @@ Capital also makes ideas more powerful. A new idea raises output, a part of this
         ("The capital-output ratio", "The investment rate changes this ratio forever. Research productivity changes it only for a time.", 'pm.solow_romer().change(s=0.15).plot("capital output")'),
     ],
     [],
-    [("Figure 6.8", "output after a rise in the investment rate", "pm.solow_romer().change(s=0.15).plot()")],
+    [("Figure 6.8", "output after a rise in the investment rate", "pm.solow_romer().change(s=0.6).plot()")],
 )
 TRIED["solow_romer"] = Try(
     "s=0.05, d=0.02, z=1, l=0.1, gamma=2/3, n=0.03, N0=1",
@@ -247,7 +249,7 @@ PAGES["quantity_theory"] = Page(
     "What makes prices rise year after year?",
     """The **quantity equation** says that the money in an economy, times the number of times that it changes hands, is equal to the value of all goods that people buy: M V = P Y. The quantity theory adds that velocity V is constant, and that real GDP does not depend on money in the long run.
 
-So the money supply decides the price level, and the growth of money decides inflation: inflation is **money growth minus the growth of real GDP**.""",
+So the money supply decides the price level, and the growth of money decides inflation: inflation is **money growth minus the growth of real GDP**. This rule for growth rates is an approximation that is good for low rates. The graph of the price level uses the exact numbers.""",
     [
         ("Money growth and inflation", "Each point of money growth adds one point of inflation.", "pm.quantity_theory().plot()"),
         ("Faster money growth", "The central bank lets the money supply grow by 10 percent a year. The economy moves along the line.", "pm.quantity_theory().change(g_M=10).plot(steps=True)"),
@@ -255,7 +257,7 @@ So the money supply decides the price level, and the growth of money decides inf
         ("Twice the money", "The money supply doubles once. The price level doubles, and inflation stays the same.", 'pm.quantity_theory().change(M0=200).plot("price level")'),
     ],
     [
-        ("Money growth and inflation around the world", "Each point is the average of a country since 1990. The line is the quantity theory, and **g_Y** moves it. Point at a country to see how many years are behind its two averages.", 'pm.quantity_theory().plot("countries", country="Bolivia")'),
+        ("Money growth and inflation around the world", "Each point shows the simple averages of the yearly rates of a country since 1990, so a few years of very high inflation count a lot. The line is the quantity theory, and **g_Y** moves it. Point at a country to see how many years are behind its two averages.", 'pm.quantity_theory().plot("countries", country="Bolivia")'),
     ],
     [("Figure 8.4", "money growth and inflation around the world", 'pm.quantity_theory().plot("countries")')],
 )
@@ -295,7 +297,7 @@ TRIED["seigniorage"] = Try(
     "sigma=3, V=12, g_Y=3",
     "sigma=6",
     "The deficit that new money has to pay doubles from 3 to 6 percent of GDP. Does inflation double too?",
-    "It rises much more, from ⟦old['π'] : 0⟧ to ⟦new['π'] : 0⟧ percent a year. The higher inflation is, the less the money of the people is worth, so each additional percent of GDP needs a larger rise of inflation.",
+    "It rises much more, from ⟦old['π'] : 0⟧ to ⟦new['π'] : 0⟧ percent a year. The revenue depends on the share of new money in all money, and this share cannot become larger than 100 percent. So each additional percent of GDP needs a larger rise of inflation.",
 )
 LEARNED["seigniorage"] = Learn(
     """sigma = 3                               # deficit paid with new money (percent of GDP)
@@ -313,7 +315,7 @@ pi = 100 ((100 + g_M) / (100 + g_Y) - 1)   # inflation (percent)""",
 PAGES["fisher"] = Page(
     "The Fisher equation",
     "Who gains and who loses when inflation rises?",
-    """The **nominal interest rate** says how many more dollars you get back. The **real interest rate** says how many more goods you can buy with them. The difference is inflation: R = i - π.
+    """The **nominal interest rate** says how many more dollars you get back. The **real interest rate** says how many more goods you can buy with them. The difference is inflation: R = i - π. This is an approximation that is good for low rates. Exactly, 1 + R = (1 + i) / (1 + π), with rates as fractions.
 
 A borrower and a lender agree on a nominal rate, and they have an inflation rate in mind. When inflation is higher than they expected, the borrower pays back less in goods, so the borrower gains and the lender loses. A tax on nominal interest makes the real return after tax fall when inflation rises.""",
     [
@@ -357,7 +359,7 @@ The rule also works with growth rates. When the economy grows as fast as potenti
         ("Okun's law in the United States", "One point for each year since 1960. Move **slope** until the line fits best.", 'pm.okun_law().plot("united states")'),
         ("Actual and potential GDP since 1929", "On the ratio scale, the two lines are almost the same. The distance between them, on the right, is short-run output.", 'pm.okun_law().plot("actual and potential")'),
     ],
-    [("Figure 9.1", "economic fluctuations and short-run output", 'pm.okun_law(Y_tilde=3).plot("cycle")'), ("Figure 9.8", "the law of Okun", "pm.okun_law().plot()"), ("Figures 9.2 and 9.3", "actual and potential GDP of the United States, and short-run output", 'pm.okun_law().plot("actual and potential")'), ("Figure 9.8", "the data of the United States", 'pm.okun_law().plot("united states")')],
+    [("Figure 9.1", "economic fluctuations and short-run output", 'pm.okun_law(Y_tilde=3).plot("cycle")'), ("Figure 9.8", "the law of Okun", "pm.okun_law().plot()"), ("Figures 9.2 and 9.3", "actual and potential GDP of the United States, and short-run output (yearly averages)", 'pm.okun_law().plot("actual and potential")'), ("Figure 9.8", "the data of the United States", 'pm.okun_law().plot("united states")')],
 )
 TRIED["okun_law"] = Try(
     "Y_tilde=0, u_bar=5, slope=0.5, g=2, g_bar=2",
@@ -381,7 +383,7 @@ PAGES["phillips_curve"] = Page(
     "What does a boom do to inflation?",
     """In a boom, firms are busy, and they raise their prices by more than usual. In a slump, they raise them by less. So **short-run output changes inflation**. The usual rise is the inflation that people expect, and in this model they expect the inflation of last year.
 
-With an output of zero, inflation stays where it is. To bring it down, an economy has to accept some years with output below potential. This is the cost of a **disinflation**. An **inflation shock**, such as a rise in the price of oil, shifts the whole curve.""",
+With a short-run output of zero, inflation stays where it is. To bring it down, an economy has to accept some years with output below potential. This is the cost of a **disinflation**. An **inflation shock**, such as a rise in the price of oil, shifts the whole curve.""",
     [
         ("The curve of this year", "At a short-run output of zero, inflation is equal to the inflation of last year.", "pm.phillips_curve().plot()"),
         ("A boom", "A change of short-run output is a movement along the curve.", "pm.phillips_curve().change(Y_tilde=2).plot(steps=True)"),
@@ -396,8 +398,8 @@ With an output of zero, inflation stays where it is. To bring it down, an econom
 TRIED["phillips_curve"] = Try(
     "Y_tilde=0, nu=0.5, o=0, years=5, pi_start=2",
     "Y_tilde=2",
-    "Output is 2 percent above potential for five years. Is inflation higher once, or does it rise every year?",
-    "It rises every year. In the first year, inflation goes from 2 to ⟦new['π']⟧ percent. People then expect this higher inflation, and the boom adds one more point each year. After five years, inflation is 7 percent, and it stays there when the boom ends.",
+    "Output is 2 percent above potential. How high is inflation in this year, and does the curve shift?",
+    "It is ⟦new['π']⟧ percent, one point more than last year. The curve does not shift, because short-run output is on its axis. When the boom lasts, each year adds one more point, because people then expect the higher inflation. The graph \"path\" shows these years.",
 )
 LEARNED["phillips_curve"] = Learn(
     """Y_tilde = 2                # short-run output (percent)
@@ -541,7 +543,7 @@ PAGES["deflationary_spiral"] = Page(
 
 In this case, falling inflation raises the **real** interest rate. A higher real rate lowers output, lower output lowers inflation once more, and the real rate rises again. This is a **deflationary spiral**. The economy does not come back to its steady state by itself.""",
     [
-        ("The Great Depression", "Demand falls, and the nominal interest rate stays at 5 percent. Read the paths year by year.", "pm.deflationary_spiral().change(i_bar=5, a=-3).plot()"),
+        ("The Great Depression", "A simple picture of the years after 1929: demand falls by 3 percent, and the nominal interest rate stays at 5 percent. Read the paths year by year.", "pm.deflationary_spiral().change(i_bar=5, a=-3).plot()"),
         ("A financial crisis at the zero lower bound", "The nominal rate is zero, and firms pay a high risk premium.", "pm.deflationary_spiral(i_bar=0, pi_start=2).change(a=-2, f=4).plot()"),
     ],
     [],
@@ -577,16 +579,16 @@ PAGES["dsge"] = Page(
     "What moves employment and wages from one quarter to the next?",
     """DSGE stands for **dynamic, stochastic, general equilibrium**. Such a model has households and firms that plan over time, and random shocks that hit them. This page has a simple version with the heart of the chapter: the **labor market**.
 
-A shock to total factor productivity shifts labor demand. Then the shock fades quarter by quarter, and the economy returns to its steady state. With a **sticky wage**, the wage cannot adjust, so employment moves by more. The model takes consumption as given, so it leaves out capital accumulation and the plans of households over time.""",
+A shock to total factor productivity shifts labor demand. Then the shock fades quarter by quarter, and the economy returns to its steady state. With a **sticky wage**, the wage cannot adjust, so a fall of productivity costs more jobs. The model takes consumption as given, so it leaves out capital accumulation and the plans of households over time.""",
     [
         ("The labor market", "Labor demand comes from firms, and labor supply comes from households.", "pm.dsge().plot()"),
         ("A negative productivity shock", "Workers produce less, so labor demand shifts down. Employment and the wage fall.", "pm.dsge().change(A=0.9).plot(steps=True)"),
         ("A sales tax", "The tax puts a wedge between the marginal product of labor and the wage.", "pm.dsge().change(tau=0.1).plot(steps=True)"),
         ("A sticky wage and a higher price level", "The nominal wage stays, so a higher price level lowers the real wage, and firms hire more people.", "pm.dsge(W_bar=0.75).change(P=1.05).plot(steps=True)"),
-        ("The impulse response", "The productivity shock fades over 40 quarters. Output, employment, and the wage follow it.", 'pm.dsge(A=0.97).plot("impulse response")'),
+        ("The impulse response", "The productivity shock fades quarter by quarter. Output and employment follow it.", 'pm.dsge(A=0.97).plot("impulse response")'),
     ],
     [],
-    [("Figure 15.2", "the labor market in the DSGE model", "pm.dsge().plot()"), ("Figure 15.3", "a negative TFP shock", "pm.dsge().change(A=0.9).plot()"), ("Figure 15.4", "a sales tax", "pm.dsge().change(tau=0.1).plot()"), ("Figure 15.6", "sticky wages", "pm.dsge(W_bar=0.75).plot()"), ("Figure 15.7", "a monetary expansion with sticky wages", "pm.dsge(W_bar=0.75).change(P=1.05).plot()")],
+    [("Figure 15.2", "the labor market in the DSGE model", "pm.dsge().plot()"), ("Figure 15.3", "a negative TFP shock", "pm.dsge().change(A=0.8).plot()"), ("Figure 15.4", "a sales tax", "pm.dsge().change(tau=0.2).plot()"), ("Figure 15.6", "sticky wages", "pm.dsge(W_bar=0.75).plot()"), ("Figure 15.7", "a monetary expansion with sticky wages", "pm.dsge(W_bar=0.75).change(P=1.05).plot()")],
 )
 TRIED["dsge"] = Try(
     "A=1, rho=0.958, K=1, l=0.9, c=0.6",
@@ -618,11 +620,11 @@ PAGES["consumption"] = Page(
     "Why does a household not simply spend what it earns today?",
     """A household lives in two periods, today and the future. It can save, and it can borrow, so its consumption today does not depend only on its income today. It depends on its **total wealth**: financial wealth, income today, and the present value of future income.
 
-Each additional unit of consumption is worth less than the one before, so the household prefers to **smooth its consumption**. The **Euler equation** says how: consumption grows with the interest rate and with the weight of the future. A household that **cannot borrow** has to live with the income of today.""",
+Each additional unit of consumption is worth less than the one before, so the household prefers to **smooth its consumption**. The **Euler equation** says how: consumption grows faster from today to the future when the interest rate is higher, and when the future has more weight. A household that **cannot borrow** has to live with the income of today.""",
     [
-        ("The budget line and the choice", "The household has little income today and much in the future, so it borrows. The bar on the axis shows the loan.", "pm.consumption().plot()"),
+        ("The budget line and the choice", "The household has little income today and much in the future, so it borrows. The bar on the horizontal axis shows the loan.", "pm.consumption().plot()"),
         ("More income today", "Income today rises by 1, but consumption today rises by only about one half.", "pm.consumption().change(y_today=2).plot(steps=True)"),
-        ("A higher interest rate", "The budget line turns around the point where the household neither saves nor borrows.", "pm.consumption().change(R=0.5).plot(steps=True)"),
+        ("A higher interest rate", "The budget line turns around the income of the household, the point where it neither saves nor borrows.", "pm.consumption().change(R=0.5).plot(steps=True)"),
         ("A household that cannot borrow", "Consumption today cannot be larger than income today.", "pm.consumption().change(b_max=0).plot(steps=True)"),
         ("Consumption for every income", "The slope is the marginal propensity to consume.", 'pm.consumption().plot("consumption function")'),
     ],
@@ -656,7 +658,7 @@ PAGES["investment"] = Page(
     "How much capital does a firm want to own?",
     """A firm can put its money in the bank, or it can buy a machine. In equilibrium, both give the same return. This is the **arbitrage equation**. So a firm adds capital until the marginal product of capital is equal to its **user cost**: the interest rate plus depreciation, minus any rise in the price of the machine.
 
-A higher interest rate or a tax on profits raises the user cost, and firms want less capital. **Tobin's q** compares the value of a firm with the value of its capital. With q above one, more capital is worth more than it costs, so the firm invests.""",
+A higher interest rate or a tax on profits raises the user cost, and firms want less capital. **Tobin's q** compares the value of a firm with the value of its capital. With q above one, more capital is worth more than it costs, so the firm invests. As in the book, this q is for a firm that keeps its capital constant, and it leaves out taxes.""",
     [
         ("The marginal product and the user cost", "Desired capital is where the curve meets the line.", "pm.investment().plot()"),
         ("A higher interest rate", "The user cost shifts up, and the firm moves along the curve to less capital.", "pm.investment().change(R=0.04).plot(steps=True)"),
@@ -723,7 +725,7 @@ p_s = dividend / (R - g)   # price of the share""",
 PAGES["government_debt"] = Page(
     "Government debt",
     "When can a government carry its debt forever?",
-    """The debt of a government grows with its **interest payments** and with its **primary deficit**, the deficit without interest. GDP grows too. So we compare the two in the **debt-GDP ratio**.
+    """The debt of a government grows with its **interest payments** and with its **primary deficit**, the deficit without interest. GDP grows too. So we compare the two in the **debt-GDP ratio**. The interest rate and the growth rate of GDP are both nominal: inflation is in both of them.
 
 When GDP grows faster than the interest rate, the ratio converges to a steady state, even with a deficit each year. When the interest rate is higher than growth, there is no such rest: the debt rises faster and faster, and the government needs a **primary surplus** to hold the ratio where it is.""",
     [
@@ -737,12 +739,12 @@ TRIED["government_debt"] = Try(
     "b0=99.5, i=0.03, g=0.04, d=2",
     "d=1",
     "The primary deficit falls from 2 to 1 percent of GDP. The government still has a deficit each year. Does its debt-GDP ratio still rise?",
-    "Almost not. The steady state falls from ⟦old['b*'] : 0⟧ to ⟦new['b*'] : 0⟧ percent of GDP, which is close to the ratio of today. GDP grows by one point more than the interest rate, and this is enough to carry a small deficit.",
+    "Almost not. The steady state falls from ⟦old['b*'] : 0⟧ to ⟦new['b*'] : 0⟧ percent of GDP, which is close to the ratio of today. The growth rate of GDP is one percentage point higher than the interest rate, and this is enough to carry a small deficit.",
 )
 LEARNED["government_debt"] = Learn(
     """b0 = 99.5                  # debt-GDP ratio in year 0 (percent)
-i = 0.03                   # interest rate
-g = 0.04                   # growth rate of GDP
+i = 0.03                   # nominal interest rate
+g = 0.04                   # growth rate of nominal GDP
 d = 2                      # primary deficit (percent of GDP)
 Δb = (i - g) / (1 + g) × b + d   # change of the ratio
 b* = (1 + g) d / (g - i)   # steady state""",
@@ -765,7 +767,7 @@ With trade, each country makes the good in which it has the comparative advantag
         ("Consumption with and without trade", "Each person spends half of the income on apples and half on computers.", "pm.trade().plot()"),
         ("A larger South", "More apples come to the world market, so computers become more expensive. Who gains from this?", "pm.trade().change(L_s=600).plot(steps=True)"),
         ("The price of a computer", "The price stays between the prices that the two countries had without trade.", 'pm.trade().plot("price")'),
-        ("Who gains more?", "The country whose own price is farther from the world price gains more.", 'pm.trade().plot("gains")'),
+        ("Who gains more?", "What counts is the ratio of the two prices, and not their difference. Here the world price is 2.5 times the old price of the North, and the old price of the South is only 2 times the world price, so the North gains more.", 'pm.trade().plot("gains")'),
     ],
 )
 TRIED["trade"] = Try(
@@ -798,7 +800,7 @@ PAGES["foreign_debt"] = Page(
     "What does it mean when a country buys more than it sells?",
     """A country with a **trade deficit** buys more from the rest of the world than it sells. It has to pay for the difference, so it borrows, or it sells assets. Each deficit lowers its **net foreign assets**.
 
-GDP grows too, so the foreign debt can stay a constant share of GDP when growth is above the interest rate. If it is not, the country needs trade surpluses later. In present value, the debts of today are paid with the surpluses of the future.""",
+Nominal GDP grows too, so the foreign debt can stay a constant share of GDP when its growth rate is above the interest rate. If it is not, the country needs trade surpluses later. In present value, the debts of today are paid with the surpluses of the future.""",
     [
         ("Net foreign assets over the years", "The country has a trade deficit of 3 percent of GDP each year.", "pm.foreign_debt().plot()"),
         ("A return on foreign assets", "Now the country pays 2 percent on its debt, and the debt grows larger.", "pm.foreign_debt().change(r=0.02).plot(steps=True)"),
@@ -815,7 +817,7 @@ TRIED["foreign_debt"] = Try(
 LEARNED["foreign_debt"] = Learn(
     """f0 = 0                     # net foreign assets in year 0 (share of GDP)
 nx = -0.03                 # trade balance (share of GDP)
-g = 0.04                   # growth rate of GDP
+g = 0.04                   # growth rate of nominal GDP
 r = 0                      # return on foreign assets
 Δf = (r - g) / (1 + g) × f + nx   # change of net foreign assets
 f* = (1 + g) nx / (g - r)  # steady state""",
@@ -831,9 +833,11 @@ f* = (1 + g) nx / (g - r)  # steady state""",
 PAGES["exchange_rate"] = Page(
     "The exchange rate",
     "What sets the price of one currency in terms of another one?",
-    """In the **long run**, the exchange rate follows the price levels. A good should cost the same in two countries when we count in one currency. This is the **law of one price**, and it means that a country with more inflation has a currency that loses value.
+    """The exchange rate E is the foreign money that one unit of the own currency buys. When E rises, the own currency **appreciates**.
 
-In the **short run**, prices are sticky, and the interest rates decide. When a country pays a higher interest rate, investors want its currency, and it **appreciates** at once. Then it loses value year by year, until both investments give the same return.""",
+In the **long run**, the exchange rate follows the price levels. A good should cost the same in two countries when we count in one currency. This is the **law of one price**. For whole baskets of goods, it is called **purchasing power parity**, and it means that a country with more inflation has a currency that loses value.
+
+In the **short run**, prices are sticky, and the interest rates decide. When a country pays a higher interest rate, investors want its currency, and it **appreciates** at once. Then it loses value year by year, until it is back at its long-run value. This expected loss takes away the additional interest, so both investments give the same return in every year. This is **uncovered interest parity**.""",
     [
         ("The interest rate and the exchange rate", "A higher interest rate in this country means a stronger currency.", "pm.exchange_rate().plot()"),
         ("A higher interest rate for five years", "The currency jumps up at once, and then it returns step by step to its long-run value.", 'pm.exchange_rate(n=5).change(i=0.06).plot("path")'),
@@ -864,7 +868,7 @@ E = E_bar ((1 + i) / (1 + i_w))^n   # exchange rate today""",
 PAGES["currency_peg"] = Page(
     "A fixed exchange rate",
     "What does a central bank give up when it fixes the exchange rate?",
-    """A central bank can promise a **fixed exchange rate**, also called a peg. When money moves freely between the two countries, both currencies must give the same return. If investors trust the peg, the interest rate has to be **equal to the one abroad**. The central bank has no monetary policy of its own.
+    """The exchange rate is the foreign money that one unit of the own currency buys. A central bank can promise a **fixed exchange rate**, also called a peg. When money moves freely between the two countries, both currencies must give the same expected return. This is **uncovered interest parity**. If investors trust the peg, the interest rate has to be **equal to the one abroad**. The central bank has no monetary policy of its own.
 
 When investors expect a fall of the currency, they hold it only for a higher interest rate, and this rate has to pay for the whole fall. If the central bank does not pay so much, it loses its foreign reserves, and at the end the peg breaks. In the long run, the price level follows the one abroad too.""",
     [
@@ -902,7 +906,7 @@ The interest rate **abroad** matters too. When it rises, the own currency become
         ("A higher interest rate abroad, for nine years", "The AD curve shifts to the right, and the AS curve follows year by year.", "pm.open_economy().change(R_w=7).plot(steps=True)"),
         ("Inflation and output over the years", "The boom ends when inflation has caught up. After the shock, output is below potential.", 'pm.open_economy().change(R_w=7).plot("path")'),
         ("The loop of output and inflation", "Each point is one year. The economy goes around once, and it comes back to potential output and the inflation target.", 'pm.open_economy().change(R_w=7).plot("loop")'),
-        ("The interest rates at home and abroad", "Interest rates abroad are higher for nine years. The central bank raises the real interest rate at home, because inflation is higher.", 'pm.open_economy().change(R_w=7).plot("interest rate")'),
+        ("The interest rates at home and abroad", "The real interest rate abroad is 7 percent for nine years. The central bank raises the real interest rate at home, because inflation is higher.", 'pm.open_economy().change(R_w=7).plot("interest rate")'),
         ("The IS curve with and without trade", "Net exports make the curve flatter, so monetary policy has more effect.", 'pm.open_economy().plot("is curve")'),
         ("Net exports", "Net exports rise at once, and then they fall with the higher interest rate at home.", 'pm.open_economy().change(R_w=7).plot("net exports")'),
     ],
@@ -917,6 +921,7 @@ TRIED["open_economy"] = Try(
 )
 LEARNED["open_economy"] = Learn(
     """R_w = 7                    # real interest rate abroad (percent)
+years = 9                  # years that the shocks last
 a = 0                      # aggregate demand shock (percent)
 o = 0                      # inflation shock (points)
 b_nx = 1                   # sensitivity of net exports
@@ -942,6 +947,8 @@ PAGES["growth_accounting"] = Page(
     "Growth accounting",
     "How much growth comes from inputs, and how much from productivity?",
     """Growth accounting takes the growth of output and splits it into three parts. The first part comes from **capital**: its growth rate, times the share of capital in income. The second part comes from **labor**. What is left is the growth of **total factor productivity**. It is a residual: we do not measure it, we calculate it.
+
+This is accounting, and it does not show causes. A part of the new capital is there only because productivity grew: higher productivity raises output, and a part of this output is invested.
 
 The function works with your own numbers, and also with the data of more than 100 countries.""",
     [
@@ -978,7 +985,9 @@ PAGES["development_accounting"] = Page(
     "Why are some countries so much poorer than the United States?",
     """Development accounting compares countries in one year. Output per worker, relative to the United States, is the product of three parts: **capital**, **human capital**, and **total factor productivity**.
 
-The first two parts can be measured. Productivity is again a residual. In the poorest countries, it explains the largest part of the gap.""",
+The first two parts can be measured. Productivity is again a residual. The part of productivity is A^(1/(1 − α)), and not A itself: higher productivity also brings more capital, and this effect is counted here. In the poorest countries, productivity explains the largest part of the gap.
+
+The share of the gap follows the measure of the book. It compares two gaps: 1/TFP, the one of productivity, and 1/(capital × human capital), the one of the two inputs together. The share of productivity is its gap divided by the sum of both. This is useful when the parts are below one.""",
     [
         ("The three parts", "The parts multiply, and do not add up. A part of 1 means that the country is as good as the United States.", "pm.development_accounting().plot()"),
         ("More human capital", "Workers have the same schooling as in the United States, and output per worker stays the same.", "pm.development_accounting().change(h=1).plot(steps=True)"),
@@ -1013,18 +1022,20 @@ TFP = y / (KY^(alpha / (1 - alpha)) h)   # the part of productivity""",
 PAGES["convergence"] = Page(
     "The speed of convergence",
     "How fast does an economy close the gap to its steady state?",
-    """In the Solow model, an economy below its steady state grows faster, and the gap becomes smaller. Near the steady state, the same share of the gap closes every year. This share is the **speed of convergence**. The **half-life** is the number of years until half of the gap is gone.
+    """In the Solow model, an economy below its steady state grows faster, and the gap becomes smaller. Near the steady state, the same share of the gap closes every year. This share is the **speed of convergence**. The **half-life** is the number of years until half of the gap is gone. The gap is measured in logs.
 
-With a share of capital of one third, the gap closes by about 5 percent a year. The data show a slower speed, near 2 percent. The model gives this speed only with a much larger share of capital, for example when capital includes human capital.""",
+With a share of capital of one third, the gap closes by about 5 percent a year. Studies that compare countries with the same steady state, or that control for the differences, find a slower speed, near 2 percent. This is **conditional convergence**. The model gives this speed only with a much larger share of capital, for example when capital includes human capital.
+
+The graphs with real countries have no controls, so they show **absolute convergence**: do poorer countries grow faster, whatever their steady states are? Since 2000 they did on average, but the speed is only 0.36 percent a year.""",
     [
         ("The gap over the years", "The solid line is the exact path. The dotted line is the approximation near the steady state.", "pm.convergence().plot()"),
         ("A larger share of capital", "Diminishing returns are weaker, so convergence is slower.", "pm.convergence().change(alpha=0.75).plot(steps=True)"),
         ("An economy far below its steady state", "Its capital is very productive, so it grows faster than the approximation says.", "pm.convergence(start=0.25).plot()"),
-        ("The speed for every share of capital", "Where does the line cross the usual estimate of 2 percent?", 'pm.convergence().plot("speed")'),
+        ("The speed for every share of capital", "Where does the curve cross 2 percent, the usual estimate of conditional convergence?", 'pm.convergence().plot("speed")'),
     ],
     [
         ("Do poor countries grow faster?", "Each point is a country. Press **Play** for later starting years, and watch the regression line.", 'pm.convergence().plot("countries", country="Bolivia")'),
-        ("Are incomes becoming more equal?", "The blue line is the variance of log GDP per person. The dotted line shows what it would be without new shocks in each country. Press **Play** for later starting years.", 'pm.convergence().plot("dispersion")'),
+        ("Do average incomes move closer together?", "The blue line is the variance of log GDP per person between countries. The dotted line shows what it would be without new shocks in each country. Press **Play** for later starting years.", 'pm.convergence().plot("dispersion")'),
     ],
 )
 TRIED["convergence"] = Try(
@@ -1039,10 +1050,10 @@ n = 0.01                   # population growth rate
 g = 0.02                   # growth rate of technology
 d = 0.05                   # depreciation rate
 beta = (1 - alpha) (n + g + d)   # speed of convergence
-half_life = ln(2) / beta   # half-life (years)""",
+half_life = ln(2) / beta   # half-life of the log gap (years)""",
     "alpha = 0.75",
     "Capital includes human capital, so its share is three quarters. How fast is convergence now?",
-    "The speed is ⟦100 * new['β'] : 0⟧ percent a year, and the half-life is ⟦new['half_life'] : 0⟧ years. This is close to the usual estimate in the data.",
+    "The speed is ⟦100 * new['β'] : 0⟧ percent a year, and the half-life is ⟦new['half_life'] : 0⟧ years. This is close to the usual estimate of conditional convergence.",
     "beta = alpha (n + g + d)",
     "Convergence comes from diminishing returns, and these are strong when the share of capital is small. So 1 - alpha has to stand in the equation.",
 )
@@ -1058,7 +1069,7 @@ This changes two results. First, the investment rate matters **more**, because m
     [
         ("More investment in physical capital", "The steady state rises, and the transition takes many decades.", "pm.augmented_solow().change(s_K=0.3).plot(steps=True)"),
         ("More investment in human capital", "Physical capital grows too, because output is higher.", "pm.augmented_solow().change(s_H=0.15).plot(steps=True)"),
-        ("The investment rate and income", "The two curves start at the same point. With human capital, income depends more on the investment rate.", 'pm.augmented_solow().change(s_K=0.3).plot("investment rate")'),
+        ("The investment rate and income", "The two curves go through the same point, the investment rate at the start. With human capital, income depends more on the investment rate.", 'pm.augmented_solow().change(s_K=0.3).plot("investment rate")'),
         ("The speed of convergence", "An economy at 80 percent of its steady state, with and without human capital.", 'pm.augmented_solow().plot("speed")'),
     ],
     [],
@@ -1097,11 +1108,11 @@ PAGES["institutions"] = Page(
     "Do better institutions make a country richer, and by how much?",
     """Rich countries have better institutions than poor ones. A simple regression of income on institutions gives a number, but this number can be wrong. Another factor, such as a healthy climate, may help both institutions and income. Then the slope is **too large**. And institutions are measured with error, which makes the slope **too small**.
 
-An **instrument** helps. It is something that changed institutions in the past and has no other effect on income today. The function builds 64 imaginary islands, on which old fevers changed the institutions. So we know the true effect, and we can see which method finds it.""",
+An **instrument** helps. It is something that changed institutions in the past, has no other effect on income today, and is not related to the omitted factor. The function builds 64 imaginary islands, on which old fevers changed the institutions. So we know the true effect, and we can see which method finds it.""",
     [
         ("The simple regression and the truth", "The slopes are different. Set **noise** to zero, and then **confound** to zero.", "pm.institutions().plot()"),
         ("Institutions without an error of measurement", "Now only the omitted factor is left, and the slope is too large.", "pm.institutions().change(noise=0).plot(steps=True)"),
-        ("The instrument", "The first graph shows what the fevers did to institutions, and the second one what they did to income. The ratio of the two slopes is the effect of institutions.", 'pm.institutions().plot("instrument")'),
+        ("The instrument", "The first graph shows what the fevers did to institutions, and the second one what they did to income. The ratio of the two slopes is the effect of institutions. Make **strength** small: with 64 random islands, a weak instrument could give an estimate far from the truth.", 'pm.institutions().plot("instrument")'),
         ("The size of the mistake", "More noise makes the slope of the simple regression smaller.", 'pm.institutions().plot("bias")'),
     ],
 )

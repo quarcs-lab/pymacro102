@@ -28,8 +28,25 @@ def DEMAND(d) -> str:  # noqa: N802
 
 def wants_of(model) -> tuple[str, str]:
     """Why people want to buy more, or less. The graph of the bill from abroad has its own reason."""
-    usual = "Households, firms, or foreigners want to buy more", "Households, firms, or foreigners want to buy less"
+    usual = "Households, firms, the government, or foreigners want to buy more", "Households, firms, the government, or foreigners want to buy less"
     return getattr(model, "words_of_a", usual)
+
+
+def below_zero(d, years: int) -> tuple[dict, dict, dict]:
+    """The rule can ask for a nominal rate below zero: a test, in how many years, and the lowest rate.
+    A rate that is shown as zero is no reason to speak of it."""
+    rates = d.years(years, "i")
+    many, lowest = calc("sum", calc("above", -0.005, rates)), calc("min", rates)
+    return calc("-", -0.05, lowest), words(many, if_positive(calc("-", many, 1), " years", " year")), lowest
+
+
+def several(d, letters: list[str], one: object, more: object) -> object:
+    """Two forms of a sentence: for one changed number, and for several, after "Both changes together" or "All changes together"."""
+    count: object = 0
+    for i in letters:
+        if i in d.now_numbers:
+            count = calc("+", count, if_positive(differ(d.now(i), d.start(i), 1e-9), 1, 0))
+    return if_positive(calc("-", count, 2.5), words("All changes together: ", more), if_positive(calc("-", count, 1.5), words("Both changes together: ", more), one))
 
 
 def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
@@ -110,7 +127,7 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
         with s.drawn():
             s.shifts(sells, tall)
             here()
-        moved = words(one_or_more(d, letters, "The whole AS curve shifts ", "Both changes together: the whole AS curve shifts "), did["goes"], " by ", points(did["jump"]), ".") if kind == "shift" else words("The AS curve turns around the point where short-run output is zero, and ", did["tilts"], ".")  # fmt: skip
+        moved = words(several(d, letters, "The whole AS curve shifts ", "the whole AS curve shifts "), did["goes"], " by ", points(did["jump"]), ".") if kind == "shift" else words("The AS curve turns around the point where short-run output is zero, and ", did["tilts"], ".")  # fmt: skip
         s.step(kind, f"{kind.capitalize()} of the AS curve", words(told, moved, " The AD curve stays."), did["moves"], again=again, **old)  # fmt: skip
         still("AS", did)
 
@@ -143,7 +160,7 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
         with s.drawn():
             s.shifts(buys, wide)
             here()
-        moved = words(if_positive(calc("-", answers, 1e-9), one_or_more(d, letters, "The whole AD curve shifts ", "Both changes together: the whole AD curve shifts "), "The whole AD curve shifts "), did["goes"], " by ", points(did["jump"]), ".") if kind == "shift" else words(if_positive(demand["shifts"], "The AD curve shifts and turns, and ", "The AD curve turns around the point where inflation is on target, and "), did["tilts"], ".")  # fmt: skip
+        moved = words(if_positive(calc("-", answers, 1e-9), several(d, letters, "The whole AD curve shifts ", "the whole AD curve shifts "), "The whole AD curve shifts "), did["goes"], " by ", points(did["jump"]), ".") if kind == "shift" else words(if_positive(demand["shifts"], "The AD curve shifts and turns, and ", "The AD curve turns around the point where inflation is on target, and "), did["tilts"], ".")  # fmt: skip
         s.step(kind, f"{kind.capitalize()} of the AD curve", words(told, moved, " The AS curve stays."), did["moves"], again=again, **old)  # fmt: skip
         still("AD", did)
 
@@ -185,19 +202,23 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
         s.step("along", "Movement along the AS curve", along, far, **old)
         end()
 
-    cancel = "The two changes cancel out"
+    if "years of a" in d.now_numbers:
+        _length(s, d, here)
+
+    cancel = "The changes cancel out"
     supply, demand = sells.did(0, spans[1]), buys.did(d.now("π_bar"), spans[0])
     supply_round(["ν"], "turn", moves(d, "ν", words("Prices react more strongly to short-run output: ", change(d, "ν"), ". "), words("Prices react less strongly to short-run output: ", change(d, "ν"), ". ")), "", supply)  # fmt: skip
 
     deaf = if_positive(calc("-", 1e-9, calc("most", d.now("m"), d.start("m"))), "But the central bank does not react to inflation (m = 0)", if_positive(calc("-", 1e-9, calc("most", d.now("b"), d.start("b"))), "But spending does not react to the interest rate (b = 0)", if_positive(calc("-", 1e-9, answers), "But inflation does not change spending", cancel)))  # fmt: skip
     less = "bove the target, spending is now lower at the same inflation, and below the target, it is higher. "
     more = "bove the target, spending is now higher at the same inflation, and below the target, it is lower. "
-    swing = if_positive(demand["turns"], if_positive(calc("-", answers, calc("*", d.start("b"), d.start("m"))), less, more), "")
+    pure = both(demand["turns"], neither(demand["shifts"]))  # around the target
+    swing = if_positive(pure, if_positive(calc("-", answers, calc("*", d.start("b"), d.start("m"))), less, more), "")
     demand_round(["m", "b", *d.model.turning], "turn", words(
         *(moves(d, i, words(up, ": ", change(d, i), ". "), words(down, ": ", change(d, i), ". ")) for i, (up, down) in d.model.turning.items()),
         moves(d, "m", words("The central bank reacts more strongly to inflation: ", change(d, "m"), ". "), words("The central bank reacts less strongly to inflation: ", change(d, "m"), ". ")),
         moves(d, "b", words("Investment reacts more strongly to the interest rate: ", change(d, "b"), ". "), words("Investment reacts less strongly to the interest rate: ", change(d, "b"), ". ")),
-        if_positive(demand["turns"], one_or_more(d, ["m", "b", *d.model.turning], "A", "Both changes together: a"), ""), swing,
+        if_positive(pure, several(d, ["m", "b", *d.model.turning], "A", "a"), ""), swing,
     ), deaf, demand)  # fmt: skip
 
     supply_round(["o", "past π"], "shift", words(
@@ -220,7 +241,21 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
     least = 0
     for i in ("m", "b", "ν"):
         least = calc("least", least, calc("least", d.now(i), d.start(i)))
-    s.finish(calc("+", least, 1e-9), "The steps need m, nu, and b of zero or more.", ("years of a",))
+    s.finish(calc("+", least, 1e-9), "The steps need m, nu, and b of zero or more.")
+
+
+def _length(s: Steps, d, here) -> None:
+    """The number of years changed. Year 1 is the same, and the next years are not, when there is a shock that lasts longer."""
+    s.round(["years of a"])
+    with s.drawn():
+        here("equilibrium")
+    shock = calc("-", size(d.now(DEMAND(d))), DUST)
+    s.step(
+        "plain", "Year 1 stays", words(moves(d, "years of a", words("The shock to demand lasts longer: ", change(d, "years of a"), ". "), words("The shock to demand is shorter: ", change(d, "years of a"), ". "))),
+        hide=("was", "name"),
+        last=if_positive(shock, "Year 1 is the same as before, because the shock begins in this year in both cases. The difference comes in later years.", "But there is no such shock here, so nothing changes."),
+        more="This changes nothing in year 1. But you changed something else too.",
+    )  # fmt: skip
 
 
 def _next_years(s: Steps, d, buys, sells, wide: tuple, tall: tuple, answers: object, goes_on: object, years: int) -> None:
@@ -263,7 +298,7 @@ def _next_years(s: Steps, d, buys, sells, wide: tuple, tall: tuple, answers: obj
     shift_s = words(" AS curve shifts ", did_s["goes"], " by ", points(did_s["jump"]), ". ")
     shift_d = words("The AD curve shifts ", did_d["goes"], " by ", points(did_d["jump"]), ". ")
     to = words(goes("inflation", p0, p1, " percent"), ", and ", goes("short-run output", x0, x1, " percent"), ".")
-    for t in range(2, 12):  # after year 3, only the year in which the demand shock ends
+    for t in range(2, years + 1):  # after year 3, only the year in which the demand shock ends
         with s.drawn():
             lines()
             s.shifts(supply, tall)
@@ -287,6 +322,7 @@ def _next_years(s: Steps, d, buys, sells, wide: tuple, tall: tuple, answers: obj
         )  # fmt: skip
 
     last_p = d.now("π", **at)
+    under, many, _ = below_zero(d, years)
     path = [d.years(years, i) for i in ("Y_tilde", "π")]
     for one in path:
         one["first"] = 1
@@ -314,7 +350,8 @@ def _next_years(s: Steps, d, buys, sells, wide: tuple, tall: tuple, answers: obj
                 both(calc("-", answers, 1e-9), neither(flat)),
                 if_positive(
                     differ(ended, d.now("π_bar"), 5e-4),
-                    words(if_positive(both(calm, calc("-", DUST, size(d.now("o", year=1)))), "Year after year", "Once the shock is over"), ", inflation comes closer and closer to the target of ", d.now("π_bar"), " percent, and short-run output to zero."),
+                    words(if_positive(both(calm, calc("-", DUST, size(d.now("o", year=1)))), "Year after year", "Once the shock is over"), ", inflation comes closer and closer to the target of ", d.now("π_bar"), " percent, and short-run output to zero.",
+                          if_positive(under, words(" This needs a nominal interest rate below zero in ", many, ". At the zero lower bound, the economy would not come back in this way."), "")),
                     words("The shock leaves nothing behind. Inflation is on its target of ", d.now("π_bar"), " percent, and short-run output is zero."),
                 ),
                 words(why, if_positive(differ(last_p, d.now("π_bar"), 5e-4), ", so nothing brings inflation back to the target. It stays at ", ", but inflation is on its target. It stays at "), last_p, " percent."),

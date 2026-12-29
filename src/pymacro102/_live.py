@@ -28,6 +28,7 @@ LIBRARY = [
 ]
 LEVELS = (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8)
 NAN = float("nan")
+EXACT = 1e-7  # a smaller difference is only the dust of a computer
 
 
 # The recipes ---------------------------------------------------------------------------------
@@ -70,8 +71,19 @@ def if_positive(test: object, then: object, otherwise: object = "") -> dict:
     return {"$": "if", "test": test, "then": then, "else": otherwise}
 
 
+def two(then: object, otherwise: object = "") -> dict:
+    """`then` when two different economies stand in the graph: nothing changed there, and nothing was before."""
+    return {"$": "two", "then": then, "else": otherwise}
+
+
+def same(a: object, b: object) -> dict:
+    """Positive when a reader sees the same number twice, because both are rounded: 1.201 and 1.199."""
+    return calc("-", calc("same", a, b), 0.5)
+
+
 NAME, START_NAME, CLOCK = {"$": "name"}, {"$": "name", "start": True}, {"$": "clock"}
 THE_NAME = {"$": "name", "article": True}  # the United States
+THE_START_NAME = {"$": "name", "start": True, "article": True}
 
 
 def was(otherwise: str) -> dict:
@@ -209,9 +221,10 @@ TWO = {
     "*": lambda a, b: a * b,
     "/": _div,
     "side": lambda a, b: 1 if a >= b else -1,
-    "most": max,
-    "least": min,
+    "most": lambda a, b: NAN if a != a or b != b else max(a, b),  # as Math.max of the browser: without an answer when one of the two has none
+    "least": lambda a, b: NAN if a != a or b != b else min(a, b),
     "above": lambda a, b: int(a > b * (1 + 1e-9)),
+    "same": lambda a, b: int(said(a) == said(b)),
 }
 
 
@@ -225,7 +238,7 @@ ONE = {
     "sum": sum,
     "last": lambda a: a[-1],
     "walk": _walk,
-    "round": lambda a: math.copysign(math.floor(abs(a) + 0.5), a),
+    "round": lambda a: math.copysign(math.floor(clean(abs(a)) + 0.5), a) if math.isfinite(a) else a,  # half up, also for 302.49999999999994
     "log2": lambda a: math.log2(a),
     "size": abs,
     "root": lambda a: math.sqrt(a) if a > 0 else 0.0,
@@ -244,6 +257,10 @@ class State:
     named: bool = False  # True when two different economies stand in the graph
     year: int | None = None
     tables: dict[str, list] = field(default_factory=dict)  # real data, which several recipes use
+    opened: dict[str, float] | None = None  # the numbers with which the graph opened: later, a name can belong to other numbers
+
+    def __post_init__(self) -> None:
+        self.opened = dict(self.now) if self.opened is None else self.opened
 
     def data(self) -> dict:
         return {
@@ -256,7 +273,7 @@ class State:
             "named": self.named,
             "year": self.year,
             "tables": self.tables,
-        }
+        } | ({"opened": self.opened} if self.named else {})
 
 
 class Scene:
@@ -409,17 +426,39 @@ class Scene:
         if "or" in r and not self.state.named:
             return r["or"]
         name = self.state.start_name if r.get("start") else self.state.name
-        return the(name) if r.get("article") else name
+        name = the(name) if r.get("article") else name
+        return name + self._other_numbers(r) if "with" in r and self.state.named else name
 
-    def _goes(self, a: float, b: float, many: bool = False) -> str:
-        """rises from 2 to 4, falls from 2 to 1, or stays at 2. Many things rise, fall, or stay."""
-        s = "" if many else "s"
-        if abs(b - a) < 0.0005 * max(1, abs(a)):
-            if said(a) != said(b):  # a very small mark is left, so tell both numbers
-                return f"hardly change{s} ({said(b)}, not {said(a)})"
-            return f"stay{s} at {said(b)}"
+    def _other_numbers(self, r: dict) -> str:
+        """After a slider moved, the name of an economy stands beside other numbers: Strict, with m = 0.5."""
+        now, first = self.state.now, self.state.opened
+        moved = [i for i in r["with"] if i in now and abs(now[i] - first.get(i, now[i])) > 1e-9 * max(1e-9, abs(first.get(i, 0)))]
+        if not moved:
+            return ""
+        if r.get("short"):
+            return ",<br>changed"
+        if len(moved) > 2:
+            return ", with other numbers"
+        return ", with " + " and ".join(f"{r['with'][i]} = {said(now[i])}" for i in moved)
+
+    def _two(self, r):
+        return self.resolve(r["then"] if self.state.named else r["else"])
+
+    def _goes(self, a: float, b: float, many: bool = False, names: bool = True) -> str:
+        """rises from 2 to 4, falls from 2 to 1, or stays at 2. Many things rise, fall, or stay.
+
+        For two economies: is 4 in Islandia and 2 in Mainland. Without `names`, a result before this one gave the names."""
+        s, are = "" if many else "s", "are" if many else "is"
+        about = "" if abs(b - a) <= EXACT * max(1, abs(a)) else "about "
         if self.state.named:
-            return f"{'are' if many else 'is'} {said(b)} instead of {said(a)}"
+            if said(a) == said(b):
+                return f"{are} {about}{said(b)} in both economies"
+            where = (f" in {the(self.state.name)}", f" in {the(self.state.start_name)}") if names else ("", "")
+            return f"{are} {said(b)}{where[0]} and {said(a)}{where[1]}"
+        if said(a) == said(b):
+            return f"stay{s} at {about}{said(b)}"
+        if abs(b - a) < 0.0005 * max(1, abs(a)):  # a very small mark is left, so tell both numbers
+            return f"hardly change{s} ({said(b)}, not {said(a)})"
         return f"{'rise' if b > a else 'fall'}{s} from {said(a)} to {said(b)}"
 
     def story(self, s: dict) -> str:
@@ -434,6 +473,9 @@ class Scene:
         if not changed:
             return " ".join(told + ([self.resolve(s["still"])] if s["still"] else []))
         inputs = [i for i in s["inputs"] if i["letter"] in changed]
+        differ, late = "", bool(told)  # how two economies differ comes first, or at the end when the model tells about each of them
+        if self.state.named and told and not any(name in told[0] for name in (self.state.name, self.state.start_name)):
+            told[0], late = f"For {the(self.state.name)}: {told[0]}", False  # two economies are in the graph, and this sentence is about one of them
         outcomes = [
             {
                 "words": o["words"],
@@ -464,10 +506,19 @@ class Scene:
                     for i in inputs
                 ]
             )
-            brings = join(tell or [f"{o['plain']} {self._goes(o['start'], o['now'], o['many'])}" for o in outcomes])
-            told.append(f"With {gives}, {brings}.")
-        told += [self.resolve(n["text"]) for n in s["notes"] if self.moved(n["moved"])]
-        return " ".join(t for t in told if t)
+            results, names = [], True
+            for o in outcomes:
+                results.append(f"{o['plain']} {self._goes(o['start'], o['now'], o['many'], names)}")
+                names = names and said(o["start"]) == said(o["now"])  # each name stands once in the sentence
+            told.append(f"With {gives}, {join(tell or results)}.")
+        elif self.state.named:  # no sentence compares the two, so at least say how they differ
+            has = [f"{the(name)} has " + join([f"{i.get('shown', i['letter'])} = {said(of[i['letter']])}" for i in inputs]) for name, of in ((self.state.name, now), (self.state.start_name, start))]
+            differ = f"{has[0][0].upper()}{has[0][1:]}, and {has[1]}."
+        for n in s["notes"]:
+            text = self.resolve(n["text"]) if self.moved(n["moved"]) else ""
+            if text and (n.get("own") or not any(text.strip() in t for t in told)):  # a note can say again what the first sentence said
+                told.append(text)
+        return " ".join(t for t in ([*told, differ] if late else [differ, *told]) if t)
 
 
 def said(x: object) -> str:
@@ -491,7 +542,7 @@ def times(a: float, b: float, what: str) -> str:
         return f"almost the same {what}"
     if r < 0.995:
         part = 100 * r
-        return f"{show(math.floor(part + 0.5) if part >= 1 else part)} percent of the {what}"
+        return f"{show(math.floor(clean(part) + 0.5) if part >= 1 else part)} percent of the {what}"
     return f"{'twice' if abs(r - 2) < 0.001 else show(r) + ' times'} the {what}"
 
 

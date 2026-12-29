@@ -2,13 +2,66 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from pymacro102._draw import Drawing
-from pymacro102._live import Graph, calc, if_positive, level, words
+from pymacro102._live import NAN, Graph, calc, if_positive, level, words
 from pymacro102._look import GAP
-from pymacro102._say import hundredth, tenth
-from pymacro102._steps import instead
+from pymacro102._model import Check, Maths, Result
+from pymacro102._say import first_of, hundredth, is_at, tenth
+from pymacro102._steps import both, differ, goes, instead
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import capital_, path_steps
+
+
+class Debts(Drawing):
+    """A drawing in which the ratio has a steady state only when GDP grows faster than the interest rate.
+
+    With i above g, the formula of the steady state still gives a number, but the ratio moves away from it. Then the
+    steady state has no value here, as after a division by zero.
+    """
+
+    def __init__(self, model, *args, **more):
+        super().__init__(model, *args, **more)
+        rest, rate = model.stock + "*", model.rate
+        if not {rest, "g", rate} <= self.names:  # a student can leave out a line
+            return
+        for engine in (self.engine, self.before):
+            if engine:
+                engine.steps.append({"set": rest, "to": ["+", rest, ["*", 0, ["/", 1, ["call", "max", [0, ["-", "g", rate]]]]]]})
+                engine.groups.append(None)
+
+    def range(self, starts: list, nows: list, room: float = 1.25) -> list:
+        """A ratio that stays at zero needs an axis too."""
+        low, high = super().range(starts, nows, room)
+        return [low, calc("most", high, calc("+", low, self.model.whole_ratio))]
+
+    def curve(self, x: str, y: str, *args, **more) -> Graph:
+        m, rest = self.model, self.model.stock + "*"
+        # the steady state has g minus i below the line, and every ratio has 1 + g there
+        m.shape = "curve" if x == "g" or (x == m.rate and y == rest) else "line"
+        if y != rest or not {"g", m.rate} <= self.names:
+            return super().curve(x, y, *args, **more)
+        now, start = (calc("-", f(f"g − {m.rate}"), 1e-9) for f in (self.now, self.start))
+        ends = [if_positive(now, self.now(rest), 0), if_positive(start, self.start(rest), 0)]
+        size = level(3 * (abs(self.start_values(rest)) or 100 * m.whole_ratio), calc("*", calc("most", *(calc("size", e) for e in ends)), 1.15))
+        above, below = calc("-", calc("most", *ends), 1e-9), calc("-", calc("least", *ends), -1e-9)
+        height = [if_positive(calc("*", below, -1), calc("*", size, -1), 0), if_positive(calc("most", above, below), size, 0)]
+        what = f"{m.what} in the steady state"
+        made = super().curve(x, y, *args, **{"reasons": {"said": what}} | more | {"height": height})
+        story, steps = made._picture.story, made._picture.steps
+        nowhere = f"With {m.rate} at or above g, the ratio does not converge, so it has no steady state here."
+        if more.get("values") and " ?" in self.value_of(story["still"]):
+            story["still"] = f"Where {m.rate} is at or above g, the curve has no point, because the ratio does not converge there. What happens to {y} when {m.rate} comes close to g?"
+        if story["outcomes"]:
+            appears = words(f"the ratio converges again, and {what} is ", self.now(rest), m.after)
+            story |= {"outcomes": [], "tell": [first_of((calc("*", now, -1), "?"), (start, goes(what, self.start(rest), self.now(rest), m.after)), otherwise=appears)]}
+        story["first"] = first_of((calc("*", now, -1), nowhere), otherwise=story["first"] or "")
+        if steps:
+            always = calc("-", calc("least", self.now("g"), self.start("g")), calc("most", self.now(m.rate), self.start(m.rate)))
+            why = f"The steps compare two steady states, so g has to be above {m.rate} before the change and after it."
+            steps |= {"able": calc("-", always, 1e-9), "why": why}
+        return made
 
 
 class Ratio(Book):
@@ -19,32 +72,114 @@ class Ratio(Book):
     when = 60
     graphs = {"path": "_draw_path", "dynamics": "_draw_dynamics"}
     what, after, stock, new, rate = "the debt ratio", "", "b", "d", "i"
-    shape, called = "line", "interest rate"
+    called, each_year = "interest rate", "the primary deficit or surplus"
+    old = ("old debt becomes", "old debt stays")
+    whole_ratio = 1.0  # one percent of GDP in the unit of this model
+    rises, falls = "so the ratio rises.", "so the ratio falls."
     why: dict[str, tuple] = {}
+    here: dict[str, str] = {}  # the same reasons in the graph without time
+
+    # No steady state ------------------------------------------------------------------------------
+
+    def _solve(self) -> None:
+        super()._solve()
+        v, rest = self._values, self.stock + "*"
+        if {rest, "g", self.rate} <= set(v) and not v["g"] - v[self.rate] > 1e-12:
+            v[rest] = NAN
+
+    def _nowhere(self, values: list) -> str:
+        """A line below a table in which the steady state is empty."""
+        return f"With {self.rate} at or above g, there is no steady state to which the ratio converges, so {self.stock}* is empty." if any(v != v for v in values) else ""
+
+    def _shown(self, models: list) -> tuple[list, str]:
+        return models, self._nowhere([m._values.get(self.stock + "*", 0) for m in models])
+
+    def simulate(self, years: int | None = None, **values) -> Result:
+        result, rest = super().simulate(years, **values), self.stock + "*"
+        if rest in result.data and {"g", self.rate} <= set(self._values):
+            t = result.data
+            rate, g = (np.asarray(t[i] if i in t else t.index if t.index.name == i else [self._values[i]] * len(t), dtype=float) for i in (self.rate, "g"))
+            t[rest] = t[rest].where(g - rate > 1e-12)
+            result._more["note"] = " ".join(x for x in (result._more["note"], self._nowhere(list(t[rest]))) if x)
+        return result
+
+    simulate.__doc__ = Book.simulate.__doc__
+
+    def steps(self) -> Maths:
+        made = super().steps()
+        if self._values.get(self.stock + "*", 0) != self._values.get(self.stock + "*", 0):
+            told = f"with {self.rate} at or above g, the ratio does not converge to this number"
+            made.rows = [(text, tex, told if text.startswith(f"{self.stock}* =") else means) for text, tex, means in made.rows]
+        return made
+
+    steps.__doc__ = Book.steps.__doc__
+
+    def check(self) -> Check:
+        made, rest = super().check(), self.stock + "*"
+        made.text = made.text.replace(f"✓ {rest} = . Your", f"✓ {rest} has no value here, because {self.rate} is not below g. Your")
+        return made
+
+    check.__doc__ = Book.check.__doc__
+
+    def _draw_bars(self, models: list, y: str | None = None) -> Graph:
+        if y == self.stock + "*" and any(m._values[y] != m._values[y] for m in models):
+            raise ValueError(f"With {self.rate} at or above g, there is no steady state to which the ratio converges, so {y} has no bar.")
+        return super()._draw_bars(models, y)
+
+    def _drawing(self, x: str, y: str, **more) -> Drawing:
+        return Debts(self, **more)
+
+    # The graphs -----------------------------------------------------------------------------------
 
     def _settles(self, d: Drawing, start: bool = False) -> dict:
         """Positive when GDP grows faster than the interest rate. Then the ratio converges to a steady state."""
         return calc("-", (d.start if start else d.now)(f"g − {self.rate}"), 1e-6)
 
+    def _reasons(self, d: Drawing) -> dict[str, tuple]:
+        """The words for a rise and for a fall of each letter, and the reason."""
+        return self.why
+
+    def _below(self, d: Drawing) -> object:
+        """What a ratio below zero means."""
+        return ""
+
+    def _every_year(self, d: Drawing, letter: str, later: object) -> object:
+        return later
+
     def _draw_path(self) -> Graph:
         """The debt ratio over the years, and its steady state."""
-        d = Drawing(self)
+        d = Debts(self)
         n, y, unit = self.years, self.stock, self.after
         rest = d.now(f"(1 + g) {self.new} / max(0.000001, g − {self.rate})")
         settles = self._settles(d)
-        rounds = [(i, *self.why[i]) for i in self.keywords if i in self.why]
+        rounds = [(i, up, down, self._every_year(d, i, later)) for i, (up, down, later) in self._reasons(d).items() if i in self.keywords]
         path_steps(d, y, n, self.what, rounds, unit=unit)
-        begin = words(capital_(self.what), " goes from ", self._say(d.now(y)), " to ", self._say(d.now(y, year=n)), f" in {n} years. ")
+        first, last = self._round(d.now(y)), self._round(d.now(y, year=n))
+        begin = if_positive(
+            differ(first, last), words(capital_(self.what), " goes from ", first, self.after, " to ", last, self.after, f" in {n} years. "),
+            words(capital_(self.what), " is ", last, self.after, f" today and also after {n} years. "),
+        )  # fmt: skip
         first = words(begin, if_positive(
-            settles, words(f"GDP grows faster than the {self.called}, so the old balance becomes smaller compared with GDP, and the ratio converges to a steady state of ", self._say(rest), "."),
-            if_positive(calc("-", calc("size", d.now(f"g − {self.rate}")), 1e-6), f"The {self.called} is higher than the growth of GDP, so the old balance becomes larger compared with GDP, and the ratio has no stable steady state.", f"The {self.called} is equal to the growth of GDP, so the old balance stays the same compared with GDP, and only the new balance of each year moves the ratio."),
-        ))  # fmt: skip
+            settles, words(f"The growth rate of GDP is higher than the {self.called}, so {self.old[0]} smaller compared with GDP, and the ratio converges to a steady state of ", self._say(rest), "."),
+            if_positive(calc("-", calc("size", d.now(f"g − {self.rate}")), 1e-6), f"The {self.called} is higher than the growth rate of GDP, so {self.old[0]} larger compared with GDP, and the ratio has no stable steady state.", f"The {self.called} is equal to the growth rate of GDP, so {self.old[1]} the same compared with GDP, and only {self.each_year} of each year moves the ratio."),
+        ), self._below(d))  # fmt: skip
         near = calc("least", settles, calc("-", calc("*", calc("most", calc("max", calc("size", d.years(n, y))), calc("max", calc("size", d.years(n, y, start=True)))), 2.2), calc("size", rest)))
-        made = d.path(y, n, rest=if_positive(near, rest, d.now(y)), rests=near, first=first, title=words(self.title, d.place()), still=self.still,
+        made = d.path(y, n, rest=if_positive(near, rest, d.now(y)), rests=near, first=first, title=words(self.title, d.place()), still=self._question(d),
                       tell=[instead(f"{self.what} in year {n}", self._round(d.start(y, year=n)), self._round(d.now(y, year=n)), self.after)])  # fmt: skip
         made._picture.story["outcomes"] = []
         made._picture.equations = [*d.equation("Δ" + y), *d.equation(y + "*"), *d.equation("stabilizing")]
         return made
+
+    def _question(self, d: Drawing) -> object:
+        """A question that fits the rates with which this economy starts."""
+        rate, g, name = d.now(self.rate), d.now("g"), self.rate
+        above, below = calc("-", calc("-", rate, g), 1e-6), calc("-", calc("-", g, rate), 1e-6)
+        room, either = 0.95 * self.reach[self.rate][1], f"Move {name} and g. For which rates does the ratio converge?"
+        return first_of(
+            (above, if_positive(calc("-", g, 0.0011), f"Move {name} below g. Does the ratio converge now?", either)),
+            (below, if_positive(calc("-", room, g), f"Move {name} above g. Does the ratio still converge?", either)),
+            otherwise=f"Move g above {name}, and then below it. In which case does the ratio converge?",
+        )  # fmt: skip
 
     def _say(self, x: object) -> dict:
         return words(self._round(x), self.after)
@@ -54,17 +189,22 @@ class Ratio(Book):
 
     def _draw_dynamics(self) -> Graph:
         """The change of the ratio for every ratio: where the line crosses zero, the ratio stays."""
-        d = Drawing(self)
+        d = Debts(self)
         y = self.stock
         rest, settles = d.now(f"(1 + g) {self.new} / max(0.000001, g − {self.rate})"), self._settles(d)
         low, high = self._ends(d, if_positive(settles, rest, 0))
         seen = calc("least", settles, calc("least", calc("-", rest, low), calc("-", high, rest)))
         d.dot(rest, 0, if_positive(seen, "steady state", ""), "top right", GAP, words("steady state: ", rest), symbol="square", visible=if_positive(seen, True, False))
-        why = {i: (up, down, later) for i, (up, down, later) in self.why.items()}
-        why[y] = (*self.why[y][:2], "")
-        made = d.curve(y, "Δ" + y, ends=(low, high), title=words(self.short, d.place()), still="Where does the line cross zero? What happens to the ratio on the left and on the right of this point?", reasons=why)
+        why = {i: (up, down, self.here.get(i, "")) for i, (up, down, _) in self._reasons(d).items()}
+        left, right = (d.now("Δ" + y, at={y: e}) for e in (low, high))
+        still = first_of(
+            (both(is_at(left, 0), is_at(right, 0)), "The line is at zero for every ratio. What does this mean?"),
+            (calc("*", calc("*", left, right), -1), "Where does the line cross zero? What happens to the ratio on the left and on the right of this point?"),
+            otherwise="Is there a ratio at which the change is zero? What does this mean for the path of the ratio?",
+        )  # fmt: skip
+        made = d.curve(y, "Δ" + y, ends=(low, high), title=words(self.short, d.place()), still=still, reasons=why)
         move = d.now("Δ" + y)
-        told = if_positive(calc("-", calc("size", move), 1e-6), words("At this ratio, the change is ", if_positive(move, "positive, so the ratio rises.", "negative, so the ratio falls.")), "At this ratio, nothing changes.")
+        told = if_positive(calc("-", calc("size", move), 1e-6), words("At this ratio, the change is ", if_positive(move, "positive, " + self.rises, "negative, " + self.falls)), "At this ratio, nothing changes.")
         made._picture.story["notes"] = [*made._picture.story["notes"], {"moved": [i for i in self.keywords if i in d.now_numbers], "text": told}]
         return made
 
@@ -78,13 +218,13 @@ class GovernmentDebt(Ratio):
     example = "Δb = (i − g) / (1 + g) × b + d"
     limits = {
         "i": (-0.05, 0.5, "It is a fraction, so 3 percent is i=0.03."),
-        "g": (-0.1, 0.5, "It is the growth rate of GDP as a fraction, so 4 percent is g=0.04."),
+        "g": (-0.1, 0.5, "It is the growth rate of nominal GDP as a fraction, so 4 percent is g=0.04."),
         "d": (-50, 50, "It is a percentage of GDP. A primary surplus is negative."),
         "b": (0, 1000, "It is a percentage of GDP, so it is zero or more."),
     }
     meaning = {
-        "i": "interest rate on the debt",
-        "g": "growth rate of GDP",
+        "i": "nominal interest rate on the debt",
+        "g": "growth rate of nominal GDP",
         "d": "primary deficit (percent of GDP)",
         "b": "debt-GDP ratio (percent)",
         "Δb": "change of the debt-GDP ratio (points)",
@@ -98,13 +238,44 @@ class GovernmentDebt(Ratio):
     reach = {"i": (0.0, 0.1), "g": (0.0, 0.1), "d": (-6.0, 6.0), "b": (0.0, 250.0)}
     main = "b"
     what, after, title, short = "the debt-GDP ratio", " percent", "Government debt in ", "Debt dynamics in "
-    still = "Move i above g. Does the ratio still converge?"
     why = {
-        "i": ("The government pays a higher interest rate", "The government pays a lower interest rate", "Interest is added to the old debt every year, so the effect becomes larger with time."),
+        "i": ("The government pays a higher interest rate", "The government pays a lower interest rate", "Interest is added to the old debt every year"),
         "g": ("GDP grows faster", "GDP grows more slowly", "The ratio is debt divided by GDP, so growth changes the ratio every year, also without new debt."),
-        "d": ("The primary deficit is larger: the government spends more, or it taxes less", "The primary deficit is smaller: the government spends less, or it taxes more", "The primary balance of each year changes the debt, and interest comes on top, so the difference becomes larger with time."),
-        "b": ("The government starts with more debt", "The government starts with less debt", "The deficit and the two rates are the same, so only the old debt makes the difference."),
+        "d": ("", "", "The primary balance of each year is added to the debt, so the difference becomes larger with time."),
+        "b": ("The government starts with more debt", "The government starts with less debt", "The primary balance and the two rates are the same, so only the old debt makes the difference."),
     }  # fmt: skip
+    here = {
+        "i": "The government pays interest on its old debt, so the line moves more where the ratio is higher.",
+        "g": "Growth makes the old debt smaller compared with GDP, so the line moves more where the ratio is higher.",
+        "d": "The primary balance is added at every ratio, so the line moves by the same amount everywhere.",
+    }
+
+    def _reasons(self, d: Drawing) -> dict[str, tuple]:
+        """A primary deficit below zero is a surplus, and it needs its own words."""
+        if "d" not in d.now_numbers:
+            return self.why
+        now, was = d.now("d"), d.start("d")
+        more, less = ": the government spends more, or it taxes less", ": the government spends less, or it taxes more"
+        up = first_of((calc("+", was, 1e-9), "The primary deficit is larger" + more), (now, "The primary surplus becomes a deficit" + more), otherwise="The primary surplus is smaller" + more)
+        down = first_of((calc("+", now, 1e-9), "The primary deficit is smaller" + less), (was, "The primary deficit becomes a surplus" + less), otherwise="The primary surplus is larger" + less)
+        return self.why | {"d": (up, down, self.why["d"][2])}
+
+    def _below(self, d: Drawing) -> object:
+        below = calc("walk", calc("above", 0, d.years(self.years, self.stock)))  # 0 until the first year below zero
+        first = calc("sum", calc("above", 0.5, below))
+        return if_positive(calc("-", self.years + 0.5, first), words(" From year ", first, " on, the ratio is below zero: the government owns more than it owes."), "")
+
+    def _every_year(self, d: Drawing, letter: str, later: object) -> object:
+        """A higher interest rate raises the debt in every later year, as long as there is a debt."""
+        if letter != "i":
+            return later
+        gaps = calc("-", d.years(self.years, self.stock, first=2), d.years(self.years, self.stock, start=True, first=2))
+        return first_of(
+            (calc("-", calc("min", gaps), 1e-9), later + ", so a higher rate raises the ratio in every later year."),
+            (calc("-", calc("*", calc("max", gaps), -1), 1e-9), later + ", so a lower rate lowers the ratio in every later year."),
+            (calc("-", 1e-9, calc("max", calc("size", gaps))), "There is no debt on which the government pays interest, so the rate changes nothing."),
+            otherwise=later + ". When the ratio is below zero, the government receives interest, and then the effect goes the other way.",
+        )  # fmt: skip
 
     def _ends(self, d: Drawing, rest: object) -> tuple:
         return 0, level(250, calc("*", calc("most", d.now("b"), if_positive(calc("-", 400, rest), rest, 0)), 1.2))
@@ -120,8 +291,8 @@ def government_debt(b0: float = 99.5, i: float = 0.03, g: float = 0.04, d: float
     pm.government_debt(i=0.05).table()               the primary surplus that keeps the ratio constant
 
     b0: debt-GDP ratio in year 0, in percent
-    i: interest rate on the debt, such as 0.03 for 3 percent
-    g: growth rate of GDP, such as 0.04 for 4 percent
+    i: nominal interest rate on the debt, such as 0.03 for 3 percent
+    g: growth rate of nominal GDP, such as 0.04 for 4 percent. Inflation is in both rates.
     d: primary deficit in percent of GDP. A primary surplus is negative.
     name: the name of the economy
 
@@ -143,12 +314,13 @@ class ForeignDebt(Ratio):
         "r": (-0.05, 0.5, "It is a fraction, so 2 percent is r=0.02."),
         "f": (-10, 10, "It is a share of GDP as a fraction, so a debt of 50 percent is f0=-0.5."),
     }
+    axis_names = {"Δf": "Change of assets (share of GDP), Δf"}
     meaning = {
         "nx": "trade balance as a share of GDP",
         "g": "growth rate of nominal GDP",
         "r": "return on foreign assets",
         "f": "net foreign assets as a share of GDP",
-        "Δf": "change of net foreign assets",
+        "Δf": "change of net foreign assets as a share of GDP",
         "f*": "net foreign assets in the steady state",
         "stabilizing": "trade balance that keeps the ratio constant",
     }
@@ -159,14 +331,31 @@ class ForeignDebt(Ratio):
     reach = {"nx": (-0.06, 0.06), "g": (0.0, 0.1), "r": (0.0, 0.08), "f": (-1.5, 1.5)}
     main = "f"
     what, title, short, stock, new, rate = "the ratio of net foreign assets to GDP", "Net foreign assets of ", "The change of net foreign assets of ", "f", "nx", "r"
-    called = "return on foreign assets"
-    still = "Move nx to 0.03, a trade surplus. What does the country own in the steady state?"
+    called, each_year = "return on foreign assets", "the trade balance"
+    old = ("old foreign debts and assets become", "old foreign debts and assets stay")
+    whole_ratio = 0.01
+    rises = "so the ratio rises: compared with its GDP, the country owes less, or it owns more."
+    falls = "so the ratio falls: compared with its GDP, the country owes more, or it owns less."
     why = {
         "nx": ("The trade balance is higher", "The trade balance is lower", "The trade balance of each year is added to the net foreign assets: a surplus makes them larger, and a deficit makes them smaller."),
         "g": ("GDP grows faster", "GDP grows more slowly", "Growth makes every debt and every asset smaller compared with GDP."),
         "r": ("The return on foreign assets is higher", "The return on foreign assets is lower", "The return is added to the old debt or to the old assets every year."),
-        "f": ("The country starts with more foreign assets", "The country starts with fewer foreign assets, or with a debt", "The trade balance and the two rates are the same, so only the old assets make the difference."),
+        "f": ("The country starts with more foreign assets, or with a smaller debt", "The country starts with fewer foreign assets, or with a larger debt", "The trade balance and the two rates are the same, so only the old assets make the difference."),
     }  # fmt: skip
+
+    here = {
+        "nx": "The trade balance is added at every ratio, so the line moves by the same amount everywhere.",
+        "g": "Growth makes every debt and every asset smaller compared with GDP, so the line moves more where these are larger.",
+        "r": "The return is paid on the old debt or on the old assets, so the line moves more where these are larger.",
+    }
+
+    def _question(self, d: Drawing) -> object:
+        nx = d.now("nx")
+        return first_of(
+            (calc("*", self._settles(d), -1), super()._question(d)),
+            (nx, "Move nx to −0.03, a trade deficit. What does the country owe in the steady state?"),
+            otherwise="Move nx to 0.03, a trade surplus. What does the country own in the steady state?",
+        )  # fmt: skip
 
     def _ends(self, d: Drawing, rest: object) -> tuple:
         side = level(1.5, calc("*", calc("most", calc("size", d.now("f")), if_positive(calc("-", 4, calc("size", rest)), calc("size", rest), 0)), 1.2))

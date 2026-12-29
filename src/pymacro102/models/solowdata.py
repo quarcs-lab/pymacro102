@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from pymacro102._data import LEFT_OUT, OECD, PENN, data, find_country
-from pymacro102._live import CLOCK, NAME, THE_NAME, Graph, calc, if_positive, level, pick, words
+from pymacro102._live import CLOCK, NAME, THE_NAME, Graph, calc, if_positive, level, pick, when, words
 from pymacro102._look import ALONG, BLUE, GRAY, INK, SHIFT, axis
 from pymacro102._say import tenth
 from pymacro102._words import the
@@ -24,7 +24,8 @@ def capital_output_graph(country: str) -> Graph:
     me = find_country(country, names, "capital output")
     d, places = cloud(me, names, {"d": 0.07}, None)
     d.model.shown = {"d": (r"\bar{d}", "d̄")}
-    xs, ys = d.table("invest", [round(v, 2) for v in t.investment_rate]), d.table("ratio", [round(v, 2) for v in t.capital_output])
+    d.meaning = d.meaning | {"d": "depreciation rate, plus the growth rate of GDP"}
+    xs, ys = d.table("invest", [round(float(v), 4) for v in t.investment_rate]), d.table("ratio", [round(float(v), 4) for v in t.capital_output])
     d.shift = ["d"]
     ends = [0, 42]
     now, was = ([calc("/", x / 100, one("d")) for x in ends] for one in (d.now, d.start))
@@ -43,13 +44,18 @@ def capital_output_graph(country: str) -> Graph:
         "Since 1990, ", THE_NAME, " invested ", tenth(x), " percent of its GDP, and in 2023 its capital was worth ", tenth(y), " years of GDP. With d = ", d.now("d"),
         ", the model predicts ", tenth(said), ". ", above, f" of the {len(names)} countries lie above the line.",
     )  # fmt: skip
+    task = "Move d until the line runs through the middle of the points. Is this d equal to 0.05, the depreciation rate with which this capital was calculated?"
+    lesson = (
+        "The line runs through the middle of the points at about d = 0.08, although this capital was calculated with a depreciation rate of 0.05 for every country. "
+        "The reason is growth: when GDP grows at the rate g, capital has to grow with it, and the ratio settles at s/(d + g). Which countries lie far from the line?"
+    )
     d.source = f"Data: {PENN}. {CAPITAL}. Venezuela is left out, because {LEFT_OUT['Venezuela']}"
     return d.finish(
         f"Capital and investment in {len(names)} countries",
-        d.story([], [], "Move d until the line runs through the middle of the points. Which countries lie far from it?", [], first),
+        d.story([], [], when(["d"], lesson, task), [], first),
         d.sliders(["d"]),
         [],
-        "the model, equation (5): K*/Y* = s̄ / d̄",
+        "the model without growth of GDP, equation (5): K*/Y* = s̄ / d̄",
         places=places,
         height=480,
     )
@@ -66,11 +72,11 @@ def convergence_graph(country: str) -> Graph:
     d, places = cloud(me, names, {}, 0)
     starts = gdp.loc[FIRST:LAST_START]
     rates = [100 * ((gdp.loc[END] / row) ** (1 / (END - t)) - 1) for t, row in starts.iterrows()]
-    table = d.table("gdp", starts.fillna(1).astype(int).to_numpy().tolist())
-    speeds = d.table("growth", [[round(float(v), 2) for v in r.fillna(0)] for r in rates])
+    table = d.table("gdp", starts.fillna(1).round().astype(int).to_numpy().tolist())
+    speeds = d.table("growth", [[round(float(v), 4) for v in r.fillna(0)] for r in rates])
     old, speed = pick(CLOCK, table), pick(CLOCK, speeds)
     slopes = {}
-    for who, color, name in ((names, INK, f"all {len(names)} countries"), (club, ALONG, f"{len(club)} OECD countries")):
+    for who, color, name in ((names, INK, f"all {len(names)} countries"), (club, ALONG, f"{len(club)} early OECD members")):
         logs = [np.log2(row[who].dropna()) for _, row in starts.iterrows()]
         fits = [np.polyfit(a, r[a.index], 1) for a, r in zip(logs, rates, strict=True)]
         ends = [(8.6, 17.4) if who is names else (float(a.min()), float(a.max())) for a in logs]
@@ -85,23 +91,23 @@ def convergence_graph(country: str) -> Graph:
     year = pick(CLOCK, [str(t) for t in starts.index])
     colors = [ALONG if i in club else GRAY for i in names]
     named_points(
-        d, calc("log2", old), speed, names, old, "GDP per person in the first year: $%{customdata:,}<br>growth: %{y:.1f} percent a year",
-        words("<b>", NAME, "</b><br>GDP per person in ", year, ": $", mine[0], f"<br>growth until {END}: ", tenth(mine[1]), " percent a year"), colors,
+        d, calc("log2", old), speed, names, old, "GDP per person in the first year: $%{customdata:,} (US dollars of 2021)<br>growth: %{y:.1f} percent a year",
+        words("<b>", NAME, "</b><br>GDP per person in ", year, ": $", mine[0], f" (US dollars of 2021)<br>growth until {END}: ", tenth(mine[1]), " percent a year"), colors,
     )  # fmt: skip
     ticks = [500 * 4**i for i in range(5)]
-    d.layout["xaxis"] = axis("GDP per person in the first year (ratio scale)", range=[8.6, 17.4], tickvals=[float(np.log2(t)) for t in ticks], ticktext=[f"${t:,}" for t in ticks], zeroline=False)  # fmt: skip
-    d.layout["yaxis"] = axis(f"Growth until {END} (percent a year)", range=[-4, 9])
+    d.layout["xaxis"] = axis("GDP per person in the first year (US dollars of 2021, ratio scale)", range=[8.6, 17.4], tickvals=[float(np.log2(t)) for t in ticks], ticktext=[f"${t:,}" for t in ticks], zeroline=False)  # fmt: skip
+    d.layout["yaxis"] = axis(f"Growth until {END} (percent a year)", range=[-4, 10])
     d.layout["margin"] |= {"r": 24}
     every, rich = slopes.values()
 
     def faster(slope: dict) -> dict:
         far = tenth(calc("size", slope))
-        return if_positive(calc("-", far, 0.05), words(far, " points ", if_positive(slope, "faster", "slower")), "at the same speed")
+        return if_positive(calc("-", far, 0.05), words(far, " percentage points a year ", if_positive(slope, "faster", "slower")), "at the same speed")
 
-    grew = words("From ", year, f" to {END}, GDP per person of ", THE_NAME, " grew by ", tenth(mine[1]), " percent a year. ")
-    rule = words("Compare two countries, one with half the GDP per person of the other. On average, the poorer one grew ", faster(rich), " within the OECD group, and ", faster(every), f" among all {len(names)} countries.")  # fmt: skip
+    grew = words("From ", year, f" to {END}, GDP per person of ", THE_NAME, if_positive(calc("*", tenth(mine[1]), -1), " fell by ", " grew by "), calc("size", tenth(mine[1])), " percent a year. ")
+    rule = words("Compare two countries, one with half the GDP per person of the other. On average, the poorer one grew ", faster(rich), " among the early members of the OECD, and ", faster(every), f" among all {len(names)} countries.")  # fmt: skip
     still = "Look at the orange points first, and then at all of them. In which group did the poorer countries grow faster? Then press Play for later starting years."
-    d.source = f"Countries with data for {FIRST} and {END}, without Venezuela, because {LEFT_OUT['Venezuela']}. The OECD group has the {len(club)} members of Figure 5.8. Data: {PENN}; {OECD}"
+    d.source = f"Countries with data for {FIRST} and {END}, without Venezuela, because {LEFT_OUT['Venezuela']}. The orange points are the {len(club)} countries that joined the OECD by 1973, as in Figure 5.8. Some gray points are members today. Data: {PENN}; {OECD}"
     return d.finish(
         f"Do poor countries catch up? {len(names)} countries",
         d.story([], [], "", [], words(grew, if_positive(CLOCK, rule, still))),
@@ -121,7 +127,8 @@ def investment_graph(country: str | list[str]) -> Graph:
         raise ValueError('Name one or two countries, such as country=["South Korea", "Philippines"].')
     t = data("growth")
     t = t[~t.country.isin(LEFT_OUT)]
-    rates = t.pivot(index="year", columns="country", values="investment_rate").dropna(axis=1, how="all")
+    rates = t.pivot(index="year", columns="country", values="investment_rate")
+    rates = rates.where((rates > 0) & (rates <= 100)).dropna(axis=1, how="all")  # 9,672 percent of GDP is an error of the source
     names = list(rates.columns)
     me = find_country(chosen[0], names, "growth")
     default = next(i for i in ("Philippines", "South Korea") if i != me)
@@ -145,11 +152,13 @@ def investment_graph(country: str | list[str]) -> Graph:
     d.layout["xaxis"] = axis("Year", range=[years[0], years[-1]])
     d.layout["yaxis"] = axis("Investment rate (percent of GDP)", range=[0, level(60, pick(d.now("me"), most))])
     d.layout["margin"] |= {"r": 24}
-    others = ", and ".join(f"{average[names.index(i)]:g} percent in {the(i)}" for i in fixed)
-    first = words(f"Since {RECENT}, the average investment rate was ", mine, " percent of GDP in ", THE_NAME, f", {others}.")
-    d.source = f"Data: {PENN}"
+    others = [f"{average[names.index(i)]:g} percent in {the(i)}" for i in fixed]
+    named = [the(i) for i in fixed]
+    listed, title = (f", {a[0]}, and {a[1]}" if len(a) > 1 else f" and {a[0]}" for a in (others, named))
+    first = words(f"Since {RECENT}, the average investment rate was ", mine, " percent of GDP in ", THE_NAME, f"{listed}.")
+    d.source = f"Rates below 0 or above 100 percent are left out, because they are not plausible. Data: {PENN}"
     return d.finish(
-        words("Investment in ", THE_NAME, f", {', and '.join(the(i) for i in fixed)}"),
+        words("Investment in ", THE_NAME, title),
         d.story([], [], "When did the investment rate rise, and when did it fall? In the model, a permanent rise moves the steady state up.", [], first),
         [],
         [],

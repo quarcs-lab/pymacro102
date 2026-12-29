@@ -262,6 +262,7 @@ def phillips_curve(text: str, name: str = "Islandia") -> Model:
     ''').plot()
 
     `.check()` compares each line with pm.phillips_curve. `past pi` is the inflation of last year, which people expect to continue.
+    Output stays away from potential in every year. To end this after five years, as pm.phillips_curve does, add the line: years of Y_tilde = 5
     """
     return _typed(_shortrun.PhillipsCurve, text, name, _shortrun.phillips_curve)
 

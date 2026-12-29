@@ -5,14 +5,16 @@ Interest rates, inflation, unemployment, and short-run output are in percent.
 
 from __future__ import annotations
 
+import functools
 import math
+import re
 
 from pymacro102._draw import Drawing
 from pymacro102._equations import ALWAYS
-from pymacro102._live import Graph, calc, if_positive, level, words
+from pymacro102._live import NAME, START_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
-from pymacro102._say import tenth
-from pymacro102._steps import Steps, change, differ, instead, moves, points
+from pymacro102._say import first_of, is_at, minus, tenth
+from pymacro102._steps import Steps, both, change, differ, instead, moves, points
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.cycledata import okun_graph, output_graph, phillips_graph
 from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
@@ -20,7 +22,7 @@ from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
 GAP_NAME = (r"\tilde{Y}_t", "Ỹ<sub>t</sub>")
 ZERO = {"zerolinewidth": 1.6}
 SPENDING = {
-    "a": ("Households, firms, or foreigners want to buy more at every interest rate", "Households, firms, or foreigners want to buy less at every interest rate"),
+    "a": ("Households, firms, the government, or foreigners want to buy more at every interest rate", "Households, firms, the government, or foreigners want to buy less at every interest rate"),
     "b": ("Investment reacts more strongly to the interest rate", "Investment reacts less strongly to the interest rate"),
     "r_bar": ("The marginal product of capital is higher, so firms invest more at every interest rate", "The marginal product of capital is lower, so firms invest less at every interest rate"),
     "x": ("Households spend a larger share of each additional unit of income", "Households spend a smaller share of each additional unit of income"),
@@ -38,6 +40,64 @@ def standing(gap: object, where: object = "Output") -> dict:
     )  # fmt: skip
 
 
+def ends_of(d: Drawing, x: str, low: float, high: float) -> tuple[object, object]:
+    """The ends of the axis of x: from low to high, or further when the economy stands outside, now or before."""
+    most, least = calc("most", d.now(x), d.start(x)), calc("least", d.now(x), d.start(x))
+    left = if_positive(calc("-", low, least), minus(level(max(1, abs(low)), minus(least))), low)
+    return left, level(high, most)
+
+
+def at_ends(d: Drawing, y: str, x: str, ends: tuple) -> list[object]:
+    """The line of y at both ends of the axis of x, now and before, so that the picture has room for both economies."""
+    return [f(y, at={x: i}) for f in (d.now, d.start) for i in ends]
+
+
+def highest(numbers: list[object]) -> object:
+    return functools.reduce(lambda a, b: calc("most", a, b), numbers)
+
+
+def lowest(numbers: list[object]) -> object:
+    return functools.reduce(lambda a, b: calc("least", a, b), numbers)
+
+
+def room(numbers: list[object], low: float, high: float) -> list[object]:
+    """The ends of an axis: from low to high, or further when one of the numbers needs it."""
+    return [minus(level(-low, minus(lowest(numbers)))), level(high, highest(numbers))]
+
+
+class Lasting(Book):
+    """A model in which something lasts for some years. A student types the short name, years = 9, also in the equations."""
+
+    lasts = ""  # the letter of the model for this number of years
+
+    def _own_years(self, text: object) -> object:
+        return re.sub(r"(?m)(^|[,;])(\s*)years(\s*=)", rf"\1\2{self.lasts}\3", text) if isinstance(text, str) else text
+
+    def _read(self, text: str) -> None:
+        super()._read(self._own_years(text))
+
+    def change(self, *lines: str, name: str | None = None, **new):
+        return super().change(*(self._own_years(row) for row in lines), name=name, **new)
+
+    change.__doc__ = Book.change.__doc__
+
+
+FIRMS_PAY = {
+    "R": "real interest rate that firms pay (percent)",
+    "i": "nominal interest rate of the central bank (percent)",
+    "R_0": "real interest rate of the central bank that brings output to potential (percent)",
+    "i_0": "nominal interest rate of the central bank that brings output to potential (percent)",
+}
+
+
+def two_rates(model) -> None:
+    """With a risk premium, there are two real interest rates: R is the one that firms pay, and the central bank has R_ff."""
+    if "f" in model._numbers:
+        typed = {x.name for x in model._lines if x.meaning}
+        model.meaning |= {i: said for i, said in FIRMS_PAY.items() if i in model.meaning and i not in typed}
+        model.shown = model.shown | {"R_0": (r"R^{ff,*}", "R<sup>ff,*</sup>"), "i_0": (r"i^{ff,*}", "i<sup>ff,*</sup>")}
+
+
 # The IS curve --------------------------------------------------------------------------------------
 
 
@@ -48,8 +108,7 @@ class ISCurve(Book):
     optional = {"x": 0.0}
     example = "Y_tilde = a − b (R − r_bar)"
     positive = ("b",)
-    limits = {"x": (0, 0.95, "It is the share of additional income that households spend, so it is below one.")}
-    shape = "line"
+    limits = {"x": (0, 0.95, "It has to be from 0 to 0.95. Near one, the rounds of spending hardly become smaller, and at one, their sum has no end.")}
     meaning = {
         "R": "real interest rate (percent)",
         "a": "aggregate demand shock (percent)",
@@ -61,6 +120,7 @@ class ISCurve(Book):
     }
     shown = {"R": dated("R"), "a": bar("a"), "b": bar("b"), "r_bar": bar("r"), "x": bar("x"), "Y_tilde": GAP_NAME, "multiplier": (r"\text{multiplier}", "multiplier")}
     axes = (("R", "Y_tilde"), ("a", "Y_tilde"), ("r_bar", "Y_tilde"), ("x", "multiplier"))
+    flipped = (("R", "Y_tilde"),)
     reach = {"R": (0.0, 10.0), "a": (-6.0, 6.0), "b": (0.5, 4.0), "r_bar": (1.0, 9.0), "x": (0.0, 0.8)}
     graphs = {"diagram": "_draw_diagram", "multiplier": "_draw_multiplier"}
     main = "Y_tilde"
@@ -74,8 +134,9 @@ class ISCurve(Book):
     def _draw_diagram(self) -> Graph:
         """The IS curve: Figures 11.2 to 11.6."""
         d = Drawing(self)
-        made = d.curve("R", "Y_tilde", flip=True, ends=(0, 10), height=[level(-10, d.now("Y_tilde", at={"R": 10})), level(10, d.now("Y_tilde", at={"R": 0}))], title=words("The IS curve in ", d.place()),
-            still="Which slider moves the economy along the IS curve, and which ones shift the whole curve?",
+        ends = ends_of(d, "R", 0, 10)
+        made = d.curve("R", "Y_tilde", flip=True, ends=ends, height=room(at_ends(d, "Y_tilde", "R", ends), -10, 10), title=words("The IS curve in ", d.place()),
+            still="Which slider moves the economy along the IS curve, and which ones shift or turn the whole curve?",
             reasons={
                 "R": ("The real interest rate rises", "The real interest rate falls", LESS, MORE),
                 "a": (*SPENDING["a"], "At the same interest rate, output is higher.", "At the same interest rate, output is lower."),
@@ -89,12 +150,12 @@ class ISCurve(Book):
 
     def _draw_multiplier(self) -> Graph:
         """The multiplier: the spending of each round, added up."""
-        m = self._with({"x"})
+        m, given = self._with({"x"}), "x" in self._numbers
         if "x" not in m._numbers:
             self._need("multiplier", "x")
-        if m["x"] == 0 and m._before is None:
-            m = m.change(x=1 / 3)
-            m._before, m.place = None, self.place
+        if not given:  # an economy without x gets one third, now and before the change
+            before, m = m._before, m.change(x=1 / 3)
+            m._before, m.place = before and before.change(x=1 / 3), self.place
         d = Drawing(m)
         letters = [i for i in ("R", "a", "b", "r_bar", "x") if i in d.now_numbers]
         first, n = "a − b (R − r_bar)", 8
@@ -115,7 +176,8 @@ class ISCurve(Book):
         d.layout["xaxis"] = axis("Round of spending", range=[0.4, n + 0.6], dtick=1, zeroline=False, showgrid=False)
         d.layout["yaxis"] = axis("Short-run output, Ỹ (percent)", range=[calc("*", top, -1), top], **ZERO)
         d.note(n + 0.6, end, "all rounds together", INK, xanchor="right", yanchor=if_positive(end, "bottom", "top"), yshift=if_positive(end, 3, -3))
-        told = if_positive(still_calm, "The first change of spending is zero here, so there is nothing to multiply. Move R or a.", words("The first change of spending is ", d.now(first), " percent of potential output. Households spend ", tenth(calc("*", d.now("x"), 100)), " percent of each additional unit of income, so all rounds together give ", d.now("multiplier"), " times as much: ", end, " percent."))
+        lent = "" if given else words("This economy has no x, so the graph adds a marginal propensity to consume of ", d.now("x"), ". ")
+        told = words(lent, if_positive(still_calm, "The first change of spending is zero here, so there is nothing to multiply.", words("The first change of spending is ", d.now(first), " percent of potential output. Households spend ", tenth(calc("*", d.now("x"), 100)), " percent of each additional unit of income, so all rounds together give ", d.now("multiplier"), " times as much: ", end, " percent.")))
         reasons = {"R": ("The real interest rate rises", "The real interest rate falls")} | SPENDING
         s = Steps(d, ())
         s.start("Start", words("The first change of spending is ", d.start(first), " percent, and the multiplier is ", d.start("multiplier"), ". All rounds together give ", d.start("Y_tilde"), " percent."))
@@ -124,9 +186,9 @@ class ISCurve(Book):
             why = words(moves(d, i, words(reasons[i][0], ": ", change(d, i), ". "), words(reasons[i][1], ": ", change(d, i), ". ")))
             s.step("plain", "The first round", words(why, instead("The first change of spending", d.start(first), d.now(first), " percent"), "."), differ(d.now(first), d.start(first)), again=AGAIN)
             s.step("plain", "The multiplier", words(why, instead("The multiplier", d.start("multiplier"), d.now("multiplier")), "."), differ(d.now("multiplier"), d.start("multiplier")), again=AGAIN)
-            s.step("end", "All rounds together", words(instead("Short-run output", d.start("Y_tilde"), end, " percent"), ". Each round is smaller than the one before, so the sum has an end."))  # fmt: skip
+            s.step("end", "All rounds together", words(instead("Short-run output", d.start("Y_tilde"), end, " percent"), if_positive(calc("least", calc("-", d.now("x"), 1e-9), calc("-", calc("size", d.now(first)), 1e-6)), ". Each round is smaller than the one before, so the sum comes closer and closer to this number.", if_positive(still_calm, ". The first round is zero, so all other rounds are zero too.", ". Without spending out of additional income, the first round is the only one."))))  # fmt: skip
         s.finish()
-        return d.finish(words("The multiplier in ", d.place()), d.story([], letters, "Raise x. Why does the same shock move output by more?", [], told), d.sliders(letters), [*d.equation("multiplier"), *d.equation("Y_tilde")])  # fmt: skip
+        return d.finish(words("The multiplier in ", d.place()), d.story([], letters, if_positive(still_calm, "Move R or a, and watch the rounds of spending.", "Raise x. Why does the same shock move output by more?"), [], told), d.sliders(letters), [*d.equation("multiplier"), *d.equation("Y_tilde")])  # fmt: skip
 
 
 def is_curve(R: float = 5, a: float = 0, b: float = 2, r_bar: float = 5, x: float | None = None, name: str = "Islandia") -> ISCurve:
@@ -143,7 +205,7 @@ def is_curve(R: float = 5, a: float = 0, b: float = 2, r_bar: float = 5, x: floa
     a: aggregate demand shock, in percent of potential output
     b: sensitivity of output to the interest rate, the fall of output for each point of R
     r_bar: marginal product of capital, the return on a new investment
-    x: marginal propensity to consume, such as 1/3. Without it, there is no multiplier.
+    x: marginal propensity to consume, such as 1/3. Without it, there is no multiplier, and the graph "multiplier" adds 1/3.
     name: the name of the economy
 
     The graphs are "diagram" and "multiplier".
@@ -189,6 +251,10 @@ class ISMP(Book):
     graphs = {"diagram": "_draw_diagram"}
     main = "Y_tilde"
 
+    def _read(self, text: str) -> None:
+        super()._read(text)
+        two_rates(self)
+
     @classmethod
     def rows_of(cls, letters: set[str]) -> list[str]:
         if "f" in letters:
@@ -199,7 +265,7 @@ class ISMP(Book):
         """The IS/MP diagram: Figures 12.3 to 12.5, and Figure 14.2 with a financial friction."""
         d = Drawing(self)
         friction = "f" in d.now_numbers
-        spend = Line("IS", "r_bar + (a − Y_tilde) / b", BLUE, {i: SPENDING[i] for i in ("a", "b", "r_bar")}, (LESS, MORE), tag=0.97, word="IS curve")
+        spend = Line("IS", "r_bar + (a − Y_tilde) / b", BLUE, {i: SPENDING[i] for i in ("a", "b", "r_bar")}, (LESS, MORE), tag=0.97, word="IS curve", pivot="a")
         policy = Line(
             "MP", "i − π + f" if friction else "i − π", INK, {
                 "i": ("The central bank raises the nominal interest rate. Inflation is sticky, so the real interest rate rises too", "The central bank cuts the nominal interest rate. Inflation is sticky, so the real interest rate falls too"),
@@ -216,10 +282,16 @@ class ISMP(Book):
         cross(d, "Y_tilde", "R", [spend, policy], ((calc("*", wide, -1), wide), (low, top)), ("short-run output", "the real interest rate"), (" percent", " percent"), titles=("Short-run output, Ỹ (percent)", "Real interest rate, R (percent)"))  # fmt: skip
         letters = [i for i in self.keywords if i in d.now_numbers]
         gap, need, rate = d.now("Y_tilde"), d.now("R_0"), d.now("i_0")
-        asks = words(" To bring output back to potential, the central bank needs a real interest rate of ", need, " percent. With inflation at ", d.now("π"), " percent, this is a nominal rate of ", rate, " percent", if_positive(calc("-", -5e-4, rate), ". The nominal rate cannot fall below zero, so monetary policy alone cannot do it.", "."))  # fmt: skip
-        told = words(before_and_after(("short-run output", d.start("Y_tilde"), gap, " percent")), "The real interest rate is ", d.now("i"), " − ", if_positive(calc("+", d.now("π"), 1e-9), d.now("π"), words("(", d.now("π"), ")")), *((" + ", d.now("f")) if friction else ()), " = ", d.now("R"), " percent, and ", _lower(standing(gap)), ".", if_positive(calc("-", calc("size", gap), 5e-4), asks, ""))  # fmt: skip
+        target = words("the central bank needs a real interest rate of ", need, " percent.")
+        if friction:
+            target = if_positive(d.now("f"), words("firms have to pay a real interest rate of ", d.now("r_bar + a / b"), " percent. With a risk premium of ", points(d.now("f")), ", the real interest rate of the central bank has to be ", need, " percent."), target)
+        asks = words(" To bring output back to potential, ", target, " With inflation at ", d.now("π"), " percent, this is a nominal rate of ", rate, " percent", if_positive(calc("-", -5e-4, rate), ". The nominal rate cannot fall below zero, so a cut of this rate alone is not enough.", "."))  # fmt: skip
+        who = "The real interest rate that firms pay is " if friction else "The real interest rate is "
+        told = words(before_and_after(("short-run output", d.start("Y_tilde"), gap, " percent")), who, d.now("i"), " − ", if_positive(calc("+", d.now("π"), 1e-9), d.now("π"), words("(", d.now("π"), ")")), *((" + ", d.now("f")) if friction else ()), " = ", d.now("R"), " percent, and ", _lower(standing(gap)), ".", if_positive(calc("-", calc("size", gap), 5e-4), asks, ""))  # fmt: skip
+        enough = calc("-", d.now("i"), calc("/", 2, d.now("b")))  # a fall in demand of 2 points needs a cut of 2 / b
+        still = if_positive(calc("+", enough, 1e-9), "Demand falls: move a down by 2 points. Which nominal rate brings output back to where it was?", "Demand falls: move a down by 2 points. Can a cut of the nominal rate alone bring output back to where it was?")
         return d.finish(
-            words("The IS/MP diagram of ", d.place()), d.story([], letters, "Demand falls: move a to −2. Which interest rate brings output back to potential?", [], told), d.sliders(letters),
+            words("The IS/MP diagram of ", d.place()), d.story([], letters, still, [], told), d.sliders(letters),
             [*(d.equation("R_ff") if friction else []), *d.equation("R"), *d.equation("Y_tilde"), *d.equation("R_0")],
         )  # fmt: skip
 
@@ -264,9 +336,10 @@ def is_mp(i: float = 7, pi: float = 2, a: float = 0, b: float = 2, r_bar: float 
 # The Phillips curve --------------------------------------------------------------------------------
 
 
-class PhillipsCurve(Book):
+class PhillipsCurve(Lasting):
     """Short-run output changes inflation."""
 
+    lasts = "years of Y_tilde"
     keywords = ("Y_tilde", "ν", "o", "years of Y_tilde", "past π")
     arguments = {"ν": "nu", "past π": "pi_start", "years of Y_tilde": "years"}
     also = {"nu": "ν", "past pi": "past π"}
@@ -275,7 +348,6 @@ class PhillipsCurve(Book):
     waits = {"years of Y_tilde": "Y_tilde"}
     whole = ("years of Y_tilde",)
     limits = {"years of Y_tilde": (1, 20, "It is a number of years from 1 to 20.")}
-    shape = "line"
     meaning = {
         "Y_tilde": "short-run output (percent)",
         "ν": "sensitivity of inflation to short-run output",
@@ -284,7 +356,7 @@ class PhillipsCurve(Book):
         "past π": "inflation of last year (percent)",
         "π": "inflation (percent)",
         "change of π": "change of inflation (points)",
-        "sacrifice": "sacrifice ratio, output lost for each point of inflation (percent)",
+        "sacrifice": "sacrifice ratio, output lost for each point by which inflation falls (percent)",
     }
     shown = {
         "Y_tilde": GAP_NAME, "ν": bar("ν"), "o": bar("o"), "past π": (r"\pi_{t-1}", "π<sub>t−1</sub>"), "π": (r"\pi_t", "π<sub>t</sub>"), "change of π": (r"\Delta\pi_t", "Δπ<sub>t</sub>"),
@@ -300,6 +372,20 @@ class PhillipsCurve(Book):
     years = 10
     when = 1
 
+    def _library(self):
+        """A typed model without a number of years: output stays where it is in all years, in the graph as in the table."""
+        made = super()._library()
+        if made is None or "years of Y_tilde" in self._numbers:
+            return made
+        found = []
+        for m in (made, made._before):
+            if m is not None:
+                other = type(self).make(m.name, **{i: v for i, v in m._numbers.items() if i != "years of Y_tilde"})
+                other.place, other.years, other._two = m.place, m.years, m._two
+                found.append(other)
+        found[0]._before = found[1] if len(found) > 1 else None
+        return found[0]
+
     def _plan(self) -> dict:
         """Year 0 is the year before: output is at potential, and there is no shock."""
         last = "years of Y_tilde" if "years of Y_tilde" in self._numbers else ALWAYS
@@ -309,11 +395,13 @@ class PhillipsCurve(Book):
     def _draw_diagram(self) -> Graph:
         """The Phillips curve: Figures 12.7 and 12.8."""
         d = Drawing(self)
-        top = level(8, calc("*", calc("most", d.now("π", at={"Y_tilde": 6.5}), 0), 1.0))
-        low = calc("least", 0, d.now("π", at={"Y_tilde": -6.5}))
-        made = d.curve("Y_tilde", "π", ends=(-6.5, 6.5), height=[low, top], title=words("The Phillips curve in ", d.place()), still="Move Y_tilde to 2, a boom. Then move o, an oil shock. Which one is a movement along the curve?",
+        ends = ends_of(d, "Y_tilde", -6.5, 6.5)
+        (low, *lows), (top, *tops) = ([f("π", at={"Y_tilde": i}) for f in (d.now, d.start)] for i in ends)
+        low, top = calc("least", 0, calc("least", low, *lows)), level(8, calc("most", top, *tops))
+        made = d.curve("Y_tilde", "π", ends=ends, height=[low, top], title=words("The Phillips curve in ", d.place()), still="Move Y_tilde. Then move o, an oil shock. Which one is a movement along the curve, and which one shifts it?",
             reasons={
-                "Y_tilde": ("The economy produces more relative to potential", "The economy produces less relative to potential", "Firms have more buyers than before the change, so they raise prices faster than they would have done.", "Firms have fewer buyers than before the change, so they raise prices more slowly than they would have done."),
+                "Y_tilde": ("The economy produces more relative to potential", "The economy produces less relative to potential", "Firms have more buyers than before the change, so they set higher prices than they would have done.", "Firms have fewer buyers than before the change, so they set lower prices than they would have done."),
+                "below": " Inflation is below zero now: prices fall. This is deflation.",
                 "o": ("A shock raises the costs of firms, for example expensive oil", "A shock lowers the costs of firms, for example cheap oil", "At the same output, inflation is higher.", "At the same output, inflation is lower."),
                 "past π": ("Firms expect more inflation, because inflation was higher last year", "Firms expect less inflation, because inflation was lower last year", "Expected inflation moves the whole curve by the same number of points."),
                 "ν": ("Prices react more strongly to short-run output", "Prices react less strongly to short-run output", "The curve turns around the point where output is at potential."),
@@ -349,16 +437,35 @@ class PhillipsCurve(Book):
         d.layout["yaxis2"] = axis("Short-run output, Ỹ (percent)", range=[calc("*", side, -1), side], anchor="x2", **ZERO)
         d.two_panels()
         d.layout["margin"] |= {"r": 20}
-        total, end = calc("sum", gaps), calc("last", prices)
-        lost = if_positive(calc("-", calc("size", total), 5e-3), words(" All years together, the economy ", if_positive(total, "gains ", "loses "), tenth(calc("size", total)), " percent of the potential output of one year."), "")
-        flat = calc("-", 1e-9, calc("most", calc("size", calc("-", end, d.now("past π"))), calc("size", calc("-", d.now("π", year=1), d.now("past π")))))
-        first = if_positive(flat, words("Inflation stays at ", d.now("past π"), " percent in every year, because output is at potential."), words("Inflation goes from ", d.now("past π"), " to ", tenth(d.now("π", year=1)), " percent in year 1 and to ", tenth(end), f" percent in year {n}.", lost))
+        end = calc("last", prices)
+        lasts = "years of Y_tilde" in d.now_numbers
+
+        def told(of, inflation: object, output_: object, opening: object) -> dict:
+            """What one economy does. `of` is d.now, or d.start for the other economy of a comparison."""
+            total, last, one = calc("sum", output_), calc("last", inflation), of("π", year=1)
+            longer = both(calc("-", calc("size", of("Y_tilde")), 1e-9), calc("-", of("years of Y_tilde") if lasts else n + 1, n))  # output is away from potential for more years than the picture has
+            every = if_positive(longer, f" In the {n} years of this graph, the economy ", " All years together, the economy ")
+            lost = if_positive(calc("-", calc("size", total), 5e-3), words(every, if_positive(total, "gains ", "loses "), tenth(calc("size", total)), " percent of the potential output of one year."), "")
+            flat = calc("-", 1e-9, calc("most", calc("size", calc("-", last, of("past π"))), calc("size", calc("-", one, of("past π")))))
+            why = if_positive(calc("-", 1e-9, calc("size", of("Y_tilde"))), " percent in every year, because output is at potential.", " percent in every year, because the inflation shock and the effect of output cancel out.")
+            return words(opening, "nflation ", if_positive(flat, words("stays at ", of("past π"), why), words("goes from ", of("past π"), " to ", tenth(one), " percent in year 1 and to ", tenth(last), f" percent in year {n}.")), lost)
+
+        first = told(d.now, prices, gaps, "I")
+        if d.named:
+            first = words(told(d.now, prices, gaps, words(NAME, ": i")), " ", told(d.start, was, was_gaps, words(START_NAME, ": i")))
+        ten = calc("-", 1e-9, calc("size", calc("-", d.now("past π"), 10)))
+        still = first_of(
+            (minus(ten), f"Suppose that inflation is 10 percent in year 0: move pi_start to 10. Which Y_tilde brings it to 5 percent by year {n}?"),
+            (is_at(d.now("Y_tilde"), 0), f"Which Y_tilde brings inflation to 5 percent by year {n}?"),
+            otherwise="Which other pair of Y_tilde and years ends at the same inflation?" if lasts else "Move nu. Does inflation react more, or less?",
+        )
         reasons = {
-            "Y_tilde": ("Output is higher relative to potential", "Output is lower relative to potential"), "years of Y_tilde": ("This lasts longer", "This lasts for fewer years"), "ν": ("Prices react more strongly to short-run output", "Prices react less strongly to short-run output"),
+            "Y_tilde": ("Output is higher relative to potential", "Output is lower relative to potential"), "years of Y_tilde": tuple(if_positive(calc("-", calc("size", d.now("Y_tilde")), 1e-9), f"Output stays away from potential for {k} years", "Output is at potential, so the number of years changes nothing") for k in ("more", "fewer")), "ν": ("Prices react more strongly to short-run output", "Prices react less strongly to short-run output"),
             "o": ("A shock raises the costs of firms in year 1", "A shock lowers the costs of firms in year 1"), "past π": ("Inflation is higher in year 0", "Inflation is lower in year 0"),
         }  # fmt: skip
-        back = "When output is back at potential, inflation stays where it is. "
-        if "years of Y_tilde" in d.now_numbers:  # the change can last as long as the picture
+        shocked = if_positive(calc("-", calc("size", d.now("o")), 1e-9), "Output is at potential, so inflation stays where the shock left it. ", "Output is at potential, so inflation stays where it is. ") if "o" in d.now_numbers else "Output is at potential, so inflation stays where it is. "
+        back = if_positive(calc("-", calc("size", d.now("Y_tilde")), 1e-9), "When output is back at potential, inflation stays where it is. " if lasts else f"Output is still away from potential in year {n}, so inflation is still changing. ", shocked)
+        if lasts:  # the change can last as long as the picture
             back = if_positive(calc("least", calc("-", d.now("years of Y_tilde"), n - 0.5), calc("-", calc("size", d.now("Y_tilde")), 1e-9)), f"Output is still away from potential in year {n}, so inflation is still changing. ", back)
         s = Steps(d, ())
         s.start("Start", words("Inflation is ", d.start("past π"), " percent in year 0 and ", tenth(calc("last", was)), f" percent in year {n}."))
@@ -375,7 +482,7 @@ class PhillipsCurve(Book):
             s.step("end", f"Year {n}", words(back, instead(f"In year {n}, inflation", tenth(calc("last", was)), tenth(end), " percent"), "."))  # fmt: skip
         s.finish()
         rows = [*d.equation("π"), *d.equation("sacrifice")]
-        return d.finish(words("Inflation and short-run output in ", d.place()), d.story([], letters, "Inflation is 10 percent: move pi_start to 10. Which Y_tilde brings it to 5 percent in five years?", [], first), d.sliders(letters), rows)  # fmt: skip
+        return d.finish(words("Inflation and short-run output in ", d.place()), d.story([], letters, still, [], first), d.sliders(letters), rows)  # fmt: skip
 
     def _draw_us(self) -> Graph:
         """The Phillips curve and the data of the United States, one point for each year."""
@@ -408,6 +515,23 @@ def phillips_curve(Y_tilde: float = 0, nu: float = 0.5, o: float = 0, years: int
 # Okun's law ----------------------------------------------------------------------------------------
 
 
+IMPOSSIBLE = "An unemployment rate below zero is not possible. The law of Okun is a rule for small distances from potential, and here it does not hold any more."
+
+
+def impossible(jobs: object) -> dict:
+    """A sentence for an unemployment rate below zero. The line of the law goes on there, and an economy cannot."""
+    return if_positive(calc("-", -1e-9, jobs), IMPOSSIBLE, "")
+
+
+def growth_words(d: Drawing, letter: str, who: str) -> tuple[dict, dict]:
+    """The words for a growth rate that rose, and for one that fell. Output with a growth rate below zero shrinks."""
+    now, start = d.now(letter), d.start(letter)
+    zero = is_at(now, 0)
+    rose = first_of((zero, "does not shrink any more"), (minus(now), "shrinks more slowly"), (minus(start), "grows again"), otherwise="grows faster")
+    fell = first_of((zero, "does not grow any more"), (now, "grows more slowly"), (minus(start), "shrinks faster"), otherwise="shrinks")
+    return words(who, " ", rose), words(who, " ", fell)
+
+
 class OkunLaw(Book):
     """Short-run output and unemployment."""
 
@@ -415,6 +539,7 @@ class OkunLaw(Book):
     example = "u = u_bar − slope × Y_tilde"
     limits = {"slope": (0, 2, "It is the rise of unemployment when output is one percent below potential. In the book it is 0.5."), "u_bar": (0, 50, "It is a rate in percent.")}
     shape = "line"
+    axis_names = {"change of u": "Change of unemployment (points), Δu"}
     meaning = {
         "Y_tilde": "short-run output (percent)",
         "u_bar": "natural rate of unemployment (percent)",
@@ -435,21 +560,54 @@ class OkunLaw(Book):
     def _draw_diagram(self) -> Graph:
         """Okun's law in levels, equation (8) of Chapter 9."""
         d = Drawing(self)
-        return d.curve("Y_tilde", "u", ends=(-8, 6), height=[level_low(d.now("u", at={"Y_tilde": 6})), level(10, d.now("u", at={"Y_tilde": -8}))], title=words("Okun's law in ", d.place()), still="Move Y_tilde to −2, a recession. By how many points does unemployment rise?",
+        ends = ends_of(d, "Y_tilde", -8, 6)
+        jobs = at_ends(d, "u", "Y_tilde", ends)
+        made = d.curve("Y_tilde", "u", ends=ends, height=[level_low(lowest(jobs)), level(10, highest(jobs))], title=words("Okun's law in ", d.place()), still="A recession: move Y_tilde down by 2 points. By how many points does unemployment change?",
             reasons={
                 "Y_tilde": ("The economy produces more relative to potential", "The economy produces less relative to potential", "Firms need more workers, so fewer people are without a job.", "Firms need fewer workers, so more people are without a job."),
                 "u_bar": ("The natural rate of unemployment is higher", "The natural rate of unemployment is lower", "Unemployment is higher at every output, also in a boom.", "Unemployment is lower at every output."),
                 "slope": ("Unemployment reacts more strongly to output", "Unemployment reacts less strongly to output", "The line turns around the point where output is at potential."),
             })  # fmt: skip
+        self._limit(made, impossible(d.now("u")))
+        return made
+
+    @staticmethod
+    def _limit(graph: Graph, note: object) -> None:
+        """One more sentence in the story: at the end after a change, and at the beginning without one."""
+        story = graph._picture.story
+        letters = [i["letter"] for i in story["inputs"]]
+        story["notes"] = [*story["notes"], {"moved": letters, "text": note}]
+        story["first"] = when(letters, "", note)
+
+    def _plot(self, graph, x, y) -> Graph:
+        rates_only = "change of u" in self._values and not {"u", "Y_tilde"} & set(self._values)  # the student typed the law in growth rates
+        if graph is None and x is None and y is None and rates_only and self._library() is not None:
+            graph = "growth"
+        return super()._plot(graph, x, y)
+
+    def _shown(self, models: list) -> tuple[list, str]:
+        low = any(m._values.get("u", 0) < 0 for m in models)
+        return models, " ".join(i for i in (super()._shown(models)[1], IMPOSSIBLE if low else "") if i)
+
+    def simulate(self, years: int | None = None, **values):
+        found = super().simulate(years, **values)
+        if "u" in found.data and found.data["u"].min() < 0:
+            found._more["note"] = " ".join(i for i in (found._more["note"], IMPOSSIBLE) if i)
+        return found
+
+    simulate.__doc__ = Book.simulate.__doc__
 
     def _draw_growth(self) -> Graph:
         """Okun's law in growth rates, equation (9) of Chapter 9."""
         d = Drawing(self)
-        return d.curve("g", "change of u", ends=(-6, 8), height=[level_low(calc("-", d.now("change of u", at={"g": 8}), 0.4)), level(4.5, d.now("change of u", at={"g": -6}))], title=words("Growth and unemployment in ", d.place()), still="At which growth rate does unemployment stay the same?",
+        ends = ends_of(d, "g", -6, 8)
+        steps = at_ends(d, "change of u", "g", ends)
+        return d.curve("g", "change of u", ends=ends, height=[level_low(calc("-", lowest(steps), 0.4)), level(4.5, highest(steps))], title=words("Growth and unemployment in ", d.place()), still="At which growth rate does unemployment stay the same?",
             reasons={
-                "g": ("Output grows faster", "Output grows more slowly", "Firms hire more people, so unemployment rises by less, or it falls by more.", "Firms hire fewer people, so unemployment rises by more, or it falls by less."),
-                "g_bar": ("Potential output grows faster", "Potential output grows more slowly", "The economy now needs more growth to keep unemployment where it is.", "The economy now needs less growth to keep unemployment where it is."),
+                "g": (*growth_words(d, "g", "Output"), "Firms need more workers than they would have needed, so unemployment rises by less, or it falls by more.", "Firms need fewer workers than they would have needed, so unemployment rises by more, or it falls by less."),
+                "g_bar": (*growth_words(d, "g_bar", "Potential output"), "The economy now needs more growth to keep unemployment where it is.", "The economy now needs less growth to keep unemployment where it is."),
                 "slope": ("Unemployment reacts more strongly to output", "Unemployment reacts less strongly to output", "The line turns around the point where output grows as fast as potential output."),
+                "unit": if_positive(is_at(calc("size", d.now("change of u")), 1), " point", " points"),
             })  # fmt: skip
 
     def _draw_cycle(self) -> Graph:
@@ -484,9 +642,14 @@ class OkunLaw(Book):
         letters = [i for i in ("Y_tilde", "u_bar", "slope", "g_bar") if i in d.now_numbers]
         size_ = tenth(calc("size", d.now("Y_tilde")))
         falls = calc("-", -1e-9, d.now("Y_tilde"))
-        first = if_positive(calc("-", calc("size", d.now("Y_tilde")), 1e-9), words("In year 2, output is ", size_, if_positive(falls, " percent below potential, and in year 6, it is ", " percent above potential, and in year 6, it is "), size_, if_positive(falls, " percent above. ", " percent below. "), "Unemployment is ", tenth(jobs[2]), " percent in year 2 and ", tenth(jobs[6]), " percent in year 6. Its natural rate is ", d.now("u_bar"), " percent."),
-                            words("Output grows with potential output, and unemployment is at its natural rate of ", d.now("u_bar"), " percent."))  # fmt: skip
-        return d.finish(words("A business cycle in ", d.place()), d.story([], letters, "Move Y_tilde to −3: a recession in year 2 and a boom in year 6. When is unemployment highest?", [], first), d.sliders(letters), d.equation("u"))  # fmt: skip
+        first = if_positive(calc("-", calc("size", d.now("Y_tilde")), 1e-9), words("In year 2, output is ", size_, if_positive(falls, " percent below potential, and in year 6, it is ", " percent above potential, and in year 6, it is "), size_, if_positive(falls, " percent above. ", " percent below. "), "Unemployment is ", tenth(jobs[2]), " percent in year 2 and ", tenth(jobs[6]), " percent in year 6. Its natural rate is ", d.now("u_bar"), " percent.", if_positive(minus(calc("min", jobs)), " " + IMPOSSIBLE, "")),
+                            words("Output is at potential in every year, and unemployment is at its natural rate of ", d.now("u_bar"), " percent."))  # fmt: skip
+        still = first_of(
+            (is_at(d.now("slope"), 0), "With a slope of zero, unemployment does not react to output. Move slope to 0.5. What changes?"),
+            (is_at(d.now("Y_tilde"), 0), "Move Y_tilde to −3: a recession in year 2 and a boom in year 6. When is unemployment highest?"),
+            otherwise="In which year is unemployment highest, and in which year is it lowest?",
+        )
+        return d.finish(words("A business cycle in ", d.place()), d.story([], letters, still, [], first), d.sliders(letters), d.equation("u"))  # fmt: skip
 
     def _draw_us(self) -> Graph:
         """Okun's law and the data of the United States, one point for each year."""

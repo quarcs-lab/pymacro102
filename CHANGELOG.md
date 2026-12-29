@@ -1,5 +1,37 @@
 # Changes
 
+## 0.5.0
+
+An audit of all functions: economics, code, statistics, and explanations. Nine separate readings compared each model with the book and with own calculations. The equations and the simulated numbers were correct. Most errors were sentences that became false when a slider moved. Each correction has a test in `tests/test_audit_*.py`.
+
+**Economics**
+
+- **`pm.solow()`:** with population growth, net investment at the steady state is not zero. It equips the new people. The graph of the capital-output ratio no longer explains the scatter of countries with depreciation, because these data use 5 percent for all countries.
+- **`pm.convergence()`:** the half of the gap is measured in logs, and the graph says so.
+- **`pm.as_ad()` with a risk premium:** `R` is now the rate that firms pay, and the new `R_ff` is the rate of the central bank, as in `pm.is_mp()`.
+- **`pm.consumption()`:** saving is income minus consumption. The wealth that goes into the future has its own name, `f_future`.
+- **`pm.labor_market()`:** a wage that falls to its floor no longer "stays", and a rigid wage is not a move along labor supply.
+- **`pm.government_debt()` and `pm.foreign_debt()`:** there is no steady state when the interest rate is not below the growth rate, so none is shown.
+- **`pm.trade()`:** the gains follow the ratio of the prices, and the graph says when the comparative advantage is reversed.
+- **`pm.exchange_rate()`, `pm.currency_peg()`, `pm.open_economy()`, `pm.is_mp()`, `pm.investment()`, `pm.stock_price()`, `pm.dsge()`:** the sentences now fit each direction and each size of a change.
+
+**Statistics**
+
+- A slope that is not significant is no longer read as "poorer countries did not grow faster".
+- Averages of several periods use the number of years as weights.
+- The change of the spread of incomes stands beside its 95 percent interval. Growth accounting for countries uses 112 countries.
+- `pm.institutions()` no longer says that old fevers lowered incomes when the effect is zero.
+
+**Code**
+
+- The programs of `.python()` for `pm.as_ad()` run for every combination of shocks.
+- Four commands of `pm.seigniorage()` no longer stop, and a graph no longer changes the model.
+- `.predict()` separates slower growth from a fall.
+- `.compare()` shows the names of the economies, and `.check()` marks a result as equal, approximate, or different.
+- Sliders reach the values that the lessons ask for, and points and names stay inside the picture.
+
+**Texts:** the chapters, lessons, notebooks, pages of the website, and the file for AI assistants show the corrected numbers and sentences.
+
 ## Lessons and website, December 29, 2026
 
 The library itself did not change, so the version is still 0.4.0.

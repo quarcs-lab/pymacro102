@@ -12,6 +12,7 @@ pymacro102 has its own copy of the engine of [pymacro101](https://github.com/qua
 - **Words:** steady state, investment rate, depreciation, and transition dynamics stand in the place of the plain words of pymacro101.
 - **Predictions:** `.predict(..., after="steady state")` asks for the long run.
 - **Countries:** `country=` can be a list of several countries.
+- **Corrections of the audit (version 0.5.0):** the reader of equations, `.check()`, `.predict()`, `.compare()`, the sentences about moves, and the space of the axes changed. `tests/test_audit_enginea.py` and `tests/test_audit_engineb.py` hold the cases. Many of them can also matter for pymacro101.
 - **Data and models:** `models/` and `datasets/` belong to pymacro102 alone.
 
 ## How to bring over a correction from pymacro101
