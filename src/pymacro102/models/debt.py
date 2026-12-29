@@ -463,6 +463,11 @@ class ForeignDebt(Ratio):
 
 
 US = "United States"
+FAST = 0.10  # with a growth rate of nominal GDP above this, foreign debts in dollars need a warning
+OWN_MONEY = (
+    "In the data, nominal GDP grew by {} percent a year, mostly because of prices in the own money. Most foreign debts are in dollars, and the dollar usually becomes more expensive too when prices at home rise so fast. "
+    "So a debt in dollars does not shrink as fast, compared with GDP, as in this model."
+)
 OWNED = "Net foreign assets: U.S. Bureau of Economic Analysis, via FRED"
 
 
@@ -518,6 +523,10 @@ def assets_beside_data(model: ForeignDebt) -> Graph:
         if abs(gap) >= 1 else "So the incomes and transfers between countries, which net exports leave out, almost cancel out."
     )  # fmt: skip
     more = [([round(v, 2) for v in t.trade], GRAY, "dot", "net exports of each year, added up")]
+    grown = float((1 + t.g.iloc[1:]).prod())
+    older = "Older balances count less, because nominal GDP has grown since then, through production and through prices. " if grown > 1 else "Older balances count more, because nominal GDP has fallen since then. "
+    f0 = calc("*", Debts(model).now("f"), 100)
+    begins = if_positive(calc("-", calc("size", f0), 1e-7), words(" The black line begins at ", f0, " percent of GDP, your f0, and the lines of the data begin at zero. So compare how much they change, and not how high they are."), "")
     if known:
         more.append(([round(v, 2) for v in t.account], GAP, "dash", "current accounts, added up"))
         true = t.owned.iloc[-1]
@@ -529,11 +538,11 @@ def assets_beside_data(model: ForeignDebt) -> Graph:
         )  # fmt: skip
         note = "The black line uses the average net exports, the average growth rate, and the return r in every year."
     else:
-        told = (
-            f"From {first} to {last}, the current accounts of {where} add up to {percent(account)} of the GDP of {last}. Older balances count less, because GDP has grown since then. "
-            f"The net exports of each year alone give {percent(trade)}. {income}"
+        told = words(
+            f"From {first} to {last}, the current accounts of {where} add up to {percent(account)} of the GDP of {last}. {older}"
+            f"The net exports of each year alone give {percent(trade)}. {income}", begins,
         )  # fmt: skip
-        note = f"Every line begins at zero and shows the change since {first}. New prices of assets are not in these lines."
+        note = f"The lines of the data begin at zero and show the change since {first}. New prices of assets are not in these lines."
     return path_beside_data(
         model, "f", years, t.owned if known else t.account, scale=100, title=f"The net foreign assets of {where}, {first} to {last}" if known else f"Trade and foreign assets of {where} since {first}",
         said="ratio of net foreign assets to GDP", axis_title="Net foreign assets (percent of GDP)" if known else f"Change since {first} (percent of GDP)", unit=" percent", low=None,
@@ -584,6 +593,8 @@ def foreign_debt(
         real.fits(ForeignDebt, facts)
         made = ForeignDebt.make(name or real.country, nx=facts["nx"], g=facts["g"], r=r, f=f0 if facts["f"] is None else facts["f"])
         note = "" if facts["f"] is not None else "The data of this library have no net foreign assets of this country."
+        if facts["g"] > FAST and (1 + facts["g"]) ** 0.5 < 1 + t.deflator_inflation.iloc[1:].mean() / 100:  # prices grew faster than production
+            note = " ".join(i for i in (note, OWN_MONEY.format(show(round(100 * facts["g"], 1)))) if i)
         return real.tell(made, facts, " ".join(i for i in (note, gdp_inflation(real, t.iloc[1:])[1]) if i))
     return ForeignDebt.make(name or "Islandia", nx=nx, g=g, r=r, f=f0)
 

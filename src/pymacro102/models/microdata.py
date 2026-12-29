@@ -6,11 +6,12 @@ import numpy as np
 import pandas as pd
 
 from pymacro102._data import LEFT_OUT, source_of
-from pymacro102._facts import OWN, Fact, Real, across, find, listed, span, world
+from pymacro102._draw import Drawing
+from pymacro102._facts import LARGE, OWN, Fact, Real, across, find, listed, span, world
 from pymacro102._live import NAME, THE_NAME, Graph, calc, if_positive, pick, words
 from pymacro102._look import GRAY, INK, axis
 from pymacro102._say import tenth
-from pymacro102._words import clean, show, the
+from pymacro102._words import capital, clean, show, the
 from pymacro102.models.realdata import cloud, moves_by, named_points
 from pymacro102.models.truedata import gdp_inflation, growth_columns, numbers, path_beside_data, real_gdp
 
@@ -131,7 +132,7 @@ def saving_graph(model, country: str | None) -> Graph:
     without = float(t.drop(index=far).g.corr(t.drop(index=far).s))
     turns = f"The correlation of the {len(names)} points is {signed(with_all, 2)}, but it hangs on one country: without {the(far)}, it is {signed(without, 2)}." if abs(with_all - without) > 0.2 else f"The correlation of the {len(names)} points is {signed(with_all, 2)}."
     shows = "The data do not show this pattern." if min(-with_all, -without) < 0.3 else "The points fall too, but this alone does not show that growth is the reason."
-    begin = f"The data say nothing about the saving of households in {the(own)}, so this graph begins with Japan. " if lost else ""
+    begin = f"{_why_not(table, own, start, end)} The graph begins with Japan. " if lost else ""
     first = words(
         f"{begin}In the model, households save less when they expect their income to grow faster, so the line falls. {shows} {turns} "
         f"From {start} to {end}, the income of ", THE_NAME, " ", moves_by(x, unit=" percent a year"), ", and its households ", if_positive(y, words("saved ", tenth(y), " percent of their income"), words("spent ", tenth(calc("size", y)), " percent more than their income")),
@@ -148,6 +149,22 @@ def saving_graph(model, country: str | None) -> Graph:
         d.story([], [], "Move beta: the line goes up or down. Can it also become as flat as the points?", [], first),
         d.sliders(["R", "β"]), [], f"the model: saving = 1 − (1 + ((1 + g)/(1 + R))<sup>{PERIOD}</sup>) / (1 + β)", places=places, height=480,
     )  # fmt: skip
+
+
+def _why_not(table: pd.DataFrame, country: str, start: int, end: int) -> str:
+    """Why a country has no point in this graph."""
+    where = the(country)
+    t = table[(table.country == country) & (table.year >= start) & (table.year <= end)]
+    if country in LEFT_OUT:
+        return f"{capital(where)} is left out here, because {LEFT_OUT[country]}."
+    if table[table.country == country].household_saving.isna().all():
+        return f"The data say nothing about the saving of households in {where}."
+    if t.household_saving.notna().sum() < 0.9 * (end - start + 1):
+        return f"The data on the saving of households in {where} are not complete for {start} to {end}."
+    people = t.population.dropna()
+    if len(people) and people.iloc[-1] < LARGE:
+        return f"{capital(where)} has fewer than 1 million people, and this graph leaves such small countries out."
+    return f"The data of {where} are not complete for {start} to {end}."
 
 
 def _grown(d, x: object) -> dict:
@@ -175,7 +192,7 @@ def firm_numbers(real: Real) -> tuple[dict[str, Fact | None], str]:
         if mean >= 0.01:
             facts["R"] = real.fact(mean / 100, f"the average short-term interest rate after inflation of the GDP deflator, {years_of(rate.index)}", rate.index, "short_rate", "deflator_inflation")
         else:
-            note = f"The average short-term interest rate after inflation was {signed(mean, 2)} percent, {years_of(rate.index)}. This model needs a rate above zero, so R stays at the value of the book."
+            note = f"The average short-term interest rate after inflation was {signed(mean, 2)} percent, {years_of(rate.index)}. This model needs a rate above zero, so R is not taken from this rate."
         note = " ".join(i for i in (note, gdp_inflation(real, real.rows.set_index("year"))[1]) if i)
     taxed = real.rows.dropna(subset=["corporate_tax"]) if real.has("corporate_tax") else real.rows.iloc[:0]
     if len(taxed := taxed[taxed.year.between(*years)] if years else taxed):
@@ -212,17 +229,20 @@ def cost_beside_data(model) -> Graph:
     user = 100 * (t.R / 100 + begin["d"] - begin["g_pk"]) / keep
     r = float(np.corrcoef(user, t.investment)[0, 1]) if user.std() > 1e-9 and t.investment.std() > 1e-9 else 0.0
     said = "This is the sign that the model expects, but it does not show that the cost is the reason." if r < -0.3 else "The model expects a negative number: other reasons to invest, such as the demand for the products of firms, change in the same years." if r > 0.3 else "The link is weak. Other reasons to invest, such as the demand for the products of firms, change in the same years."
-    told = (
+    d = Drawing(model)
+    costs = [d.now(cost(k)) for k in range(len(t))]  # they move with the sliders
+    least, most = calc("min", costs), calc("max", costs)
+    told = words(
         f"From {first} to {last}, investment in {where} was {signed(t.investment.mean())} percent of GDP on average. With the interest rate{', the inflation, and the tax rate' if taxed else ' and the inflation'} of each year, "
-        f"the user cost of the model lies between {signed(user.min())} and {signed(user.max())} percent of the price of capital. The model says that firms invest less when this cost is high. The correlation of the two lines is {signed(r, 2)}. {said}"
+        "the user cost of the model lies between ", tenth(least), " and ", tenth(most), f" percent of the price of capital. The model says that firms invest less when this cost is high. The correlation of the two lines is {signed(r, 2)}. {said}",
+        if_positive(least, "", " A user cost below zero has no meaning in the model: inflation was then much higher than the interest rate."),
     )  # fmt: skip
-    below = " A user cost below zero has no meaning in the model: inflation was then much higher than the interest rate." if user.min() <= 0 else ""
     return path_beside_data(
         model, cost, [int(y) for y in t.index], t.investment, title=f"Investment and the user cost of capital in {where}, {first} to {last}", said="user cost of capital", axis_title="Percent", unit=" percent",
         low=0 if user.min() > 0 else None, first=told, still="Move d, the depreciation rate. Does it change when the cost rises and falls, or only how high it is?",
         names=("user cost of the model (percent of the price of capital)", "investment (percent of GDP)"),
         more=(([round(v, 2) for v in t.R], GRAY, "dot", "real short-term interest rate"),),
-        note=f"The black line takes the interest rate after inflation{' and the tax rate' if taxed else ''} of each year from the data, and d and gpk from the model. Firms pay more than this short-term rate, because their loans have a risk.{below}",
+        note=f"The black line takes the interest rate after inflation{' and the tax rate' if taxed else ''} of each year from the data, and d and gpk from the model. Firms pay more than this short-term rate, because their loans have a risk.",
     )  # fmt: skip
 
 

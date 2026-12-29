@@ -222,7 +222,7 @@ def test_investment_takes_the_rate_the_tax_and_capital(country, first):
 
 def test_a_real_rate_below_zero_stays_out_of_the_model():
     m = pm.investment(country="Russia")
-    assert m.R == 0.02 and "This model needs a rate above zero, so R stays at the value of the book" in repr(m.sources())
+    assert m.R == 0.02 and "This model needs a rate above zero, so R is not taken from this rate" in repr(m.sources())
     assert pm.investment(country="Russia", R=0.03).R == 0.03
     with pytest.raises(ValueError, match="comes? from the data"):
         pm.investment(country="Japan", tau=0.3)

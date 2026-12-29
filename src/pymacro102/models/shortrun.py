@@ -16,6 +16,7 @@ from pymacro102._live import NAME, START_NAME, Graph, calc, if_positive, level, 
 from pymacro102._look import BLUE, GAP, INK, SHIFT, axis
 from pymacro102._say import first_of, is_at, minus, tenth
 from pymacro102._steps import Steps, both, change, differ, instead, moves, points
+from pymacro102._words import show, the
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.cycledata import okun_graph, output_graph, phillips_graph
 from pymacro102.models.diagram import AGAIN, Line, before_and_after, cross
@@ -42,6 +43,28 @@ def standing(gap: object, where: object = "Output") -> dict:
         words(where, " is ", calc("size", gap), if_positive(gap, " percent above potential", " percent below potential")),
         words(where, " is at potential"),
     )  # fmt: skip
+
+
+FAR = 30  # percent: about the size of the Great Depression in the United States
+TOO_FAR = f"Numbers of more than {FAR} percent are no forecast. The straight lines of the model are made for small distances from potential, and long before this, economic policy would change."
+
+
+def far_away(gap: object) -> dict:
+    """A warning, when short-run output of the model is far from potential."""
+    return if_positive(calc("-", calc("size", gap), FAR), " " + TOO_FAR, "")
+
+
+def gap_in_the_data(model, year: int) -> str:
+    """Short-run output of a real country in one year, as a sentence. Nothing without true data for this year."""
+    from pymacro102.models.shortrundata import record
+
+    if model.true is None:
+        return ""
+    gap = record(model.true.real).t.gap.get(year)
+    if gap is None or gap != gap:
+        return ""
+    said = "at potential" if abs(gap) < 0.05 else f"{show(abs(round(float(gap), 1)))} percent {'above' if gap > 0 else 'below'} potential"
+    return f" In the data, output of {the(model.true.country)} was {said} in {year}."
 
 
 def ends_of(d: Drawing, x: str, low: float, high: float) -> tuple[object, object]:
@@ -308,9 +331,11 @@ class ISMP(Book):
         target = words("the central bank needs a real interest rate of ", need, " percent.")
         if friction:
             target = if_positive(d.now("f"), words("firms have to pay a real interest rate of ", d.now("r_bar + a / b"), " percent. With a risk premium of ", points(d.now("f")), ", the real interest rate of the central bank has to be ", need, " percent."), target)
-        asks = words(" To bring output back to potential, ", target, " With inflation at ", d.now("π"), " percent, this is a nominal rate of ", rate, " percent", if_positive(calc("-", -5e-4, rate), ". The nominal rate cannot fall below zero, so a cut of this rate alone is not enough.", "."))  # fmt: skip
+        asks = words(" To bring output back to potential in this model, " if self.true is not None else " To bring output back to potential, ", target, " With inflation at ", d.now("π"), " percent, this is a nominal rate of ", rate, " percent", if_positive(calc("-", -5e-4, rate), ". The nominal rate cannot fall below zero, so a cut of this rate alone is not enough.", "."))  # fmt: skip
         who = "The real interest rate that firms pay is " if friction else "The real interest rate is "
-        told = words(before_and_after(("short-run output", d.start("Y_tilde"), gap, " percent")), who, d.now("i"), " − ", if_positive(calc("+", d.now("π"), 1e-9), d.now("π"), words("(", d.now("π"), ")")), *((" + ", d.now("f")) if friction else ()), " = ", d.now("R"), " percent, and ", _lower(standing(gap)), ".", if_positive(calc("-", calc("size", gap), 5e-4), asks, ""))  # fmt: skip
+        real = self.true is not None
+        beside = gap_in_the_data(self, self.true.real.year) if real else ""
+        told = words(before_and_after(("short-run output", d.start("Y_tilde"), gap, " percent")), who, d.now("i"), " − ", if_positive(calc("+", d.now("π"), 1e-9), d.now("π"), words("(", d.now("π"), ")")), *((" + ", d.now("f")) if friction else ()), " = ", d.now("R"), " percent. In the model, " if real else " percent, and ", _lower(standing(gap)), ".", far_away(gap), beside, if_positive(calc("-", calc("size", gap), 5e-4), asks, ""))  # fmt: skip
         enough = calc("-", d.now("i"), calc("/", 2, d.now("b")))  # a fall in demand of 2 points needs a cut of 2 / b
         still = if_positive(calc("+", enough, 1e-9), "Demand falls: move a down by 2 points. Which nominal rate brings output back to where it was?", "Demand falls: move a down by 2 points. Can a cut of the nominal rate alone bring output back to where it was?")
         return d.finish(

@@ -21,6 +21,10 @@ from pymacro102.models.truedata import fitted
 US = "United States"
 LAST = 2023
 SERVICES = {"a", "θ"}
+EURO = {  # the first year with the euro. The Penn World Table counts in euros also in the years before it
+    **dict.fromkeys(("Austria", "Belgium", "Finland", "France", "Germany", "Ireland", "Italy", "Luxembourg", "Netherlands", "Portugal", "Spain"), 1999),
+    "Greece": 2001, "Slovenia": 2007, "Cyprus": 2008, "Malta": 2008, "Slovakia": 2009, "Estonia": 2011, "Latvia": 2014, "Lithuania": 2015, "Croatia": 2023,
+}  # fmt: skip
 
 
 class PurchasingPower(Book):
@@ -173,8 +177,10 @@ def prices_and_income(country: str, real: Real | None = None) -> Graph:
     d.layout["yaxis"] = axis("Price level (United States = 1, ratio scale)", range=[bottom, top], tickvals=[float(np.log2(v)) for v in heights], ticktext=[show(v) for v in heights], zeroline=False)
     d.layout["margin"] |= {"r": 24}
     off = calc("*", calc("-", calc("/", y, line), 1), 100)
+    twice_ = 100 * (2**slope - 1)
+    twice = "about the same" if abs(twice_) < 3 else f"about {show(round(abs(twice_)))} percent {'higher' if twice_ > 0 else 'lower'}"
     first = words(
-        f"In {year}, a basket that costs 100 dollars in the United States costs ", tenth(calc("*", y, 100)), " dollars in ", THE_NAME, ", at the exchange rate. The line has the slope ", show(round(slope, 2)), ": a country with twice the GDP per person had prices that were about ", show(round(100 * (2**slope - 1))), " percent higher. ",
+        f"In {year}, a basket that costs 100 dollars in the United States costs ", tenth(calc("*", y, 100)), " dollars in ", THE_NAME, ", at the exchange rate. The line has the slope ", show(round(slope, 2)).replace("-", "−"), ": a country with twice the GDP per person had prices that were ", twice, ". ",
         "Prices in ", THE_NAME, " were ", tenth(calc("size", off)), if_positive(off, " percent above", " percent below"), " the line.",
     )  # fmt: skip
     own = real is not None and real.country in real.mine
@@ -237,7 +243,9 @@ def purchasing_power(
         }  # fmt: skip
         made = PurchasingPower.make(name or real.country, P=facts["P"], P_w=100, E=facts["E"], **more)
         made.meaning = made.meaning | {"P": "price of the basket at home, in the national currency", "P_w": "price of the basket in the United States, in dollars", "E": "exchange rate, US dollars for one unit of the national currency", "P_f": "price of the basket at home, in dollars", "RER": "real exchange rate, the price level compared with the United States"}
-        return real.tell(made, facts, "The basket is the whole GDP, so it also has goods and services that never cross a border. The exchange rate is the average of the year.", {"P_w": "100 dollars, a round number for the basket"})
+        euro = EURO.get(real.country, 0) if real.country not in real.mine else 0
+        before = f" The data count in euros in all years. People in {the(real.country)} used another money before {euro}, so nobody saw the prices and the exchange rate of {year} in this form." if year < euro else ""
+        return real.tell(made, facts, before.strip() + (" " if before else "") + "The basket is the whole GDP, so it also has goods and services that never cross a border. The exchange rate is the average of the year.", {"P_w": "100 dollars, a round number for the basket"})
     return PurchasingPower.make(name or "Islandia", P=P, P_w=P_w, E=E, **more)
 
 

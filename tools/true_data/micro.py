@@ -12,7 +12,7 @@ No data measure the weight of the future or the largest loan, so `beta` and `b_m
     graphs=[
         ("A household with the income growth of Japan", "Income grows slowly, so the household borrows only a little.", "japan.plot()"),
         ("Do households save less where income grows faster?", "The model says so: the line falls. The points do not. Each point is one country, and you can move R and beta.", 'japan.plot("data")'),
-        ("Another country", "Bolivia has no saving rate of households in these data, but the model works with its growth and its interest rate.", 'pm.consumption(country="Bolivia").sources()'),
+        ("Another country", "Bolivia has no saving rate of households in these data, so it has no point in the graph. But the model works with its growth and its interest rate.", 'pm.consumption(country="Bolivia").sources()'),
     ],
     own="""my_country = {
     "year": [2015, 2020, 2025],
@@ -23,7 +23,7 @@ No data measure the weight of the future or the largest loan, so `beta` and `b_m
 }
 pm.consumption(data=my_country, country="My country").sources()""",
     own_words="The model takes what your table has: the first two columns set `y_future`, and the last two set `R`.",
-    care="A country is not one household. Its saving rate depends on the ages of its people, on pensions, and on risk, and the model has none of them. The points show a pattern between countries, and not what happens when the income of one household grows faster.",
+    care="A country is not one household. Its saving rate depends on the ages of its people, on pensions, and on risk, and the model has none of them. The points show a pattern between countries, and not what happens when the income of one household grows faster. Only countries with complete data from 2000 to 2022 have a point. Others, such as Chile and Mexico, have a saving rate for a part of these years.",
 )
 
 PAGES["investment"] = TrueData(
