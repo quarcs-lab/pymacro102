@@ -75,7 +75,7 @@ def who(country: str | None, countries: object, usual: list[str], table: pd.Data
         return Who(names, marked=names[0] if country is not None else None, asked=names)
     marked = None if country is None else one(country)
     if isinstance(countries, str):
-        if countries.lower() not in here and (found := members(countries)) is not None:
+        if (found := members(countries)) is not None:  # "euro area" alone is the group, and in a list it is the average of the whole area
             names, text = found
             return Who(list(dict.fromkeys([*names, *([marked] if marked else [])])), text, marked, [marked] if marked else [], marked is not None and marked not in names)
         if countries.lower() not in here and match(countries, world()) is None:
@@ -99,24 +99,32 @@ def who(country: str | None, countries: object, usual: list[str], table: pd.Data
 
 
 def choose(what: What, country: object, countries: object) -> File:
-    """The file of the book when it has all countries of the call, and otherwise the one that has most of them."""
+    """The first file that has every country with a name, and almost as many countries of a group as the best one. So the file of the book comes first."""
     if countries is None and country is None:
         return what.files[0]
-    typed = [] if countries is None else [countries] if isinstance(countries, str) else list(countries) if isinstance(countries, (list, tuple, set)) else []
+    typed = [] if countries is None else list(countries) if isinstance(countries, (list, tuple, set)) else []
     typed += [country] if country is not None else []
-    wanted: list[str] = []
+    named: list[str] = []
+    group: list[str] = []
+    if isinstance(countries, str):
+        inside = members(countries)
+        group += [k.lower() for k in inside[0]] if inside else []
+        typed += [] if inside else [countries]
     for i in typed:
         if isinstance(i, str):
-            wanted += [k.lower() for k in (members(i)[0] if members(i) and match(i, world()) is None else [match(i, world()) or i])]
-    best, most = what.files[0], -1
+            inside = members(i) if match(i, world()) is None else None
+            group += [k.lower() for k in inside[0]] if inside else []
+            named += [] if inside else [(match(i, world()) or i).lower()]
+    found = []
     for f in what.files:
         names = {i.lower() for i in f.names()}
-        have = sum(i in names for i in wanted)
-        if have == len(wanted):
+        poor = {i.lower() for i in f.few}
+        found.append((sum(i in names and i not in poor for i in named), sum(i in names for i in group)))
+        if found[-1] == (len(named), len(group)):
             return f
-        if have > most:
-            best, most = f, have
-    return best
+    most, best = max(i for i, _ in found), max(k for _, k in found)
+    good = [f for f, (i, k) in zip(what.files, found, strict=True) if i == most and k >= 0.8 * best]
+    return good[0] if good else what.files[max(range(len(found)), key=lambda n: found[n])]
 
 
 Time = int | pd.Timestamp

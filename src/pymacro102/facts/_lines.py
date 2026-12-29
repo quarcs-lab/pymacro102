@@ -61,9 +61,9 @@ class Lines(Facts):
         self.function, self.typed, self.model, self.story, self.topic = function, typed, model, story, topic
         self.whats = self._measures(what, typed.get("measure"), several, typed)
         self.what = self.whats[0]
-        self.form = form_of(typed["form"], self.what)
+        self.form = form_of(typed.get("form") or "level", self.what)
         for w in self.whats[1:]:
-            form_of(typed["form"], w)
+            form_of(self.form, w)
         self.by, self.average = by_of(typed.get("by")), typed.get("average")
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
         as_book = country is None and countries is None and own is None
@@ -136,7 +136,8 @@ class Lines(Facts):
             wide = table[table.country.isin(keep)].pivot(index="time", columns="country", values=self.what.column)
         wide = wide.dropna(how="all")
         if wide.empty:
-            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])}.")
+            have = list(dict.fromkeys(table.country))
+            raise ValueError(f"The data have no {self.what.name} for {listed([the(i) for i in self.people.names[:3]])}.{f' They have only {listed([the(i) for i in have])}.' if len(have) <= 6 else ''}")
         if self.form == "relative" and "United States" not in wide:
             raise ValueError('form="relative" compares with the United States, and these data do not have it. Try form="index".')
         self.step = 1
@@ -189,6 +190,8 @@ class Lines(Facts):
 
     def _formed(self, wide: pd.DataFrame, names: list[str], first: object) -> pd.DataFrame:
         w, n = wide[names], self.step * (self.average or 1)
+        if self.form in ("growth", "log", "index", "relative") and (low := w.columns[(w <= 0).any()]).size:
+            raise ValueError(f'form="{self.form}" needs numbers above zero, and {self.what.name if self.lines_of == "countries" else low[0].lower()} is zero or below in some {"years" if not self.dated else "months"}. Try form="level".')
         if self.form == "growth":  # over one year, or over the years of average=, as a rate for one year
             return 100 * ((w / w.shift(n)) ** (self.step / n) - 1)
         if self.form == "change":
@@ -360,7 +363,7 @@ class Lines(Facts):
             parts.append("The group has its members of today in every year.")
         if self.shade and self._span <= 110:
             parts.append("Gray areas are recessions.")
-        if note := " ".join(dict.fromkeys(w.note for w in self.whats if w.note)):
+        if note := " ".join(dict.fromkeys(i for i in (*(w.note for w in self.whats), self.file.note if self.file else "") if i)):
             parts.append(note)
         parts += [i for i in (without(self.missing), small(self.levels.reset_index().rename(columns={self.levels.columns[0]: self.what.column}), [self.what]) if self.own and self.lines_of == "countries" else "") if i]
         return " ".join(parts)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -142,10 +143,16 @@ class Points(Relationship, Facts):
     def _one(self, name: str) -> str:
         return name if name in set(self.table_.country) else super()._one(name)
 
+    def _positive(self, t: pd.DataFrame, what: str) -> pd.DataFrame:
+        try:
+            return super()._positive(t, what)
+        except ValueError as wrong:
+            raise ValueError(re.sub(r"Leave out log= for \w\.", 'Write form="level".', str(wrong))) from None
+
     # Words ---------------------------------------------------------------------------------------------
 
     def _said(self) -> str:
-        parts = [super()._said(), *(dict.fromkeys(i.note for i in self.specs.values() if i.note)), self.note]
+        parts = [super()._said(), *(dict.fromkeys(i for i in (*(k.note for k in self.specs.values()), *(f.note for f in self.files.values())) if i)), self.note]
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)
