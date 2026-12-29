@@ -284,14 +284,14 @@ class Speed(_Sample):
         if start is None and end is None and (a, b) == BOOK_PERIODS[0]:
             self.periods = list(BOOK_PERIODS)
         else:
-            self.periods = [(k, b) for k in [a, *range(a // 10 * 10 + 10, b - SHORTEST + 1, 10)]]
+            self.periods = [(k, b) for k in [a, *range(a // 10 * 10 + 10, b - SHORTEST + 1, 10)] if k in self.wide.index]  # an own table can have only some of the years
         t = pd.DataFrame([_convergence(self.wide, *p) for p in self.periods])
         self.data = t.set_index(pd.Index([f"{x} to {y}" for x, y in self.periods], name="period"))
         self.text = self._said()
 
     @cached_property
     def _by_first_year(self) -> pd.DataFrame:
-        return pd.DataFrame([_convergence(self.wide, k, self.end) for k in range(self.start, self.end - SHORTEST + 1)]).set_index("first_year")
+        return pd.DataFrame([_convergence(self.wide, k, self.end) for k in self.wide.index if k <= self.end - SHORTEST]).set_index("first_year")
 
     @staticmethod
     def _verdict(r: pd.Series) -> str:
@@ -611,7 +611,7 @@ def income_dispersion(countries=None, *, start=None, end=None, year=None, by=Non
 
     by: "region" and "income" measure the spread inside each group of countries. The groups of "income" are the ones of today.
     measure: "variance" and "standard deviation" are the ones of the logarithm of income, and "ratio" divides a rich country (90th percentile) by a poor one (10th percentile).
-    data: a table with the columns country, year, and income, in dollars, for one person.
+    data: a table with the columns country, year, and income, in dollars, for one person. It needs at least 10 countries.
 
     pm.facts.income_dispersion("OECD")
     pm.facts.income_dispersion(year=[1960, 2019])

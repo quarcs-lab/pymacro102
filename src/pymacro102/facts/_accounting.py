@@ -212,7 +212,7 @@ class Contributions(Facts):
             d.data.append({"type": "bar", "x": x, "y": row(i), "marker": {"color": color}, "hovertemplate": f"<b>%{{x}}{s}</b><br>{i}: %{{y:.2f}} points<extra></extra>"})
         d.data.append({"type": "scatter", "mode": "lines+markers", "x": x, "y": row("GDP"), "line": {"color": INK, "width": 2}, "marker": {"size": 5, "color": INK}, "hovertemplate": f"<b>%{{x}}{s}</b><br>growth of GDP: %{{y:.2f}} percent<extra></extra>"})
         self._axis(d, list(self.shown.values()))
-        d.layout["xaxis"] = axis("Decade" if self.by else "Year", range=[x[0] - (6 if self.by else 1), x[-1] + (6 if self.by else 1)], zeroline=False)
+        d.layout["xaxis"] = axis("Decade" if self.by else "Year", range=[x[0] - (6 if self.by else 1), x[-1] + (6 if self.by else 1)], zeroline=False, **({"tickvals": [int(k) for k in x], "ticktext": [f"{int(k)}s" for k in x]} if self.by else {}))
         d.source = f"Data: {self.source}"
         story = "In which years did productivity grow, and in which years did only capital or labor grow?"
         if len(names) == 1:
