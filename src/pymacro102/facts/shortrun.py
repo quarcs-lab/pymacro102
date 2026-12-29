@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pandas as pd
 
 from pymacro102._words import suggest
@@ -256,7 +258,7 @@ def _bolivia_in_the_pandemic(t: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({"deaths_pm_2023_03_22": v["covid_deaths_pm"][:1], "gdp_loss_2022q3": v["gdp_loss"][:1], "deaths_pm_2026_08_30": v["covid_deaths_pm"][1:], "gdp_loss_2026q2": v["gdp_loss"][1:]})
 
 
-PANDEMIC_BOLIVIA = File("ch10/bolivia.csv", PANDEMIC.columns, "Instituto Nacional de Estadistica of Bolivia", kept=False, country="Bolivia", shape=_bolivia_in_the_pandemic, plus=PANDEMIC, note="The output of Bolivia ends in 2024 Q4.")
+PANDEMIC_BOLIVIA = File("ch10/bolivia.csv", PANDEMIC.columns, "Instituto Nacional de Estadistica of Bolivia", kept=False, country="Bolivia", shape=_bolivia_in_the_pandemic, plus=PANDEMIC)
 
 
 def pandemic_deaths_and_lost_output(countries=None, *, country=None, year=None, data=None) -> Points:
@@ -280,6 +282,8 @@ def pandemic_deaths_and_lost_output(countries=None, *, country=None, year=None, 
     def cross(_: dict) -> tuple[pd.DataFrame, str]:
         return file.table().rename(columns={deaths: "deaths", loss: "lost_output"})[["country", "deaths", "lost_output"]], period
 
+    newest = file is PANDEMIC_BOLIVIA and year == 2026
+    y = replace(y, note=f"{LOST} The output of Bolivia ends in 2024 Q4.") if newest else y
     return Cloud("pandemic_deaths_and_lost_output", typed, x, y, cross=cross, story="Did countries with more deaths also lose more output? The line is no proof of a cause.")
 
 

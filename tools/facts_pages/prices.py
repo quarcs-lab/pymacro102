@@ -12,7 +12,7 @@ PAGES["inflation"] = Study(
         ("One country among many", "The gray lines are the other members of the OECD, and Japan is the marked one. **Predict:** is Japan above or below most of them?", 'pm.facts.inflation("OECD", country="Japan", start=2000).plot()'),
         ("Months, and without energy and food", "A start with a month gives monthly numbers. `measure=\"core\"` is **core inflation**. It leaves out energy and food, because their prices jump up and down. The usual measure has the name `\"consumer prices\"`. **Predict:** which of the two economies had its peak first?", 'pm.facts.inflation(["United States", "Euro area"], start="2020-01", measure="core").plot()'),
         ("Groups of countries", "Each line is the median country of its group: half of the countries have more inflation, and half have less.", 'pm.facts.inflation("all", by="income", start=1990).plot()'),
-        ("One year for all", "Bars compare countries in one year. **Predict:** in 2022, prices rose fast in most of the world. Was this also so in Bolivia, where the government sets the price of gasoline?", 'pm.facts.inflation("Latin America and Caribbean", country="Bolivia", year=2022).plot()'),
+        ("One year for all", "Bars compare countries in one year. **Predict:** in 2022, prices rose fast in most of the world. Was this also so in Bolivia, where the government sets the price of gasoline? The text above the graph says why Venezuela is missing.", 'pm.facts.inflation("Latin America and Caribbean", country="Bolivia", year=2022).plot()'),
         ("All goods that a country produces", '`measure="GDP deflator"` has the prices of everything that a country produces: also machines and exports, and no imports.', 'pm.facts.inflation(measure="GDP deflator").plot()'),
         ("The numbers as a table", "", 'pm.facts.inflation(["Bolivia", "Peru", "Japan"], start=2010).table()'),
     ],
@@ -63,9 +63,9 @@ PAGES["countries_with_high_inflation"] = Study(
     call="pm.facts.countries_with_high_inflation().plot()",
     graphs=[
         ("Another border", "`above=` says what high means. **Predict:** in 1980, did more or less than half of all countries have inflation above 10 percent?", "pm.facts.countries_with_high_inflation(above=10, start=1980).plot()"),
-        ("One region", "**Predict:** in which decade did Latin America have the largest share?", 'pm.facts.countries_with_high_inflation("Latin America and Caribbean").plot()'),
+        ("One region", "**Predict:** in which decades was the share above 20 percent in most years?", 'pm.facts.countries_with_high_inflation("Latin America and Caribbean").plot()'),
         ("Groups of countries", "Here, each line is the share inside one income group. **Predict:** did rich countries ever have high inflation in this sense?", 'pm.facts.countries_with_high_inflation(by="income").plot()'),
-        ("Which countries were these?", '`.table()` has the years, and `.table("countries")` has the countries and the number of their years with high inflation.', 'pm.facts.countries_with_high_inflation(start=2010).table("countries")'),
+        ("Which countries were these?", '`.table("years")` has the share in each year. `.table("countries")` has the countries: how many years with high inflation each one had, when, and the highest number.', 'pm.facts.countries_with_high_inflation(start=2010).table("countries")'),
     ],
     own="""my_regions = {
     "country": ["North", "South", "East"] * 4,
@@ -105,19 +105,21 @@ pm.facts.price_level(country="My country", data=my_country, form="growth").plot(
         "**It is not the price of what families buy.** The GDP deflator includes machines, government services, and exports. Imports are not in it. Consumer prices are in [`pm.facts.inflation()`](inflation.qmd).",
         "**New and better goods are hard to count.** A computer of today costs the same as an old one and does much more. Statistical offices correct for this, but nobody can do it perfectly.",
     ),
-    yours="A person kept 1,000 bolivianos in a drawer from 2000 until today. Use the price level of Bolivia to calculate how much this money can still buy, in bolivianos of 2000.",
+    yours="A person kept 1,000 bolivianos in a drawer from 2000 until today. Use the price level of Bolivia to calculate how much this money can still buy, in bolivianos of 2000. This index has the prices of everything that Bolivia produces. Why would consumer prices fit better here? Try them too, with `pm.facts.inflation()`.",
 )
 
 PAGES["money_growth_and_inflation"] = Study(
     title="Money growth and inflation",
     question="Do countries with fast money growth have high inflation?",
-    idea="""The **quantity theory** says that in the long run, prices grow with the quantity of money. When output and the speed of money do not react, one more percent of money growth means one more percent of inflation. This graph tests the idea with averages of many years: each point is one country. Long averages are important, because the theory is about the long run.""",
+    idea="""The **quantity theory** says that in the long run, prices grow with the quantity of money. When output and the speed of money do not react, one more percentage point of money growth means one more percentage point of inflation. This graph tests the idea with averages of many years: each point is one country. Long averages are important, because the theory is about the long run.
+
+The first graph has ratio scales, so its slope is in percent of the growth rates. Do not compare it with the one percentage point of the theory. The graph on simple scales below has percentage points.""",
     call="pm.facts.money_growth_and_inflation().plot()",
     graphs=[
         ("One region, and one country in color", "**Predict:** does Bolivia lie above or below the line of its region?", 'pm.facts.money_growth_and_inflation("Latin America and Caribbean", country="Bolivia", start=2000).plot()'),
         ("The years of one country", "With one country, each point is one year. **Predict:** is the relation closer or looser than between countries?", 'pm.facts.money_growth_and_inflation(country="Japan").plot()'),
         ("Decades of the United States", '`by="decade"` has one point for each decade since 1870.', 'pm.facts.money_growth_and_inflation(by="decade").plot()'),
-        ("On simple scales", 'Many countries together have ratio scales, because a few numbers are very large. `form="level"` has simple ones. **Predict:** which few countries now decide the position of the line?', 'pm.facts.money_growth_and_inflation("all", country="Bolivia", start=2010, form="level").plot()'),
+        ("On simple scales", 'Many countries together have ratio scales, because a few numbers are very large. `form="level"` has simple ones. Now the slope is in percentage points, as in the theory. **Predict:** which few countries decide the position of the line? Touch the points at the upper right to see their names.', 'pm.facts.money_growth_and_inflation("all", country="Bolivia", start=2010, form="level").plot()'),
         ("What the line leaves open", 'The usual graph has the name `"points"`. The graph `"misses"` shows the distance of each country from the line. Countries far from zero have a story of their own.', 'pm.facts.money_growth_and_inflation().plot("misses")'),
         ("The tables", '`.table("line")` has the numbers of the line, `.table("outliers")` has the countries far from it, and `.table("points")` has all of them.', 'pm.facts.money_growth_and_inflation().table("outliers")'),
     ],
@@ -142,11 +144,11 @@ PAGES["money_growth"] = Study(
     idea="""Money is what people use to pay. There are several answers to what belongs to it. **Currency** is banknotes and coins. **M1** adds bank deposits that people can pay with at any time. **M2** adds savings deposits. For most other countries, the data have **broad money**, which is close to M2. The central bank makes currency, but most money is made by banks when they give loans.""",
     call="pm.facts.money_growth().plot()",
     graphs=[
-        ("The pandemic", '`measure="M2"` has only one line. **Predict:** when did M2 grow fastest, and what happened to inflation in the two years after that?', 'pm.facts.money_growth(measure="M2", start=2015).plot()'),
+        ("The pandemic", '`measure="M2"` has only one line. **Predict:** when did M2 grow fastest, and when did it shrink?', 'pm.facts.money_growth(measure="M2", start=2015).plot()'),
         ("Currency and M1", 'A list has several measures of the United States: `"currency"`, `"M1"`, and `"M2"`. The line of M1 has a gap, because its definition changed in 2020.', 'pm.facts.money_growth(measure=["currency", "M1"], start=2000).plot()'),
-        ("Other countries", "Other countries have broad money. **Predict:** in which country does it grow slowest, Bolivia, Peru, or Japan?", 'pm.facts.money_growth(["Bolivia", "Peru", "Japan"], start=2000).plot()'),
+        ("Other countries", "Other countries have broad money. **Predict:** in which country does it grow slowest, Bolivia, Peru, or Japan? A line has a gap where a country has a new definition of money.", 'pm.facts.money_growth(["Bolivia", "Peru", "Japan"], start=2000).plot()'),
         ("Groups of countries", "**Predict:** does money grow faster in rich or in poor countries? GDP and prices also grow at different rates there.", 'pm.facts.money_growth("all", by="income", start=1995).plot()'),
-        ("Averages of five years", '`measure="broad money"` is the usual one for these countries. `average=5` makes the line calm.', 'pm.facts.money_growth(["Bolivia", "Japan"], measure="broad money", average=5).plot()'),
+        ("Averages of five years", '`measure="broad money"` is the usual one for these countries. `average=5` makes the line calm. An average needs all five years, so a year that is left out makes a longer gap.', 'pm.facts.money_growth(["Bolivia", "Japan"], measure="broad money", average=5).plot()'),
         ("The numbers as a table", "", 'pm.facts.money_growth(["Bolivia", "Peru", "Japan"], start=2010).table()'),
     ],
     own="""my_country = {
@@ -157,8 +159,8 @@ pm.facts.money_growth(country="My country", data=my_country).plot()""",
     own_words="The table needs growth rates, and not the quantity of money.",
     care=(
         "**The definition changes the answer.** M1 and M2 can move in different directions, when people move money from one kind of deposit to another.",
-        "**New definitions break a series.** The library leaves out years in which a country has a new definition of money, such as 2020 in Bolivia and in M1 of the United States.",
+        "**New definitions break a series.** The library leaves out years in which a country has a new definition of money, such as 2020 in Bolivia, 2001 in Japan, and the months after May 2020 in M1 of the United States.",
         "**Fast money growth is not always inflation.** People can also hold more money and spend it more slowly. This happened after 2008.",
     ),
-    yours="Draw M2 growth and inflation of the United States since 2015 in two graphs. How many months lie between the two peaks? Say why one episode cannot prove a rule.",
+    yours="Draw M2 growth and inflation of the United States since 2015 in two graphs. For inflation, write `start=\"2015-01\"`, so that you get months. How many months lie between the two peaks? Say why one episode cannot prove a rule.",
 )
