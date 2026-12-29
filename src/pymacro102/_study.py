@@ -11,13 +11,14 @@ import inspect
 import pandas as pd
 
 from pymacro102._data import VARIABLES, source_of
-from pymacro102._facts import OWN, span
+from pymacro102._facts import OWN, listed, span
 from pymacro102._live import Graph
 from pymacro102._model import no_such_command
 from pymacro102._table import Table, _round
 from pymacro102._words import capital, show, suggest
 
 COMMANDS = ["plot", "table", "sources"]
+LONG = 3  # so many numbers below 1 are no accident
 
 
 class Study:
@@ -74,6 +75,8 @@ class Study:
 
     @staticmethod
     def _name(name: str | None, known: dict[str, str], kind: str) -> str:
+        if not known:
+            raise ValueError(f"There is no {kind} here, because your data have only one year. A line needs at least two.")
         if name is None:
             return next(iter(known))
         found = name.replace("_", " ") if isinstance(name, str) else name
@@ -85,7 +88,9 @@ class Study:
     def __getattr__(self, word: str):
         if word.startswith("_"):
             raise AttributeError(word)
-        raise no_such_command("study", word, [*COMMANDS, "data", "text", "graphs", "tables"], [])
+        told = str(no_such_command("study", word, COMMANDS, []))
+        known = ["data", "text", "graphs", "tables"]
+        raise AttributeError(told if "Did you mean" in told else told.split(" Its ")[0] + (suggest(word, known) or f" Its commands are {', '.join(f'.{c}()' for c in COMMANDS)}. Without brackets, it has .data, .text, .graphs, and .tables."))
 
     def __repr__(self) -> str:
         return repr(self.table())
@@ -104,6 +109,18 @@ def said(value: float, places: int = 1) -> str:
     return show(rounded(value, places)).replace("-", "−")
 
 
+def small_numbers(columns: dict[str, pd.Series]) -> str:
+    """A warning for a table of the student: all numbers of a variable in percent are below 1, so perhaps 5 percent stands there as 0.05."""
+    found = []
+    for name, values in columns.items():
+        known, v = VARIABLES.get(name), values.dropna().abs()
+        if known and known.unit.startswith("percent") and len(v) >= LONG and v.max() < 1:
+            found.append(name)
+    if not found:
+        return ""
+    return f"Check the unit: all your numbers of {listed(found)} are below 1. The library counts in percent, so 5 percent is 5, and not 0.05."
+
+
 def source_row(column: str, country: str, table: pd.DataFrame, own: bool, years: object) -> dict:
     """One row of `.sources()`."""
     known = VARIABLES.get(column)
@@ -117,4 +134,4 @@ def source_row(column: str, country: str, table: pd.DataFrame, own: bool, years:
     }
 
 
-__all__ = ["Study", "rounded", "said", "source_row"]
+__all__ = ["Study", "rounded", "said", "small_numbers", "source_row"]

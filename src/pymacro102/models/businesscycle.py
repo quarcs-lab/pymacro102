@@ -12,7 +12,7 @@ from pymacro102._facts import OWN, Real, find, listed, span
 from pymacro102._live import THE_NAME, Graph, calc, pick, words
 from pymacro102._look import ALONG, BLUE, GAP, GRAY, INK, axis
 from pymacro102._say import tenth
-from pymacro102._study import Study, rounded, source_row
+from pymacro102._study import Study, rounded, small_numbers, source_row
 from pymacro102._study import said as num
 from pymacro102._table import Table
 from pymacro102._words import clean, show, the
@@ -68,6 +68,7 @@ class BusinessCycle(Study):
         if real.own and not {"real_gdp", "growth"} & set(real.own):
             raise ValueError("The business cycle needs the column real_gdp or growth in your table.")
         self.country = real.country
+        self._sensible()
         self.title = f"The business cycle of {the(self.country)}"
         self._known: dict[str, pd.Series] = {}
         gdp = self._gdp(self.country)
@@ -84,6 +85,15 @@ class BusinessCycle(Study):
         self.text = self._said(self.country, short=False)
 
     # The numbers --------------------------------------------------------------------------------------------
+
+    def _sensible(self) -> None:
+        """A table of the student can have numbers that GDP cannot have."""
+        t = self.real.table
+        t = t[t.country.isin(self.real.mine)]
+        for column, least, why in (("real_gdp", 0, "real GDP is above zero"), ("growth", -100, "output cannot fall by 100 percent or more")):
+            if column in self.real.own and len(bad := t[(t[column] <= least) | np.isinf(t[column])]):
+                one = bad.iloc[0]
+                raise ValueError(f"The column {column} of your table has {show(one[column])} in {one.year}, but {why}. Correct this number, or leave it empty.")
 
     def _short(self, gdp: pd.Series) -> str:
         whole = real_gdp(self.real.table, self.country)
@@ -146,6 +156,8 @@ class BusinessCycle(Study):
         if len(self.official):
             y = int(self.official.index[-1])
             parts.append(f"The official estimate of {self._who(country)} for {y} is {num(self.official.iloc[-1])} percent of potential GDP, and the trend of this library says {num(out[y])} percent.")
+        if "growth" in self.real.own and (small := small_numbers({"growth": self.real.all.growth})):
+            parts.append(small)
         return " ".join(parts)
 
     def _source(self, country: str, *more: str) -> str:

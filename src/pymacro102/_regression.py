@@ -53,6 +53,8 @@ class Fit:
     without: np.ndarray  # the slope when this point is left out
     covariance: np.ndarray
     lags: int  # for years, how many years before are alike
+    follows: np.ndarray  # for years, True when the point of the year before is in the data too
+    alone: int | None = None  # the point that decides the slope alone: without it, x is the same everywhere
 
     @property
     def wide(self) -> float:
@@ -77,7 +79,7 @@ class Fit:
     @property
     def memory(self) -> float:
         """How much the miss of one year is like the one of the year before: the first-order autocorrelation."""
-        return float((self.miss[1:] * self.miss[:-1]).sum() / (self.miss**2).sum()) if (self.miss**2).sum() else 0.0
+        return float((self.miss[1:] * self.miss[:-1])[self.follows[1:]].sum() / (self.miss**2).sum()) if (self.miss**2).sum() else 0.0
 
 
 def least_squares(x: object, y: object, years: object = None) -> Fit:
@@ -92,7 +94,7 @@ def least_squares(x: object, y: object, years: object = None) -> Fit:
     pull = 1 / n + (x - middle) ** 2 / spread  # the weight of a point in its own line: the leverage
     points = np.column_stack([np.ones(n), x - middle])
     bread = np.diag([1 / n, 1 / spread])
-    lags = 0
+    lags, follows = 0, np.zeros(n, dtype=bool)
     if years is None:
         scores = points * (miss / np.maximum(1e-12, 1 - pull))[:, None]  # HC3
         meat = scores.T @ scores
@@ -100,6 +102,7 @@ def least_squares(x: object, y: object, years: object = None) -> Fit:
         years = np.asarray(years)
         lags = max(1, round(0.75 * n ** (1 / 3)))
         scores = points * miss[:, None]
+        follows[1:] = np.diff(years) == 1
         apart = np.abs(years[:, None] - years[None, :])
         weights = np.where(apart <= lags, 1 - apart / (lags + 1), 0)
         meat = scores.T @ weights @ scores * n / (n - 2)
@@ -110,7 +113,11 @@ def least_squares(x: object, y: object, years: object = None) -> Fit:
     with np.errstate(divide="ignore", invalid="ignore"):
         far = np.nan_to_num(miss / np.sqrt(deleted * (1 - pull)))
         without = slope - (x - middle) / spread * miss / (1 - pull)
-    return Fit(slope, constant, math.sqrt(v[1, 1]), math.sqrt(squares / (n - 2) / spread), 1 - squares / whole if whole else 0.0, n, miss, far, without, covariance, lags)
+    error, plain, alone = math.sqrt(v[1, 1]), math.sqrt(squares / (n - 2) / spread), None
+    if pull.max() > 1 - 1e-9:  # no slope without this point, and its miss is always zero, so no interval either
+        alone = int(np.argmax(pull))
+        without[alone], far[alone], error, covariance = np.nan, 0.0, math.nan, np.full((2, 2), np.nan)
+    return Fit(slope, constant, error, plain, 1 - squares / whole if whole else 0.0, n, miss, far, without, covariance, lags, follows, alone)
 
 
 def follows_time(values: object, years: object) -> float:

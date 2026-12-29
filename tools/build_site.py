@@ -582,7 +582,8 @@ def variables_list() -> str:
         out.append(f"### {SHORT.get(owner, 'Short-run output, interest rates, and other series')}\n\n" + (f"Source: {source}.\n\n" if source else "Each one has its own source.\n\n"))
         for r in rows:
             where = f"{r.countries} countries" if r.countries > 1 else "United States"
-            end = "" if source else f" Source: {r.source}."
+            usual, *others = r.source.split("; for ")
+            end = "".join(f" For {o}." for o in others) if source else f" Source: {'; for '.join([usual, *others])}."
             out.append(f"- **`{r.variable}`:** {r[2]}. Unit: {r.unit}. {where}, {r.first_year} to {r.last_year}.{end}\n")
         out.append("\n")
     return "".join(out)

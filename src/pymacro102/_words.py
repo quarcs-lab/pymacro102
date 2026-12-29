@@ -60,6 +60,8 @@ def show(value: object, places: int | None = None) -> str:
 
 def suggest(word: object, options: Iterable[str]) -> str:
     """A hint for a typing mistake, or an empty text."""
+    if str(word).strip().lower() in ("eu", "european union") and "Euro area" in (options := list(options)):
+        return ' The library has the euro area, which is a smaller group than the European Union: "Euro area".'
     by_small = {option.lower(): option for option in options}
     close = difflib.get_close_matches(str(word).lower(), by_small, n=1)
     return f" Did you mean {by_small[close[0]]!r}?" if close else ""
