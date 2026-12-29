@@ -908,9 +908,9 @@ class Lines(Facts):
     def _short_axis(self, names: list[str]) -> str:
         """Long names below the bars leave less room beside the vertical axis."""
         text = self._axis_name
-        if len(text) > 30 and (len(names) > 14 or slope(names)):
+        if names and len(text) > 30 and (len(names) > 14 or slope(names)):
             text = capital(short_unit(self.unit))
-        if len(text) > 34 and names:
+        if len(text) > 34 and names and " " in text:
             half = min((abs(k - len(text) / 2), k) for k, c in enumerate(text) if c == " ")[1]
             text = f"{text[:half]}<br>{text[half + 1 :]}"
         return text
