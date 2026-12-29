@@ -419,3 +419,35 @@ def test_early_estimates_have_the_last_year_with_data():
     text = facts.health_spending(["United States", "Japan"], by="decade").text
     assert "2029" not in text and "are early estimates" in text
     assert "Government spending by type in My country" in facts.government_spending_by_type(country="My country", data={"year": [2000, 2010], "social_security": [3.0, 4.0], "medicare_and_medicaid": [2.0, 3.0], "other_spending": [14.0, 15.0]}).title
+
+
+def test_the_new_definition_of_health_spending_in_japan():
+    words, t = "the numbers of Japan count more of the care for old people", facts.health_spending("Japan").data["Japan"]
+    assert t[2011] - t[2010] > 1.4 > 4 * abs(t[2012] - t[2011])
+    for more in ({"start": 2000}, {"start": 2005, "form": "change"}, {"year": [2010, 2020]}, {"year": 2011, "form": "change"}):
+        assert words in facts.health_spending(["Bolivia", "Japan"], **more).text, more
+    for more in ({"start": 2011}, {"year": 2019}, {"by": "decade"}):
+        assert words not in facts.health_spending(["Bolivia", "Japan"], **more).text, more
+    assert words not in facts.health_spending(["Bolivia", "Chile"]).text and words in facts.health_spending("OECD", country="Japan").text
+
+
+def test_early_years_of_government_spending_have_a_way_to_them():
+    for year in (2000, [2000, 2019], (2001, 2005)):
+        with pytest.raises(ValueError, match="For the six countries of the book, these numbers begin in 2007. Other countries have earlier years"):
+            facts.government_spending(year=year)
+    assert facts.government_spending(year=2007).data.shape[0] == 6
+    assert facts.government_spending(["Bolivia", "Japan"], year=2000).data.notna().all().all() and len(facts.government_spending("OECD", year=2000).data) > 30
+
+
+@pytest.mark.parametrize("name", ["current_account", "trade_balance", "net_foreign_assets", "exports_and_imports", "government_revenue_and_spending", "debt_and_budget_balance"])
+def test_a_graph_of_changes_asks_about_changes(name):
+    f = getattr(facts, name)("Japan", form="change", start=1990)
+    assert f.story == "In which years did it move the most, and in which direction?"
+    assert getattr(facts, name)("Japan", start=1990).story != f.story
+
+
+def test_the_two_kinds_of_net_debt_of_japan():
+    """The page of the government debt has these two numbers."""
+    alone, beside = facts.government_debt_ratio("Japan", start=2023), facts.government_debt_ratio(["Japan", "Bolivia"], start=2023)
+    assert (round(alone.data["Japan"][2024]), round(beside.data["Japan"][2024])) == (84, 141)
+    assert "minus all financial assets" in alone.text and "not shares of companies" in beside.text

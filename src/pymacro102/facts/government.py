@@ -6,8 +6,8 @@ from dataclasses import replace
 
 import pandas as pd
 
-from pymacro102.facts._ask import What
-from pymacro102.facts._careful import WEO_LAST, Careful, names_of
+from pymacro102.facts._ask import What, years_of
+from pymacro102.facts._careful import WEO_LAST, Careful, asked_of, names_of
 from pymacro102.facts._files import File, Joined, Library, bolivia, raw
 from pymacro102.facts._lines import Lines
 from pymacro102.facts._sources import BEA, CBO, OECD, OMB, OUTLOOK, WDI, WEO
@@ -119,6 +119,9 @@ HEALTH = What("health_spending", "health spending", "percent of GDP", (
 ), note="This is the spending of the government, of insurance companies, and of families together.")  # fmt: skip
 
 
+BEGINS = 2007  # the first year of all countries of the figure of the book
+
+
 def government_spending(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, data=None) -> Lines:
     """Government spending in percent of GDP.
 
@@ -136,6 +139,9 @@ def government_spending(countries=None, *, country=None, start=None, end=None, y
         if any(typed[i] is not None for i in ("start", "end", "year", "by", "average")):  # the Historical Tables of the budget begin in 1934
             whats = SPENDING | {"federal": replace(SPENDING["federal"], files=(FEDERAL_BUDGET,))}
         return Careful("government_spending", typed, whats, [US], 2007, model='government_debt(country="United States")', story="In which years did spending rise fast, and how fast did it come back?", shade=False)
+    usual = countries is None and country is None and data is None and by is None
+    if usual and year is not None and min(a for a, _ in years_of(year)) < BEGINS:
+        raise ValueError(f'For the six countries of the book, these numbers begin in {BEGINS}. Other countries have earlier years. Name them, such as pm.facts.government_spending(["Bolivia", "Japan"], year={years_of(year)[0][0]}), or write "OECD".')
     story = "How did the size of the government change over the years?" if year is None and (names_of(typed)[0] or by is not None or data is not None or start is not None or end is not None) else "How different are these countries in the size of their governments?"
     return Careful("government_spending", typed, whats, ["South Korea", "Japan", US, "United Kingdom", "Sweden", "France"], year=[2019, 2024], model='government_debt(country="Bolivia")', story=story)
 
@@ -173,7 +179,7 @@ def government_revenue_and_spending(countries=None, *, country=None, start=None,
         raise ValueError(f"projections is True or False, and not {projections!r}.")
     whats = BUDGET_LATER if projections else BUDGET_NOW
     story = "When does spending without interest pass revenue?" if projections else "In which years is spending above revenue? The distance is the deficit." if measure is None else "How large is it compared with the one of other countries, and does it grow?"
-    return Careful("government_revenue_and_spending", typed, whats, [US], several=list(whats), topic="government revenue and spending", model='government_debt(country="Bolivia")', story=story, shade=False, projected=PROJECTION if projections else None)
+    return Careful("government_revenue_and_spending", typed, whats, [US], several=list(whats), topic="government revenue and spending", model='government_debt(country="Bolivia")', story=asked_of(story, typed), shade=False, projected=PROJECTION if projections else None)
 
 
 def _source_of_japan(f: Lines) -> str:
@@ -225,7 +231,7 @@ def debt_and_budget_balance(countries=None, *, country=None, start=None, end=Non
     """
     typed = locals()
     story = "Does the debt rise in every year with a deficit? GDP grows too, so it can fall." if measure is None else "Which governments have a deficit in most years?" if "balance" in str(measure).lower() else "When did the debt grow faster than GDP?" if year is None else "Which governments owe much, compared with the size of the economy?"
-    return Careful("debt_and_budget_balance", typed, DEBT_AND_BALANCE, [US], several=list(DEBT_AND_BALANCE), topic="government debt and budget balance", model='government_debt(country="Bolivia")', story=story, shade=False, tell=_which_debt)
+    return Careful("debt_and_budget_balance", typed, DEBT_AND_BALANCE, [US], several=list(DEBT_AND_BALANCE), topic="government debt and budget balance", model='government_debt(country="Bolivia")', story=asked_of(story, typed), shade=False, tell=_which_debt)
 
 
 def _whose(f: Lines) -> str:
@@ -256,10 +262,19 @@ def investment_and_budget_balance(countries=None, *, country=None, start=None, e
 
 def _early(f: Lines) -> str:
     """The OECD writes the last year before all countries have sent their numbers."""
-    if f.file in (HEALTH_BOLIVIA,) or f._last_year < int(HEALTH_WORLD.table().time.max()):
-        return ""
     last = int(HEALTH_WORLD.table().time.max())  # and not the last year of a decade that is not over
-    return f"The numbers of {last} are early estimates."
+    return "" if f.file in (HEALTH_BOLIVIA,) or f._last_year < last else f"The numbers of {last} are early estimates."
+
+
+def _health_said(f: Lines) -> str:
+    """Since 2011, the accounts of Japan follow a new system, SHA 2011, which counts more of the care for old people (Japan Medical Association Research Institute, Working Paper 370)."""
+    named = "Japan" in f.levels_of and len(f.levels_of) <= 8 or f.people.marked == "Japan"
+    if f.years:
+        seen = min(a for a, _ in f.years) < 2011 <= max(b for _, b in f.years) or f.form == "change" and any(a <= 2011 <= b for a, b in f.years)
+    else:
+        seen = f.start < 2011 <= f.end
+    note = "Since 2011, the numbers of Japan count more of the care for old people, so a part of the jump in that year is a new definition." if named and seen and not f.by else ""
+    return " ".join(i for i in (note, _early(f)) if i)
 
 
 def health_spending(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, average=None, data=None) -> Lines:
@@ -274,7 +289,7 @@ def health_spending(countries=None, *, country=None, start=None, end=None, year=
     """
     typed = locals()
     story = "In which country did the share rise most, and since when?" if year is None else "Where is the share high, and is it high in all rich countries?"
-    return Careful("health_spending", typed, HEALTH, [US, "Germany", "France", "Japan", "United Kingdom"], story=story, tell=_early)
+    return Careful("health_spending", typed, HEALTH, [US, "Germany", "France", "Japan", "United Kingdom"], story=story, tell=_health_said)
 
 
 __all__ = ["government_spending", "government_spending_by_type", "government_revenue_and_spending", "government_debt_ratio", "debt_and_budget_balance", "investment_and_budget_balance", "health_spending"]

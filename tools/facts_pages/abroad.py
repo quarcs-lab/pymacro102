@@ -33,7 +33,7 @@ pm.facts.exports_and_imports(country="My country", data=my_country).plot()""",
 PAGES["trade_balance"] = Study(
     title="The trade balance",
     question="Does a country sell more to the world than it buys?",
-    idea="""The **trade balance** is exports minus imports. Below zero, the country has a **trade deficit**: it uses more goods and services than it produces, and it has to borrow from others or sell assets to them. Above zero, it has a surplus and lends to the world. A deficit is no sign of failure by itself. A young economy that builds many factories can import machines today and pay for them with exports later.""",
+    idea="""The **trade balance** is exports minus imports. Below zero, the country has a **trade deficit**: it uses more goods and services than it produces. It pays for the difference with income from abroad, with money that others send, with loans, or by selling assets. Above zero, it has a **surplus**, and it can lend to the world. A deficit is no sign of failure by itself. A young economy that builds many factories can import machines today and pay for them with exports later.""",
     call="pm.facts.trade_balance().plot()",
     graphs=[
         ("Three countries", "The usual measure is `\"national prices\"`. **Predict:** in which years did Bolivia have a surplus?", 'pm.facts.trade_balance(["Bolivia", "Chile", "Japan"], start=1990).plot()'),
@@ -61,7 +61,7 @@ pm.facts.trade_balance(country="My country", data=my_country).plot()""",
 PAGES["budget_and_trade_deficits"] = Study(
     title="Two deficits",
     question="When the government borrows more, does the country borrow more from abroad?",
-    idea="""The **budget deficit** is what the government borrows. The **trade deficit** is, roughly, what the whole country borrows from abroad. Both are above zero here when there is a deficit. If the government borrows more and nobody at home saves more, the money has to come from abroad, or investment has to fall. Some economists called the two **twin deficits**, because they rose together in the United States in the 1980s.""",
+    idea="""The **budget deficit** is what the government borrows. The **trade deficit** is, roughly, what the whole country borrows from abroad, when little other income comes from there. Both are above zero here when there is a deficit. If the government borrows more and nobody at home saves more, the money has to come from abroad, or investment has to fall. Some economists called the two **twin deficits**, because they rose together in the United States in the 1980s.""",
     call="pm.facts.budget_and_trade_deficits().plot()",
     graphs=[
         ("With investment", "The third line completes the story. **Predict:** in the late 1990s the budget had a surplus. Why did the trade deficit not disappear?", 'pm.facts.budget_and_trade_deficits(measure=["investment", "budget deficit", "trade deficit"]).plot()'),
@@ -93,7 +93,7 @@ PAGES["current_account"] = Study(
     idea="""The **current account** adds three things: the trade balance, income from abroad such as interest and profits, and transfers such as the money that workers send home. When it is below zero, a country spends more than it earns, and it borrows from others or sells assets to them. When large loans from abroad suddenly stop, a country has to spend less very fast. This happened to several members of the euro area after 2009.""",
     call="pm.facts.current_account().plot()",
     graphs=[
-        ("Bolivia, Japan, and the United States", "**Predict:** which of the three was a lender in almost every year?", 'pm.facts.current_account(["Bolivia", "Japan", "United States"], start=1990).plot()'),
+        ("Bolivia, Japan, and the United States", "**Predict:** which of the three was a lender in every year?", 'pm.facts.current_account(["Bolivia", "Japan", "United States"], start=1990).plot()'),
         ("The euro area before and after its crisis", "Two periods in round brackets give two averages for each country. **Predict:** what changed for Greece?", 'pm.facts.current_account("euro area", country="Greece", year=[(2003, 2007), (2015, 2019)]).plot()'),
         ("One region in one year", "", 'pm.facts.current_account("Latin America and Caribbean", country="Bolivia", year=2023).plot()'),
         ("An average of five years", "`average=5` makes the line smooth. **Predict:** in which years was Bolivia a lender?", 'pm.facts.current_account("Bolivia", average=5).plot()'),
@@ -123,7 +123,7 @@ PAGES["net_foreign_assets"] = Study(
     graphs=[
         ("Three different countries", "**Predict:** which one is the creditor, and which one stopped being a debtor for some years after 2007?", 'pm.facts.net_foreign_assets(["Japan", "United States", "Bolivia"]).plot()'),
         ("Seven rich countries", "**Predict:** are all of the G7 creditors?", 'pm.facts.net_foreign_assets("G7", year=2023).plot()'),
-        ("Rich and poor countries", "Each line is the median country of its group. **Predict:** does capital go from rich to poor countries, or the other way around?", 'pm.facts.net_foreign_assets("all", by="income", start=1990).plot()'),
+        ("Rich and poor countries", "Each line is the median country of its group. **Predict:** is the typical rich country a creditor or a debtor in most years?", 'pm.facts.net_foreign_assets("all", by="income", start=1990).plot()'),
         ("The change over one year", "**Predict:** what happened in 2008?", 'pm.facts.net_foreign_assets(form="change", start=2000).plot()'),
         ("Two tables", "`.table(\"countries\")` has one row for each country, and `.table(\"years\")` the numbers of the graph.", 'pm.facts.net_foreign_assets(["Japan", "United States", "Bolivia"], start=1990).table("countries")'),
     ],
@@ -152,7 +152,7 @@ PAGES["currency_value"] = Study(
         ("Hyperinflation on a ratio scale", "In 1985, prices in Bolivia rose so fast that a normal scale shows only a flat line and a jump. `form=\"log\"` shows equal ratios as equal distances.", 'pm.facts.currency_value("Bolivia", start=1980, form="log").plot()'),
         ("The other way around", "`measure=\"price\"` is the usual one. `measure=\"value\"` shows how many dollars the currency buys, so now a line that goes **down** means a weaker currency. **Predict:** which of the three lost the most since 2000?", 'pm.facts.currency_value(["Bolivia", "Peru", "Japan"], measure="value", form="index", start=2000).plot()'),
         ("Against the euro", "`against=` names the other currency: `\"dollar\"`, `\"euro\"`, `\"yen\"`, or the name of a country.", 'pm.facts.currency_value(["Japan", "Mexico"], against="euro", form="index", start=2000).plot()'),
-        ("All currencies in one year", "Growth above zero means that the currency became weaker. **Predict:** did most currencies become weaker against the dollar in 2022?", 'pm.facts.currency_value("OECD", country="Japan", form="growth", year=2022).plot()'),
+        ("The currencies of the OECD in one year", "Growth above zero means that the currency became weaker. The members of the euro area have one currency, so they have the same number. **Predict:** did most currencies become weaker against the dollar in 2022?", 'pm.facts.currency_value("OECD", country="Japan", form="growth", year=2022).plot()'),
         ("Months, as a table", "A start with a month gives monthly numbers. `.table(\"years\")` has the numbers of the graph, and `.table(\"countries\")` the first, last, average, smallest, and largest one.", 'pm.facts.currency_value("Japan", start="2022-01").table("countries")'),
     ],
     own="""my_country = {
@@ -167,7 +167,7 @@ pm.facts.currency_value(country="My country", data=my_country).plot()""",
         "**An official rate is not always the true one.** When a government fixes the price and sells few dollars, people pay more on the street. These data have the official rate.",
         "**A weaker currency can come from higher prices at home.** `pm.facts.real_exchange_rate()` takes the prices into account.",
     ),
-    yours="Find the month since 2020 in which the yen was weakest. Then look at the policy rates of Japan and of the United States with `pm.facts.policy_interest_rate()`. How could the distance between the two rates matter for the yen?",
+    yours="Find the month since 2020 in which the yen was weakest, with `start=\"2020-01\"`. Then look at the policy rates of Japan and of the United States with `pm.facts.policy_interest_rate()`. How could the distance between the two rates matter for the yen?",
 )
 
 PAGES["real_exchange_rate"] = Study(
@@ -206,7 +206,7 @@ The usual graph shows the raw index, `measure="raw"`, and the US dollar is the b
     call="pm.facts.big_mac_index().plot()",
     graphs=[
         ("Several countries over time", "Write the names in square brackets. This is the raw index against the dollar. **Predict:** which two of these currencies were overvalued in 2011, and are undervalued today?", 'pm.facts.big_mac_index(["Switzerland", "Japan", "South Korea", "Brazil", "United Kingdom"], start=2005).plot()'),
-        ("Adjusted for GDP per person", "`measure=\"adjusted\"` compares the price with the one that one expects from the GDP per person of the country. **Predict:** does the number of India go up or down with the adjustment, compared with the raw index?", 'pm.facts.big_mac_index(["Switzerland", "Japan", "Brazil", "India"], measure="adjusted", start=2011).plot()'),
+        ("Adjusted for GDP per person", "`measure=\"adjusted\"` compares the price with the one that one expects from the GDP per person of the country. **Predict:** is the number of India higher or lower than in the raw index? Draw the raw index too, with `measure=\"raw\"`, and compare.", 'pm.facts.big_mac_index(["Switzerland", "Japan", "Brazil", "India"], measure="adjusted", start=2011).plot()'),
         ("Another base currency", "`against=` changes the base: `\"dollar\"`, `\"euro\"`, `\"pound\"`, `\"yen\"`, or `\"yuan\"`. Now zero is the price in the euro area. **Predict:** is the dollar itself overvalued against the euro?", 'pm.facts.big_mac_index(["United States", "Japan", "Switzerland"], against="euro", start=2005).plot()'),
         ("All countries in one year", "Each bar is the average of the numbers of the year. **Predict:** are more currencies above or below zero?", 'pm.facts.big_mac_index("all", country="Japan", year=2025).plot()'),
         ("The price itself", "`measure=\"price\"` is the price of a Big Mac in dollars, at the exchange rate of the day. **Predict:** in which years was a Big Mac in Japan as expensive as in the United States?", 'pm.facts.big_mac_index(["Japan", "United States"], measure="price").plot()'),
@@ -223,7 +223,7 @@ pm.facts.big_mac_index(country="My country", data=my_country).plot()""",
         "**It is one good, and not a basket.** Taxes, wages, rents, and the competition between restaurants change its price, and none of them is about the currency.",
         "**The raw index calls almost every poor country undervalued.** Services are cheap where wages are low. The adjusted index is the better one for a comparison of rich and poor countries.",
         "**Undervalued does not mean that the currency will rise soon.** Some currencies stay below zero for twenty years.",
-        "**The adjusted index is an estimate**, and its history changes when the data on GDP change. Many countries begin only in 2021 or 2011.",
+        "**The adjusted index is an estimate**, and its history changes when the data on GDP change. 17 countries begin only in 2021, so the group has more countries after that year.",
     ),
     yours="Compare Japan in 2010 and in 2025 with `year=[2010, 2025]`. How much did the index change? Look at `pm.facts.currency_value(\"Japan\")` for the same years, and say which part of the change comes from the exchange rate, and which part from the prices.",
 )

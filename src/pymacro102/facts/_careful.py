@@ -32,6 +32,13 @@ def names_of(typed: dict) -> tuple[list[str], bool]:
     return [k for i in words if i not in groups and (k := match(i, world())) is not None], bool(groups)
 
 
+def asked_of(story: str, typed: dict) -> str:
+    """The question below a graph. A graph of changes does not show who lends, or who has a surplus, so it gets a question about changes."""
+    if form_typed(typed) != "change":
+        return story
+    return "In which years did it move the most, and in which direction?" if typed.get("year") is None else "Where did it move the most, and in which direction?"
+
+
 def form_typed(typed: dict) -> str:
     word = " ".join(str(typed.get("form") or "level").lower().replace("_", " ").split())
     return WORDS_OF_FORM.get(word, word)
