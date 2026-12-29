@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import gzip
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from importlib.resources import files
 from io import BytesIO
@@ -20,7 +20,7 @@ import pandas as pd
 from pymacro102 import _data
 
 FOLDER = "https://raw.githubusercontent.com/quarcs-lab/macro102-site/main/data/"
-NAMES = {"U.S.": "United States", "S. Korea": "South Korea", "U.K.": "United Kingdom", "UK": "United Kingdom", "USA": "United States"}
+NAMES = {"Korea": "South Korea", "Slovak Republic": "Slovakia", "U.S.": "United States", "S. Korea": "South Korea", "U.K.": "United Kingdom", "UK": "United Kingdom", "USA": "United States"}
 
 
 @dataclass(frozen=True, eq=False)
@@ -34,9 +34,16 @@ class File:
     country: str | None = None  # the whole file is about one country
     wide: dict[str, str] = field(default_factory=dict)  # a column for each country: the column, and the country. columns then has one entry, "": the name of the variable
     shape: Callable[[pd.DataFrame], pd.DataFrame] | None = None  # what has to happen to the file first
+    plus: File | None = None  # its rows join the ones of this file: Bolivia beside the countries of the OECD
+    note: str = ""  # what a reader has to know about these numbers, but not about the ones of the other files of a topic
+    unit: str = ""  # when it is another unit than the one of the topic: 2020 = 100
+    kind: str = ""  # and then perhaps another kind: index
+    library: bool = False  # a table that the library already has for its models, and not a file of the book
 
     def names(self) -> list[str]:
         """The countries of this file, without reading a file about one country."""
+        if self.plus and self.country:
+            return [self.country, *self.plus.names()]
         return [self.country] if self.country else list(self.wide.values()) if self.wide else list(self.table().country.unique())
 
     def table(self) -> pd.DataFrame:
@@ -45,12 +52,18 @@ class File:
 
     @property
     def said(self) -> str:
-        return self.source if self.kept else f"{self.source}, read from the data folder of the book"
+        mine = self.source if self.kept else f"{self.source}, read from the data folder of the book"
+        return "; ".join(dict.fromkeys([self.plus.said, mine])) if self.plus else mine
+
+    @property
+    def notes(self) -> str:
+        a, b = self.plus.note if self.plus else "", self.note
+        return f"{a} {b.replace(a, '')}".replace("  ", " ").strip() if a and a in b else " ".join(i for i in (a, b) if i)
 
 
 @cache
 def _shaped(f: File) -> pd.DataFrame:
-    t = raw(f.path, f.kept).copy()
+    t = (_data._file(f.path) if f.library else raw(f.path, f.kept)).copy()
     if f.shape:
         t = f.shape(t)
     time = next((c for c in ("time", "date", "year") if c in t), None)
@@ -67,7 +80,10 @@ def _shaped(f: File) -> pd.DataFrame:
         t = t[["country", *(["time"] if time else []), *f.columns.values()]]
     known = {i: _name(i) for i in t.country.unique()}
     t["country"] = t.country.map(known)
-    return t.dropna(subset=list(f.columns.values()), how="all").reset_index(drop=True)
+    t = t.dropna(subset=list(f.columns.values()), how="all")
+    if f.plus:
+        t = pd.concat([f.plus.table().query("country not in @t.country.unique()"), t])
+    return t.reset_index(drop=True)
 
 
 def _name(country: str) -> str:
@@ -103,4 +119,9 @@ def bolivia(chapter: str, series: dict[str, str], source: str, kept: bool = Fals
     return File(f"{chapter}/bolivia.csv", series, source, kept, "Bolivia", shape=shape)
 
 
-__all__ = ["FOLDER", "File", "bolivia", "place", "raw"]
+def alone_and_with(alone: File, others: File) -> tuple[File, File]:
+    """A file about one country, and the same file together with the one of many other countries."""
+    return alone, replace(alone, plus=others)
+
+
+__all__ = ["FOLDER", "File", "alone_and_with", "bolivia", "place", "raw"]

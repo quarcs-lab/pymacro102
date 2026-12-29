@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 
 from pymacro102._facts import OWN
-from pymacro102._groups import groups
-from pymacro102._look import GRAY
+from pymacro102._groups import groups, members
+from pymacro102._look import BLUE, GRAY
 from pymacro102._table import Table
 from pymacro102._words import capital, the
-from pymacro102.facts._ask import What, choose, form_of, when, who
+from pymacro102.facts._ask import What, choose, form_of, in_file, when, who
 from pymacro102.facts._core import Facts, digits
 from pymacro102.facts._own import own_table, small
 from pymacro102.models.relationship import Column, Relationship
@@ -50,14 +50,16 @@ class Points(Relationship, Facts):
 
     def __init__(
         self, function: str, typed: dict, x: What, y: What, *, usual: list[str] | str = "all", usual_country: str | None = None, year: int | None = None, start: int | None = None, end: int | None = None,
-        log: str | None = None, model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "",
+        log: str | None = None, model: str = "", story: str = "", equal: str = "", cross: Callable[[dict], tuple[pd.DataFrame, str]] | None = None, note: str = "", joined: bool = False,
     ):  # fmt: skip
         """usual, usual_country, year, start, end, log: what the figure of the book shows.
         equal: the name of the line where both variables are the same.
+        joined: a thin line goes from each year to the next one.
         cross: makes one x and one y for each country from what the student typed, and says for which years. Without it, the years come from the files of x and y."""
-        self.function, self.typed, self.model, self.story, self.equal, self.note = function, typed, model, story, equal, note
-        self.specs = {x.column: x, y.column: y}
+        self.function, self.typed, self.model, self.story, self.equal, self.note, self.joined = function, typed, model, story, equal, note, joined
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
+        if country is None and own is None and (isinstance(countries, str) and members(countries) is None or isinstance(countries, (list, tuple)) and len(countries) == 1 and members(countries[0]) is None):
+            country, countries = countries if isinstance(countries, str) else countries[0], None  # one name is one country, as in the other functions
         first, last, one = typed.get("start"), typed.get("end"), typed.get("year")
         if one is not None and (first is not None or last is not None):
             raise ValueError("Choose one year with year=, or a period with start= and end=, and not both.")
@@ -72,8 +74,10 @@ class Points(Relationship, Facts):
             table, self.period = cross(typed)
             self.files = {i.column: i.files[0] for i in (x, y)}
         else:
-            self.files = {i.column: choose(i, country, countries) for i in (x, y)}
+            self.files = {i.column: choose(i, country, countries, first if one is None else one, last) for i in (x, y)}
+            x, y = (in_file(i, self.files[i.column]) for i in (x, y))
             table = self._joined(x, y)
+        self.specs = {x.column: x, y.column: y}
         if as_book and usual_country and not cross:
             country = usual_country
         across = cross is not None and not self.mine or countries is not None or country is None
@@ -81,6 +85,8 @@ class Points(Relationship, Facts):
             one, first, last = year, start, end
         elif as_book and not across and first is None and last is None:
             first, last = start, end
+        if self.period is not None:  # the function has used the years already
+            one = first = last = None
         chosen = None
         if across:
             w = who(country, (usual if countries is None and not self.mine else "all" if countries is None else countries), [], table)
@@ -145,7 +151,7 @@ class Points(Relationship, Facts):
     # Words ---------------------------------------------------------------------------------------------
 
     def _said(self) -> str:
-        parts = [super()._said(), *(dict.fromkeys(i.note for i in self.specs.values() if i.note)), self.note]
+        parts = [super()._said(), *(dict.fromkeys(i.note for i in self.specs.values() if i.note)), *dict.fromkeys(f.notes for f in self.files.values()), self.note]
         if self.mine:
             parts.append(small(self.table_, list(self.specs.values())))
         return " ".join(i for i in parts if i)
@@ -164,6 +170,11 @@ class Points(Relationship, Facts):
         p = g._picture
         if self.story:
             p.story["still"] = self.story
+        if self.joined and self.over_time:
+            at = next(k for k, i in enumerate(p.data) if i.get("mode") == "markers")
+            p.data.insert(at, {"type": "scatter", "mode": "lines", "x": p.data[at]["x"], "y": p.data[at]["y"], "line": {"color": BLUE, "width": 1}, "opacity": 0.45, "hoverinfo": "skip"})
+            for one in p.legend:
+                one["traces"] = [k + (k >= at) for k in one.get("traces", [])]
         if self.equal and not self.over_time:
             t = self.points
             ends = np.array([max(t.x.min(), t.y.min()), min(t.x.max(), t.y.max())])

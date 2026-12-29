@@ -88,7 +88,7 @@ def test_wrong_words_get_a_sentence(name):
 
 @pytest.mark.parametrize("figure", [f for f in figures() if f.file], ids=lambda f: f"{f.number} {f.call}")
 def test_the_figure_has_the_numbers_of_the_book(figure):
-    t = _files.raw(figure.file, kept=False)
+    t = _files.raw(figure.file, kept=False).copy()
     f = eval(figure.call, {"pm": pm})
     mine = f.data.copy()
     key = figure.index or next(i for i in ("year", "date", "country") if i in t)
@@ -98,7 +98,7 @@ def test_the_figure_has_the_numbers_of_the_book(figure):
         t[key] = t[key].map(_files._name)
     t = t.set_index(key)
     for theirs, here in figure.columns.items():
-        a = t[theirs].dropna()
+        a = figure.scale * t[theirs].dropna()
         b = mine[here].dropna()
         both = a.index.intersection(b.index)
         assert len(both) == len(a) == len(b), (
@@ -112,7 +112,7 @@ def test_the_figure_has_the_numbers_of_the_book(figure):
 def test_the_copies_are_the_files_of_the_book():
     if not BOOK.exists():
         pytest.skip("the data folder of the book is not on this computer")
-    kept = [f for f in all_files() if f.kept]
+    kept = [f for f in all_files() if f.kept and not f.library]
     assert kept
     for f in kept:
         pd.testing.assert_frame_equal(_files.raw(f.path), pd.read_csv(BOOK / f.path))

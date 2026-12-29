@@ -20,6 +20,7 @@ class Figure:
     columns: dict[str, str] = field(default_factory=dict)  # a column of this file, and the column of .data with the same numbers
     index: str = ""  # the column of the file that has the rows of .data. Without it: year, date, or country
     near: float = 0.006  # the largest difference, as a share of the usual size of the numbers
+    scale: float = 1  # 100, when the file has 0.66 and the library 66 percent
     differs: str = ""  # where the library differs from the book on purpose, for the reader
 
 
