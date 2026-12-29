@@ -167,7 +167,14 @@ GROWTH_BY_GROUP = What("growth", "the growth of income", "percent a year", (
 
 FIRST_FOR_MANY, LAST_FOR_MANY = 1995, 2019  # earlier and later, many countries have no estimate of their labor share
 LARGEST = 2000  # million jobs: no country has so many
-UNIT_LABOR_COSTS = What("unit_labor_costs", "unit labor costs", "2020 = 100", (File("ch20/ulc_oecd.csv", {"ulc": "unit_labor_costs"}, "OECD, Productivity Database"),), "index", note="Unit labor costs are the labor costs for one unit of output, in the currency of each country.", about={"Ireland": IRELAND})
+OF_ANOTHER_KIND = {"United States": 1997, "Canada": 1996, "Iceland": 1994}  # until this year, the source has these countries on another base: the costs would fall by a third or more in the next year
+
+
+def _one_base(t: pd.DataFrame) -> pd.DataFrame:
+    return t[t.country.map(OF_ANOTHER_KIND).fillna(0) < t.year]
+
+
+UNIT_LABOR_COSTS = What("unit_labor_costs", "unit labor costs", "2020 = 100", (File("ch20/ulc_oecd.csv", {"ulc": "unit_labor_costs"}, "OECD, Productivity Database", shape=_one_base),), "index", note="Unit labor costs are the labor costs for one unit of output, in the currency of each country.", about={"Ireland": IRELAND})
 
 
 class QuarterForecasts(Forecasts):

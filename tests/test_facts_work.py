@@ -252,3 +252,9 @@ def test_the_help_names_the_forms_and_the_columns_of_an_own_table(name):
 def test_every_example_of_the_other_help_texts_works(name):
     for i in [i.strip() for i in getattr(pm.facts, name).__doc__.splitlines() if i.strip().startswith("pm.facts.")]:
         assert eval(i, {"pm": pm}) is not None, i
+
+
+def test_unit_labor_costs_leave_out_years_on_another_base():
+    t = pm.facts.unit_labor_costs(["United States", "Canada", "Iceland"], form="level").data
+    assert t["United States"].first_valid_index() == 1998 and t["Canada"].first_valid_index() == 1997 and t["Iceland"].first_valid_index() == 1995
+    assert t.pct_change(fill_method=None).min().min() > -0.12  # the source has a fall of 32 percent in one year in the United States
