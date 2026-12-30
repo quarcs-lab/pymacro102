@@ -22,7 +22,7 @@ ECONOMIES = {
     "investment": ["pm.investment()", "pm.investment().change(R=0.04)", "pm.investment().change(tau=0.35)", "pm.investment().change(K=0.5)", "pm.investment(gpk=0.01).change(A=0.4)", "pm.investment(tau=0.1, gpk=0.01).change(tau=0.35)"],
     "stock_price": ["pm.stock_price()", "pm.stock_price().change(g=0.02)", "pm.stock_price(g=0.02).change(R=0.07, dividend=4)"],
     "government_debt": ["pm.government_debt()", "pm.government_debt().change(i=0.05)", "pm.government_debt().change(d=0)", "pm.government_debt(i=0.05).change(d=-1, b0=150)"],
-    "foreign_debt": ["pm.foreign_debt()", "pm.foreign_debt().change(r=0.02)", "pm.foreign_debt().change(nx=0.03)", "pm.foreign_debt(f0=-0.5).change(g=0.02)"],
+    "foreign_debt": ["pm.foreign_debt()", "pm.foreign_debt().change(r=0.02)", "pm.foreign_debt().change(nx=0.03)", "pm.foreign_debt(f0=-0.5).change(g=0.02)", "pm.foreign_debt(f0=-0.4, r=0.07, g=0.02).change(f0=-0.6)"],
     "saving_and_investment": ["pm.saving_and_investment()", "pm.saving_and_investment().change(G=20)", "pm.saving_and_investment().change(T=17, C=65)", "pm.saving_and_investment(S_private=18, S_government=-3).change(I=10)"],
     "trade": ["pm.trade()", "pm.trade().change(L_s=600)", "pm.trade().change(z_n=20)", "pm.trade(L_s=100).change(x_s=120)"],
     "currency_peg": ["pm.currency_peg()", "pm.currency_peg().change(fall=0.1)", "pm.currency_peg(fall=0.05).change(i_w=0.02)", "pm.currency_peg().change(P_w=101.2, E_fix=1)"],
@@ -35,6 +35,20 @@ ECONOMIES = {
     "convergence": ["pm.convergence()", "pm.convergence().change(alpha=0.6)", "pm.convergence(start=0.25).change(n=0.03)", "pm.convergence(start=1.3)"],
     "augmented_solow": ["pm.augmented_solow()", "pm.augmented_solow().change(s_K=0.3)", "pm.augmented_solow().change(s_H=0.15, n=0.02)", "pm.augmented_solow(k0=5, h0=2).change(beta=0.1)"],
     "institutions": ["pm.institutions()", "pm.institutions().change(noise=0)", "pm.institutions(confound=0).change(phi=1)", "pm.institutions().change(strength=0.2, psi=0)"],
+    "balance_of_payments": ["pm.balance_of_payments()", "pm.balance_of_payments().change(boats=60)", "pm.balance_of_payments(transactions=2)", "pm.balance_of_payments(transactions=8).change(transactions=5)", "pm.balance_of_payments(factory=0, euros=0).change(food=90, forgiven=0)"],
+    "current_account": ["pm.current_account()", "pm.current_account().change(deficit=3)", "pm.current_account().change(f=2)", "pm.current_account(terms=-2).change(R_w=3, c=0.5)"],
+    "debt_run": ["pm.debt_run()", "pm.debt_run().change(CA=-3)", "pm.debt_run(FX=40).change(STD=60)", "pm.debt_run(FX=15, STD=30, CA=-20)"],
+    "currency_market": ["pm.currency_market()", "pm.currency_market(fall=0).change(fall=20)", "pm.currency_market(fall=-10)", "pm.currency_market().change(FX=920, E_fix=1)"],
+    "reserves_and_credit": ["pm.reserves_and_credit()", "pm.reserves_and_credit().change(g_DC=0.25)", "pm.reserves_and_credit(g_DC=0.02, g_M=0.05)", "pm.reserves_and_credit(DC=80).change(M=120, g_M=0.03)"],
+    "exchange_rate_regime": ["pm.exchange_rate_regime()", "pm.exchange_rate_regime().change(k=2)", "pm.exchange_rate_regime(partner=3).change(shock=6)", "pm.exchange_rate_regime().change(w=0.5, nu=1)"],
+    "is_lm": ["pm.is_lm()", "pm.is_lm().change(a=4)", "pm.is_lm(bank='fixed rate').change(a=4)", "pm.is_lm(m=4).change(u=2, psi=4)", "pm.is_lm(bank='fixed rate', i=-1).change(e=-10)"],
+    "mundell_fleming": ["pm.mundell_fleming()", "pm.mundell_fleming('fixed').change(a=4)", "pm.mundell_fleming('flexible').change(a=4)", "pm.mundell_fleming('flexible', b_k=3).change(m=4)", "pm.mundell_fleming('flexible', n=3).change(a=-4)", "pm.mundell_fleming('flexible', i=0).change(i=-2)", "pm.mundell_fleming('fixed', b_k=0.5).change(i_w=2)", "pm.mundell_fleming('fixed').change(e=-10)"],
+    "overshooting": ["pm.overshooting()", "pm.overshooting().change(psi=4)", "pm.overshooting(n=0)", "pm.overshooting(m=-3).change(n=5)"],
+    "speculative_attack": ["pm.speculative_attack()", "pm.speculative_attack().change(g_DC=0.25)", "pm.speculative_attack().change(psi=0)", "pm.speculative_attack(DC=90).change(M=150)"],
+    "defend_or_quit": ["pm.defend_or_quit()", "pm.defend_or_quit().change(a=0)", "pm.defend_or_quit().change(delta=2)", "pm.defend_or_quit(a=-8).change(q=8, b_y=0.5)"],
+    "sudden_stop": ["pm.sudden_stop()", "pm.sudden_stop().change(s=5)", "pm.sudden_stop(b_k=0.5).change(b_y=0.5)", "pm.sudden_stop(s=0)"],
+    "required_depreciation": ["pm.required_depreciation()", "pm.required_depreciation().change(omega=0.81)", "pm.required_depreciation(omega=1).change(strength=0.8)"],
+    "debt_in_foreign_money": ["pm.debt_in_foreign_money()", "pm.debt_in_foreign_money().change(d=0.2)", "pm.debt_in_foreign_money(z=20)", "pm.debt_in_foreign_money().change(i=1.5)", "pm.debt_in_foreign_money(d=0.3, z=20).change(phi=1.2)"],
 }  # fmt: skip
 
 # Models with the numbers of a real country. Their graphs "data" stand beside the usual ones.
@@ -96,6 +110,14 @@ REAL = [
     'pm.saving_and_investment(country="United States").change(S_government=0)',
     'pm.purchasing_power(country="Bolivia")',
     'pm.purchasing_power(country="Japan", year=1995).change(E=0.007)',
+    'pm.current_account(country="Bolivia")',
+    'pm.current_account(country="Mexico", year=1994).change(deficit=3)',
+    'pm.debt_run(country="Bolivia")',
+    'pm.debt_run(country="Mexico", year=1994, gold=True).change(FX=20)',
+    'pm.sudden_stop(country="Mexico", year=1995)',
+    'pm.sudden_stop(country="Bolivia").change(b_y=0.4)',
+    'pm.required_depreciation(country="Argentina")',
+    'pm.required_depreciation(country="Chile").change(strength=0.6)',
 ]
 
 # Two different economies in one graph: nothing changed there, and nothing was before.
@@ -122,6 +144,12 @@ TWO = [
     "pm.saving_and_investment().compare(pm.saving_and_investment(G=20, name='Mainland'))",
     "pm.purchasing_power().compare(pm.purchasing_power(P=80, name='Mainland'))",
     "pm.trade().compare(pm.trade(L_s=600, name='Mainland'))",
+    "pm.current_account().compare(pm.current_account(deficit=3, name='Mainland'))",
+    "pm.reserves_and_credit().compare(pm.reserves_and_credit(g_DC=0.25, name='Mainland'))",
+    "pm.is_lm(a=4).compare(pm.is_lm(a=4, psi=4, name='Mainland'))",
+    "pm.mundell_fleming('fixed', a=4).compare(pm.mundell_fleming('fixed', a=4, b_y=0.5, name='Mainland'))",
+    "pm.speculative_attack().compare(pm.speculative_attack(g_DC=0.1, name='Mainland'))",
+    "pm.debt_in_foreign_money().compare(pm.debt_in_foreign_money(d=0.2, name='Mainland'))",
 ]
 
 # The functions for data analysis: every graph of each call goes through the browser too

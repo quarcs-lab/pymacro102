@@ -43,6 +43,15 @@ There are two kinds of files:
 - **What was calculated:** averages of months or quarters, and only for whole years. Base money is in percent of GDP: currency in the United States, as the average of the year, and base money at the end of the year in Bolivia.
 - **The United States:** `pm.data("countries")` takes short-run output, unemployment, and the natural rate of unemployment from `united_states.csv`, because these series are longer. Its interest rates come from the Federal Reserve, and its core inflation from the Bureau of Economic Analysis.
 
+## external.csv
+
+- **What it holds:** the external accounts of 202 countries, from 1970 to 2025, in billions of US dollars: reserves without gold (`reserves`) and with gold, short-term foreign debt, the items of the current account, the capital account, the items of the financial account, errors and omissions, and GDP. Also the current account in percent of GDP, and the growth of real GDP.
+- **Used in:** `pm.debt_run()`, `pm.facts.international_reserves()`, `pm.facts.balance_of_payments()`, `pm.facts.short_term_debt_and_reserves()`, and `pm.facts.currency_crises()`.
+- **Source:** World Bank, World Development Indicators, December 2026. https://datacatalog.worldbank.org/search/dataset/0037712
+- **License:** CC BY 4.0, as below.
+- **What was calculated:** the amounts are divided by one billion. `tools/fetch_world_bank.py` reads the series, and `tools/build_external.py` writes the file.
+- **What was corrected:** the World Bank has no gold in the reserves of Bolivia for 2025 yet, so the total is the one of the Central Bank of Bolivia, 3.713 billion dollars. When the total with gold is equal to the one without it, although the country has much gold in the years before and after, the total is left empty. An example is Chile from 1983 to 1985.
+
 ## big_mac.csv
 
 - **What it holds:** the price of a Big Mac in the currency of each country, the exchange rate, and GDP per person in dollars, for 55 countries and the euro area, from April 2000 to July 2026, once or twice a year.
@@ -102,6 +111,7 @@ The folder `book` has copies of files from [the data folder of the book](https:/
 - U.S. Office of Management and Budget, Historical Tables: `ch18/fig18-1.csv`, `ch18/fig18-2.csv`
 - U.S. Office of Management and Budget, Historical Tables, and U.S. Congressional Budget Office: `ch18/fig18-6.csv`, `ch18/fig18-7.csv`
 - U.S. Office of Management and Budget, through FRED: `ch12/fig12-16.csv`
+- World Bank, World Development Indicators, CC BY 4.0; and Corsetti, Pesenti, and Roubini, "What Caused the Asian Currency and Financial Crisis?" (1998), Table 36: `appJ/short_term_debt.csv`, `appK/short_term_debt.csv`
 - World Bank, Global Financial Development Database, CC BY 4.0; and World Bank, World Development Indicators, CC BY 4.0: `ch20/credit_wdi.csv`
 - World Bank, World Development Indicators, CC BY 4.0: `appD/nat_res_rents.csv`, `ch02/deflator_world.csv`, `ch13/inflation_annual.csv`, `ch14/money_world.csv`, `ch14/potential_world.csv`, `ch16/bolivia.csv`, `ch17/investment_components.csv`, `ch19/wdi_trade.csv`
 - World Bank, World Development Indicators, CC BY 4.0; for the United States, U.S. Bureau of Labor Statistics, through FRED: `ch12/inflation_annual.csv`

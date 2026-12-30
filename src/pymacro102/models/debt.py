@@ -408,7 +408,7 @@ class ForeignDebt(Ratio):
         "r": (-0.05, 0.5, "It is a fraction, so 2 percent is r=0.02."),
         "f": (-10, 10, "It is a share of GDP as a fraction, so a debt of 50 percent is f0=-0.5."),
     }
-    axis_names = {"Δf": "Change of assets (share of GDP), Δf"}
+    axis_names = {"Δf": "Change of assets (share of GDP), Δf", "stabilizing": "Trade balance (share of GDP)"}
     meaning = {
         "nx": "trade balance as a share of GDP",
         "g": "growth rate of nominal GDP",
@@ -452,6 +452,31 @@ class ForeignDebt(Ratio):
             (nx, "Move nx to −0.03, a trade deficit. What does the country owe in the steady state?"),
             otherwise="Move nx to 0.03, a trade surplus. What does the country own in the steady state?",
         )  # fmt: skip
+
+    graphs = Ratio.graphs | {"required surplus": "_draw_surplus"}
+
+    def _draw_surplus(self) -> Graph:
+        """The trade balance that keeps the ratio constant, for every ratio of net foreign assets: equation (4) of Appendix J."""
+        d = Debts(self)
+        low, high = self._ends(d, 0)
+        need, r, g = d.now("stabilizing"), d.now("r"), d.now("g")
+        amount = tenth(calc("*", calc("size", need), 100))
+        what = first_of(
+            (calc("-", need, 0.0005), words("the country needs a trade surplus of ", amount, " percent of GDP to keep the ratio constant.")),
+            (calc("-", calc("*", need, -1), 0.0005), words("the country can have a trade deficit of ", amount, " percent of GDP, and the ratio stays constant.")),
+            otherwise="the ratio stays constant when exports pay for imports.",
+        )  # fmt: skip
+        owes = words("With net foreign assets of ", tenth(calc("*", d.now("f"), 100)), " percent of GDP, ", what)
+        why = first_of(
+            (calc("-", calc("-", r, g), 1e-9), " Interest adds to the debt faster than GDP grows."),
+            (calc("-", calc("-", g, r), 1e-9), " GDP grows faster than interest adds to the debt, so a debtor needs no surplus."),
+            otherwise=" Interest and growth cancel each other.",
+        )  # fmt: skip
+        reasons = {
+            "said": "the trade balance that keeps the ratio constant", "f": self.why["f"][:2] + ("A larger debt costs more interest, so it needs a larger surplus.",) * 2,
+            "r": self.why["r"][:2] + ("Each unit of debt adds more interest, so the line becomes steeper.", "Each unit of debt adds less interest, so the line becomes flatter."), "g": self.why["g"][:2] + ("Growth makes the old debt smaller compared with GDP, so a smaller surplus is enough.", "Growth helps less, so a larger surplus is needed."),
+        }  # fmt: skip
+        return d.curve("f", "stabilizing", ends=(low, high), title=words("The trade balance that keeps the foreign debt of ", d.place(), " constant"), first=words(owes, why), reasons=reasons, still="Move r below g. What happens to the surplus that a debtor needs?")
 
     def _draw_data(self) -> Graph:
         """The path of the model beside the current accounts of a real country, added up."""
@@ -561,6 +586,7 @@ def foreign_debt(
     pm.foreign_debt().change(r=0.02).plot()      a return on foreign assets
     pm.foreign_debt().change(nx=0.03).plot()     a trade surplus
     pm.foreign_debt().plot("dynamics")           the change of net foreign assets, for every ratio
+    pm.foreign_debt(f0=-0.4, r=0.07, g=0.02).plot("required surplus")    the trade surplus that keeps a foreign debt constant (Appendix J)
 
     With true data:
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from importlib import import_module
 
-PARTS = ("growth", "capital", "work", "prices", "assets", "shortrun", "households", "government", "abroad")
+PARTS = ("growth", "capital", "work", "prices", "assets", "shortrun", "households", "government", "abroad", "external")
 
 
 @dataclass(frozen=True)

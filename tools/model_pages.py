@@ -3,6 +3,7 @@
 The numbers in ⟦ ⟧ come from the library itself, so they always agree with the graphs.
 """
 
+import exchange_pages
 from shapes import Learn, Page, Try, learned, tried
 
 PAGES: dict[str, Page] = {}
@@ -931,6 +932,7 @@ Nominal GDP grows too, so the foreign debt can stay a constant share of GDP when
         ("A return on foreign assets", "Now the country pays 2 percent on its debt, and the debt grows larger.", "pm.foreign_debt().change(r=0.02).plot(steps=True)"),
         ("A trade surplus", "The country sells more than it buys, and it becomes a lender.", "pm.foreign_debt().change(nx=0.03).plot(steps=True)"),
         ("The change of net foreign assets", "Where the line crosses the axis is the steady state.", 'pm.foreign_debt().plot("dynamics")'),
+        ("The surplus that a foreign debt requires", "The country owes 40 percent of its GDP, and it pays 7 percent of interest. The graph shows the trade balance that keeps the debt at the same share of GDP, for every size of the debt.", 'pm.foreign_debt(f0=-0.4, r=0.07, g=0.02).change(r=0.12).plot("required surplus", steps=True)'),
     ],
 )
 TRIED["foreign_debt"] = Try(
@@ -1302,6 +1304,10 @@ OLS = (beta Var_R + 0.5 confound) / (Var_R + noise^2)   # slope of the simple re
     "beta = 1/2 phi + 1/2 psi",
     "Productivity has an exponent of 3/2 in the steady state of the Solow model, because it also raises capital. So phi needs 3/2.",
 )
+
+PAGES.update(exchange_pages.PAGES)
+TRIED.update(exchange_pages.TRIED)
+LEARNED.update(exchange_pages.LEARNED)
 
 for _name in PAGES:
     tried(_name, TRIED[_name])

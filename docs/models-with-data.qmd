@@ -27,6 +27,8 @@ Three words are useful here:
 
 `pm.institutions()` has no real data, because we found no license that allows a copy of them.
 
+Ten models of Appendices J and K have no real data either, such as `pm.mundell_fleming()` and `pm.speculative_attack()`. No statistics measure a sudden shock, the fear of lenders, or the promise of a government. The page of each model names a function of `pm.facts` that shows real countries.
+
 ## Data analysis {#data-analysis}
 
 Three functions have no equations. They answer questions about the data themselves, for any country:
@@ -35,7 +37,7 @@ Three functions have no equations. They answer questions about the data themselv
 
 They work without a model, so they also fit chapters that have none, and a project at the end of a course.
 
-For one topic in many countries, such as inflation or government debt, there are [73 more functions](facts/index.qmd), and [a gallery](facts/gallery.qmd) of what they draw.
+For one topic in many countries, such as inflation or government debt, there are [77 more functions](facts/index.qmd), and [a gallery](facts/gallery.qmd) of what they draw.
 
 ## More graphs with real data {#more}
 

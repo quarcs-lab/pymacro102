@@ -1,5 +1,41 @@
 # Changes
 
+## 0.9.0
+
+Two new appendices of the book are in the library: Appendix J, "Balance of Payments and Exchange Rates", and Appendix K, "The Mundell-Fleming Model and Exchange Rate Crises".
+
+```python
+pm.mundell_fleming("flexible").change(a=4).plot(steps=True)        # a tax cut that only moves the exchange rate
+pm.speculative_attack().plot()                                     # the day on which the reserves disappear
+pm.facts.currency_crises("Mexico", year=1994).plot()               # the numbers around a real crisis
+pm.facts.international_reserves("Bolivia", start=2005).plot()      # reserves with gold and without it
+```
+
+**14 new models**
+
+- **Appendix J:** `balance_of_payments()`, `current_account()`, `debt_run()`, `currency_market()`, `reserves_and_credit()`, and `exchange_rate_regime()`.
+- **Appendix K:** `is_lm()`, `mundell_fleming()`, `overshooting()`, `speculative_attack()`, `defend_or_quit()`, `sudden_stop()`, `required_depreciation()`, and `debt_in_foreign_money()`.
+- **The exchange rate is the one of the book:** E is the price of the own currency, so a depreciation is a fall in E.
+- **Real countries:** `current_account()`, `debt_run()`, `sudden_stop()`, and `required_depreciation()` accept `country=`. No data measure the numbers of the other ten models, and their pages say which function shows real countries.
+- **Equations:** each model has a typed form, such as `pm.learn.mundell_fleming()`.
+
+**4 new functions with real data**
+
+- **`pm.facts.international_reserves()`:** with gold and without it. `trend=` shows when the reserves would end.
+- **`pm.facts.balance_of_payments()`:** every item of one year, or the accounts over the years.
+- **`pm.facts.short_term_debt_and_reserves()`:** the debt that is due within a year, in percent of reserves.
+- **`pm.facts.currency_crises()`:** the numbers around a crisis, a table of the ten crises of the book, and any other country and year.
+
+**More**
+
+- **Six lessons** in a new group, "Exchange rates and crises", and a notebook for each of the two appendices.
+- **`pm.foreign_debt()`** has a new graph, `"required surplus"`: the trade surplus that a foreign debt requires.
+- **`pm.facts.currency_value()`** accepts `scale="ratio"`.
+
+**Corrected**
+
+- **A country that gave up its own currency:** the exchange rates of Ecuador since 2000, El Salvador since 2001, and San Marino since 1999 were the ones of the new money, so the value of the old currency seemed to jump. Now the old currency keeps its last rate.
+
 ## 0.8.0
 
 The library now draws the data figures of the book. `pm.facts` has 73 functions, one for each topic. Without an argument, almost every function draws a figure of the book. With arguments, it draws your countries and your years.

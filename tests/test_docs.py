@@ -202,7 +202,7 @@ def test_every_page_leads_to_the_guide(page):
 from true_data import TRUE_DATA  # noqa: E402
 from true_data.glance import GLANCE  # noqa: E402
 
-LETTERS = {"π": "pi", "past π": "pi_start", "π_w": "pi_w", "σ": "sigma", "ρ": "rho", "τ": "tau", "b": "b0", "f": "f0", "u": "u0"}
+LETTERS = {"π": "pi", "past π": "pi_start", "π_w": "pi_w", "σ": "sigma", "ρ": "rho", "τ": "tau", "b": "b0", "f": "f0", "u": "u0", "ω": "omega"}
 MORE = {"production": {"L"}, "growth": set(), "open_economy": {"R_w", "years"}}  # L is one for each person, and the last two are arguments and no letters
 
 

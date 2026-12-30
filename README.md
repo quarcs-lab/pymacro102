@@ -17,7 +17,7 @@ Every model comes in two forms that give the same numbers and the same graphs:
 - **Learn:** type the equations in normal mathematics, and see each step.
 - **Simulate:** get the results in one line, with just a few arguments.
 
-The library has 35 models, from Chapter 2 to Chapter 20 and from Appendices D to G of the book, and three functions for data analysis. Most models accept a real country, with data for 217 countries. Names can still change.
+The library has 49 models, from Chapter 2 to Chapter 20 and from Appendices D to G, J, and K of the book, and three functions for data analysis. Most models accept a real country, with data for 217 countries. Names can still change.
 
 The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/pymacro102/), with a live graph for every model.
 
@@ -49,6 +49,8 @@ There is nothing to install on your computer.
 - Appendix E: [Growth and convergence across countries](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appE-growth-and-convergence-across-countries.ipynb)
 - Appendix F: [The augmented Solow growth model](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appF-augmented-solow-growth-model.ipynb)
 - Appendix G: [Growth and institutions](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appG-growth-and-institutions.ipynb)
+- Appendix J: [Balance of payments and exchange rates](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appJ-balance-of-payments-and-exchange-rates.ipynb)
+- Appendix K: [The Mundell-Fleming model and exchange rate crises](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/appK-the-mundell-fleming-model-and-exchange-rate-crises.ipynb)
 
 **One notebook for each function**, in [notebooks/reference](notebooks/reference). The list of all models below has a link for each of them.
 
@@ -85,6 +87,15 @@ Each lesson begins with a question about the world. You predict, you move the mo
 - [Can a government borrow forever?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/can-a-government-borrow-forever.ipynb)
 - [Who gains when a country opens its borders?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/who-gains-from-trade.ipynb)
 - [Should a country fix its exchange rate?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/should-a-country-fix-its-exchange-rate.ipynb)
+
+**Exchange rates and crises**
+
+- [Where did the dollars go?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/where-did-the-dollars-go.ipynb)
+- [How long can a central bank keep its promise?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/how-long-can-a-central-bank-keep-its-promise.ipynb)
+- [Who pays for a tax cut when money crosses borders?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/who-pays-for-a-tax-cut-when-money-crosses-borders.ipynb)
+- [Can fear alone break a currency?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/can-fear-alone-break-a-currency.ipynb)
+- [Is a weaker currency good news?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/is-a-weaker-currency-good-news.ipynb)
+- [Which crisis was it?](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/which-crisis-was-it.ipynb)
 
 **Evidence, and the whole economy**
 
@@ -204,6 +215,26 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 
 - [`pm.institutions()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/institutions.ipynb): institutions and income
 
+**Appendix J: Balance of payments and exchange rates**
+
+- [`pm.balance_of_payments()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/balance_of_payments.ipynb): the accounts of a country with the world
+- [`pm.current_account()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/current_account.ipynb): saving, investment, and the real exchange rate
+- [`pm.debt_run()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/debt_run.ipynb): short-term debt and reserves
+- [`pm.currency_market()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/currency_market.ipynb): demand and supply of a currency
+- [`pm.reserves_and_credit()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/reserves_and_credit.ipynb): the balance sheet of a central bank with a fixed exchange rate
+- [`pm.exchange_rate_regime()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/exchange_rate_regime.ipynb): a fixed or a flexible exchange rate
+
+**Appendix K: The Mundell-Fleming model and exchange rate crises**
+
+- [`pm.is_lm()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/is_lm.ipynb): output and the interest rate
+- [`pm.mundell_fleming()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/mundell_fleming.ipynb): the Mundell-Fleming model, with a fixed or a flexible exchange rate
+- [`pm.overshooting()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/overshooting.ipynb): why exchange rates overshoot
+- [`pm.speculative_attack()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/speculative_attack.ipynb): an attack on the reserves
+- [`pm.defend_or_quit()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/defend_or_quit.ipynb): a government that can give up its fixed rate
+- [`pm.sudden_stop()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/sudden_stop.ipynb): foreign lending that stops
+- [`pm.required_depreciation()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/required_depreciation.ipynb): how far a currency has to fall
+- [`pm.debt_in_foreign_money()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/debt_in_foreign_money.ipynb): fear that feeds itself
+
 Chapters 1, 10, and 21 have no model of their own, so they have no function.
 
 **Data analysis**
@@ -256,7 +287,7 @@ pm.data("variables")       # 43 variables with their units and sources
 
 ## The data figures of the book
 
-`pm.facts` has 73 functions, one for each topic. Without an argument, almost every function draws a figure of the book. With arguments, it draws your countries and your years.
+`pm.facts` has 77 functions, one for each topic. Without an argument, almost every function draws a figure of the book. With arguments, it draws your countries and your years.
 
 ```python
 pm.facts.inflation().plot()                                              # the figure of the book
@@ -266,6 +297,8 @@ pm.facts.income_per_person(["South Korea", "Bolivia"], form="log").plot()    # a
 pm.facts.investment_rate("all", by="region", start=1980).plot()          # the median country of each region
 pm.facts.government_debt_ratio(["Bolivia", "Japan"], year=2023).table()  # one year, as a table
 pm.facts.big_mac_index(["Japan", "Switzerland"]).plot()                  # is a currency cheap or expensive?
+pm.facts.international_reserves("Bolivia", start=2005).plot()             # reserves with gold and without it
+pm.facts.currency_crises("Mexico", year=1994).plot()                     # the numbers around a crisis
 ```
 
 - [The gallery](https://quarcs-lab.github.io/pymacro102/facts/gallery.html) shows the data figures of the book, each with its line of code.
@@ -293,6 +326,7 @@ pm.is_mp().change(i=8).plot(steps=True)                     # the central bank r
 pm.as_ad(years=9).change(a=2).plot(steps=True)              # a demand shock that lasts nine years
 pm.government_debt().change(i=0.05).plot()                  # an interest rate above the growth of GDP
 pm.open_economy().change(R_w=7).plot("path")                # a higher interest rate abroad
+pm.mundell_fleming("flexible").change(a=4).plot(steps=True) # a tax cut that only moves the exchange rate
 ```
 
 With **Step by step**, a graph tells one change in the order of the explanation. The investment curve shifts, investment is now larger than depreciation, and capital per person grows. Year after year, the economy moves along the curves, until it arrives at a new steady state.

@@ -77,9 +77,9 @@ class Told:
 
 
 def bridge(
-    model, parts: list[Part], causes: dict[str, Told], *, title: str, still: object, told: Callable, result: tuple[str, str], axis_title: str, equations: list[str], unit: str = "", extra: Callable | None = None, most: float = 0,
+    model, parts: list[Part], causes: dict[str, Told], *, title: str, still: object, told: Callable, result: tuple[str, str], axis_title: str, equations: list[str], unit: str = "", extra: Callable | None = None, most: float = 0, apart: tuple[int, ...] = (),
 ) -> Graph:  # fmt: skip
-    """Bars that add up to the last one. result: the letter of the last bar, and its name in a sentence. most: a height that the picture has to show too."""
+    """Bars that add up to the last one. result: the letter of the last bar, and its name in a sentence. most: a height that the picture has to show too. apart: bars after which a new sum begins."""
     d = Drawing(model)
     letters = [i for i in causes if i in d.now_numbers]
     xs = list(range(len(parts)))
@@ -87,6 +87,8 @@ def bridge(
     base, base_was = ([f(p.base) for p in parts] for f in (d.now, d.start))
     ends, ends_was = ([calc("+", a, b) for a, b in zip(*pair, strict=True)] for pair in ((base, now), (base_was, was)))
     for k in xs[:-1]:  # where one bar ends, the next one starts
+        if k in apart:
+            continue
         d.line([k + 0.3, k + 0.7], [ends[k], ends[k]], GRAY, "", width=1.2, dash="dot")
     d.frame(xs, was, now, base=base_was, now_base=base, width=0.74)
     names = [capital(p.word or p.label.replace("<br>", " ")) for p in parts]
@@ -100,7 +102,7 @@ def bridge(
     usual = max(most, *(max(d.start_values(p.base), d.start_values(p.base) + d.start_values(p.size)) for p in parts))
     top = level(max(1e-6, 1.15 * usual), calc("*", high, 1.15))
     room = max(1e-6, 0.12 * usual)
-    d.layout["xaxis"] = axis("", range=[-0.6, len(parts) - 0.4], tickvals=xs, ticktext=[p.label for p in parts], showgrid=False, zeroline=False, tickangle=0, tickfont={"size": 12.5})
+    d.layout["xaxis"] = axis("", range=[-0.6, len(parts) - 0.4], tickvals=xs, ticktext=[p.label for p in parts], showgrid=False, zeroline=False, tickangle=0, tickfont={"size": 12.5 if len(parts) < 6 else 11.5})
     d.layout["yaxis"] = axis(axis_title, range=[if_positive(calc("-", minus(low), 1e-9), minus(level(room, calc("*", low, -1.25))), 0), top], zerolinewidth=1.6)
     d.layout["margin"] |= {"r": 20, "b": 62}
     d.layout["barmode"] = "overlay"

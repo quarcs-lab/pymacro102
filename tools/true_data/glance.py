@@ -38,4 +38,8 @@ GLANCE: dict[str, tuple[str, str]] = {  # the letters and what they mean, and th
     "development_accounting": ("`y`, output per worker, `KY`, the capital-output ratio, and `h`, human capital, compared with the United States, for one year", "the gap of each country, and the part that productivity explains"),
     "convergence": ("`n`, the growth of the population, with the years in `period=`", "income in the first year and growth since then, in many countries"),
     "augmented_solow": ("`s_K`, the investment rate, `n`, the growth of the population, and `s_H`, the share of the people of working age in secondary school", "the prediction with and without human capital, beside the income in the data"),
+    "current_account": ("`S_bar` and `I_bar`, saving and investment at an interest rate of zero, and `z`, the current account at a real exchange rate of 100, for one year", "saving minus investment, the current account, and the budget balance over the years"),
+    "debt_run": ("`FX`, reserves, `STD`, short-term foreign debt, and `CA`, the current account, for one year", "none. `pm.facts.short_term_debt_and_reserves()` shows the years and other countries"),
+    "sudden_stop": ("`s`, the rise of the current account in one year", "the current account and the growth of real GDP"),
+    "required_depreciation": ("`omega`, the share of traded goods that people pay with their own income, for five countries in 1998", "none. The five countries stand in the graph of the model"),
 }

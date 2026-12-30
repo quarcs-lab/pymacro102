@@ -100,4 +100,4 @@ def test_the_data_of_the_solow_chapter():
 
 
 def test_the_name_of_the_notebook_tells_its_chapter():
-    assert all(re.fullmatch(r"(ch\d\d|app[A-I])-[a-z-]+", name) for name in build_notebook.NOTEBOOKS)
+    assert all(re.fullmatch(r"(ch\d\d|app[A-K])-[a-z-]+", name) for name in build_notebook.NOTEBOOKS)

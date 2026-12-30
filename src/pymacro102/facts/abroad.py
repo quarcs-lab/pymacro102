@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 
+import numpy as np
 import pandas as pd
 
 from pymacro102._data import PENN as PENN_RATES
@@ -17,6 +19,8 @@ from pymacro102.facts._careful import EURO_AREA, Careful, asked_of
 from pymacro102.facts._files import File, Library, bolivia
 from pymacro102.facts._lines import Lines
 from pymacro102.facts._sources import BEA, FED, PENN, WDI, WEO
+from pymacro102.models.truedata import numbers
+from pymacro102.models.yearlines import ratio_ticks
 
 US = "United States"
 
@@ -28,8 +32,15 @@ def _penn_balance(t: pd.DataFrame) -> pd.DataFrame:
     return t.assign(own=own, of_us=own * t.cgdpo / t.year.map(us))
 
 
+NEW_MONEY = {"Ecuador": (2000, 25000.0, "US dollar", "sucre"), "El Salvador": (2001, 8.75, "US dollar", "colón"), "San Marino": (1999, 1936.27, "euro", "lira")}  # the year of the change, and the fixed number of old units for one new unit
+
+
 def _value(t: pd.DataFrame) -> pd.DataFrame:
-    """Dollars for one unit of the currency."""
+    """Dollars for one unit of the currency. A country that took another money keeps its old one, at the fixed rate of the change, or the line would jump by thousands of times."""
+    t = t.copy()
+    for country, (year, units, _, _) in NEW_MONEY.items():
+        new = (t.country == country) & (t.year >= year)
+        t.loc[new, "per_usd_eop"] = t.per_usd_eop[new] * units
     return _with_dollar(t.assign(value=1 / t.per_usd_eop), "year", "value")
 
 
@@ -209,6 +220,11 @@ MOVED = 1000  # times: the first years of such a currency are a flat line at zer
 def _old_or_new(f: Lines) -> str:
     """In which money the old years are, and what to do when hyperinflation hides the rest."""
     parts, first = [], f.start.year if f.dated else int(f.start)
+    if f.file is CURRENCY["value"].files[0]:
+        for i in f.levels_of:
+            if i in NEW_MONEY and int(f.end) >= NEW_MONEY[i][0]:
+                year, units, new, old = NEW_MONEY[i]
+                parts.append(f"{i} has had the {new} since {year}. Its line keeps the old {old}, at the fixed rate of the change: {show(units)} for one {new}.")
     old = [i for i in f.levels_of if i in OLD_MONEY]
     euro = [i for i in f.levels_of if i in members("euro area")[0]]
     if f.file is CURRENCY["price"].files[0] and old and f.form in ("level", "log"):
@@ -225,8 +241,8 @@ def _old_or_new(f: Lines) -> str:
 class Currency(Careful):
     """The value of a currency against another one."""
 
-    def __init__(self, *args, against: str, measure: str, **more):
-        self.other, self.for_value = against, measure == "value"
+    def __init__(self, *args, against: str, measure: str, ratio: bool = False, **more):
+        self.other, self.for_value, self.ratio = against, measure == "value", ratio
         if (wrong := str(args[1]["form"]).lower().split(" ")[0]) in ("relative", "change", "changes"):
             why = "a rate has a meaning of its own in each country, so its level does not compare them" if wrong == "relative" else "the size of a change depends on the currency, and growth in percent does not"
             raise ValueError(f'{capital(why)}. Try form="{"index" if wrong == "relative" else "growth"}".')
@@ -274,7 +290,21 @@ class Currency(Careful):
 
     @property
     def _axis_name(self) -> str:
-        return capital(self.unit) + (", ratio scale" if self.form == "log" else "") if self.form in ("level", "log") else super()._axis_name
+        more = ", ratio scale" if self.form == "log" or self.ratio else ""
+        return capital(self.unit) + more if self.form in ("level", "log") else super()._axis_name + more
+
+    def _y_axis(self, d, seen: pd.DataFrame, zero: bool = True) -> None:
+        """With scale="ratio", an index has a ratio scale too, so that a loss of a half has the same height everywhere."""
+        if not self.ratio or self.form == "log":
+            super()._y_axis(d, seen, zero)
+            return
+        a, b = math.log2(float(seen.min().min())), math.log2(float(seen.max().max()))
+        room = 0.05 * (b - a) + 0.02
+        places, texts = ratio_ticks(2 ** (a - room), 2 ** (b + room))
+        d.layout["yaxis"] = axis(self._axis_name, range=[round(a - room, 4), round(b + room, 4)], tickvals=places, ticktext=texts, zeroline=False)
+
+    def _at(self, s: pd.Series) -> list:
+        return numbers(np.log2(s), 5) if self.ratio else super()._at(s)
 
     def _said(self) -> str:
         if self.form == "growth":
@@ -300,19 +330,27 @@ class Currency(Careful):
         return g
 
 
-def currency_value(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure="price", average=None, against="dollar", data=None) -> Lines:
+def currency_value(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure="price", average=None, against="dollar", scale="usual", data=None) -> Lines:
     """The exchange rate over the years. The usual number is the price of one dollar in the currency of the country, so a line that goes up means a weaker currency.
 
     measure: "price" is the price of one dollar in the currency, and "value" the value of the currency in dollars, at the end of each year. With "value", a line that goes up means a stronger currency.
     form: "level", "growth" in percent over one year, "log" for a ratio scale, or "index" with 100 at the start. A group of countries needs "index" or "growth".
     against: the other currency, "dollar", "euro", "yen", or the name of a country
+    scale: "ratio" gives an index or a level a ratio scale, where the same distance is the same change in percent. It shows currencies with small and with very large losses together. The numbers in the table stay the same.
     data: your own table with the columns country, year, and price, in units of the currency for one dollar. With measure="value", the column is value.
 
     pm.facts.currency_value("Bolivia")
     pm.facts.currency_value(["Japan", "United Kingdom"], against="euro", form="index", start=2000)
     pm.facts.currency_value(["Argentina", "Mexico"], measure="value", form="index", start=1991)
+    pm.facts.currency_value(["Japan", "Hong Kong", "Bolivia", "Ecuador"], measure="value", form="index", scale="ratio", start=1990)
     """
     typed = locals()
+    ratio = " ".join(str(scale).lower().replace("_", " ").split()) if scale is not None else "usual"
+    if ratio not in ("usual", "ratio", "ratio scale", "log"):
+        raise ValueError(f'scale is "usual" or "ratio", and not {scale!r}.')
+    ratio = ratio != "usual"
+    if ratio and (year is not None or str(form).lower().split(" ")[0] == "growth"):
+        raise ValueError('scale="ratio" is for lines over the years, with form="index" or form="level".' + (" Leave out year=." if year is not None else " Growth can be below zero, and there a ratio scale has no place."))
     if not isinstance(against, str):
         raise ValueError(f'against is the name of a currency or of a country, such as against="euro", and not {against!r}.')
     word = " ".join(against.lower().split()).removesuffix("s")
@@ -329,7 +367,7 @@ def currency_value(countries=None, *, country=None, start=None, end=None, year=N
         raise ValueError(f"These data have no currency of {the(other)}. Try against=\"dollar\".")
     whats = {"price": replace(CURRENCY["price"], files=files, name=f"price of one {name}", unit=f"national currency for one {name}"), "value": replace(CURRENCY["value"], unit=f"{name}s for one unit of the currency")}
     story = "When did the currency become weaker, and how fast?" if year is None else "Which currencies became weaker, and which ones stronger?" if str(form).lower() == "growth" else "How much of the currency does one unit of the other one cost in these years?"
-    return Currency("currency_value", typed, whats, ["Japan", "Euro area"], 1971, model='exchange_rate(country="Japan")', story=story, shade=False, against=other, measure=kind, out={"Zimbabwe": ZIMBABWE}, tell=_old_or_new)
+    return Currency("currency_value", typed, whats, ["Japan", "Euro area"], 1971, model='exchange_rate(country="Japan")', story=story, shade=False, against=other, measure=kind, ratio=ratio, out={"Zimbabwe": ZIMBABWE}, tell=_old_or_new)
 
 
 NOT_REAL = {

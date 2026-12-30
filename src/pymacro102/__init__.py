@@ -28,14 +28,30 @@ from pymacro102.models.accounts import development_accounting, growth_accounting
 from pymacro102.models.asad import as_ad, deflationary_spiral
 from pymacro102.models.businesscycle import business_cycle
 from pymacro102.models.catchup import augmented_solow, convergence
+from pymacro102.models.crises import (
+    debt_in_foreign_money,
+    defend_or_quit,
+    required_depreciation,
+    speculative_attack,
+    sudden_stop,
+)
 from pymacro102.models.debt import foreign_debt, government_debt
 from pymacro102.models.dsge import dsge
+from pymacro102.models.external import (
+    balance_of_payments,
+    currency_market,
+    current_account,
+    debt_run,
+    exchange_rate_regime,
+    reserves_and_credit,
+)
 from pymacro102.models.ideas import romer, solow_romer
 from pymacro102.models.identities import gdp_expenditure, saving_and_investment
 from pymacro102.models.institutions import institutions
 from pymacro102.models.labor import bathtub, labor_market
 from pymacro102.models.micro import consumption, investment, stock_price
 from pymacro102.models.money import fisher, growth, quantity_theory, seigniorage
+from pymacro102.models.mundell import is_lm, mundell_fleming, overshooting
 from pymacro102.models.prices import purchasing_power
 from pymacro102.models.production import production
 from pymacro102.models.profile import country_profile
@@ -45,10 +61,10 @@ from pymacro102.models.solow import solow
 from pymacro102.models.taylor import taylor_rule
 from pymacro102.models.trade import trade
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 from pymacro102 import facts  # noqa: E402
 
-__all__ = ["facts", "as_ad", "augmented_solow", "bathtub", "business_cycle", "consumption", "convergence", "country_profile", "currency_peg", "data", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "learn", "okun_law", "open_economy", "phillips_curve", "production", "purchasing_power", "quantity_theory", "relationship", "romer", "save", "saving_and_investment", "seigniorage", "solow", "solow_romer", "stock_price", "table", "taylor_rule", "trade"]
+__all__ = ["facts", "as_ad", "augmented_solow", "balance_of_payments", "bathtub", "business_cycle", "consumption", "convergence", "country_profile", "currency_market", "currency_peg", "current_account", "data", "debt_in_foreign_money", "debt_run", "defend_or_quit", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "exchange_rate_regime", "fisher", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_lm", "is_mp", "labor_market", "learn", "mundell_fleming", "okun_law", "open_economy", "overshooting", "phillips_curve", "production", "purchasing_power", "quantity_theory", "relationship", "required_depreciation", "reserves_and_credit", "romer", "save", "saving_and_investment", "seigniorage", "solow", "solow_romer", "speculative_attack", "stock_price", "sudden_stop", "table", "taylor_rule", "trade"]
 
 
 def __getattr__(word: str):

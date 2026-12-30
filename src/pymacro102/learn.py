@@ -29,14 +29,17 @@ from pymacro102.models import abroad as _abroad
 from pymacro102.models import accounts as _accounts
 from pymacro102.models import asad as _asad
 from pymacro102.models import catchup as _catchup
+from pymacro102.models import crises as _crises
 from pymacro102.models import debt as _debt
 from pymacro102.models import dsge as _dsge
+from pymacro102.models import external as _external
 from pymacro102.models import ideas as _ideas
 from pymacro102.models import identities as _identities
 from pymacro102.models import institutions as _institutions
 from pymacro102.models import labor as _labor
 from pymacro102.models import micro as _micro
 from pymacro102.models import money as _money
+from pymacro102.models import mundell as _mundell
 from pymacro102.models import prices as _prices
 from pymacro102.models import production as _production
 from pymacro102.models import shortrun as _shortrun
@@ -45,7 +48,7 @@ from pymacro102.models import taylor as _taylor
 from pymacro102.models import trade as _trade
 from pymacro102.models._make import own_letters
 
-__all__ = ["as_ad", "augmented_solow", "bathtub", "consumption", "convergence", "currency_peg", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "fisher", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_mp", "labor_market", "model", "okun_law", "open_economy", "phillips_curve", "production", "purchasing_power", "quantity_theory", "romer", "saving_and_investment", "seigniorage", "solow", "solow_romer", "stock_price", "taylor_rule", "trade"]
+__all__ = ["as_ad", "augmented_solow", "balance_of_payments", "bathtub", "consumption", "convergence", "currency_market", "currency_peg", "current_account", "debt_in_foreign_money", "debt_run", "defend_or_quit", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "exchange_rate_regime", "fisher", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_lm", "is_mp", "labor_market", "model", "mundell_fleming", "okun_law", "open_economy", "overshooting", "phillips_curve", "production", "purchasing_power", "quantity_theory", "required_depreciation", "reserves_and_credit", "romer", "saving_and_investment", "seigniorage", "solow", "solow_romer", "speculative_attack", "stock_price", "sudden_stop", "taylor_rule", "trade"]
 
 
 def __dir__() -> list[str]:
@@ -111,6 +114,11 @@ def _below_zero(kind: type[Model], letter: str, fast: Callable) -> Callable:
         return fast(name=name, **numbers)
 
     return made
+
+
+def _chosen(kind: type[Model], text: str, *letters: str) -> set[str]:
+    """Which of these letters the student typed as a number, and not as an equation."""
+    return {i for i in letters if i in kind(own_letters(kind, text), UNNAMED)._numbers}
 
 
 def solow(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
@@ -729,3 +737,255 @@ def purchasing_power(text: str, name: str = "Islandia", country: str | None = No
     if made.true is not None and made["P_w"] != 100:
         raise ValueError("The price of the data is the one of a basket for 100 dollars in the United States, so type P_w = 100.")
     return made
+
+
+def balance_of_payments(text: str, name: str = "Islandia") -> Model:
+    """The balance of payments, typed by you.
+
+    pm.learn.balance_of_payments('''
+        boats = 100, food = 60, tourist = 20, interest = 15, worker = 10    # current account
+        factory = 50, forgiven = 5, euros = 40
+        CA = boats - food + tourist - interest + worker
+        KA = forgiven
+        FA = (boats + tourist - interest + worker - factory - euros) - (food - factory - forgiven) + euros
+    ''').plot()
+
+    `.check()` compares each line with pm.balance_of_payments, where CA + KA = FA in every case.
+    """
+    return _typed(_external.BalanceOfPayments, text, name, _external.balance_of_payments)
+
+
+def current_account(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
+    """The current account and the real exchange rate, typed by you.
+
+    pm.learn.current_account('''
+        deficit = 3, f = 0, R_w = 2, terms = 0      # a tax cut, the premium, the interest rate abroad, the terms of trade
+        S_bar = 20, I_bar = 26, z = -1, c = 0.25
+        R = R_w + f
+        S = S_bar + R - deficit
+        I = I_bar - 1.5 R
+        CA = S - I
+        RER = 100 + (z + terms - CA) / c
+    ''').plot()
+
+    `.check()` compares each line with pm.current_account.
+
+    With country="Bolivia", the data replace your numbers for S_bar, I_bar, and z, and `.sources()` says where they come from.
+    year and data work as in pm.current_account.
+    """
+    return _typed(_external.CurrentAccount, text, name, _external.current_account, country=country, year=year, data=data)
+
+
+def debt_run(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None) -> Model:
+    """A run on short-term debt, typed by you.
+
+    pm.learn.debt_run('''
+        FX = 15, STD = 30, CA = 0                   # reserves, short-term debt, current account
+        cover = (FX + CA) / STD
+        x_min = max(0, 1 - (FX + CA) / STD)         # share of the debt that lenders must renew
+    ''').plot()
+
+    `.check()` compares each line with pm.debt_run.
+
+    With country="Bolivia", the data replace your three numbers, with reserves without gold. year works as in pm.debt_run.
+    """
+    return _typed(_external.DebtRun, text, name, _external.debt_run, country=country, year=year)
+
+
+def currency_market(text: str, name: str = "Islandia") -> Model:
+    """The market for a currency, typed by you.
+
+    pm.learn.currency_market('''
+        fall = 20, E_fix = 0.92, FX = 1840          # fall in demand, fixed rate, reserves
+        E_float = E_fix - fall / 200
+        bought = fall
+        lost = E_fix bought                         # reserves that leave in one day
+        days = FX / lost
+    ''').plot()
+
+    `.check()` compares each line with pm.currency_market.
+    """
+    return _typed(_external.CurrencyMarket, text, name, _external.currency_market)
+
+
+def reserves_and_credit(text: str, name: str = "Islandia") -> Model:
+    """The balance sheet of a central bank, typed by you.
+
+    pm.learn.reserves_and_credit('''
+        M = 100, DC = 40, g_DC = 0.15, g_M = 0      # money, domestic credit, and their growth rates
+        FX = max(0, M - DC)
+        ΔM = (exp(g_M) - 1) M
+        ΔDC = (exp(g_DC) - 1) DC
+        years_left = ln(max(1, M / DC)) / max(0, g_DC - g_M)
+    ''').plot()
+
+    `.check()` compares each line with pm.reserves_and_credit.
+    """
+    return _typed(_external.ReservesAndCredit, text, name, _external.reserves_and_credit)
+
+
+def exchange_rate_regime(text: str, name: str = "Islandia") -> Model:
+    """A fixed or a flexible exchange rate, typed by you: the regime with the smaller loss is the better one.
+
+    pm.learn.exchange_rate_regime('''
+        shock = 3, k = 4, w = 0.25, nu = 0.5, partner = 1
+        inflation = w k / nu
+        loss_flexible = inflation^2 + w k^2 + shock^2 × w nu^2 / (nu^2 + w)
+        loss_fixed = partner^2 + w (partner^2 / nu^2 + shock^2 + k^2)
+    ''').plot()
+
+    `.check()` compares each line with pm.exchange_rate_regime.
+    """
+    return _typed(_external.ExchangeRateRegime, text, name, _external.exchange_rate_regime)
+
+
+def is_lm(text: str, name: str = "Islandia") -> Model:
+    """The IS-LM model, typed by you.
+
+    pm.learn.is_lm('''
+        a = 4, m = 0, u = 0, e = 0                  # demand, money, demand for money, exchange rate
+        b_i = 1, b_e = 1/3, b_y = 0.25, psi = 2
+        Y_tilde = (a - b_e e + (b_i / psi) (m - u)) / (1 + b_y + b_i / psi)
+        i = (Y_tilde - m + u) / psi
+    ''').plot()
+
+    With a central bank that keeps its interest rate, type i = 0 as a number, and find Y_tilde and the money that this needs:
+
+        Y_tilde = (a - b_i i - b_e e) / (1 + b_y)
+        m = Y_tilde - psi i + u
+
+    `.check()` compares each line with pm.is_lm.
+    """
+
+    typed = _chosen(_mundell.ISLM, text, "m", "i")
+
+    def fast(**numbers) -> Model:
+        """The central bank chooses the one that is a number here, and the other one is a result."""
+        return _mundell.is_lm(bank="fixed rate" if "i" in typed else "fixed money", **{i: v for i, v in numbers.items() if i not in ("m", "i") or i in typed})
+
+    return _typed(_mundell.ISLM, text, name, fast)
+
+
+def mundell_fleming(text: str, name: str = "Islandia") -> Model:
+    """The Mundell-Fleming model, typed by you.
+
+    pm.learn.mundell_fleming('''
+        a = 4, e = 0, u = 0, i_w = 0, f = 0, e_e = 0    # e is a number: a fixed exchange rate
+        b_i = 1, b_e = 1/3, b_y = 0.25, psi = 2
+        i = i_w + f - e_e
+        Y_tilde = (a - b_i i - b_e e) / (1 + b_y)
+        m = Y_tilde - psi i + u                         # the central bank has to supply this money
+    ''').plot()
+
+    With a flexible exchange rate, type m = 0 as a number, and find e:
+
+        i = i_w + f - e_e
+        Y_tilde = m - u + psi i
+        e = (a - b_i i - (1 + b_y) Y_tilde) / b_e
+
+    `.check()` compares each line with pm.mundell_fleming.
+    """
+
+    typed = _chosen(_mundell.MundellFleming, text, "m", "i", "e")
+
+    def fast(**numbers) -> Model:
+        """A typed exchange rate is a fixed one, and a letter that the text finds is no number for the short form."""
+        return _mundell.mundell_fleming("fixed" if "e" in typed else "flexible", **{i: v for i, v in numbers.items() if i not in ("m", "i", "e") or i in typed})
+
+    return _typed(_mundell.MundellFleming, text, name, fast)
+
+
+def overshooting(text: str, name: str = "Islandia") -> Model:
+    """The exchange rate overshoots, typed by you.
+
+    pm.learn.overshooting('''
+        m = 4, n = 3, psi = 2                       # more money, years until prices adjust, sensitivity of the demand for money
+        i = -m / psi
+        e_end = -m
+        e_today = -m (1 + n / psi)
+        too_much = e_today - e_end
+    ''').plot()
+
+    `.check()` compares each line with pm.overshooting.
+    """
+    return _typed(_mundell.Overshooting, text, name, _mundell.overshooting)
+
+
+def speculative_attack(text: str, name: str = "Islandia") -> Model:
+    """A speculative attack, typed by you.
+
+    pm.learn.speculative_attack('''
+        M = 100, DC = 40, g_DC = 0.15, psi = 2
+        T_end = ln(M / DC) / g_DC                   # when the reserves would end without an attack
+        T = max(0, T_end - psi)                     # when the attack comes
+        lost = M - DC exp(g_DC T)
+    ''').plot()
+
+    `.check()` compares each line with pm.speculative_attack.
+    """
+    return _typed(_crises.SpeculativeAttack, text, name, _crises.speculative_attack)
+
+
+def defend_or_quit(text: str, name: str = "Islandia") -> Model:
+    """A government that defends its fixed exchange rate or gives it up, typed by you.
+
+    pm.learn.defend_or_quit('''
+        a = -3, delta = 5, q = 5, b_i = 1, b_y = 0.25
+        Y_trust = a / (1 + b_y)
+        Y_fear = (a - b_i delta) / (1 + b_y)
+        doomed = -(1 + b_y) q
+        safe = doomed + b_i delta
+    ''').plot()
+
+    `.check()` compares each line with pm.defend_or_quit.
+    """
+    return _typed(_crises.DefendOrQuit, text, name, _crises.defend_or_quit)
+
+
+def sudden_stop(text: str, name: str = "Islandia", country: str | None = None, year: int | None = None, data: object = None) -> Model:
+    """A sudden stop of foreign lending, typed by you.
+
+    pm.learn.sudden_stop('''
+        s = 3, b_y = 0.25, b_k = 0, b_e = 1/3, b_i = 1, psi = 2
+        Y_fixed = -s / (b_y + b_k (1 + b_y) / b_i)  # output with a fixed exchange rate
+        Y_money = s / (1 + (b_i + b_k) / psi)       # output with a flexible one, and fixed money
+        e_money = -(1 + b_y + b_i / psi) Y_money / b_e
+    ''').plot()
+
+    `.check()` compares each line with pm.sudden_stop.
+
+    With country="Mexico" and year=1995, the data replace your number for s. year and data work as in pm.sudden_stop.
+    """
+    return _typed(_crises.SuddenStop, text, name, _crises.sudden_stop, country=country, year=year, data=data)
+
+
+def required_depreciation(text: str, name: str = "Islandia", country: str | None = None) -> Model:
+    """The real depreciation that a sudden stop requires, typed by you.
+
+    pm.learn.required_depreciation('''
+        omega = 0.66, strength = 0.4
+        x = (1 - omega) / strength
+        fall = 100 x / (1 + x)
+    ''').plot()
+
+    `.check()` compares each line with pm.required_depreciation. With country="Chile", the published number replaces yours for omega.
+    """
+    return _typed(_crises.RequiredDepreciation, text, name, _crises.required_depreciation, country=country)
+
+
+def debt_in_foreign_money(text: str, name: str = "Islandia") -> Model:
+    """Debts in foreign money, typed by you.
+
+    pm.learn.debt_in_foreign_money('''
+        d = 0.6, z = 2, i = 0, beta = 0.75, phi = 0.75, h = 3, f_max = 8
+        n = 3, b_e = 1/3, b_i = 1, b_y = 0.25
+        e_calm = n i - z
+        Y_calm = (-b_i i - (b_e - beta d) e_calm) / (1 + b_y)
+        e_crisis = n (i - f_max) - z
+        Y_crisis = (-b_i (i + f_max) - (b_e - beta d) e_crisis) / (1 + b_y)
+        critical = b_e / beta
+    ''').plot()
+
+    `.check()` compares each line with pm.debt_in_foreign_money.
+    """
+    return _typed(_crises.DebtInForeignMoney, text, name, _crises.debt_in_foreign_money)
