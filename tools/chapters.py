@@ -1339,6 +1339,233 @@ $$\beta = \frac{3}{2}\,\bar{\phi} + \frac{1}{2}\,\bar{\psi}$$
     ["The study behind this appendix: D. Acemoglu, S. Johnson, and J. A. Robinson, \"The Colonial Origins of Comparative Development\", American Economic Review 91, 2001. The islands and their numbers are imaginary."],
 ))
 
+LESSONS.append(Lesson(
+    "appJ-balance-of-payments-and-exchange-rates",
+    "Appendix J",
+    "Balance of payments and exchange rates",
+    "Why can a country run out of foreign money?",
+    "The accounts of a country with the world, its foreign debt, its reserves, and the choice between a fixed and a flexible exchange rate.",
+    ["balance_of_payments", "current_account", "debt_run", "currency_market", "reserves_and_credit", "exchange_rate_regime"],
+    "Islandia sells boats and buys food. For both, it needs foreign money. In this notebook you follow this money: where it comes from, where it goes, and what happens when it is gone. Then you look at real countries before a currency crisis.",
+    [
+        ("The accounts of a country", r"""The **balance of payments** has three accounts: the current account $CA$, the capital account $KA$, and the financial account $FA$. In real data there are also errors and omissions $EO$. The two sides are always equal:
+
+$$CA + KA + EO = FA$$
+
+$FA$ counts what the country buys abroad minus what foreigners buy at home. The reserves of the central bank are a part of it.
+
+**Predict:** Islandia sells boats for 100 million dollars, and the buyer pays into a bank account abroad. Which two accounts change?""",
+         'mine = pm.learn.balance_of_payments("""\n    boats = 100, food = 60, tourist = 20, interest = 15, worker = 10    # current account\n    factory = 50, forgiven = 5, euros = 40\n    CA = boats - food + tourist - interest + worker   # current account\n    KA = forgiven                                     # capital account\n""")\nmine.plot()',
+         "The current account and the financial account. The sale is worth 100 in $CA$, and the money in the bank abroad is an asset of 100 in $FA$. After all eight transactions, both sides are ⟦pm.balance_of_payments()['FA'] : 0⟧. Move **transactions**, and look at them one after the other."),
+        ("Mexico in 1982", """In August 1982, Mexico told its lenders that it could not pay. The next graph shows its balance of payments in this year.
+
+**Predict:** was the trade balance of Mexico above or below zero?""",
+         "pm.facts.balance_of_payments().plot()",
+         "It was above zero: goods brought in 6.2 billion dollars, and services cost 1.1 billion. But interest and profits for foreigners took 12 billion, so the current account was below zero. The reserves item fell by 10.4 billion. The errors are large too. Economists often read such errors as a sign of **capital flight**: people bring their money out of the country, and nobody records it."),
+        ("Saving, investment, and the real exchange rate", r"""What makes a current account fall? A country that invests more than it saves borrows abroad:
+
+$$CA = S(R) - I(R) \qquad R = \bar{R}^w + f$$
+
+$R$ is the real interest rate abroad plus a **risk premium** $f$. The real exchange rate then moves until trade fits this number:
+
+$$RER = 100 + \frac{\bar{z} - \left[S(R) - I(R)\right]}{\bar{c}}$$
+
+**Predict:** the government cuts taxes, and its deficit rises by 3 percent of GDP. Do the goods of Islandia become cheaper or more expensive for foreigners?""",
+         "pm.current_account().change(deficit=3).plot(steps=True)",
+         "More expensive: the real exchange rate rises from ⟦pm.current_account()['RER'] : 0⟧ to ⟦pm.current_account(deficit=3)['RER'] : 0⟧. The country borrows more abroad, and this brings in foreign money. So the currency becomes stronger in real terms, and exports fall. The current account falls to ⟦pm.current_account(deficit=3)['CA'] : 0⟧ percent of GDP."),
+        ("", """Now lenders lose trust and ask for a risk premium of 2 points.
+
+**Predict:** what happens to investment, to the current account, and to the real exchange rate?""",
+         "pm.current_account().change(f=2).plot(steps=True)",
+         "Investment falls to ⟦pm.current_account(f=2)['I'] : 0⟧ percent of GDP, and saving rises. The current account goes from ⟦pm.current_account()['CA'] : 0⟧ to ⟦pm.current_account(f=2)['CA'] : 0⟧, and the real exchange rate falls. A smaller deficit is good news only when it does not come from fear."),
+        ("The surplus that a debt requires", r"""A deficit adds to the foreign debt $d$, which is a share of GDP. The trade surplus that keeps this share constant is
+
+$$tb = \frac{r - g}{1 + g}\,d$$
+
+**Predict:** the foreign debt is 60 percent of GDP. The interest rate is 8 percent, and nominal GDP grows by 2 percent. How large does the surplus have to be: about 1, 4, or 8 percent of GDP?""",
+         'pm.foreign_debt(f0=-0.6, r=0.08, g=0.02).plot("required surplus")',
+         "About 4: exactly ⟦100 * 0.06 / 1.02 * 0.6 : 1⟧ percent of GDP, in every year. When lenders become nervous, they raise r, and the surplus has to be larger. So their fear makes the debt harder to carry."),
+        ("Debts that are due soon", r"""A country can have a small debt and still run out of money, when most of it is due within a year. $FX$ are its reserves, and $STD$ is its short-term debt. The share that lenders have to renew is
+
+$$x_{min} = \max\left\{0,\; 1 - \frac{FX + CA}{STD}\right\}$$
+
+**Predict:** reserves are 15, the debt is 30, and the current account is $-3$. Which share has to be renewed?""",
+         "pm.debt_run().change(CA=-3).plot(steps=True)",
+         "⟦100 * pm.debt_run(CA=-3)['x_min'] : 0⟧ percent. When fewer lenders stay, the country cannot pay. Each of them knows this, so each of them looks at the others."),
+        ("", """The next graph shows real countries, one year before a crisis. At the right side of the dotted line, the debt is larger than the reserves.
+
+**Predict:** how many of the nine countries stand at the right side?""",
+         "pm.facts.short_term_debt_and_reserves().plot()",
+         "Seven without gold, and six with gold. But the graph has no country without a crisis, so it cannot show that such a debt always ends in one. It shows only that the debts were large before many of them."),
+        ("Two ways to quote an exchange rate", r"""In this book, $E$ is the price of the **own** money: a depreciation is a **fall** of $E$. Newspapers often give the other number, the price of one dollar. When $E$ falls by a share $v$, the price of a dollar rises by
+
+$$\frac{v}{1-v}$$
+
+**Predict:** in June 2026, the boliviano lost 28 percent of its value. By how many percent did the price of a dollar rise?""",
+         'pm.table(\n    {f"E falls by {v} percent": 100 * (v / 100) / (1 - v / 100) for v in (5, 10, 28, 50, 70)},\n    title="How much more a dollar costs, in percent",\n    decimals=1,\n)',
+         "By 39 percent, or 40 percent with the exact numbers of that day. Both percentages describe the same news. For small changes they are close, and for large ones they are far apart. A currency can never lose more than 100 percent of its value."),
+        ("The market for a currency", """Foreigners who want goods or assets of Islandia need its currency, the dollar. Now they want 20 million dollars a day less.
+
+**Predict:** what happens with a flexible exchange rate, and what happens with a fixed one?""",
+         "pm.currency_market(fall=0).change(fall=20).plot(steps=True)",
+         "With a flexible rate, a dollar costs ⟦pm.currency_market()['E_float'] : 2⟧ euros, and not ⟦pm.currency_market()['E_fix'] : 2⟧. With the fixed rate, the central bank has to buy the dollars that nobody wants. It pays ⟦pm.currency_market()['lost'] : 1⟧ million euros a day, and its reserves last ⟦pm.currency_market()['days'] : 0⟧ days."),
+        ("Reserves and domestic credit", r"""The money of a country is backed by the reserves of the central bank and by its **domestic credit**, which is mostly money for the government:
+
+$$M = DC + \frac{FX}{E}$$
+
+In the graph, reserves are counted in home money.
+
+**Predict:** the central bank gives 15 percent more credit each year, and people want the same amount of money. What happens to the reserves?""",
+         "pm.reserves_and_credit().plot()",
+         "They fall every year, and they are gone after ⟦pm.reserves_and_credit()['years_left'] : 1⟧ years. The new money comes back to the bank, because people do not want to hold it at the fixed rate. They exchange it for foreign money."),
+        ("Reserves before a crisis", """The next graph shows four countries. Year 0 is the last year with the old exchange rate, or the year of the crisis. Gold is counted at its market price.
+
+**Predict:** did the reserves fall slowly or in one year?""",
+         "pm.facts.international_reserves().plot()",
+         "Both happened. Mexico lost most of its reserves within one year. Bolivia lost them over a decade. At the end of 2025, only 4 percent of the highest value was left without gold, but 25 percent with gold. So it matters whether a country can sell its gold, and whether it wants to."),
+        ("Four regimes", """Japan lets its currency float. Hong Kong promises a fixed rate by law. Bolivia held its rate fixed from 2011 on. Ecuador gave up its own money in 2000 and uses the US dollar. The scale is a ratio scale, and all lines start at 100.
+
+**Predict:** which line falls the most?""",
+         'pm.facts.currency_value(["Japan", "Hong Kong", "Bolivia", "Ecuador"], measure="value", form="index", start=1990, scale="ratio").plot()',
+         "The one of Ecuador. Its old currency lost more than 95 percent of its value before the country gave it up. The yen moved up and down a lot, and no crisis followed. A currency that moves is not the same as a currency in a crisis."),
+        ("Fixed or flexible?", """A central bank is tempted to surprise people with inflation. They know it, so inflation is high and output is not. A fixed rate to a stable country takes this temptation away. But then the bank cannot help after a shock at home.
+
+**Predict:** for which country is a fixed rate better: for one with small shocks, or for one with large ones?""",
+         "pm.exchange_rate_regime().plot()",
+         "For the one with small shocks. With these numbers, both regimes are equal when a typical shock is ⟦pm.exchange_rate_regime()['equal'] : 0⟧ percent of output. Below, the inflation of the flexible rate is the larger loss. Above, the recessions of the fixed rate are."),
+    ],
+    ("The end of the reserves is a loop with one condition:", "money, credit, growth = 100, 40, 0.15\nyear = 0\n\nwhile credit < money:\n    credit = credit * 2.718281828 ** (growth / 100)     # one hundredth of a year\n    year = year + 0.01\n\nprint(\"Reserves are gone after\", round(year, 1), \"years\")\nprint(\"The library:\", round(pm.reserves_and_credit()[\"years_left\"], 1))"),
+    [
+        ("**A gift.** Another country forgives a debt of 20 million dollars. Which accounts change? Check with `pm.balance_of_payments().change(forgiven=25).plot()`.", "The capital account rises by 20, and foreigners own 20 less of Islandia, so the financial account rises by 20 too. The current account stays the same, because nobody bought or sold anything."),
+        ("**A growing economy.** People want 5 percent more money each year. How much longer do the reserves last? Use `pm.reserves_and_credit().change(g_M=0.05).plot(\"years left\")`.", "They last ⟦pm.reserves_and_credit(g_M=0.05)['years_left'] : 1⟧ years, and not ⟦pm.reserves_and_credit()['years_left'] : 1⟧. A part of the new credit is now the money that people want."),
+        ("**A trusted central bank.** Set k to 1 with `pm.exchange_rate_regime(k=1).plot()`. Which regime is better now?", "The flexible one, for every size of the shocks. A bank without a large temptation needs no anchor abroad."),
+        ("""**Your own country.** Run `pm.facts.balance_of_payments("...").plot()` and `pm.facts.international_reserves("...").plot()`. Is the current account above or below zero in most years? How many years of such deficits could the reserves pay?""", "Look at the two numbers in dollars. A country with its own currency in high demand, such as the United States, needs few reserves. For most countries, reserves of three months of imports are a common minimum, and this is a rule of thumb and no law."),
+    ],
+    [
+        "The accounts and their signs: International Monetary Fund, Balance of Payments and International Investment Position Manual, sixth edition, 2009.",
+        "The data: World Development Indicators of the World Bank, CC BY 4.0. The exchange rates: International Monetary Fund. The debts of 1996: G. Corsetti, P. Pesenti, and N. Roubini, \"What Caused the Asian Currency and Financial Crisis?\", 1998. The gold of Bolivia in 2025: Central Bank of Bolivia.",
+        "Fixed or flexible: R. J. Barro and D. B. Gordon, \"A Positive Theory of Monetary Policy in a Natural Rate Model\", Journal of Political Economy 91, 1983. The six numbers of the model are examples.",
+    ],
+))
+
+LESSONS.append(Lesson(
+    "appK-the-mundell-fleming-model-and-exchange-rate-crises",
+    "Appendix K",
+    "The Mundell-Fleming model and exchange rate crises",
+    "Why does the same policy work in one country and fail in another, and why do fixed exchange rates end in a crisis?",
+    "Output, interest, and the exchange rate in one model. Then four ways into a currency crisis, and the numbers of ten real ones.",
+    ["is_lm", "mundell_fleming", "overshooting", "speculative_attack", "defend_or_quit", "sudden_stop", "required_depreciation", "debt_in_foreign_money"],
+    "Islandia opens its borders for money. From now on, foreigners can lend to it in one second and leave in the next. In this notebook you build the model of Mundell and Fleming step by step, and then you change it four times. Each change explains another crisis. All variables are changes from normal: 4 is 4 percent, or 4 points for the interest rate.",
+    [
+        ("The goods market and the money market", r"""Two curves are enough for a country with a given exchange rate. The first one is the goods market, IS. The second one is the money market, LM:
+
+$$\tilde{Y} = \frac{\bar{a} - \bar{b}_i\,i - \bar{b}_e\,e}{1 + \bar{b}_y} \qquad\qquad i = \frac{\tilde{Y} - m + u}{\bar{\psi}}$$
+
+$e$ is the change of the exchange rate. Above zero, the currency is stronger, and exports fall.
+
+**Predict:** the government cuts taxes, and demand rises by 4 percent. The central bank keeps the quantity of money. Does output also rise by 4 percent?""",
+         'mine = pm.learn.is_lm("""\n    a = 4                      # change in demand (percent)\n    m = 0, u = 0, e = 0        # money, demand for money, exchange rate (percent)\n    b_i = 1, b_e = 1/3, b_y = 0.25, psi = 2\n    Y_tilde = (a - b_e e + (b_i / psi) (m - u)) / (1 + b_y + b_i / psi)   # output\n    i = (Y_tilde - m + u) / psi                                           # interest rate\n""")\nmine.plot()',
+         "No, by ⟦pm.is_lm(a=4)['Y_tilde'] : 1⟧ percent. A part of the demand goes to imports. And with more output, people need more money for their purchases. There is no more, so the interest rate rises by ⟦pm.is_lm(a=4)['i'] : 1⟧ points and investment falls."),
+        ("", """Now the central bank creates 4 percent more money.
+
+**Predict:** which curve shifts, and in which direction do output and the interest rate go?""",
+         "pm.is_lm().change(m=4).plot(steps=True)",
+         "LM shifts. The interest rate falls by ⟦-pm.is_lm(m=4)['i'] : 1⟧ points, and output rises by ⟦pm.is_lm(m=4)['Y_tilde'] : 1⟧ percent. In a closed economy, both policies work."),
+        ("A fixed exchange rate", r"""Now foreigners can lend. With **perfect capital mobility**, they lend any amount as soon as the interest rate at home is above the one abroad. So it has to be
+
+$$i = i^w + f - e^e$$
+
+where $f$ is the risk premium and $e^e$ the expected change of the exchange rate. The central bank promises that $E$ never moves.
+
+**Predict:** the government cuts taxes again. Is the effect on output larger or smaller than before?""",
+         'pm.mundell_fleming("fixed").change(a=4).plot(steps=True)',
+         "Larger: ⟦pm.mundell_fleming('fixed', a=4)['Y_tilde'] : 1⟧ percent, and not ⟦pm.is_lm(a=4)['Y_tilde'] : 1⟧. The interest rate wants to rise, and foreign money comes in. To keep the exchange rate, the central bank buys this money with new home money. So LM shifts too, and the interest rate returns to the one abroad."),
+        ("", """With a fixed rate, one more tool is left: the government can choose another rate. It lowers $E$ by 10 percent. This is a **devaluation**.
+
+**Predict:** what happens to output?""",
+         'pm.mundell_fleming("fixed").change(e=-10).plot(steps=True)',
+         "It rises by ⟦pm.mundell_fleming('fixed', e=-10)['Y_tilde'] : 1⟧ percent, because exports become cheaper for foreigners. Keep this result in mind. In Section 9, a weaker currency does the opposite."),
+        ("A flexible exchange rate", """The central bank gives up its promise. Now the quantity of money is fixed, and the exchange rate moves.
+
+**Predict:** the same tax cut again. How much does output rise?""",
+         'pm.mundell_fleming("flexible").change(a=4).plot(steps=True)',
+         "Not at all. The interest rate wants to rise, foreign money comes in, and the currency becomes ⟦pm.mundell_fleming('flexible', a=4)['e'] : 0⟧ percent stronger. Exports fall until they have taken away the whole boom. Trade pays for the tax cut."),
+        ("", """**Predict:** and what does 4 percent more money do now?""",
+         'pm.mundell_fleming("flexible").change(m=4).plot(steps=True)',
+         "Output rises by ⟦pm.mundell_fleming('flexible', m=4)['Y_tilde'] : 0⟧ percent, and the currency loses ⟦-pm.mundell_fleming('flexible', m=4)['e'] : 0⟧ percent. The interest rate cannot fall below the one abroad, so money works through the exchange rate alone. With a fixed rate, the same policy would do nothing. This is the **policy trilemma** in numbers."),
+        ("Which rule protects output?", """The next graph has four shocks and three rules: a fixed rate, a flexible rate with a fixed quantity of money, and a flexible rate with an active central bank.
+
+**Predict:** is one rule the best for every shock?""",
+         'pm.mundell_fleming().plot("rules")',
+         "No, not between the first two. A fixed rate is better when people suddenly want more money, and a flexible rate is better when demand falls. A central bank that moves its interest rate does best in all four cases. But it has to know the shock at once, and real central banks do not."),
+        ("What people expect", r"""Prices at home need $n$ years to adjust. The central bank creates $m$ percent more money. On the first day, the exchange rate changes by
+
+$$e_{today} = -\,m\left(1 + \frac{n}{\bar{\psi}}\right)$$
+
+**Predict:** money rises by 4 percent. In the end, the currency loses 4 percent. How much does it lose on the first day?""",
+         "pm.overshooting().plot()",
+         "⟦-pm.overshooting()['e_today'] : 0⟧ percent. For three years, the interest rate at home is ⟦-pm.overshooting()['i'] : 0⟧ points below the one abroad. People hold the currency only when they expect it to rise by 2 percent a year. So it first has to fall too far. This is **overshooting**."),
+        ("Crisis 1: the reserves run out", r"""A fixed rate, and a government that borrows from its central bank. Domestic credit grows at the rate $g_{DC}$. Everybody can calculate the day on which the reserves are gone. But the attack comes earlier, at
+
+$$T = \frac{1}{g_{DC}}\,\ln\!\left(\frac{M}{DC_0}\right) - \bar{\psi}$$
+
+**Predict:** without an attack, the reserves would last 6.1 years. Do they fall slowly until the last day?""",
+         "pm.speculative_attack().plot()",
+         "No. After ⟦pm.speculative_attack()['T'] : 1⟧ years, people buy the last ⟦pm.speculative_attack()['lost'] : 0⟧ units of the reserves in one day. Whoever waits longer sells at a worse rate. So the attack looks like a surprise, although its cause was visible for years: the growth of credit."),
+        ("Crisis 2: defend or quit", """The government could defend the rate with a high interest rate, but a high interest rate makes a recession deeper. It gives up when output falls below −5 percent.
+
+**Predict:** demand is 3 percent below normal. Does the fixed rate survive?""",
+         "pm.defend_or_quit().plot()",
+         "It depends on what people believe. When they trust it, output is ⟦pm.defend_or_quit()['Y_trust'] : 1⟧ percent, and the government keeps the rate. When they fear a devaluation of 5 percent, they ask for more interest. Output would then be ⟦pm.defend_or_quit()['Y_fear'] : 1⟧ percent, so the government gives up, and the fear was right. Move **a**: above ⟦pm.defend_or_quit()['safe'] : 2⟧ percent, fear alone cannot do this."),
+        ("Crisis 3: lending stops", """Islandia has a current account deficit of 3 percent of output. In one night, all foreign lenders leave.
+
+**Predict:** in which regime does output fall more?""",
+         "pm.sudden_stop().plot()",
+         "With a fixed rate: output falls by ⟦-pm.sudden_stop()['Y_fixed'] : 0⟧ percent, until people are so poor that they buy fewer imports. With a flexible rate, the currency falls by ⟦-pm.sudden_stop()['e_money'] : 1⟧ percent, exports rise, and output even rises. In real sudden stops, output falls, also after a large depreciation. So something is missing, and the last model adds it."),
+        ("", r"""How far does the real exchange rate have to fall? It depends on the share $\omega$ of traded goods that people pay with their own income:
+
+$$\text{fall in } RER = \frac{x}{1+x} \qquad x = \frac{1-\omega}{0.4}$$
+
+**Predict:** in 1998, $\omega$ was 0.81 in Chile and 0.66 in Argentina. Which currency has to fall more?""",
+         "pm.required_depreciation().plot()",
+         "The one of Argentina: ⟦pm.required_depreciation()['fall'] : 0⟧ percent, and ⟦pm.required_depreciation(omega=0.81)['fall'] : 0⟧ percent in Chile. Foreign lending paid for a larger part of the traded goods in Argentina, so a larger part has to disappear."),
+        ("Crisis 4: debts in foreign money", r"""Firms in Islandia owe dollars and earn home money. When the currency falls, their debts grow, and they spend less. The debt is $d$, as a share of GDP, and it changes the sign of the effect:
+
+$$\tilde{Y} = \frac{-\bar{b}_i\,(i + f) - (\bar{b}_e - \bar{\beta}\,d)\,e}{1 + \bar{b}_y}$$
+
+Lenders see the losses and ask for a higher premium $f$, and the currency falls again.
+
+**Predict:** the shock is a fall of only 2 percent. Can the currency end up much lower?""",
+         "pm.debt_in_foreign_money().plot()",
+         "Yes. Two outcomes are possible with the same numbers. In the calm one, the currency loses ⟦-pm.debt_in_foreign_money()['e_calm'] : 0⟧ percent. In the crisis, fear, losses, and the premium push each other, and it loses ⟦-pm.debt_in_foreign_money()['e_crisis'] : 0⟧ percent. Output is then ⟦pm.debt_in_foreign_money()['Y_crisis'] : 1⟧ percent. Move **d** to 0.2, and the crisis is not possible any more."),
+        ("", """**Predict:** a shock of 5 or 10 percent hits the currency. Does it help or hurt output? What does this depend on?""",
+         'pm.debt_in_foreign_money().plot("debt")',
+         "It depends on the debt. Without a debt in foreign money, a weaker currency helps. With a large debt, it hurts, because the losses of the debtors are larger than the gains of the exporters. For a small fall in calm times, the border is ⟦100 * pm.debt_in_foreign_money()['critical'] : 0⟧ percent of GDP. When lenders are afraid, it is lower."),
+        ("Real crises", """The table has ten crises of the book. The first four columns are from the year before each one.
+
+**Predict:** is there one number that was bad before all ten crises?""",
+         "pm.facts.currency_crises().table()",
+         "No. The budget was in deficit in Mexico in 1982 and in surplus in Chile in the same year. Before the Asian crisis, all five budgets were in surplus. Every country had a current account deficit, but the one of Bolivia was small. So first ask which of the four models fits, and only then which policy could help."),
+        ("One crisis from close", """**Predict:** Bolivia held its rate fixed from 2011 on, and gave it up in June 2026. Which of the four models fits its numbers best?
+
+**Try this:** run the cell, and then put `"Thailand"` or `"Argentina"` in the place of `"Bolivia"`.""",
+         'pm.facts.currency_crises("Bolivia").plot()',
+         "The first one fits well: large budget deficits for more than ten years, and reserves that fall almost to zero. But the model says nothing about gold, and the reserves with gold rose again after 2023. It also expects a sudden attack, and Bolivia had a slow end with a second price for dollars on the street. In Thailand, the budget was in surplus and the short-term debts were large, so models 3 and 4 fit better."),
+    ],
+    ("The two outcomes of the last model come from one line that is repeated. Only the first fall is different:", "debt, shock, beta_z = 0.6, 2, 0.75\nyears, losses, highest = 3, 3, 8\n\nfor first in (2, 20):                                       # a small and a large first fall of the currency\n    fall = first\n    for turn in range(200):\n        premium = min(highest, max(0, beta_z * (debt * fall - losses)))\n        fall = shock + years * premium\n    print(\"First fall:\", first, \" final fall:\", round(fall, 1), \"percent\")"),
+    [
+        ("**A shock from abroad.** The interest rate abroad rises by 2 points. Compare `pm.mundell_fleming(\"fixed\").change(i_w=2).plot()` with `\"flexible\"`.", "With a fixed rate, output falls by ⟦-pm.mundell_fleming('fixed', i_w=2)['Y_tilde'] : 1⟧ percent, because the central bank has to raise its rate too. With a flexible rate and a fixed quantity of money, output rises by ⟦pm.mundell_fleming('flexible', i_w=2)['Y_tilde'] : 0⟧ percent, because the currency becomes weaker."),
+        ("**Earlier or later?** The government needs less credit, and it grows by 10 percent a year. When does the attack come? Use `pm.speculative_attack().change(g_DC=0.1).plot()`.", "After ⟦pm.speculative_attack(g_DC=0.1)['T'] : 1⟧ years, and not after ⟦pm.speculative_attack()['T'] : 1⟧. The attack is later, and it still comes. Only credit that does not grow faster than money can stop it."),
+        ("**Defend the currency.** In the last model, raise the interest rate by 1.5 points: `pm.debt_in_foreign_money().change(i=1.5).plot()`. Is the crisis still possible?", "No, only the calm outcome is left. But output is then ⟦pm.debt_in_foreign_money(i=1.5)['Y_calm'] : 1⟧ percent. With other numbers, a higher interest rate can also hurt more than it helps, and economists still discuss this about Asia in 1997."),
+        ("""**Your own country.** Choose a year in which its currency lost much value, and run `pm.facts.currency_crises("...", year=...).plot()`. Which numbers were bad before this year?""", "Compare your country with all four models, and write down one number that does not fit your favorite. A crisis often has more than one cause."),
+    ],
+    [
+        "The model: R. A. Mundell, \"Capital Mobility and Stabilization Policy under Fixed and Flexible Exchange Rates\", Canadian Journal of Economics and Political Science 29, 1963, and J. M. Fleming, \"Domestic Financial Policies under Fixed and under Floating Exchange Rates\", IMF Staff Papers 9, 1962. Overshooting: R. Dornbusch, \"Expectations and Exchange Rate Dynamics\", Journal of Political Economy 84, 1976.",
+        "The crises: P. Krugman, \"A Model of Balance-of-Payments Crises\", Journal of Money, Credit and Banking 11, 1979; R. P. Flood and P. M. Garber, \"Collapsing Exchange-Rate Regimes\", Journal of International Economics 17, 1984; M. Obstfeld, \"Models of Currency Crises with Self-Fulfilling Features\", European Economic Review 40, 1996; G. A. Calvo, A. Izquierdo, and E. Talvi, \"Sudden Stops, the Real Exchange Rate, and Fiscal Sustainability\", NBER Working Paper 9828, 2003.",
+        "The ten crises: the data of Appendix K, which come from the World Bank, the International Monetary Fund, and the Global Macro Database. The library reads this table from the book, because one of the sources allows no copy.",
+    ],
+))
+
 for one in LESSONS:
     one.parts = [(head, say(words), code, say(answer)) for head, words, code, answer in one.parts]
     one.tasks = [(task, say(answer)) for task, answer in one.tasks]

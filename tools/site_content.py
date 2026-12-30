@@ -33,6 +33,7 @@ PARTS = [  # the parts of the book: a name, a few words, and the chapters with a
     ("The short run", "Recessions, interest rates, and shocks, year by year.", ("9", "11", "12", "13", "14", "15")),
     ("Applications", "Families, firms, governments, and the rest of the world.", ("16", "17", "18", "19", "20")),
     ("Appendices", "Growth of real countries, for students who want to go further.", ("D", "E", "F", "G")),
+    ("Exchange rates and crises", "Foreign debt, fixed and flexible exchange rates, and why some of them end in a crisis.", ("J", "K")),
 ]
 
 MODELS = {

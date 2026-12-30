@@ -307,6 +307,7 @@ No data measure the shocks and the reactions of a real economy, so the model has
         ("The same tax cut with a flexible rate", "Foreign money comes in here too, and it moves the exchange rate. IS goes back to where it was.", 'pm.mundell_fleming("flexible").change(a=4).plot(steps=True)'),
         ("More money with a flexible rate", "The currency becomes weaker, and this shifts IS to the right as well.", 'pm.mundell_fleming("flexible").change(m=4).plot(steps=True)'),
         ("A devaluation", "With a fixed rate, the government can choose another rate. A lower E helps exporters.", 'pm.mundell_fleming("fixed").change(e=-10).plot(steps=True)'),
+        ("The external balance", "Above the line, more foreign money comes in than goes out. With perfect mobility, the line is flat, and with little mobility it is steep.", 'pm.mundell_fleming().plot("external balance")'),
         ("Between closed and open", "b_k is the reaction of foreign lenders. At the left side, nobody lends across the border. At the right side, mobility is perfect. The two regimes change their roles on the way.", 'pm.mundell_fleming().plot("mobility")'),
         ("Four shocks and three rules", "Each group of bars is one shock. Look for the rule with the smallest bar in each group.", 'pm.mundell_fleming().plot("rules")'),
     ],
