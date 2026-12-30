@@ -397,13 +397,16 @@ class Drawing:
         """An equation in the notation of the book, for a page."""
         return eq.write(tree, "html", None, self.model.shown)
 
-    def equation(self, name: str) -> list[str]:
-        """The equation of a letter, and the same equation with its numbers. The page fills in ⟦A⟧."""
+    def equation(self, name: str, never: str = "") -> list[str]:
+        """The equation of a letter, and the same equation with its numbers. The page fills in ⟦A⟧.
+
+        `never` stands in place of a result that does not exist, such as ∞ for reserves that nobody uses.
+        """
         rows = []
         for x in self.lines:
             if x.name == name and x.right is not None and not x.is_number:
                 holes = {i: f"⟦{i}⟧" for i in self.names}
-                rows.append(f"{self.html(x)} = {eq.write(x.right, 'html', holes)} = ⟦!{name}⟧")
+                rows.append(f"{self.html(x)} = {eq.write(x.right, 'html', holes)} = ⟦!{name}{'|' + never if never else ''}⟧")
         return rows
 
     def row(self, name: str, source: str = "", who: str = "", of: dict | None = None, without=(), **more) -> list[dict]:
@@ -743,7 +746,7 @@ class Drawing:
             title or self.title_of(what),
             self.story([self.outcome(y)], letters, still, about + (notes or []), first),
             self.sliders(letters, (x,)),
-            self.equation(y),
+            self.equation(y, never="∞" if "never" in (reasons or {}) else ""),
             next((self.html(row) for row in self.lines if row.name == y), ""),
         )
 
