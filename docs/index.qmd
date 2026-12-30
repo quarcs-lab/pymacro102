@@ -1,6 +1,6 @@
 ---
 pagetitle: "pymacro102: models of intermediate macroeconomics that you can move"
-description-meta: "Models of intermediate macroeconomics, in Python. Every graph has a slider for each parameter. The companion library of the book Data Science and Macroeconomic Models."
+description-meta: "Models of intermediate macroeconomics, in Python. Every graph has a slider for each parameter. The companion library of the book Intermediate Macroeconomics: An Interactive Python Approach."
 title-block-style: none
 toc: false
 body-classes: pm-home
@@ -27,7 +27,7 @@ Move a model, and trace what happens.
 [Open in Colab](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/start-here.ipynb){.pm-btn .pm-btn--colab data-pm-notebook="lessons/start-here" target="_blank" rel="noopener"}
 :::
 
-**pymacro102** holds the models of intermediate macroeconomics. Every graph has a slider for each parameter. You move one, and trace the economy from the old equilibrium to the new one. It is the companion library of the book [Data Science and Macroeconomic Models](https://quarcs-lab.github.io/macro102-site/) (Macro 102), by Carlos Mendez.
+**pymacro102** holds the models of intermediate macroeconomics. Every graph has a slider for each parameter. You move one, and trace the economy from the old equilibrium to the new one. It is the companion library of the book [Intermediate Macroeconomics: An Interactive Python Approach](https://quarcs-lab.github.io/macro102-site/) (Macro 102), by Carlos Mendez.
 
 ## Try it now
 

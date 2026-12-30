@@ -21,7 +21,7 @@ DOCS = ROOT / "docs"
 INSTALL = f"pip install git+{REPO}"
 RULES = f"""# pymacro102
 
-> Models of intermediate macroeconomics, in Python: the companion of the book Data Science and Macroeconomic Models
+> Models of intermediate macroeconomics, in Python: the companion of the book Intermediate Macroeconomics: An Interactive Python Approach
 > (Macro 102). Every graph has a slider for each parameter. Library version {pm.__version__}.
 
 Install: {INSTALL}
