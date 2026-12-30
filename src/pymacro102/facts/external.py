@@ -514,7 +514,11 @@ class Cases(Facts):
         return Table(self.title, both.round(1), self.text, note=f"Percent of reserves, and the share of the debt in percent that lenders have to renew when the current account is zero. Data: {self.source}")
 
     def _beside(self, other: Facts) -> Table:
-        raise ValueError("The nine cases stand alone, because they mix two years and two sources. Compare two answers with countries or years, such as pm.facts.short_term_debt_and_reserves(year=1981).")
+        if not isinstance(other, Cases):
+            raise ValueError("The nine cases stand alone, because they mix two years and two sources. Compare two answers with countries or years, such as pm.facts.short_term_debt_and_reserves(year=1981).")
+        both = [f.data.rename(columns=lambda k: f"debt, reserves {k}") for f in (self, other)]
+        t = both[0].join(both[1][[c for c in both[1] if c not in both[0]]])
+        return Table(self.title, t.round(1), note=f"Percent of reserves. Data: {self.source}")
 
     def _draw(self) -> Graph:
         d, _ = paper("one", ["one"])
@@ -775,13 +779,14 @@ def _book_table() -> pd.DataFrame:
     return CRISES.table()
 
 
-def currency_crises(country=None, *, year=None, before=None, after=None, data=None) -> Crisis:
+def currency_crises(countries=None, *, country=None, year=None, before=None, after=None, data=None) -> Crisis:
     """The numbers around a currency crisis: the current account, the budget, reserves, growth, and the value of the currency.
 
     The graph has one crisis, and the table compares the ten crises of the book: Mexico 1982, Chile 1982, Mexico 1994, Thailand, South Korea,
     Indonesia, Malaysia, and the Philippines 1997, Argentina 2001, and Bolivia 2026. Without arguments, you get Mexico 1982.
 
-    country: one of these countries, or any other country with a year
+    countries: one of these countries, or any other country with a year
+    country: the same, for example the name of your own country beside data=
     year: the year of the crisis, such as 1994
     before, after: how many years the graph shows before and after this year. Without them, the years of the book, or 4 and 4.
     data: your own table with the columns country, year, current_account, budget_balance (percent of GDP), reserves (billions of US dollars), growth (percent), and exchange_rate
@@ -796,6 +801,13 @@ def currency_crises(country=None, *, year=None, before=None, after=None, data=No
     In the graph, a fall of the last line means that the currency becomes weaker.
     """
     typed = locals()
+    if isinstance(countries, (list, tuple)):
+        if len(countries) != 1:
+            raise ValueError("One graph has one crisis, so choose one country. For two crises, use pm.facts.currency_crises(\"Mexico\", year=1994).compare(pm.facts.currency_crises(\"Argentina\")), and for all ten crises .table().")
+        countries = countries[0]
+    if countries is not None and country is not None:
+        raise ValueError(f"Choose the country once, such as pm.facts.currency_crises({countries!r}).")
+    country = countries if country is None else country
     for name, v in (("before", before), ("after", after)):
         if v is not None and (isinstance(v, bool) or not isinstance(v, int) or not (1 if name == "before" else 0) <= v <= 30):
             raise ValueError(f"{name} is a number of years from {1 if name == 'before' else 0} to 30, such as {name}=5, and not {v!r}.")
@@ -816,7 +828,7 @@ def currency_crises(country=None, *, year=None, before=None, after=None, data=No
     elif country is None:
         mine = [i for i, y in BOOK_CRISES if y == year]
         if len(mine) != 1:
-            raise ValueError(f"Choose the country too, such as country={(mine or ['Turkey'])[0]!r}." + (f" The book has these crises of {year}: {listed(mine)}." if mine else ""))
+            raise ValueError(f"Choose the country too, such as pm.facts.currency_crises({(mine or ['Turkey'])[0]!r}, year={year})." + (f" The book has these crises of {year}: {listed(mine)}." if mine else ""))
         country = mine[0]
     me = find(country, world())
     known = [y for i, y in BOOK_CRISES if i == me]

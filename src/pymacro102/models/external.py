@@ -480,10 +480,10 @@ def debt_run(
 
     With true data:
 
-    korea = pm.debt_run(country="Thailand", year=1996)            the year before a crisis
-    korea.plot("run")                                            was a run possible?
+    thailand = pm.debt_run(country="Thailand", year=1996)         the year before a crisis
+    thailand.plot("run")                                         was a run possible?
     pm.debt_run(country="Bolivia", year=1981, gold=True)          with the gold of the central bank
-    korea.sources()                                              where each number comes from
+    thailand.sources()                                           where each number comes from
 
     All three numbers have the same unit, such as billions of euros.
 
@@ -512,7 +512,7 @@ def debt_run(
 
 
 class CurrencyMarket(Book):
-    """Demand and supply of the home currency: with a floating rate its price falls, and with a fixed rate the reserves do."""
+    """Demand and supply of the home currency: with a flexible rate its price falls, and with a fixed rate the reserves do."""
 
     keywords = ("fall", "E_fix", "FX")
     example = "E_float = E_fix − fall / 200"
@@ -522,8 +522,8 @@ class CurrencyMarket(Book):
         "fall": "fall in the demand for dollars (millions a day)",
         "E_fix": "fixed exchange rate, euros for one dollar",
         "FX": "reserves of the central bank (millions of euros)",
-        "E_float": "floating exchange rate, euros for one dollar",
-        "traded": "dollars traded with a floating rate (millions a day)",
+        "E_float": "flexible exchange rate, euros for one dollar",
+        "traded": "dollars traded with a flexible rate (millions a day)",
         "bought": "dollars that the central bank buys with a fixed rate (millions a day)",
         "lost": "euros that the central bank pays (millions a day)",
         "days": "time until the reserves are gone (days)",
@@ -545,18 +545,18 @@ class CurrencyMarket(Book):
         )  # fmt: skip
 
     def _draw_market(self) -> Graph:
-        """Demand and supply of dollars, with a floating and with a fixed rate: Figure J.6."""
+        """Demand and supply of dollars, with a flexible and with a fixed rate: Figure J.6."""
         d = Drawing(self)
         fix = d.now("E_fix")
         want = Line(
             "demand", "E_fix + (50 − fall − Q) / 100", BLUE, {"fall": ("People and firms want fewer dollars at every exchange rate", "People and firms want more dollars at every exchange rate")},
-            ("A dollar is more expensive, so its owners offer more dollars.", "A dollar is cheaper, so its owners offer fewer dollars."), gap=lambda q: if_positive(calc("-", 50, q), words("At the old rate, ", calc("-", 50, q), " million more dollars are offered than wanted each day. The rate cannot stay, unless the central bank buys them."), "At the old rate, more dollars are wanted than offered."),
+            ("A dollar is more expensive, so foreigners want fewer dollars.", "A dollar is cheaper, so foreigners want more dollars."), gap=lambda q: if_positive(calc("-", 50, q), words("At the old rate, ", calc("-", 50, q), " million more dollars are offered than wanted each day. The rate cannot stay, unless the central bank buys them."), "At the old rate, more dollars are wanted than offered."),
         )  # fmt: skip
-        offer = Line("supply", "E_fix + (Q − 50) / 100", INK, {"E_fix": ("The two lines are drawn around another fixed rate", "The two lines are drawn around another fixed rate")}, ("", ""), falls=False)
+        offer = Line("supply", "E_fix + (Q − 50) / 100", INK, {"E_fix": ("The two lines are drawn around another fixed rate", "The two lines are drawn around another fixed rate")}, ("A dollar is more expensive, so its owners offer more dollars.", "A dollar is cheaper, so its owners offer fewer dollars."), falls=False)
         side = level(0.25, calc("*", size(calc("-", d.now("E_float"), fix)), 1.3))
         low, high = calc("-", fix, side), calc("+", fix, side)
         cross(
-            d, "traded", "E_float", [want, offer], ((0, 100), (low, high)), ("the number of dollars traded a day, in millions,", "the exchange rate"), on=("Q", "E"), point="floating rate", labels=True,
+            d, "traded", "E_float", [want, offer], ((0, 100), (low, high)), ("the number of dollars traded a day, in millions,", "the exchange rate"), on=("Q", "E"), point="flexible rate", labels=True,
             titles=("Dollars a day (millions)", "Exchange rate, E (euros for one dollar)"), steps="fall" in d.now_numbers,
         )  # fmt: skip
         with d.part("guides"):
@@ -565,8 +565,8 @@ class CurrencyMarket(Book):
             d.line([d.now("50 − fall"), 50], [fix, fix], ALONG, "bought by the central bank", width=7)
             d.note(d.now("50 − fall / 2"), fix, if_positive(calc("-", d.now("fall"), 4), "bought by the bank", ""), ALONG, yanchor="bottom", yshift=5)
         letters = [i for i in self.keywords if i in d.now_numbers]
-        first = words("With a floating rate, one dollar costs ", d.now("E_float"), " euros. ", self._sentence_of_bank(d))
-        return d.finish(words("The market for the dollar of ", d.place()), d.story([], letters, "Move fall to zero, and then up again. What changes with a floating rate, and what changes with a fixed one?", [], first), d.sliders(letters), [*d.equation("E_float"), *d.equation("lost"), *d.equation("days")])  # fmt: skip
+        first = words("With a flexible rate, one dollar costs ", d.now("E_float"), " euros. ", self._sentence_of_bank(d))
+        return d.finish(words("The market for the dollar of ", d.place()), d.story([], letters, "Move fall to zero, and then up again. What changes with a flexible rate, and what changes with a fixed one?", [], first), d.sliders(letters), [*d.equation("E_float"), *d.equation("lost"), *d.equation("days")])  # fmt: skip
 
     def _draw_reserves(self) -> Graph:
         """The reserves of the central bank, day by day, while it defends the fixed rate."""

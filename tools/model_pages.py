@@ -3,6 +3,7 @@
 The numbers in ⟦ ⟧ come from the library itself, so they always agree with the graphs.
 """
 
+import exchange_pages
 from shapes import Learn, Page, Try, learned, tried
 
 PAGES: dict[str, Page] = {}
@@ -1302,6 +1303,10 @@ OLS = (beta Var_R + 0.5 confound) / (Var_R + noise^2)   # slope of the simple re
     "beta = 1/2 phi + 1/2 psi",
     "Productivity has an exponent of 3/2 in the steady state of the Solow model, because it also raises capital. So phi needs 3/2.",
 )
+
+PAGES.update(exchange_pages.PAGES)
+TRIED.update(exchange_pages.TRIED)
+LEARNED.update(exchange_pages.LEARNED)
 
 for _name in PAGES:
     tried(_name, TRIED[_name])
