@@ -19,9 +19,10 @@ The reactions to the interest rate and to the real exchange rate keep the values
     "total_investment": [21.0, 20.4, 16.8, 18.9, 20.1, 20.8],    # percent of GDP
     "national_saving": [18.2, 17.9, 16.5, 17.8, 16.9, 17.5],     # percent of GDP
     "current_account": [-2.8, -2.5, -0.3, -1.1, -3.2, -3.3],     # percent of GDP
+    "budget_balance": [-1.8, -2.0, -6.5, -4.1, -3.0, -2.7],      # percent of GDP, below zero for a deficit
 }
 pm.current_account(data=my_country, country="My country").plot("data")""",
-    own_words="The model needs investment and the current account. The graph also needs national saving.",
+    own_words="The model needs investment and the current account. The graph also needs national saving and the budget balance.",
     care="The graph shows numbers that move together, and it does not show a cause. When a recession lowers investment and tax revenue at the same time, the current account rises and the budget falls. This is the opposite of the example with the tax cut, and both can be true in the same country.",
 )
 

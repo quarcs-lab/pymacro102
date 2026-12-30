@@ -180,11 +180,7 @@ def balance_of_payments(
 
     With your own ledger, one row for each transaction:
 
-    pm.balance_of_payments(data={
-        "transaction": ["cars sold abroad", "oil bought abroad"],
-        "CA": [80, -50],
-        "assets": [80, -50],
-    }).plot()
+    pm.balance_of_payments(data={"transaction": ["cars sold abroad", "oil bought abroad"], "CA": [80, -50], "assets": [80, -50]}).plot()
 
     The first eight numbers are amounts in millions of dollars. Each one has its fixed place and sign in the accounts:
 
@@ -249,6 +245,10 @@ class CurrentAccount(Book):
     def _draw_data(self, country: str | None = None) -> Graph:
         """Saving, investment, and the current account of a real country over the years."""
         real = self.true and self.true.real
+        if real and real.country in real.mine and country in (None, real.country):
+            missing = [c for c in ("national_saving", "total_investment", "current_account", "budget_balance") if c not in real.own]
+            if missing:
+                raise ValueError(f"The graph \"data\" also needs {' and '.join(missing)} in your table, in percent of GDP.")
         return saving_over_the_years(country or (real.country if real else "United States"), real)
 
     def _draw_diagram(self) -> Graph:
@@ -347,7 +347,8 @@ def current_account(
     country: a real country, such as "Japan" or "JPN". Then the data set S_bar, I_bar, and z, so that the model starts at the investment and
         the current account of the year, with a real exchange rate of 100. The reactions to the interest rate and c stay the ones of the book.
     year: the year of the data, such as 2010. Without it, the last year with data.
-    data: your own table, with the columns year, total_investment, and current_account (percent of GDP), and national_saving for the graph "data"
+    data: your own table, with the columns year, total_investment, and current_account (percent of GDP), and also national_saving and budget_balance
+        for the graph "data"
 
     A rise of RER is a real appreciation: the goods of the country become more expensive compared with foreign goods.
     The graphs are "diagram" and "data".
@@ -599,7 +600,7 @@ def currency_market(fall: float = 20, E_fix: float = 0.92, FX: float = 1840, nam
     pm.currency_market().plot()                  demand and supply of dollars after a fall in demand
     pm.currency_market(fall=0).change(fall=20).plot(steps=True)    the same fall, step by step
     pm.currency_market().plot("reserves")        the reserves, day by day, while the central bank defends the rate
-    pm.currency_market().change(FX=3680).table() more reserves: more days, and the same loss each day
+    pm.currency_market().change(FX=3680).table()  more reserves: more days, and the same loss each day
 
     In Islandia, the dollar is the home money and the euro is the foreign money. Demand is 50 − fall − 100 (E − E_fix) million dollars a day,
     and supply is 50 + 100 (E − E_fix).

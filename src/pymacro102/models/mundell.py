@@ -602,7 +602,7 @@ def mundell_fleming(
     pm.mundell_fleming("flexible").change(a=4).plot(steps=True)   the same tax cut with a flexible one: the currency undoes it
     pm.mundell_fleming("flexible").change(m=4).plot()             more money with a flexible exchange rate
     pm.mundell_fleming("fixed").change(e=-10).plot()              a devaluation of 10 percent
-    pm.mundell_fleming("fixed", b_k=0.5).plot("external balance") the interest rate that foreign lenders ask
+    pm.mundell_fleming("fixed", b_k=0.5).plot("external balance")  the interest rate that foreign lenders ask
     pm.mundell_fleming().plot("mobility")                         both policies, for every mobility of capital
     pm.mundell_fleming().plot("rules")                            four shocks under three rules of the central bank
 
