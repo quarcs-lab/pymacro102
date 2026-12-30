@@ -553,7 +553,7 @@ def calculate(tree: object, values: dict[str, float]) -> float:
     return left**right
 
 
-NEED_NOT_EXIST = ("b*", "f*", "log_TFP", "log_K", "log_h")  # a debt ratio has no steady state when the interest rate is equal to growth, and a gap of zero has no shares
+NEED_NOT_EXIST = ("b*", "f*", "log_TFP", "log_K", "log_h", "days", "years_left", "e_middle", "f_middle", "Y_middle")  # a debt ratio has no steady state when the interest rate is equal to growth, and a gap of zero has no shares
 
 
 def _side(line: Line, tree: object, values: dict[str, float]) -> float:

@@ -1,0 +1,25 @@
+# Reads the external accounts of all countries from the World Bank, for tools/build_external.py. The file is the artifact "world-bank".
+name: World Bank data
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [appendices-j-k]
+    paths: [tools/fetch_world_bank.py]
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python tools/fetch_world_bank.py external_raw.csv
+      - uses: actions/upload-artifact@v7
+        with:
+          name: world-bank
+          path: external_raw.csv

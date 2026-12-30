@@ -129,7 +129,7 @@ class Drawing:
         return self.now(source, start=True, **more)
 
     def sweep(self, x: str, low: object, high: object, source: str, n: int = 100, **more) -> dict:
-        return {"$": "sweep", "x": x, "from": low, "to": high, "n": n, "of": self.tree(source, (x,)), **more}
+        return {"$": "sweep", "x": x, "from": low, "to": high, "n": n, "of": self.tree(source, (x, *more.get("at", ()))), **more}
 
     def at(self, x: str, values: list[float], source: str, **more) -> dict:
         return {"$": "sweep", "x": x, "in": [float(v) for v in values], "of": self.tree(source, (x,)), **more}
