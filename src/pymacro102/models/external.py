@@ -622,7 +622,6 @@ class ReservesAndCredit(Book):
     """The balance sheet of a central bank with a fixed rate: when its credit grows faster than money, its reserves fall."""
 
     keywords = ("M", "DC", "g_DC", "g_M")
-    arguments = {"M": "M0", "DC": "DC0"}
     also = {"M0": "M", "DC0": "DC"}
     example = "FX = M − DC"
     positive = ("M", "DC")
@@ -654,7 +653,7 @@ class ReservesAndCredit(Book):
     def _read(self, text: str) -> None:
         super()._read(text)
         if self._values.get("DC", 0) > self._values.get("M", 1) * (1 + 1e-9):
-            raise ValueError(f"Domestic credit ({show(self._values['DC'])}) is larger than money ({show(self._values['M'])}), so the central bank would have no reserves at the start. Choose a smaller DC0.")
+            raise ValueError(f"Domestic credit ({show(self._values['DC'])}) is larger than money ({show(self._values['M'])}), so the central bank would have no reserves at the start. Choose a smaller DC.")
 
     def _shown(self, models: list) -> tuple[list, str]:
         never = any(m._values.get("years_left") != m._values.get("years_left") for m in models)
@@ -724,7 +723,7 @@ class ReservesAndCredit(Book):
         return d.curve("g_DC", "years_left", ends=(0.02, level(0.4, calc("*", d.now("g_DC"), 1.05))), height=[0, high], title=words("How long the reserves of ", d.place(), " last"), first=self._ends_when(d), still="Move g_DC from 0.15 to 0.05. How many more years does the fixed rate have?", reasons=reasons)
 
 
-def reserves_and_credit(M0: float = 100, DC0: float = 40, g_DC: float = 0.15, g_M: float = 0, name: str = "Islandia") -> ReservesAndCredit:
+def reserves_and_credit(M: float = 100, DC: float = 40, g_DC: float = 0.15, g_M: float = 0, name: str = "Islandia") -> ReservesAndCredit:
     """The balance sheet of a central bank with a fixed rate, Appendix J: money is domestic credit plus reserves, M = DC + FX / E.
 
     pm.reserves_and_credit().plot()                      credit and reserves, one bar for each year
@@ -733,10 +732,10 @@ def reserves_and_credit(M0: float = 100, DC0: float = 40, g_DC: float = 0.15, g_
     pm.reserves_and_credit().plot("years left")          how long the reserves last, for every growth rate of credit
     pm.reserves_and_credit().table(years=6)              the numbers of each year
 
-    Rates are fractions: 0.15 is 15 percent a year. Money and credit grow all the time, so after t years credit is DC0 × exp(g_DC × t).
+    Rates are fractions: 0.15 is 15 percent a year. Money and credit grow all the time, so after t years credit is DC × exp(g_DC × t).
 
-    M0: money in year 0, which is what people want to hold
-    DC0: domestic credit of the central bank in year 0. The rest of the money is backed by reserves.
+    M: money in year 0, which is what people want to hold
+    DC: domestic credit of the central bank in year 0. The rest of the money is backed by reserves.
     g_DC: growth rate of domestic credit
     g_M: growth rate of the money that people want to hold
     name: the name of the economy
@@ -745,7 +744,7 @@ def reserves_and_credit(M0: float = 100, DC0: float = 40, g_DC: float = 0.15, g_
     The graphs are "balance sheet", "path", and "years left". The next step is pm.speculative_attack, where people do not wait for the last euro.
     For the reserves of real countries, use pm.facts.international_reserves.
     """
-    return ReservesAndCredit.make(name, M=M0, DC=DC0, g_DC=g_DC, g_M=g_M)
+    return ReservesAndCredit.make(name, M=M, DC=DC, g_DC=g_DC, g_M=g_M)
 
 
 # Two regimes ---------------------------------------------------------------------------------------

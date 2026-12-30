@@ -1,25 +1,31 @@
-# Reads the external accounts of all countries from the World Bank, for tools/build_external.py. The file is the artifact "world-bank".
+# Reads the external accounts of all countries from the World Bank and commits src/pymacro102/datasets/external.csv to the branch on which it runs.
+# By hand: Actions, World Bank data, Run workflow, on a branch other than main.
 name: World Bank data
 
 on:
   workflow_dispatch:
   push:
     branches: [appendices-j-k]
-    paths: [tools/fetch_world_bank.py]
+    paths: [tools/fetch_world_bank.py, tools/build_external.py]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fetch:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - run: pip install pandas
       - run: python tools/fetch_world_bank.py external_raw.csv
-      - uses: actions/upload-artifact@v7
-        with:
-          name: world-bank
-          path: external_raw.csv
+      - run: python tools/build_external.py external_raw.csv
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/pymacro102/datasets/external.csv
+          git diff --cached --quiet || git commit -m "External accounts of all countries, from the World Bank"
+          git push

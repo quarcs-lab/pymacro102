@@ -12,6 +12,7 @@ import json
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 YEARS = "1970:2025"
 SERIES = {
@@ -51,16 +52,21 @@ def main(target: str) -> None:
     base = "https://api.worldbank.org/v2"
     places = {i["id"]: i["name"] for i in read(f"{base}/country?format=json&per_page=400")[1] if i["region"]["id"] != "NA"}
     rows: dict[tuple[str, str], dict] = {}
-    for name, code in SERIES.items():
-        page, pages = 1, 1
+
+    def series(name: str) -> tuple[str, list]:
+        found, page, pages = [], 1, 1
         while page <= pages:
-            head, body = read(f"{base}/country/all/indicator/{code}?format=json&date={YEARS}&per_page=5000&page={page}")
-            pages = head["pages"]
-            for i in body or []:
+            head, body = read(f"{base}/country/all/indicator/{SERIES[name]}?format=json&date={YEARS}&per_page=5000&page={page}")
+            pages, page = head["pages"], page + 1
+            found += body or []
+        print(name, SERIES[name], head.get("lastupdated"), flush=True)
+        return name, found
+
+    with ThreadPoolExecutor(4) as pool:
+        for name, found in pool.map(series, SERIES):
+            for i in found:
                 if i["value"] is not None and i["countryiso3code"] in places:
                     rows.setdefault((i["countryiso3code"], i["date"]), {})[name] = i["value"]
-            page += 1
-        print(name, code, head.get("lastupdated"), flush=True)
     with open(target, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["iso3", "country", "year", *SERIES])

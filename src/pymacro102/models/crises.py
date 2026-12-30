@@ -323,8 +323,8 @@ class SuddenStop(Book):
     ]  # fmt: skip
     axes = (("s", "Y_fixed"), ("b_y", "Y_fixed"), ("s", "e_money"), ("b_k", "Y_fixed"))
     reach = {"s": (0.0, 10.0), "b_y": (0.05, 1.0), "b_k": (0.0, 3.0), "b_e": (0.1, 1.0), "b_i": (0.25, 3.0), "ψ": (0.5, 6.0)}
-    graphs = {"rules": "_draw_rules", "openness": "_draw_openness"}
-    called = "sudden_stop"
+    graphs = {"rules": "_draw_rules", "openness": "_draw_openness", "data": "_draw_data"}
+    worlds = ("data",)
     real_letters = ("s",)
     main = "Y_fixed"
 
@@ -383,10 +383,11 @@ class SuddenStop(Book):
         reasons = self.WHY | {"said": "output with a fixed rate", "unit": " percent"}
         return d.curve("b_y", "Y_fixed", ends=ends, height=[minus(level(20, low)), 2], title=words("Openness and the slump after a stop in ", d.place()), first=self._told(d), reasons=reasons, still="Compare b_y = 0.25 with b_y = 0.5. What happens to the slump?")
 
-    def _draw_data(self) -> Graph:
+    def _draw_data(self, country: str | None = None) -> Graph:
+        """The current account and growth of a real country over the years."""
         from pymacro102.models.externaldata import stop_beside_data
 
-        return stop_beside_data(self)
+        return stop_beside_data(self, country)
 
 
 def sudden_stop(
@@ -419,7 +420,7 @@ def sudden_stop(
     data: your own table, with the columns year and current_account (percent of GDP), and growth for the graph "data"
 
     A current account can also rise because exports boom, so not every rise is a stop. Compare it with growth in the graph "data".
-    The graphs are "rules" and "openness", and with a country also "data".
+    The graphs are "rules", "openness", and "data".
     """
     if country is not None or data is not None or year is not None:
         from pymacro102.models.externaldata import stop_numbers
