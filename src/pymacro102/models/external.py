@@ -568,7 +568,7 @@ class CurrencyMarket(Book):
             d.note(d.now("50 − fall / 2"), fix, if_positive(calc("-", d.now("fall"), 4), "bought by the bank", ""), ALONG, yanchor="bottom", yshift=5)
         letters = [i for i in self.keywords if i in d.now_numbers]
         first = words("With a flexible rate, one dollar costs ", d.now("E_float"), " euros. ", self._sentence_of_bank(d))
-        return d.finish(words("The market for the dollar of ", d.place()), d.story([], letters, "Move fall to zero, and then up again. What changes with a flexible rate, and what changes with a fixed one?", [], first), d.sliders(letters), [*d.equation("E_float"), *d.equation("lost"), *d.equation("days")])  # fmt: skip
+        return d.finish(words("The market for the dollar of ", d.place()), d.story([], letters, "Move fall to zero, and then up again. What changes with a flexible rate, and what changes with a fixed one?", [], first), d.sliders(letters), [*d.equation("E_float"), *d.equation("lost"), *d.equation("days", never="∞")])  # fmt: skip
 
     def _draw_reserves(self) -> Graph:
         """The reserves of the central bank, day by day, while it defends the fixed rate."""
@@ -592,7 +592,7 @@ class CurrencyMarket(Book):
             s.step("plain", "One day", words(moves(d, i, words(cause[i][0], ": ", change(d, i), ". "), words(cause[i][1], ": ", change(d, i), ". ")), goes("The loss of euros in one day", d.start("lost"), d.now("lost"), " million"), "."), again=AGAIN)
             s.step("end", "The end of the reserves", self._sentence_of_bank(d))
         s.finish()
-        return d.finish(words("How long the reserves of ", d.place(), " last"), d.story([], letters, "Double the reserves. How many more days does the fixed rate last?", [], self._sentence_of_bank(d)), d.sliders(letters), [*d.equation("lost"), *d.equation("days")])  # fmt: skip
+        return d.finish(words("How long the reserves of ", d.place(), " last"), d.story([], letters, "Double the reserves. How many more days does the fixed rate last?", [], self._sentence_of_bank(d)), d.sliders(letters), [*d.equation("lost"), *d.equation("days", never="∞")])  # fmt: skip
 
 
 def currency_market(fall: float = 20, E_fix: float = 0.92, FX: float = 1840, name: str = "Islandia") -> CurrencyMarket:
@@ -705,7 +705,7 @@ class ReservesAndCredit(Book):
             s.step("end", "The end of the reserves", self._ends_when(d))
         s.finish()
         first = words("Money is ", d.now("M"), ". Of this, ", d.now("DC"), " is credit that the central bank gave at home, and ", d.now("FX"), " is backed by reserves. ", self._ends_when(d))
-        made = d.finish(words("Credit and reserves of the central bank of ", d.place()), d.story([], letters, "Move g_DC to zero. How long do the reserves last now?", [], first), d.sliders(letters), [*d.equation("FX"), *d.equation("years_left")])  # fmt: skip
+        made = d.finish(words("Credit and reserves of the central bank of ", d.place()), d.story([], letters, "Move g_DC to zero. How long do the reserves last now?", [], first), d.sliders(letters), [*d.equation("FX"), *d.equation("years_left", never="∞")])  # fmt: skip
         made._picture.legend = [{"mark": "bar", "text": name, "color": color, "show": True} for name, color in (("reserves", SHIFT), ("domestic credit", GRAY))] + made._picture.legend
         return made
 
