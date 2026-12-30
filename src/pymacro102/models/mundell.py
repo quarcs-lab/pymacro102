@@ -139,13 +139,13 @@ class ISLM(Book):
         d.layout["xaxis"] |= ZERO
         d.layout["yaxis"] |= ZERO
         i, m = d.now("i"), d.now("m")
-        first = words(level_of_output(d), ", and ", level_of_rate(i), ". ")
+        first = words(level_of_output(d), ", and ", level_of_rate(i), ".")
         if fixed:
-            first = words(first, "The central bank fixes the interest rate, so ", by("it has to supply", m, "more money", "less money", "no other quantity of money"), ".")
+            first = words(first, " The central bank fixes the interest rate, so ", by("it has to supply", m, "more money", "less money", "no other quantity of money"), ".")
         else:
             brake = d.now("(a − b_e e) / (1 + b_y)")
             slowed = both(calc("-", calc("size", d.now("a − b_e e")), DUST), calc("-", 1e-9, calc("most", size(d.now("m")), size(d.now("u")))))
-            first = words(first, if_positive(slowed, words("With an unchanged interest rate, output would change by ", tenth(brake), " percent. The interest rate takes away the rest, because the central bank does not supply more or less money."), ""))
+            first = words(first, if_positive(slowed, words(" With an unchanged interest rate, output would change by ", tenth(brake), " percent. The interest rate takes away the rest, because the central bank does not supply more or less money."), ""))
         letters = [k for k in self.keywords if k in d.now_numbers]
         still = "Raise a to 4. Why does output rise by the full amount here?" if fixed else "Raise a to 4. Why does output not rise by the full 3.2 percent?"
         return d.finish(words("Output and the interest rate in ", d.place()), d.story([], letters, still, [], first), d.sliders(letters), [*d.equation("Y_tilde"), *d.equation("i"), *d.equation("m")], "IS: the goods market is in balance. " + ("The flat line is the interest rate of the central bank." if fixed else "LM: the money market is in balance."))  # fmt: skip

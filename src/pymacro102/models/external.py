@@ -844,7 +844,9 @@ class ExchangeRateRegime(Book):
         """The size of the shocks at which both regimes are equal, for every temptation."""
         d = Drawing(self)
         reasons = {i: v for i, v in self.WHY.items()} | {"said": "the size of the shocks at which both regimes are equal", "unit": " percent"}
-        return d.curve("k", "equal", ends=(0, level(8, calc("*", d.now("k"), 1.05))), title=words("Where the two regimes are equal in ", d.place()), first=self._which(d), reasons=reasons, still="Below the curve the fixed rate is better, and above it the flexible rate. What does a central bank gain when people trust it?")
+        end = level(8, calc("*", d.now("k"), 1.05))
+        high = level(12, calc("*", calc("most", d.now("equal", at={"k": end}), d.start("equal", at={"k": end})), 1.15))
+        return d.curve("k", "equal", ends=(0, end), height=[0, high], title=words("Where the two regimes are equal in ", d.place()), first=self._which(d), reasons=reasons, still="Below the curve the fixed rate is better, and above it the flexible rate. What does a central bank gain when people trust it?")
 
 
 def exchange_rate_regime(shock: float = 3, k: float = 4, w: float = 0.25, nu: float = 0.5, partner: float = 1, name: str = "Islandia") -> ExchangeRateRegime:

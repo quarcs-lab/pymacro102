@@ -5,7 +5,7 @@ python tools/build_external.py external_raw.csv
 Two corrections, the same as in the data of Appendix J (macro102-site, data/appJ/README.md):
 
 - Bolivia in 2025: the World Bank has no gold in the total yet, so the total is the one of the Central Bank of Bolivia, 3.713 billion.
-- Years in which the total with gold is equal to the one without it, although the years around have much gold: the gold is missing, so the total is left empty.
+- Years in which the total with gold is equal to the one without it, although years before and after it have much gold: the gold is missing, so the total is left empty.
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ def without_gold(t: pd.DataFrame) -> pd.Series:
     """True where the World Bank forgot the gold of a year."""
     share = 1 - t.reserves / t.reserves_with_gold
     true = share.where(share.abs() > 1e-6)
-    around = pd.concat([true.groupby(t.code).ffill(), true.groupby(t.code).bfill()], axis=1).max(axis=1)
-    return (share.abs() <= 1e-6) & (around > MUCH) & true.groupby(t.code).ffill().notna()
+    before, after = true.groupby(t.code).ffill(), true.groupby(t.code).bfill()
+    return (share.abs() <= 1e-6) & (before > MUCH) & (after > MUCH)
 
 
 def main(raw: str) -> None:

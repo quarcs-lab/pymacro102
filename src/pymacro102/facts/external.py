@@ -140,7 +140,7 @@ def _how_many(typed: dict) -> tuple[bool, bool]:
 # Reserves ---------------------------------------------------------------------------------------------
 
 RESERVES = {
-    k: What(c, f"reserves {k}", "billions of US dollars", (_file({"reserves": "reserves", "reserves_with_gold": "reserves_with_gold"}, note={"reserves": "", "reserves_with_gold": GOLD_NOTE}),), "amount", label=k)
+    k: What(c, f"reserves {k}", "billions of US dollars", (_file({"reserves": "reserves", "reserves_with_gold": "reserves_with_gold"}, note={"reserves_with_gold": GOLD_NOTE}),), "amount", label=k)
     for k, c in zip(MEASURES, ("reserves", "reserves_with_gold"), strict=True)
 }  # fmt: skip
 PEAK = "percent of peak"
@@ -175,10 +175,13 @@ class Reserves(Careful):
 
     @property
     def _back(self) -> str:
-        return " percent of the highest value" if self.peak else super()._back
+        return " percent" if self.peak else super()._back
 
     def _number(self, v: float) -> str:
-        return f"{fine(v)} percent of the highest value" if self.peak else super()._number(v)
+        return f"{fine(v)} percent" if self.peak else super()._number(v)
+
+    def _notes_said(self) -> str:
+        return once("Each number is compared with the highest value of the same country in these years." if self.peak else "", super()._notes_said())
 
     @property
     def title(self) -> str:
@@ -327,7 +330,7 @@ def international_reserves(countries=None, *, country=None, start=None, end=None
         raise ValueError('With by="decade", choose one measure for several countries, such as measure="without gold".')
     if year is not None:
         raise ValueError('For several years of several countries, choose one measure, such as measure="without gold".')
-    return _both_measures(make, typed, "international_reserves", title=f"{label}, without and with gold{' by ' + {'region': 'region', 'income': 'income group'}[by] if by else ''}", unit="", what="reserves", model="reserves_and_credit()", story=story, notes=GOLD_NOTE)
+    return _both_measures(make, typed, "international_reserves", title=f"{label}, without and with gold{' by ' + {'region': 'region', 'income': 'income group'}[by] if by else ''}", unit="", what="reserves", model="reserves_and_credit()", story=story, notes=("Each number is compared with the highest value of the same country in these years. " if peak else "") + GOLD_NOTE)
 
 
 # The balance of payments ------------------------------------------------------------------------------
@@ -373,8 +376,14 @@ class Accounts(Careful):
     @property
     def _items(self) -> pd.Series:
         """The items in the order of the accounts, and not by size."""
-        s = self.path.iloc[:, 0]
-        return s.rename(index=lambda i: i[:1].lower() + i[1:])
+        s = self.path.iloc[:, 0].rename(index=lambda i: i[:1].lower() + i[1:])
+        return s.reindex([i for i in [*ITEMS, *TOTALS] if i in s.index])
+
+    @staticmethod
+    def _adds_up(s: pd.Series) -> bool:
+        """In a few years, the sources leave a gap, such as a debt that was forgiven and counted in another place."""
+        all_ = {a: sum(v for i, v in s.items() if i in ITEMS and ITEMS[i][1] == a) for a in OF_ACCOUNT}
+        return set(ITEMS) - {CAPITAL} <= set(s.index) and abs(all_[CURRENT] + all_[CAPITAL] + all_[ERRORS] - all_[FINANCIAL]) <= 0.02 * s.abs().max()
 
     def _bars_said(self) -> list[str]:
         if not self._ledger:
@@ -389,7 +398,7 @@ class Accounts(Careful):
             total = sum(items.values())
             told = f"{capital(account)}: {fine(total)}{unit}"
             parts.append(told + (f", with {listed([f'{i} {fine(v)}' for i, v in items.items()])}." if len(items) > 1 else "."))
-        if len(by) >= 3 and not self.own:
+        if len(by) >= 3 and self._adds_up(s):
             parts.append(IDENTITY)
         return parts
 
@@ -578,14 +587,14 @@ BOOK_CRISES = {  # country, crisis: the first and the last year of the figure in
     ("Malaysia", 1997): (1993, 2001), ("Philippines", 1997): (1993, 2001), ("Argentina", 2001): (1992, 2006), ("Bolivia", 2026): (2011, 2026),
 }  # fmt: skip
 CRISES = File("appK/crises.csv", {"reserves_bn": "reserves", "with_gold_bn": "reserves_with_gold", "ca_gdp": "current_account", "growth": "growth", "balance_gdp": "budget_balance", "per_usd": "exchange_rate"}, f"{WDI}; {GMD}", kept=False)
-BEFORE = File("appK/short_term_debt.csv", {"debt_to_reserves": "without gold", "debt_to_with_gold": "with gold"}, f"{WDI}; {PAPER}")
+BEFORE = File("appK/short_term_debt.csv", {"debt_to_reserves": "without gold", "debt_to_with_gold": "with gold"}, f"{WDI}; {PAPER}", shape=lambda t: t.assign(country=t.iso3))
 ROWS = {"current_account": ("current account", "percent of GDP"), "budget_balance": ("budget balance", "percent of GDP"), "reserves": ("reserves without gold", "billions of US dollars"), "reserves_with_gold": ("reserves with gold", "billions of US dollars"), "growth": ("growth of output", "percent a year"), "value": ("value of the currency", "index, the year before the crisis = 100")}
 FROM_LIBRARY = "World Bank, World Development Indicators, CC BY 4.0 (current account and reserves); International Monetary Fund, World Economic Outlook, October 2026 (growth and budget); Penn World Table 11.0, CC BY 4.0 (exchange rate)"
 
 
 def _library_table() -> pd.DataFrame:
     """The same columns for all countries, from the tables of the library."""
-    a = File(ACCOUNTS, {"reserves": "reserves", "reserves_with_gold": "reserves_with_gold", "current_account_gdp": "current_account"}, WDI, library=True).table()
+    a = File(ACCOUNTS, {"reserves": "reserves", "reserves_with_gold": "reserves_with_gold", "current_account_gdp": "current_account"}, WDI, library=True, shape=lambda t: t.drop(columns="current_account")).table()
     b = world()[["country", "year", "growth", "budget_balance", "exchange_rate"]].rename(columns={"year": "time"})
     return a.merge(b, on=["country", "time"], how="outer")
 
