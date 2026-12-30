@@ -347,7 +347,7 @@ class MundellFleming(Book):
         lines = {
             "goods": Line("IS", "(a − b_e e − (1 + b_y) Y_tilde) / b_i", BLUE, tag=0.95, word="IS curve"),
             "money": Line("LM" if rule != "rate" else "interest rate", "(Y_tilde − m + u) / ψ" if rule != "rate" else "i", INK, falls=False, tag=0.95 if rule != "rate" else 0.02, word="LM curve"),
-            "external": Line("BP", self._external(), SHIFT, falls=False, tag=0.03 if flat else 0.9, side=-1, word="BP curve"),
+            "external": Line("BP", self._external(), SHIFT, falls=False, tag=0.06 if flat else 0.9, side=-1, word="BP curve"),
         }  # fmt: skip
         for part, line in lines.items():
             with d.part(part):
@@ -565,7 +565,7 @@ class Rules(Book):
             d.frame(xs, was, now, width=0.26)
             d.data.append({"type": "bar", "x": xs, "y": now, "width": 0.22, "marker": {"color": color, "opacity": 0.9}, "hovertemplate": f"{name}<br>output: %{{y:.3~g}} percent<extra></extra>"})
             for x, y in zip(xs, now, strict=True):
-                d.note(x, y, tenth(y), INK, yanchor=if_positive(calc("+", y, 1e-9), "bottom", "top"), yshift=if_positive(calc("+", y, 1e-9), 3, -3), font={"size": 12, "color": INK})
+                d.note(x, y, words(tenth(y)), INK, yanchor=if_positive(calc("+", y, 1e-9), "bottom", "top"), yshift=if_positive(calc("+", y, 1e-9), 3, -3), font={"size": 12, "color": INK})
             olds.append(was)
             news.append(now)
         d.layout["barmode"] = "overlay"
@@ -663,6 +663,7 @@ class Overshooting(Book):
         "m": "change in the quantity of money (percent)", "n": "years until prices have adjusted", "ψ": "sensitivity of the demand for money to the interest rate",
         "e_today": "change of the exchange rate on the first day (percent)", "e_end": "change of the exchange rate in the end (percent)", "too_much": "part of the first change that is taken back (percent)", "i": "change of the interest rate while prices are fixed (points)",
     }  # fmt: skip
+    axis_names = {"e_today": "Exchange rate on the first day (percent)"}
     shown = {"e_today": (r"e_{\text{today}}", "e<sub>today</sub>"), "e_end": (r"e_{\text{end}}", "e<sub>end</sub>"), "ψ": bar("ψ"), "too_much": (r"\text{too much}", "too much")}
     rows = ["e_today = −m (1 + n / ψ)", "e_end = −m", "too_much = −m n / ψ", "i = −m / ψ"]
     axes = (("m", "e_today"), ("n", "e_today"), ("ψ", "e_today"))

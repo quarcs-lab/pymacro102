@@ -408,7 +408,7 @@ class ForeignDebt(Ratio):
         "r": (-0.05, 0.5, "It is a fraction, so 2 percent is r=0.02."),
         "f": (-10, 10, "It is a share of GDP as a fraction, so a debt of 50 percent is f0=-0.5."),
     }
-    axis_names = {"Δf": "Change of assets (share of GDP), Δf"}
+    axis_names = {"Δf": "Change of assets (share of GDP), Δf", "stabilizing": "Trade balance (share of GDP)"}
     meaning = {
         "nx": "trade balance as a share of GDP",
         "g": "growth rate of nominal GDP",

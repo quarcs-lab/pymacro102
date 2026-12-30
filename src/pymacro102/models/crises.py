@@ -356,7 +356,7 @@ class SuddenStop(Book):
             d.frame(xs, was, now, width=0.38)
             d.data.append({"type": "bar", "x": xs, "y": now, "width": 0.32, "marker": {"color": color, "opacity": 0.9}, "hovertemplate": f"{name}: %{{y:.3~g}} percent<extra></extra>"})
             for x, y in zip(xs, now, strict=True):
-                d.note(x, y, tenth(y), INK, yanchor=if_positive(calc("+", y, 1e-9), "bottom", "top"), yshift=if_positive(calc("+", y, 1e-9), 3, -3))
+                d.note(x, y, words(tenth(y)), INK, yanchor=if_positive(calc("+", y, 1e-9), "bottom", "top"), yshift=if_positive(calc("+", y, 1e-9), 3, -3))
             every += [*now, *was]
         low, high = calc("min", every), calc("max", every)
         d.layout["barmode"] = "overlay"
@@ -451,6 +451,7 @@ class RequiredDepreciation(Book):
         "ω": "share of traded goods that is paid with own income", "strength": "how strongly demand reacts to the price of traded goods",
         "x": "rise of the price of traded goods, compared with other goods", "fall": "real depreciation that is required (percent)",
     }  # fmt: skip
+    axis_names = {"fall": "Real depreciation (percent)"}
     shown = {"ω": (r"\omega", "ω"), "strength": (r"\text{strength}", "strength"), "fall": (r"\text{fall}", "fall")}
     rows = ["x = (1 − ω) / strength", "fall = 100 x / (1 + x)"]
     axes = (("ω", "fall"), ("strength", "fall"), ("ω", "x"))
@@ -691,7 +692,7 @@ class DebtInForeignMoney(Book):
             if z == "z":
                 d.old(x, old, new, color, hover)
             d.line(x, new, color, hover, width=2.6 if z == "z" else 1.8)
-            d.note(0, pick_first(new), name, color, xanchor="left", xshift=6, yanchor="bottom" if z != "z" else "top", yshift=3 if z != "z" else -3)
+            d.note(0, pick_first(new), name, color, xanchor="left", xshift=6, yanchor="bottom" if z != "z" else "top", yshift=3 if z != "z" else -12)
             olds.append(old)
             news.append(new)
         here, was = worst(d.now, "z"), worst(d.start, "z")

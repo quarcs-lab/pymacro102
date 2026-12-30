@@ -309,7 +309,7 @@
       const changed = this.moved("any");
       return html.replace(/\u27e6(!?)(.+?)\u27e7/g, (_, last, i) => {
         if (free && (free.includes(i) || !(i in this.state.now))) return "<i>" + i + "</i>";
-        const s = show(v[i]);
+        const s = last && v[i] === Infinity ? "\u221e" : show(v[i]);   // reserves that nobody uses last for ever
         return "<b" + (changed.includes(i) ? ' class="moved ' + (this.kinds[i] || "") + '"' : "") + ">" + (s[0] === "\u2212" && !last ? "(" + s + ")" : s) + "</b>";
       });
     }
