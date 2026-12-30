@@ -47,7 +47,8 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --group browser
       - run: uv run playwright install --with-deps chromium
-      - run: mkdir -p shots/tests; uv run pytest -q -x --durations=10 tests/test_browser.py 2>&1 | tail -60 > shots/tests/browser.txt || true
+      - run: uv pip install pytest-xdist
+      - run: mkdir -p shots/tests; uv run --no-sync pytest -q -n 4 --durations=5 tests/test_browser.py 2>&1 | tail -60 > shots/tests/browser.txt || true
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
