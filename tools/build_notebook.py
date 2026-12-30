@@ -67,7 +67,7 @@ SOLOW = [
 
 {badge(SOLOW_NAME)}
 
-*A companion to Chapter 5 of the book [Data Science and Macroeconomic Models]({BOOK}/notebooks/ch05-the-solow-growth-model.html), by Carlos Mendez.*
+*A companion to Chapter 5 of the book [Intermediate Macroeconomics: An Interactive Data Science Approach]({BOOK}/notebooks/ch05-the-solow-growth-model.html), by Carlos Mendez.*
 
 Where does the capital of an economy come from, and can more and more capital make a country rich forever? In this notebook you type the two equations of the Solow model, move an economy with sliders, and trace each change from the old steady state to the new one. At the end, you compare the model with the data of 110 countries.
 
@@ -300,7 +300,7 @@ You can skip this part. It shows that the library hides nothing. This command wr
     + "\n\n</details>",
     """## Sources
 
-- The model and its notation follow Chapter 5 of *Data Science and Macroeconomic Models* by Carlos Mendez (CC BY-NC 4.0). The chapter follows the structure of C. I. Jones, *Macroeconomics*, 6th edition (2024).
+- The model and its notation follow Chapter 5 of *Intermediate Macroeconomics: An Interactive Data Science Approach* by Carlos Mendez (CC BY-NC 4.0). The chapter follows the structure of C. I. Jones, *Macroeconomics*, 6th edition (2024).
 - The original model: R. M. Solow, "A Contribution to the Theory of Economic Growth", Quarterly Journal of Economics 70, 1956.
 - The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105, 2015), CC BY 4.0. The capital stock is an estimate of the book, with a depreciation rate of 5 percent.""",
 ]
@@ -310,7 +310,7 @@ def rows_of(one: chapters.Lesson) -> list:
     """The notebook of a chapter: the parts of its lesson, the same in plain Python, tasks, and sources."""
     number = one.number.removeprefix("Chapter ").removeprefix("Appendix ")
     rows = [
-        f"# {one.title}\n\n{badge(one.name)}\n\n*A companion to {one.number} of the book [Data Science and Macroeconomic Models]({one.book}), by Carlos Mendez.*"
+        f"# {one.title}\n\n{badge(one.name)}\n\n*A companion to {one.number} of the book [Intermediate Macroeconomics: An Interactive Data Science Approach]({one.book}), by Carlos Mendez.*"
         f"\n\n{one.intro}\n\n{HOW}",
         code(INSTALL),
         AGAIN,
@@ -325,7 +325,7 @@ def rows_of(one: chapters.Lesson) -> list:
     rows += [f"## {section + 1}. The same results in plain Python\n\nYou can skip this part. It shows that the library hides nothing. {words}", code(source)]
     tasks = "\n".join(f"{k}. {task}" for k, (task, _) in enumerate(one.tasks, 1))
     answers = "\n".join(f"{k}. {answer}" for k, (_, answer) in enumerate(one.tasks, 1))
-    book = f"- The model and its notation follow {one.number} of *Data Science and Macroeconomic Models* by Carlos Mendez (CC BY-NC 4.0)."
+    book = f"- The model and its notation follow {one.number} of *Intermediate Macroeconomics: An Interactive Data Science Approach* by Carlos Mendez (CC BY-NC 4.0)."
     if number.isdigit():
         book += " The chapter follows the structure of C. I. Jones, *Macroeconomics*, 6th edition (2024)."
     return [
@@ -358,7 +358,7 @@ def lesson_rows(one: lessons.Story) -> list:
     """The notebook of a lesson: the story first, then the equations, what you found, and a new case."""
     first = f"\n\n{FIRST}" if one.name == "start-here" else ""
     rows = [
-        f"# {one.title}\n\n{badge('lessons/' + one.name)}\n\n*A lesson for {chapter_links(one)} of the book [Data Science and Macroeconomic Models]({BOOK}/), by Carlos Mendez.*"
+        f"# {one.title}\n\n{badge('lessons/' + one.name)}\n\n*A lesson for {chapter_links(one)} of the book [Intermediate Macroeconomics: An Interactive Data Science Approach]({BOOK}/), by Carlos Mendez.*"
         f"\n\n{one.intro}{first}\n\n{HOW}",
         code(INSTALL),
         AGAIN,

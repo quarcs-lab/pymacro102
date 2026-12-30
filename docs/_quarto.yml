@@ -10,7 +10,7 @@ project:
 
 website:
   title: "pymacro102"
-  description: "Models of intermediate macroeconomics, in Python. The companion library of the book Data Science and Macroeconomic Models."
+  description: "Models of intermediate macroeconomics, in Python. The companion library of the book Intermediate Macroeconomics: An Interactive Data Science Approach."
   site-url: https://quarcs-lab.github.io/pymacro102/
   favicon: images/favicon.png
   image: images/social-card.jpg
