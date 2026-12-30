@@ -1,0 +1,25 @@
+name: Preview of Appendices J and K
+on:
+  push:
+    branches: [preview-j-k]
+permissions:
+  contents: write
+jobs:
+  pictures:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --group browser
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run python shots/take.py
+      - run: uv run pytest -q tests/test_browser.py 2>&1 | tail -40 > shots/out/browser_tests.txt || true
+      - run: uv run python tools/build_site.py
+      - run: uv run python tools/build_pictures.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f shots/out docs/images/figures
+          git commit -qm "Pictures of the new graphs"
+          git push
