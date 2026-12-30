@@ -32,8 +32,15 @@ def _penn_balance(t: pd.DataFrame) -> pd.DataFrame:
     return t.assign(own=own, of_us=own * t.cgdpo / t.year.map(us))
 
 
+NEW_MONEY = {"Ecuador": (2000, 25000.0, "US dollar", "sucre"), "El Salvador": (2001, 8.75, "US dollar", "colón"), "San Marino": (1999, 1936.27, "euro", "lira")}  # the year of the change, and the fixed number of old units for one new unit
+
+
 def _value(t: pd.DataFrame) -> pd.DataFrame:
-    """Dollars for one unit of the currency."""
+    """Dollars for one unit of the currency. A country that took another money keeps its old one, at the fixed rate of the change, or the line would jump by thousands of times."""
+    t = t.copy()
+    for country, (year, units, _, _) in NEW_MONEY.items():
+        new = (t.country == country) & (t.year >= year)
+        t.loc[new, "per_usd_eop"] = t.per_usd_eop[new] * units
     return _with_dollar(t.assign(value=1 / t.per_usd_eop), "year", "value")
 
 
@@ -213,6 +220,11 @@ MOVED = 1000  # times: the first years of such a currency are a flat line at zer
 def _old_or_new(f: Lines) -> str:
     """In which money the old years are, and what to do when hyperinflation hides the rest."""
     parts, first = [], f.start.year if f.dated else int(f.start)
+    if f.file is CURRENCY["value"].files[0]:
+        for i in f.levels_of:
+            if i in NEW_MONEY and int(f.end) >= NEW_MONEY[i][0]:
+                year, units, new, old = NEW_MONEY[i]
+                parts.append(f"{i} has had the {new} since {year}. Its line keeps the old {old}, at the fixed rate of the change: {show(units)} for one {new}.")
     old = [i for i in f.levels_of if i in OLD_MONEY]
     euro = [i for i in f.levels_of if i in members("euro area")[0]]
     if f.file is CURRENCY["price"].files[0] and old and f.form in ("level", "log"):

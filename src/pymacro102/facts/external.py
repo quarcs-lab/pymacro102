@@ -217,7 +217,7 @@ class Reserves(Careful):
             end = min(max(end, self.trend[1]), last + 15) if slope_ < 0 else last
             until = max(until, math.ceil(end))
             p.data.append({"type": "scatter", "mode": "lines", "x": [self.trend[0], round(end, 2)], "y": [digits(start + slope_ * self.trend[0]), digits(start + slope_ * end)], "line": {"color": COLORS[n], "width": 1.8, "dash": "dot"}, "hovertemplate": f"line through {self.trend[0]} to {self.trend[1]}, {small(name)}<br>year %{{x:.1f}}: %{{y:.3~g}}<extra></extra>"})
-            p.legend.append({"mark": "dash", "text": f"line of {self.trend[0]} to {self.trend[1]}" + (f", {small(name)}" if len(self.ends) > 1 else ""), "color": COLORS[n], "traces": [len(p.data) - 1]})
+            p.legend.append({"mark": "dots", "text": f"line of {self.trend[0]} to {self.trend[1]}" + (f", {small(name)}" if len(self.ends) > 1 else ""), "color": COLORS[n], "traces": [len(p.data) - 1]})
         if until > last:
             p.layout["xaxis"]["range"] = [p.layout["xaxis"]["range"][0], until + 1]
         return g
@@ -720,7 +720,7 @@ class Crisis(Facts):
         if not self.own:
             told = "<b>unknown</b>" if self.owed is None else f"<b>{self.owed[0]:.0f}</b> without gold" + (f"<br><b>{self.owed[1]:.0f}</b> with gold" if pd.notna(self.owed[1]) else "")
             notes.append({"x": 0.78, "y": 0.12, "xref": "paper", "yref": "paper", "xanchor": "center", "yanchor": "middle", "text": f"Short-term debt in {y - 1},<br>percent of reserves:<br>{told}", "showarrow": False, "font": {"size": 13}})
-        d.legend = [{"mark": "bar", "text": "reserves without gold", "color": ALONG, "traces": [2]}, *([{"mark": "bar", "text": "gold", "color": GOLD, "traces": [3]}] if "reserves_with_gold" in t else []), {"mark": "dot", "text": "year of the crisis", "color": INK, "show": True}]
+        d.legend = [{"mark": "bar", "text": "reserves without gold", "color": ALONG, "traces": [2]}, *([{"mark": "bar", "text": "gold", "color": GOLD, "traces": [3]}] if "reserves_with_gold" in t else []), {"mark": "dots", "text": "year of the crisis", "color": INK, "show": True}]
         d.layout |= {"annotations": notes, "shapes": shapes, "barmode": "stack"}
         d.layout["margin"] |= {"r": 16, "t": 30}
         d.source = f"Data: {self.source}"
