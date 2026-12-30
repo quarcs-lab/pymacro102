@@ -393,6 +393,8 @@ No data measure these numbers before a real crisis, so the model has no `country
         ("The attack", "At the left side, reserves fall slowly and then in one day. At the right side, the exchange rate follows the shadow rate after the attack, without a jump.", "pm.speculative_attack().plot()"),
         ("Credit grows faster", "The attack comes earlier, and people take more reserves on this day.", "pm.speculative_attack().change(g_DC=0.25).plot(steps=True)"),
         ("Nobody reacts to a weaker currency", "Without a fall of the demand for money, nobody returns money on one day. The reserves just run out.", "pm.speculative_attack().change(psi=0).plot()"),
+        ("Only the reserves", "The dotted line is the path without an attack. The vertical part is the day on which everybody comes.", 'pm.speculative_attack().plot("reserves")'),
+        ("Only the exchange rate", "The fixed rate and the shadow rate meet on the day of the attack. For this reason, the rate does not jump.", 'pm.speculative_attack().plot("exchange rate")'),
         ("The date for every growth rate", "Very fast credit ends the fixed rate on the first day.", 'pm.speculative_attack().plot("date")'),
     ],
 )

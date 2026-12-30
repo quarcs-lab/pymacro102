@@ -1160,7 +1160,7 @@ STORIES.append(Story(
     "How long can a central bank keep its promise?",
     "A fixed exchange rate is a promise. Calculate the day on which it breaks, and find out why it breaks earlier.",
     ["currency_market", "reserves_and_credit", "speculative_attack"],
-    ["J"],
+    ["J", "K"],
     "The central bank of Islandia promises: one dollar costs 0.92 euros, today and always. For this promise, it has a safe full of euros. In this lesson you are the governor, and later you are one of the people who think about the safe.",
     [
         ("A day at the bank", """Foreigners buy fewer goods from Islandia, so they want 10 million dollars a day less. The rate is fixed.
@@ -1401,11 +1401,21 @@ STORIES.append(Story(
 **Predict:** what does the model say about output with a flexible rate, and what do the data say?""",
          'pm.sudden_stop(country="Thailand", year=1998).plot("data")',
          "The model without debts expects that output rises when the currency falls. In the data, output fell by 7.6 percent. So the third model alone is not enough. A good diagnosis can need two models."),
+        ("What the third model does not see", """The next model adds one thing: debts of 60 percent of GDP in dollars.
+
+**Predict:** when the currency becomes weaker, exporters sell more. Is output now higher or lower than before?""",
+         'pm.debt_in_foreign_money().plot("debt")',
+         "Lower. In the worst outcome of the model, output falls by 8.8 percent. This is close to the 7.6 percent of Thailand, but the numbers of the model are examples, so do not read this as proof. The debts turn a weaker currency from help into harm. For patient 2, the third and the fourth model belong together."),
         ("Patient 3", """This is Argentina. For ten years, one peso was one dollar.
 
 **Predict:** look at growth from 1999 on. Which model speaks about a government that no longer wants to pay the price of its promise?""",
          'pm.facts.currency_crises("Argentina").plot()',
          "The second one. Output fell in 1999, 2000, and 2001, and each year made the defense of the rate more expensive. But the budget deficit grew too, reserves fell in 2001, and firms, families, and the government had debts in dollars. All four models have something to say about Argentina. This is why economists still argue about it."),
+        ("The model for patient 3", """Demand was weak for three years. In the model, let demand fall by 8 percent, and not by 3.
+
+**Predict:** in which zone is the country now: safe, fragile, or doomed?""",
+         'pm.defend_or_quit().change(a=-8).plot()',
+         "Doomed. Even when people trust the rate, output is 6.4 percent below normal, and the government gives up when output is more than 5 percent below normal. With the smaller fall of 3 percent, trust could still save the rate. The numbers are examples and not data of Argentina, but the logic is the one of its three bad years."),
         ("Patient 4", """This is Bolivia. The graph ends in the year in which the fixed rate ended.
 
 **Predict:** compare it with patient 1. Which model fits here that did not fit there?""",
