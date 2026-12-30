@@ -312,7 +312,7 @@ def facts_rows(name: str) -> list:
 def figures_rows(home: Home) -> list:
     """The data figures of one chapter of the book, one cell for each."""
     title = f"The data figures of {home.said}"
-    out = ["\n\n".join([f"# {title}: {home.title[0].lower()}{home.title[1:]}", badge(home.notebook), f"*A companion to {home.said} of the book [Intermediate Macroeconomics: An Interactive Data Science Approach]({BOOK}/notebooks/{home.file}.html), by Carlos Mendez.*", "Each cell draws a figure of the book with real data. Then you change the countries or the years, and the question becomes your own.", PRESS]), python(INSTALL)]
+    out = ["\n\n".join([f"# {title}: {home.title[0].lower()}{home.title[1:]}", badge(home.notebook), f"*A companion to {home.said} of the book [Intermediate Macroeconomics: An Interactive Python Approach]({BOOK}/notebooks/{home.file}.html), by Carlos Mendez.*", "Each cell draws a figure of the book with real data. Then you change the countries or the years, and the question becomes your own.", PRESS]), python(INSTALL)]
     for i, f in enumerate([*home.figures, *MORE.get(home.number, [])], 1):
         differs = f"\n\nNot the same as in the book: {coded(f.differs.rstrip('.'))}." if f.differs else ""
         out += [f"## {i}. {first_letter(f.shows)}\n\n{f'Figure {f.number} of the current edition.' if f.number else 'This figure is not in the book.'}{differs}", python(wide(drawn(f.call)))]

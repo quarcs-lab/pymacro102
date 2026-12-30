@@ -11,7 +11,7 @@ You can use one graph for five minutes, or a full lesson for one class. Students
 The two kinds of notebooks have different tasks, and they work well together.
 
 - **A lesson** begins with a question about the economy. Students predict, move a graph, and find the economics before they see an equation. Most lessons use the models of several chapters.
-- **A chapter notebook** follows one chapter of the book [Intermediate Macroeconomics: An Interactive Data Science Approach](https://quarcs-lab.github.io/macro102-site/). Students type the equations, draw the figures of the book, and solve its kind of tasks.
+- **A chapter notebook** follows one chapter of the book [Intermediate Macroeconomics: An Interactive Python Approach](https://quarcs-lab.github.io/macro102-site/). Students type the equations, draw the figures of the book, and solve its kind of tasks.
 
 A simple plan for a week: the lesson in class, then the chapter of the book, and then the chapter notebook at home.
 

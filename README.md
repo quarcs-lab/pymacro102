@@ -1,6 +1,6 @@
 # pymacro102
 
-Models of intermediate macroeconomics, in Python. This library is the companion of the book [Intermediate Macroeconomics: An Interactive Data Science Approach](https://quarcs-lab.github.io/macro102-site/) (Macro 102) by Carlos Mendez. Its functions carry the names of the models in the book, and its parameters are the ones in the code of the book.
+Models of intermediate macroeconomics, in Python. This library is the companion of the book [Intermediate Macroeconomics: An Interactive Python Approach](https://quarcs-lab.github.io/macro102-site/) (Macro 102) by Carlos Mendez. Its functions carry the names of the models in the book, and its parameters are the ones in the code of the book.
 
 Every graph has a slider for each parameter, so you can move an economy and watch what happens.
 
