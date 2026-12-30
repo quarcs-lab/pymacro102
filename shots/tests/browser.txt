@@ -1,0 +1,45 @@
+....................................................F
+=================================== FAILURES ===================================
+____ test_every_model_opens_on_a_phone_and_on_a_computer[foreign_debt-390] _____
+
+opened = <function opened.<locals>.load at 0x7f9a8aeab110>
+name = 'foreign_debt', width = 390
+
+    @pytest.mark.parametrize("width", [390, 800])
+    @pytest.mark.parametrize("name", ECONOMIES)
+    def test_every_model_opens_on_a_phone_and_on_a_computer(opened, name, width):
+        """Each graph of each model: the page fits, a slider moves it, and the browser says what Python says."""
+        model = eval(ECONOMIES[name][0], {"pm": pm})  # noqa: S307
+        for one in model.graphs:
+            made = model.plot(one)
+            graph, errors = opened(made, width=width)
+            assert graph.locator("body").evaluate("e => e.scrollWidth <= e.clientWidth + 1"), (one, "the page is too wide")
+>           assert not graph.locator("#chart").evaluate(CUT), (one, "the name of an axis does not fit")
+E           AssertionError: ('required surplus', 'the name of an axis does not fit')
+E           assert not 'Trade balance that keeps the ratio constant, stabilizing; Trade balance that keeps the ratio constant, stabilizing'
+E            +  where 'Trade balance that keeps the ratio constant, stabilizing; Trade balance that keeps the ratio constant, stabilizing' = evaluate('chart => {\n  const all = chart.querySelector(".main-svg").getBoundingClientRect();\n  return [...chart.querySelector...> all.bottom + 1 || one.left < all.left - 1 || one.right > all.right + 1;\n  }).map(e => e.textContent).join("; ");\n}')
+E            +    where evaluate = <Locator frame=<Frame name= url='about:blank'> selector='iframe[title="Lesson graph"] >> internal:control=enter-frame >> #chart'>.evaluate
+E            +      where <Locator frame=<Frame name= url='about:blank'> selector='iframe[title="Lesson graph"] >> internal:control=enter-frame >> #chart'> = locator('#chart')
+E            +        where locator = <FrameLocator frame=<Frame name= url='about:blank'> selector='iframe[title="Lesson graph"]'>.locator
+
+tests/test_browser.py:177: AssertionError
+============================= slowest 10 durations =============================
+17.13s call     tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[production-390]
+16.70s call     tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[production-800]
+12.57s call     tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[okun_law-390]
+12.03s call     tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[okun_law-800]
+10.77s call     tests/test_browser.py::test_the_sliders_move_every_graph_of_the_model[False-390]
+10.68s call     tests/test_browser.py::test_the_sliders_move_every_graph_of_the_model[False-800]
+8.96s call     tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[phillips_curve-390]
+8.39s call     tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[as_ad-390]
+8.32s call     tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[as_ad-800]
+8.13s call     tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[labor_market-390]
+=========================== short test summary info ============================
+FAILED tests/test_browser.py::test_every_model_opens_on_a_phone_and_on_a_computer[foreign_debt-390] - AssertionError: ('required surplus', 'the name of an axis does not fit')
+assert not 'Trade balance that keeps the ratio constant, stabilizing; Trade balance that keeps the ratio constant, stabilizing'
+ +  where 'Trade balance that keeps the ratio constant, stabilizing; Trade balance that keeps the ratio constant, stabilizing' = evaluate('chart => {\n  const all = chart.querySelector(".main-svg").getBoundingClientRect();\n  return [...chart.querySelector...> all.bottom + 1 || one.left < all.left - 1 || one.right > all.right + 1;\n  }).map(e => e.textContent).join("; ");\n}')
+ +    where evaluate = <Locator frame=<Frame name= url='about:blank'> selector='iframe[title="Lesson graph"] >> internal:control=enter-frame >> #chart'>.evaluate
+ +      where <Locator frame=<Frame name= url='about:blank'> selector='iframe[title="Lesson graph"] >> internal:control=enter-frame >> #chart'> = locator('#chart')
+ +        where locator = <FrameLocator frame=<Frame name= url='about:blank'> selector='iframe[title="Lesson graph"]'>.locator
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 52 passed in 338.22s (0:05:38)
