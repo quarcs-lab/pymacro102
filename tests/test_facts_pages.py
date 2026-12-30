@@ -30,8 +30,8 @@ def words_of(name: str) -> str:
 
 
 def test_every_function_has_a_page_and_every_chapter_a_place():
-    assert list(FACTS) == pm.facts.__all__ and len(FACTS) == 73
-    assert sum(len(h.figures) for h in HOMES) == len(figures()) == 140
+    assert list(FACTS) == pm.facts.__all__ and len(FACTS) == 77
+    assert sum(len(h.figures) for h in HOMES) == len(figures()) == 150
     assert "big_mac_index" in MORE["20"][0].call
 
 

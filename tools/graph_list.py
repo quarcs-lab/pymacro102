@@ -51,6 +51,20 @@ FORMS = {
     "convergence": ["pm.convergence()"],
     "augmented_solow": ["pm.augmented_solow()"],
     "institutions": ["pm.institutions()"],
+    "balance_of_payments": ["pm.balance_of_payments()"],
+    "current_account": ["pm.current_account()", 'pm.current_account(country="Mexico")'],
+    "debt_run": ["pm.debt_run()", 'pm.debt_run(country="Bolivia")'],
+    "currency_market": ["pm.currency_market()"],
+    "reserves_and_credit": ["pm.reserves_and_credit()"],
+    "exchange_rate_regime": ["pm.exchange_rate_regime()"],
+    "is_lm": ["pm.is_lm()"],
+    "mundell_fleming": ['pm.mundell_fleming("fixed")', 'pm.mundell_fleming("flexible")'],
+    "overshooting": ["pm.overshooting()"],
+    "speculative_attack": ["pm.speculative_attack()"],
+    "defend_or_quit": ["pm.defend_or_quit()"],
+    "sudden_stop": ["pm.sudden_stop()", 'pm.sudden_stop(country="Mexico", year=1995)'],
+    "required_depreciation": ["pm.required_depreciation()", 'pm.required_depreciation(country="Chile")'],
+    "debt_in_foreign_money": ["pm.debt_in_foreign_money()"],
 }
 
 

@@ -4,9 +4,6 @@ name: World Bank data
 
 on:
   workflow_dispatch:
-  push:
-    branches: [appendices-j-k]
-    paths: [tools/fetch_world_bank.py, tools/build_external.py]
 
 permissions:
   contents: write

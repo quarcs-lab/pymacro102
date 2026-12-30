@@ -175,7 +175,7 @@ When you show a graph to others, name its source. The last line of each graph ha
 **The MIT license of pymacro102 covers the code, and not the data. The data keep their own licenses:**
 
 - **Penn World Table 11.0:** income, capital, workers, human capital, price levels, and exchange rates. By Robert C. Feenstra, Robert Inklaar, and Marcel P. Timmer, "The Next Generation of the Penn World Table", American Economic Review 105(10), 2015. [doi.org/10.34894/FABVLR](https://doi.org/10.34894/FABVLR), license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The graph of catching up uses [version 10.0](https://doi.org/10.15141/S5Q94M), with the same license.
-- **World Development Indicators:** prices, money, the parts of GDP, trade, and employment. By the World Bank. [datacatalog.worldbank.org](https://datacatalog.worldbank.org/search/dataset/0037712), license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **World Development Indicators:** prices, money, the parts of GDP, trade, employment, the balance of payments, reserves, and short-term foreign debt. By the World Bank. [datacatalog.worldbank.org](https://datacatalog.worldbank.org/search/dataset/0037712), license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **World Economic Outlook:** growth, unemployment, the budget, government debt, saving, and the current account. The credit is "Source: International Monetary Fund, World Economic Outlook Database, October 2026". [data.imf.org](https://data.imf.org/en/datasets/IMF.RES:WEO). The terms of the IMF allow other uses, such as teaching and research, with this credit. **Commercial reuse needs the permission of the IMF.**
 - **OECD:** short-run output, short-term interest rates, core inflation, share prices, the saving of households, and corporate taxes. [data-explorer.oecd.org](https://data-explorer.oecd.org/). The OECD asks for a citation.
 - **Bank for International Settlements:** the policy rates of central banks, and consumer prices for the real share prices. [data.bis.org](https://data.bis.org/topics/CBPOL). The BIS asks for a citation.
@@ -197,7 +197,7 @@ The [notes on the data](https://github.com/quarcs-lab/pymacro102/blob/main/src/p
 
 A library can only hold data that others are allowed to copy. So some useful databases are not here. You can still download them from their own websites, and use them with `data=`. Some [figures of the book](facts/gallery.qmd) need such data. Then the function reads them from the public data folder of the book, and the website shows a picture:
 
-- **Global Macro Database:** its terms do not allow a copy inside another product.
+- **Global Macro Database:** its terms do not allow a copy inside another product. The table of ten currency crises uses it, so `pm.facts.currency_crises()` reads this table from the book.
 - **Jordà-Schularick-Taylor Macrohistory Database:** its license does not allow commercial use, and a library with an open license cannot promise this.
 - **External Wealth of Nations** and **the data on colonial institutions** behind Appendix G: we found no license that allows a copy.
 - **Years without a number:** Argentina, for example, has no inflation rate before 2018 in the World Development Indicators. Such years stay empty here, and the library does not fill them from other sources.

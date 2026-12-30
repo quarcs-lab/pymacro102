@@ -1340,7 +1340,7 @@ STORIES.append(Story(
 **Predict:** did output rise, as in the model?""",
          'pm.sudden_stop(country="Mexico", year=1995).plot("data")',
          "No. The current account rose by 5 points of GDP, and output fell by 5.9 percent. The model is right about trade and wrong about output. Something is missing."),
-        ("A large change in prices", """How far does a currency have to fall? In Brazil, people paid ⟦100 * pm.required_depreciation(country='Brazil')['ω'] : 0⟧ percent of their traded goods with their own income, and foreigners lent the rest.
+        ("A large change in prices", """How far does a currency have to fall? In Brazil, people paid 56 percent of their traded goods with their own income, and foreigners lent the rest.
 
 **Predict:** the number was higher in Chile. Does its currency have to fall more or less than the one of Brazil?""",
          'pm.required_depreciation(country="Brazil").compare(pm.required_depreciation(country="Chile")).table()',

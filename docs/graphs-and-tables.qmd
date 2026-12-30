@@ -699,6 +699,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"path"` | Net foreign assets of Islandia | steps |
 | `"dynamics"` | The change of net foreign assets of Islandia | steps |
+| `"required surplus"` | The trade balance that keeps the foreign debt of Islandia constant | steps |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -708,6 +709,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 |:---|:---|:---|
 | `"path"` | Net foreign assets of the United States | steps |
 | `"dynamics"` | The change of net foreign assets of the United States | steps |
+| `"required surplus"` | The trade balance that keeps the foreign debt of the United States constant | steps |
 | `"data"` | The net foreign assets of the United States, 2000 to 2024 |  |
 
 : {tbl-colwidths="[20,60,20]"}
@@ -857,6 +859,211 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"islands"` | Do better institutions make a country richer? | steps |
 | `"instrument"` | An instrument: old fevers, institutions, and income | steps |
 | `"bias"` | What the simple regression finds | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.balance_of_payments()` {#graphs-balance_of_payments}
+
+`pm.balance_of_payments()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"ledger"` | The balance of payments of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.current_account()` {#graphs-current_account}
+
+`pm.current_account()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Saving, investment, and the real exchange rate of Islandia | steps |
+| `"data"` | Saving, investment, and the current account of the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.current_account(country="Mexico")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Saving, investment, and the real exchange rate of Mexico | steps |
+| `"data"` | Saving, investment, and the current account of Mexico | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.debt_run()` {#graphs-debt_run}
+
+`pm.debt_run()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"renewal"` | The debt that lenders must renew in Islandia | steps |
+| `"run"` | Can a run start in Islandia? | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.debt_run(country="Bolivia")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"renewal"` | The debt that lenders must renew in Bolivia | steps |
+| `"run"` | Can a run start in Bolivia? | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.currency_market()` {#graphs-currency_market}
+
+`pm.currency_market()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"market"` | The market for the dollar of Islandia | steps |
+| `"reserves"` | How long the reserves of Islandia last | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.reserves_and_credit()` {#graphs-reserves_and_credit}
+
+`pm.reserves_and_credit()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"balance sheet"` | Credit and reserves of the central bank of Islandia | steps |
+| `"path"` | Reserves of the central bank of Islandia | steps |
+| `"years left"` | How long the reserves of Islandia last | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.exchange_rate_regime()` {#graphs-exchange_rate_regime}
+
+`pm.exchange_rate_regime()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"losses"` | A fixed or a flexible rate for Islandia | steps |
+| `"turning point"` | Where the two regimes are equal in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.is_lm()` {#graphs-is_lm}
+
+`pm.is_lm()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | Output and the interest rate in Islandia | steps |
+| `"goods market"` | The goods market of Islandia | steps |
+| `"money market"` | The money market of Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.mundell_fleming()` {#graphs-mundell_fleming}
+
+`pm.mundell_fleming("fixed")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | A fixed exchange rate in Islandia | steps |
+| `"external balance"` | External balance in Islandia | steps |
+| `"mobility"` | Policy and the mobility of capital in Islandia | steps |
+| `"rules"` | Four shocks and three rules in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.mundell_fleming("flexible")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | A flexible exchange rate in Islandia | steps |
+| `"external balance"` | External balance in Islandia | steps |
+| `"mobility"` | Policy and the mobility of capital in Islandia | steps |
+| `"rules"` | Four shocks and three rules in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.overshooting()` {#graphs-overshooting}
+
+`pm.overshooting()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"path"` | The exchange rate of Islandia after a change of money | steps |
+| `"speed of prices"` | Slow prices and the first day in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.speculative_attack()` {#graphs-speculative_attack}
+
+`pm.speculative_attack()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"attack"` | A speculative attack on the currency of Islandia | steps |
+| `"reserves"` | The reserves of the central bank of Islandia | steps |
+| `"exchange rate"` | The fixed rate and its shadow in Islandia | steps |
+| `"date"` | The date of the attack in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.defend_or_quit()` {#graphs-defend_or_quit}
+
+`pm.defend_or_quit()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"zones"` | Defend or quit: Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.sudden_stop()` {#graphs-sudden_stop}
+
+`pm.sudden_stop()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"rules"` | Foreign lending to Islandia stops | steps |
+| `"openness"` | Openness and the slump after a stop in Islandia | steps |
+| `"data"` | Sudden stops in Mexico? | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.sudden_stop(country="Mexico", year=1995)`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"rules"` | Foreign lending to Mexico stops | steps |
+| `"openness"` | Openness and the slump after a stop in Mexico | steps |
+| `"data"` | Sudden stops in Mexico? | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.required_depreciation()` {#graphs-required_depreciation}
+
+`pm.required_depreciation()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The real depreciation that a stop requires in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+`pm.required_depreciation(country="Chile")`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The real depreciation that a stop requires in Chile | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.debt_in_foreign_money()` {#graphs-debt_in_foreign_money}
+
+`pm.debt_in_foreign_money()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"feedback"` | When fear feeds itself in Islandia | steps |
+| `"debt"` | Does a weaker currency help or hurt Islandia? | steps |
 
 : {tbl-colwidths="[20,60,20]"}
 

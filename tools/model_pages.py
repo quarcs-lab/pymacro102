@@ -932,6 +932,7 @@ Nominal GDP grows too, so the foreign debt can stay a constant share of GDP when
         ("A return on foreign assets", "Now the country pays 2 percent on its debt, and the debt grows larger.", "pm.foreign_debt().change(r=0.02).plot(steps=True)"),
         ("A trade surplus", "The country sells more than it buys, and it becomes a lender.", "pm.foreign_debt().change(nx=0.03).plot(steps=True)"),
         ("The change of net foreign assets", "Where the line crosses the axis is the steady state.", 'pm.foreign_debt().plot("dynamics")'),
+        ("The surplus that a foreign debt requires", "The country owes 40 percent of its GDP, and it pays 7 percent of interest. The graph shows the trade balance that keeps the debt at the same share of GDP, for every size of the debt.", 'pm.foreign_debt(f0=-0.4, r=0.07, g=0.02).change(r=0.12).plot("required surplus", steps=True)'),
     ],
 )
 TRIED["foreign_debt"] = Try(
