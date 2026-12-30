@@ -102,7 +102,7 @@ def bridge(
     usual = max(most, *(max(d.start_values(p.base), d.start_values(p.base) + d.start_values(p.size)) for p in parts))
     top = level(max(1e-6, 1.15 * usual), calc("*", high, 1.15))
     room = max(1e-6, 0.12 * usual)
-    d.layout["xaxis"] = axis("", range=[-0.6, len(parts) - 0.4], tickvals=xs, ticktext=[p.label for p in parts], showgrid=False, zeroline=False, tickangle=0, tickfont={"size": 12.5})
+    d.layout["xaxis"] = axis("", range=[-0.6, len(parts) - 0.4], tickvals=xs, ticktext=[p.label for p in parts], showgrid=False, zeroline=False, tickangle=0, tickfont={"size": 12.5 if len(parts) < 6 else 11.5})
     d.layout["yaxis"] = axis(axis_title, range=[if_positive(calc("-", minus(low), 1e-9), minus(level(room, calc("*", low, -1.25))), 0), top], zerolinewidth=1.6)
     d.layout["margin"] |= {"r": 20, "b": 62}
     d.layout["barmode"] = "overlay"

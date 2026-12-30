@@ -105,12 +105,12 @@ class BalanceOfPayments(Book):
         m = self._with({"transactions"})
         names = list(self.entries)
         parts = [
-            Part("Current<br>account,<br>CA", "CA", "0", BLUE, "the current account"),
-            Part("Capital<br>account,<br>KA", "KA", "CA", SHIFT, "the capital account"),
-            Part("Sum,<br>CA + KA", "CA + KA", "0", INK, "the sum of the current and the capital account"),
+            Part("Current<br>account<br>CA", "CA", "0", BLUE, "the current account"),
+            Part("Capital<br>account<br>KA", "KA", "CA", SHIFT, "the capital account"),
+            Part("Sum<br>CA + KA", "CA + KA", "0", INK, "the sum of the current and the capital account"),
             Part("Assets<br>minus<br>liabilities", "private", "0", ALONG, "the financial account without reserves"),
             Part("Reserves", "reserves", "private", GAP, "the change of the reserves"),
-            Part("Financial<br>account,<br>FA", "FA", "0", INK, "the financial account"),
+            Part("Financial<br>account<br>FA", "FA", "0", INK, "the financial account"),
         ]
         causes = {"transactions": Cause("More transactions are recorded", "Fewer transactions are recorded", ["CA", "KA", "private", "reserves"], ONE_SIDE)}
         for i in names:
@@ -393,6 +393,7 @@ class DebtRun(Book):
     }
     shown = {"x_min": (r"x_{\min}", "x<sub>min</sub>"), "cover": (r"\text{cover}", "cover"), "missing": (r"\text{missing}", "missing")}
     rows = ["cover = (FX + CA) / STD", "x_min = max(0, 1 − (FX + CA) / STD)", "missing = max(0, STD − FX − CA)"]
+    axis_names = {"x_min": "Share that lenders must renew"}
     axes = (("FX", "x_min"), ("CA", "x_min"), ("STD", "x_min"), ("FX", "cover"))
     reach = {"FX": (0.0, 60.0), "STD": (5.0, 60.0), "CA": (-10.0, 10.0)}
     graphs = {"renewal": "_draw_renewal", "run": "_draw_run"}
@@ -643,6 +644,7 @@ class ReservesAndCredit(Book):
     shown = {"g_DC": ("g_{DC}", "g<sub>DC</sub>"), "g_M": ("g_M", "g<sub>M</sub>"), "years_left": (r"\text{years left}", "years left")}
     starts = {"M": ("M_0", "M<sub>0</sub>"), "DC": ("DC_0", "DC<sub>0</sub>")}
     rows = ["FX = max(0, M − DC)", "ΔM = (exp(g_M) − 1) M", "ΔDC = (exp(g_DC) − 1) DC", "years_left = ln(max(1, M / DC)) / max(0, g_DC − g_M)"]
+    axis_names = {"years_left": "Years until the reserves are gone"}
     axes = (("g_DC", "years_left"), ("DC", "FX"), ("g_M", "years_left"), ("M", "FX"))
     reach = {"M": (50.0, 200.0), "DC": (10.0, 100.0), "g_DC": (0.0, 0.4), "g_M": (0.0, 0.15)}
     graphs = {"balance sheet": "_draw_sheet", "path": "_draw_path", "years left": "_draw_left"}
@@ -694,8 +696,6 @@ class ReservesAndCredit(Book):
         d.layout["xaxis"] = axis("Year", range=[-0.6, n + 0.6], zeroline=False, showgrid=False, dtick=1)
         d.layout["yaxis"] = axis("Assets of the central bank", range=[0, top])
         d.layout["margin"] |= {"r": 24}
-        d.note(0, calc("/", d.now("DC"), 2), "credit", INK)
-        d.note(0, calc("+", d.now("DC"), calc("/", d.now("FX"), 2)), if_positive(calc("-", d.now("FX"), calc("*", top, 0.08)), "reserves", ""), INK)
         s = Steps(d, ())
         s.start("Start", words("In year 0, credit is ", d.start("DC"), " and reserves are ", d.start("FX"), ". Together they are the money of ", d.start("M"), "."))
         for i in letters:
@@ -706,6 +706,7 @@ class ReservesAndCredit(Book):
         s.finish()
         first = words("Money is ", d.now("M"), ". Of this, ", d.now("DC"), " is credit that the central bank gave at home, and ", d.now("FX"), " is backed by reserves. ", self._ends_when(d))
         made = d.finish(words("Credit and reserves of the central bank of ", d.place()), d.story([], letters, "Move g_DC to zero. How long do the reserves last now?", [], first), d.sliders(letters), [*d.equation("FX"), *d.equation("years_left")])  # fmt: skip
+        made._picture.legend = [{"mark": "bar", "text": name, "color": color, "show": True} for name, color in (("reserves", SHIFT), ("domestic credit", GRAY))] + made._picture.legend
         return made
 
     def _draw_path(self) -> Graph:
@@ -773,6 +774,7 @@ class ExchangeRateRegime(Book):
         "loss_fixed": "average loss with a fixed rate",
         "equal": "size of the shocks at which both regimes are equal (percent)",
     }
+    axis_names = {"equal": "Shocks that make both equal (percent)"}
     shown = {
         "w": bar("w"), "ν": bar("ν"), "loss_flexible": (r"\text{loss}_{\text{flexible}}", "loss<sub>flexible</sub>"), "loss_fixed": (r"\text{loss}_{\text{fixed}}", "loss<sub>fixed</sub>"),
         "shock": (r"\text{shock}", "shock"), "partner": (r"\text{partner}", "partner"), "inflation": (r"\text{inflation}", "inflation"), "equal": (r"\text{equal}", "equal"),
