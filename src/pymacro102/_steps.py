@@ -232,13 +232,24 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
     unit, compare = reasons.get("unit", unit_of(d.meaning.get(y))), reasons.get("compare")
     if unit == " points":
         unit = if_positive(same(size(d.now(y)), 1), " point", unit)
+
+    def told(first: bool = False) -> object:
+        """What happened to the height of the point. A time that never ends has no number, so `never` holds the words for now, and for before the change."""
+        up = capital if first else words  # the first word of a sentence
+        usual = up(goes(what, d.start(y), d.now(y), unit))
+        if "never" not in reasons:
+            return usual
+        now_, before = reasons["never"]
+        there = [calc("-", 1e12, size(f(y))) for f in (d.now, d.start)]
+        return if_positive(there[0], if_positive(there[1], usual, up(words(what, " is ", d.now(y), unit, ", and before the change, ", before))), up(words(now_)))
+
     if x in letters:
         first, last = because(d, x, *reasons.get(x, ()))
         last = words(if_positive(differ(d.now(y), d.start(y), 1e-9), last, reasons.get("flat", "")), if_positive(calc("*", d.now(y), -1), reasons.get("below", "")), reasons.get("later", ""))  # fmt: skip
         if x not in d.needs(y, this_year=True):
             last = words(last, f" A change of {x} works only {later}.")
         known = calc("-", 1e12, size(d.now(y)))  # the doubling time of an income that does not grow has no value
-        result = if_positive(known, words(capital(goes(what, d.start(y), d.now(y), unit)), ".", last), capital(words(f"{what} has no value with these numbers.")))
+        result = if_positive(known, words(told(first=True), ".", last), capital(words(reasons["never"][0], ".")) if "never" in reasons else capital(words(f"{what} has no value with these numbers.")))
         if compare:  # each point of the curve needs a long time, so the way from one to the other is not on the curve
             rounds.append(([x], [("plain", f"Another place on the same {shape}", words(first, f"{x} is on the axis, so the {shape} stays. ", result, " ", compare))]))  # fmt: skip
         else:
@@ -253,7 +264,7 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
         both_ways = f"at some {x}, {what} is higher than before, and at others it is lower"
         only = f"{i} is not on the axes, and it matters only in a part of the picture. "
         higher = if_positive(lift, "higher", "lower")
-        end = words(f" At {x} = ", d.now(x), ", ", goes(what, d.start(y), d.now(y), unit), ".", last)
+        end = words(f" At {x} = ", d.now(x), ", ", told(), ".", last)
         off = f"{i} is not on the axes, so the whole {shape} "
         rounds.append(([i], [
             ("shift", f"Shift of the {shape}", words(first, off, "shifts ", way, f": at every {x}{'' if straight else ' in the picture'}", if_positive(did["end"], " except at its right end", ""), f", {what} is ", higher, " than before.", end), both(moved, neither(did["turned"]), neither(did["part"]), neither(did["form"]))),
@@ -263,8 +274,11 @@ def of_a_curve(d, x: str, y: str, low: object, high: object, height: list, shape
             ("plain", f"The {shape} stays", words(first, f"But this does not move the {shape}." if i in direct else f"But this leaves the {shape} where it is. It works only {later}."), neither(moved)),
         ]))  # fmt: skip
     own = f" {x} is on the axis, so a change of {x} moves the point to another place on the same {shape}." if compare else f" {x} is on the axis, so a change of {x} moves the point along the {shape}."  # fmt: skip
-    begin = words(f"At {x} = ", d.now(x), f", {what} is ", d.now(y), unit, ".", reasons.get("begin", ""), own if x in letters else "", f" A change of {_or(direct)} {'shifts or turns' if straight else 'shifts'} the whole {shape}{'' if straight else ', or only a part of it' if kinked else ', or gives it another form'}." if direct else "", f" A change of {_or(waits)} leaves the {shape} where it is. It works only {later}." if waits else "")  # fmt: skip
-    one_by_one(d, begin, rounds, words("Together, ", goes(what, d.start(y), d.now(y), unit), "."), free=(x, y))
+    here = words(f"{what} is ", d.now(y), unit)
+    if "never" in reasons:
+        here = if_positive(calc("-", 1e12, size(d.now(y))), here, reasons["never"][0])
+    begin = words(f"At {x} = ", d.now(x), ", ", here, ".", reasons.get("begin", ""), own if x in letters else "", f" A change of {_or(direct)} {'shifts or turns' if straight else 'shifts'} the whole {shape}{'' if straight else ', or only a part of it' if kinked else ', or gives it another form'}." if direct else "", f" A change of {_or(waits)} leaves the {shape} where it is. It works only {later}." if waits else "")  # fmt: skip
+    one_by_one(d, begin, rounds, words("Together, ", told(), "."), free=(x, y))
 
 
 def tiny_move(start: object) -> dict:

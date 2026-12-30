@@ -45,7 +45,7 @@ There are two kinds of files:
 
 ## external.csv
 
-- **What it holds:** the external accounts of 217 countries, from 1970 to 2025, in billions of US dollars: reserves without gold (`reserves`) and with gold, short-term foreign debt, the items of the current account, the capital account, the items of the financial account, errors and omissions, and GDP. Also the current account in percent of GDP, and the growth of real GDP.
+- **What it holds:** the external accounts of 202 countries, from 1970 to 2025, in billions of US dollars: reserves without gold (`reserves`) and with gold, short-term foreign debt, the items of the current account, the capital account, the items of the financial account, errors and omissions, and GDP. Also the current account in percent of GDP, and the growth of real GDP.
 - **Used in:** `pm.debt_run()`, `pm.facts.international_reserves()`, `pm.facts.balance_of_payments()`, `pm.facts.short_term_debt_and_reserves()`, and `pm.facts.currency_crises()`.
 - **Source:** World Bank, World Development Indicators, December 2026. https://datacatalog.worldbank.org/search/dataset/0037712
 - **License:** CC BY 4.0, as below.

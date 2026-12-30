@@ -22,7 +22,7 @@ from true_data import TRUE_DATA  # noqa: E402
 
 BESIDE = {"romer", "labor_market", "is_curve", "trade"}  # their numbers stay the ones of the book
 NAMES = [i for i in TRUE_DATA if i not in BESIDE]
-CASES = [(name, kind) for name in NAMES for kind in ("country", "own table")]
+CASES = [(name, kind) for name in NAMES for kind in ("country", "own table") if kind == "country" or TRUE_DATA[name].own]
 
 
 @lru_cache

@@ -533,7 +533,7 @@ class Losses(Drawing):
 
 
 EXISTS = {  # each of these is above zero when the outcome reproduces itself
-    "calm": "h + d e_calm + 0.000000001",
+    "calm": "φ (h + d e_calm) + 0.000000001",
     "middle": "min(φ (−d e_middle − h), F − φ (−d e_middle − h))",
     "crisis": "φ (−d e_crisis − h) − F + 0.000000001",
 }
@@ -596,7 +596,7 @@ class DebtInForeignMoney(Book):
         if not {"e_calm", "e_crisis", "h", "φ", "F", "d"} <= set(v):
             return
         middle = v.get("f_middle", NAN)
-        there = {"calm": v["h"] + v["d"] * v["e_calm"] >= -1e-9, "middle": 0 < middle < v["F"], "crisis": v["φ"] * (-v["d"] * v["e_crisis"] - v["h"]) - v["F"] >= -1e-9}
+        there = {"calm": v["φ"] * (v["h"] + v["d"] * v["e_calm"]) >= -1e-9, "middle": 0 < middle < v["F"], "crisis": v["φ"] * (-v["d"] * v["e_crisis"] - v["h"]) - v["F"] >= -1e-9}
         for state, good in there.items():
             for i in (f"e_{state}", f"f_{state}", f"Y_{state}"):
                 if i in v and not good and i not in self._numbers:

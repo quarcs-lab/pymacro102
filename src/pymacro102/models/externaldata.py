@@ -98,7 +98,7 @@ def stop_numbers(country: str | None, year: int | None, data: object) -> tuple[R
     facts = {"s": Fact(s, f"the rise of the current account from {year - 1} to {year}, in percent of GDP", (year - 1, year), 2, (), source)}
     growth = t.growth.get(year, np.nan) if "growth" in t else np.nan
     grew = f" Output {'grew' if growth >= 0 else 'fell'} by {show(round(abs(float(growth)), 1))} percent in {year}." if pd.notna(growth) else ""
-    real.stop_year = year
+    real.stop_year = real.chosen = year
     return real, facts, f"The current account of {where} went from {before} percent of GDP in {year - 1} to {after} in {year}.{grew} It can also rise because exports grow, so this is a stop only when lenders left. The reactions of trade and investment are not estimated for this country: they are the numbers of the book, or yours."
 
 

@@ -719,7 +719,7 @@ class ReservesAndCredit(Book):
         """The years until the reserves are gone, for every growth rate of credit."""
         d = Drawing(self)
         high = level(20, calc("*", first_of((calc("-", d.now("g_DC − g_M"), 0.001), calc("least", d.now("years_left"), 60)), otherwise=10), 1.2))
-        reasons = {i: (up, down, lesson) for i, (up, down, lesson) in self.WHY.items()} | {"said": "the time until the reserves are gone", "unit": " years"}
+        reasons = {i: (up, down, lesson) for i, (up, down, lesson) in self.WHY.items()} | {"said": "the time until the reserves are gone", "unit": " years", "never": ("the reserves never end", "the reserves never ended")}
         return d.curve("g_DC", "years_left", ends=(0.02, level(0.4, calc("*", d.now("g_DC"), 1.05))), height=[0, high], title=words("How long the reserves of ", d.place(), " last"), first=self._ends_when(d), still="Move g_DC from 0.15 to 0.05. How many more years does the fixed rate have?", reasons=reasons)
 
 
