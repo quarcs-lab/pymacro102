@@ -173,11 +173,13 @@ def test_without_internet_the_copies_work_and_the_rest_explains_itself(monkeypat
     monkeypatch.setattr(_files, "FOLDER", "file:///no/such/folder/")
     _files._read.cache_clear()
     _files._shaped.cache_clear()
-    for name in ("inflation", "countries_with_high_inflation", "price_level", "money_growth", "policy_interest_rate", "policy_interest_rate_forecasts", "nominal_and_real_interest_rates", "interest_rates_by_maturity", "government_bond_rates", "central_bank_assets", "bank_lending"):
+    for name in ("inflation", "countries_with_high_inflation", "price_level", "money_growth", "policy_interest_rate", "policy_interest_rate_forecasts", "nominal_and_real_interest_rates", "interest_rates_by_maturity", "interest_rate_spreads", "government_bond_rates", "central_bank_assets", "bank_lending"):
         assert getattr(facts, name)().text
     assert facts.inflation("all").text and facts.share_prices(["Japan", "Germany"]).text and facts.house_prices("OECD").text
-    for name in ("share_prices", "house_prices", "share_prices_and_earnings", "interest_rate_spreads", "money_growth_and_inflation", "inflation_over_centuries"):
+    for name in ("share_prices", "house_prices", "share_prices_and_earnings", "money_growth_and_inflation", "inflation_over_centuries"):
         with pytest.raises(ConnectionError, match="internet"):
             getattr(facts, name)()
+    with pytest.raises(ConnectionError, match="internet"):  # the numbers for banks have no copy
+        facts.interest_rate_spreads(measure="banks")
     _files._read.cache_clear()
     _files._shaped.cache_clear()
