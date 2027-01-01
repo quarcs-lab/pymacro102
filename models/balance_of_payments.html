@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1111,7 +1127,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="eight-transactions-of-islandia">Eight transactions of Islandia</h2>
 <p>The bars at the left side are the current and the capital account. The bars at the right side are the financial account, with the reserves. Both sides have the same height.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.balance_of_payments().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a43b09b414b6c3.html" title="The balance of payments of Islandia" loading="lazy" style="height:999px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/736d1baa144b92.html" title="The balance of payments of Islandia" loading="lazy" style="height:999px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1124,13 +1140,13 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="one-transaction-at-a-time">One transaction at a time</h2>
 <p>Only the first two are here: boats that are sold, and food that is bought on credit. Move <strong>transactions</strong>, and see how each one changes both sides.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.balance_of_payments(transactions<span class="op">=</span><span class="dv">2</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a539d69334a7ff.html" title="The balance of payments of Islandia" loading="lazy" style="height:999px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/71b4720791117d.html" title="The balance of payments of Islandia" loading="lazy" style="height:999px"></iframe></div>
 </section>
 <section id="fewer-boats" class="level2">
 <h2 class="anchored" data-anchor-id="fewer-boats">Fewer boats</h2>
 <p>Islandia sells boats for 60 million dollars, and not for 100. The current account falls, and the financial account falls by the same amount.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.balance_of_payments().change(boats<span class="op">=</span><span class="dv">60</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/30aa1a3abe9f34.html" title="The balance of payments of Islandia" loading="lazy" style="height:999px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/16fbab6e97ee3f.html" title="The balance of payments of Islandia" loading="lazy" style="height:999px"></iframe></div>
 </section>
 <section id="your-own-ledger" class="level2">
 <h2 class="anchored" data-anchor-id="your-own-ledger">Your own ledger</h2>
@@ -1141,7 +1157,7 @@ window.Quarto = {
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"transaction"</span>: <span class="st">"the central bank sells dollars"</span>, <span class="st">"assets"</span>: <span class="dv">10</span>, <span class="st">"reserves"</span>: <span class="op">-</span><span class="dv">10</span>},</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>]</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>pm.balance_of_payments(data<span class="op">=</span>my_ledger, name<span class="op">=</span><span class="st">"My country"</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e898f4c1cb4cb7.html" title="The balance of payments of My country" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7a852b1d03bafc.html" title="The balance of payments of My country" loading="lazy" style="height:819px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1215,7 +1231,7 @@ window.Quarto = {
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="st">    KA = forgiven</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="st">    FA = (boats + tourist - interest + worker - factory - euros) - (food - factory - forgiven) + euros</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a43b09b414b6c3.html" title="The balance of payments of Islandia" loading="lazy" style="height:999px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/736d1baa144b92.html" title="The balance of payments of Islandia" loading="lazy" style="height:999px"></iframe></div>
 <p><a href="../reference/learn-balance_of_payments.html">All about <code>pm.learn.balance_of_payments</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

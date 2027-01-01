@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1107,7 +1123,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="too-far-on-the-first-day">Too far on the first day</h2>
 <p>The currency falls at once, and then it rises for three years. Prices at home wait.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.overshooting().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d379ffeecea77e.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/63ffecf3268e88.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1120,19 +1136,19 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="prices-that-never-wait">Prices that never wait</h2>
 <p>With n = 0, prices adjust on the first day, and the exchange rate has no reason to overshoot.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.overshooting().change(n<span class="op">=</span><span class="dv">0</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/df11216998587b.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e7bed949343215.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
 </section>
 <section id="a-strong-demand-for-money" class="level2">
 <h2 class="anchored" data-anchor-id="a-strong-demand-for-money">A strong demand for money</h2>
 <p>A small fall of the interest rate is now enough, so the currency falls less.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.overshooting().change(psi<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/92eb41738c824f.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7c4b3129020656.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
 </section>
 <section id="the-speed-of-prices" class="level2">
 <h2 class="anchored" data-anchor-id="the-speed-of-prices">The speed of prices</h2>
 <p>The more years prices need, the lower the point of the first day.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.overshooting().plot(<span class="st">"speed of prices"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f1c54dd5b13b3e.html" title="Slow prices and the first day in Islandia" loading="lazy" style="height:757px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a452f52a5de033.html" title="Slow prices and the first day in Islandia" loading="lazy" style="height:757px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1178,7 +1194,7 @@ window.Quarto = {
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="st">    e_today = -m (1 + n / psi)</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="st">    too_much = e_today - e_end</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d379ffeecea77e.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/63ffecf3268e88.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
 <p><a href="../reference/learn-overshooting.html">All about <code>pm.learn.overshooting</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

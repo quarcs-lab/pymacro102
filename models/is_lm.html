@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1112,7 +1128,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-tax-cut-with-a-fixed-quantity-of-money">A tax cut with a fixed quantity of money</h2>
 <p>The IS curve shifts to the right. The interest rate rises, and this takes away a part of the boom.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.is_lm().change(a<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/73a774c1fc833d.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7443d9bfaced4d.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1125,25 +1141,25 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="the-same-tax-cut-with-a-fixed-interest-rate">The same tax cut with a fixed interest rate</h2>
 <p>The central bank supplies more money, so nothing slows the boom.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.is_lm(bank<span class="op">=</span><span class="st">"fixed rate"</span>).change(a<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e05c22a6ebac89.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c083d034b8018e.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 </section>
 <section id="more-money" class="level2">
 <h2 class="anchored" data-anchor-id="more-money">More money</h2>
 <p>The LM curve shifts, the interest rate falls, and output rises.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.is_lm().change(m<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/79e7d51474e49b.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2972e0d8a8deb2.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 </section>
 <section id="the-goods-market-alone" class="level2">
 <h2 class="anchored" data-anchor-id="the-goods-market-alone">The goods market alone</h2>
 <p>A weaker currency helps exporters. The interest rate does not move here, so the shift is the whole effect.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.is_lm().change(e<span class="op">=-</span><span class="dv">10</span>).plot(<span class="st">"goods market"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3e57c8e592035e.html" title="The goods market of Islandia" loading="lazy" style="height:865px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/55836ef1c47ea8.html" title="The goods market of Islandia" loading="lazy" style="height:865px"></iframe></div>
 </section>
 <section id="the-money-market-alone" class="level2">
 <h2 class="anchored" data-anchor-id="the-money-market-alone">The money market alone</h2>
 <p>At the same output, more money needs a lower interest rate.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.is_lm().change(m<span class="op">=</span><span class="dv">4</span>).plot(<span class="st">"money market"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8f4ab6d210ccb9.html" title="The money market of Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4c125e69c93736.html" title="The money market of Islandia" loading="lazy" style="height:793px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1220,7 +1236,7 @@ window.Quarto = {
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="st">    Y_tilde = (a - b_e e + (b_i / psi) (m - u)) / (1 + b_y + b_i / psi)</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="st">    i = (Y_tilde - m + u) / psi</span></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/70ef588872e85f.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3a0804542a6093.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 <p><a href="../reference/learn-is_lm.html">All about <code>pm.learn.is_lm</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

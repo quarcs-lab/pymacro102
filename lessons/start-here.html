@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -748,7 +752,7 @@ window.Quarto = {
 <p>Income per person in Islandia is 6 in year 0, and it grows by 2 percent a year.</p>
 <p><strong>Predict:</strong> how large is it after 100 years: about 12, about 18, or more than 40?</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.growth().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d6b5eec424a29f.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e93e97e0b42c02.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It is 43. In each year, income also grows on top of all earlier growth. This is <strong>compound growth</strong>.</p>
 <p>Each letter below the graph has a slider. You can also type a number at its right side.</p>
@@ -759,7 +763,7 @@ window.Quarto = {
 <p>The command <code>.change()</code> moves one parameter and keeps the old economy as a dashed line. A growth rate is a fraction: 0.03 is 3 percent.</p>
 <p><strong>Predict:</strong> growth rises from 2 to 3 percent. After 100 years, is Islandia richer by one percent, by half, or by more than twice as much?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.growth().change(g<span class="op">=</span><span class="fl">0.03</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f91dbac4ae52cc.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/aaeb0dde714c6b.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Its income is 2.65 times as high as without the change. In one year, nobody would notice the difference.</p>
 <p><strong>Your task:</strong> write 0.01 in the place of 0.03, and run the cell again. This is all the Python that you need for the lessons.</p>
@@ -771,7 +775,7 @@ window.Quarto = {
 <p><strong>Predict:</strong> capital per person starts at 2.7. Does it grow forever?</p>
 <p><strong>Try this:</strong> press <strong>Play</strong>. Then move <strong>s</strong>, the investment rate, and press <strong>Play</strong> again.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.solow(k0<span class="op">=</span><span class="fl">2.7</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d303dfc6c079e2.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8b8e0c1be45a02.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;Growth fades, and the economy comes to rest at a capital per person of 8. This is its <strong>steady state</strong>. A higher investment rate moves the steady state, but growth still ends there.</p>
 </details>
@@ -782,7 +786,7 @@ window.Quarto = {
 <p><strong>Predict:</strong> the investment rate rises from 0.4 to 0.5. Does the economy jump to the new steady state?</p>
 <p><strong>Try this:</strong> press <strong>Next</strong>, and say each step aloud before you read it.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(s<span class="op">=</span><span class="fl">0.5</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6524df7a7e51c2.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a8e2bf1a287d36.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It does not jump. The investment curve shifts up at once. Capital is still the same, so the economy needs many years to arrive at the new steady state, 11.2. The shift is fast, and the adjustment is slow. You will see this difference in many lessons.</p>
 </details>
@@ -793,7 +797,7 @@ window.Quarto = {
 <p><strong>Predict:</strong> was output farther below potential in 1982 or in 2009?</p>
 <p><strong>Try this:</strong> choose both years in the list <strong>Find a year</strong>.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.okun_law().plot(<span class="st">"actual and potential"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/16b4183a5e50af.html" title="Actual and potential GDP in the United States, 1929 to 2025" loading="lazy" style="height:655px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bb235ee3fae46e.html" title="Actual and potential GDP in the United States, 1929 to 2025" loading="lazy" style="height:655px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In 1982, with 6.2 percent, and in 2009 it was 4.7 percent. The distance is called <strong>short-run output</strong>. It can stay below zero for years after a recession ends, and in a boom it is above zero. Growth lifts both lines for decades. The short run is about the distance between them.</p>
 </details>
@@ -804,7 +808,7 @@ window.Quarto = {
 <p><strong>Predict:</strong> do the two go together?</p>
 <p><strong>Try this:</strong> find your own country in the list.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.quantity_theory().plot(<span class="st">"countries"</span>, country<span class="op">=</span><span class="st">"Japan"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/dfb68ae7b2339b.html" title="Money growth and inflation in 147 countries" loading="lazy" style="height:771px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/10ab07e519b231.html" title="Money growth and inflation in 147 countries" loading="lazy" style="height:771px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes, over a long time. All countries with very high inflation also had very fast money growth. In the cloud at the lower left, the link is weaker, so money growth alone does not explain small differences.</p>
 </details>
@@ -814,7 +818,7 @@ window.Quarto = {
 <p>The command <code>.predict()</code> draws your own number beside the answer of the model.</p>
 <p><strong>Your task:</strong> the investment rate rises to 0.5. How large is output per person in the new steady state? It was 2 before. Write your number in the place of the 2.5, and run the cell.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.solow().predict(s<span class="op">=</span><span class="fl">0.5</span>, y<span class="op">=</span><span class="fl">2.5</span>, after<span class="op">=</span><span class="st">"steady state"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/84f95486ecb229.html" title="Output per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/810af688eaf357.html" title="Output per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The model finds 2.24. An investment rate that is one quarter higher gives only 12 percent more output. Most people expect more. A wrong prediction is useful, because it shows you where the model surprises you.</p>
 </details>

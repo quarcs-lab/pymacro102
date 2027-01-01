@@ -362,6 +362,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="./models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -419,18 +423,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">0.9.1</a></li>
-  <li><a href="#section-1" id="toc-section-1" class="nav-link" data-scroll-target="#section-1">0.9.0</a></li>
-  <li><a href="#section-2" id="toc-section-2" class="nav-link" data-scroll-target="#section-2">0.8.0</a></li>
-  <li><a href="#section-3" id="toc-section-3" class="nav-link" data-scroll-target="#section-3">0.7.0</a></li>
-  <li><a href="#section-4" id="toc-section-4" class="nav-link" data-scroll-target="#section-4">0.6.0</a></li>
-  <li><a href="#section-5" id="toc-section-5" class="nav-link" data-scroll-target="#section-5">0.5.0</a></li>
+  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">0.10.0</a></li>
+  <li><a href="#section-1" id="toc-section-1" class="nav-link" data-scroll-target="#section-1">0.9.1</a></li>
+  <li><a href="#section-2" id="toc-section-2" class="nav-link" data-scroll-target="#section-2">0.9.0</a></li>
+  <li><a href="#section-3" id="toc-section-3" class="nav-link" data-scroll-target="#section-3">0.8.0</a></li>
+  <li><a href="#section-4" id="toc-section-4" class="nav-link" data-scroll-target="#section-4">0.7.0</a></li>
+  <li><a href="#section-5" id="toc-section-5" class="nav-link" data-scroll-target="#section-5">0.6.0</a></li>
+  <li><a href="#section-6" id="toc-section-6" class="nav-link" data-scroll-target="#section-6">0.5.0</a></li>
   <li><a href="#lessons-and-website-december-29-2026" id="toc-lessons-and-website-december-29-2026" class="nav-link" data-scroll-target="#lessons-and-website-december-29-2026">Lessons and website, December 29, 2026</a></li>
-  <li><a href="#section-6" id="toc-section-6" class="nav-link" data-scroll-target="#section-6">0.4.0</a></li>
-  <li><a href="#section-7" id="toc-section-7" class="nav-link" data-scroll-target="#section-7">0.3.1</a></li>
-  <li><a href="#section-8" id="toc-section-8" class="nav-link" data-scroll-target="#section-8">0.3.0</a></li>
-  <li><a href="#section-9" id="toc-section-9" class="nav-link" data-scroll-target="#section-9">0.2.0</a></li>
-  <li><a href="#section-10" id="toc-section-10" class="nav-link" data-scroll-target="#section-10">0.1.0</a></li>
+  <li><a href="#section-7" id="toc-section-7" class="nav-link" data-scroll-target="#section-7">0.4.0</a></li>
+  <li><a href="#section-8" id="toc-section-8" class="nav-link" data-scroll-target="#section-8">0.3.1</a></li>
+  <li><a href="#section-9" id="toc-section-9" class="nav-link" data-scroll-target="#section-9">0.3.0</a></li>
+  <li><a href="#section-10" id="toc-section-10" class="nav-link" data-scroll-target="#section-10">0.2.0</a></li>
+  <li><a href="#section-11" id="toc-section-11" class="nav-link" data-scroll-target="#section-11">0.1.0</a></li>
   </ul>
 <div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -459,7 +464,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">0.9.1</h2>
+<h2 class="anchored" data-anchor-id="section">0.10.0</h2>
+<p>Three additions for the chapters of the book about ideas and about regressions.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.fixed_cost().plot()                                              <span class="co"># twice the input gives more than twice the output</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pm.fixed_cost(F<span class="op">=</span><span class="dv">100</span>, b<span class="op">=</span><span class="dv">1</span>, p<span class="op">=</span><span class="dv">20</span>).plot(<span class="st">"break even"</span>)                  <span class="co"># how many copies pay for a program?</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pm.estimates({<span class="st">"OLS"</span>: (<span class="fl">0.52</span>, <span class="fl">0.42</span>, <span class="fl">0.62</span>), <span class="st">"IV"</span>: (<span class="fl">0.94</span>, <span class="fl">0.60</span>, <span class="fl">1.29</span>)}).plot()    <span class="co"># estimates and their intervals</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot(<span class="st">"samples"</span>)                                   <span class="co"># the estimates of 1,000 random archipelagos</span></span></code></pre></div>
+<ul>
+<li><strong><code>pm.fixed_cost()</code></strong>, a new model of Chapter 6: a fixed cost, increasing returns to scale, and the output at which the revenue pays for all costs. Its typed form is <code>pm.learn.fixed_cost()</code>.</li>
+<li><strong><code>pm.estimates()</code></strong>, a new function for the results of regressions. It reads fitted models of statsmodels, linearmodels, and pyfixest, or numbers that you type. With the name of a coefficient, it compares this coefficient. Without one, it is the usual table of regressions.</li>
+<li><strong><code>pm.institutions()</code></strong> has a new graph, <code>"samples"</code>: the estimates of a simple regression and of an instrument in 1,000 archipelagos of 64 random islands, with sliders.</li>
+</ul>
+</section>
+<section id="section-1" class="level2">
+<h2 class="anchored" data-anchor-id="section-1">0.9.1</h2>
 <p>The graph of the extra interest that companies pay, <code>pm.facts.interest_rate_spreads()</code>, now names the right source. In January 2027, the book changed the data of Figure 14.1, and the library reads the file of the book.</p>
 <ul>
 <li><strong>The source:</strong> the U.S. Department of the Treasury, High Quality Market corporate bond yield curve, and the Federal Reserve. Before, the library still named the old source.</li>
@@ -472,13 +490,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>No number and no model changed.</p>
 </section>
-<section id="section-1" class="level2">
-<h2 class="anchored" data-anchor-id="section-1">0.9.0</h2>
+<section id="section-2" class="level2">
+<h2 class="anchored" data-anchor-id="section-2">0.9.0</h2>
 <p>Two new appendices of the book are in the library: Appendix J, “Balance of Payments and Exchange Rates”, and Appendix K, “The Mundell-Fleming Model and Exchange Rate Crises”.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"flexible"</span>).change(a<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)        <span class="co"># a tax cut that only moves the exchange rate</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().plot()                                     <span class="co"># the day on which the reserves disappear</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pm.facts.currency_crises(<span class="st">"Mexico"</span>, year<span class="op">=</span><span class="dv">1994</span>).plot()               <span class="co"># the numbers around a real crisis</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pm.facts.international_reserves(<span class="st">"Bolivia"</span>, start<span class="op">=</span><span class="dv">2005</span>).plot()      <span class="co"># reserves with gold and without it</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"flexible"</span>).change(a<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)        <span class="co"># a tax cut that only moves the exchange rate</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().plot()                                     <span class="co"># the day on which the reserves disappear</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pm.facts.currency_crises(<span class="st">"Mexico"</span>, year<span class="op">=</span><span class="dv">1994</span>).plot()               <span class="co"># the numbers around a real crisis</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>pm.facts.international_reserves(<span class="st">"Bolivia"</span>, start<span class="op">=</span><span class="dv">2005</span>).plot()      <span class="co"># reserves with gold and without it</span></span></code></pre></div>
 <p><strong>14 new models</strong></p>
 <ul>
 <li><strong>Appendix J:</strong> <code>balance_of_payments()</code>, <code>current_account()</code>, <code>debt_run()</code>, <code>currency_market()</code>, <code>reserves_and_credit()</code>, and <code>exchange_rate_regime()</code>.</li>
@@ -505,12 +523,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>A country that gave up its own currency:</strong> the exchange rates of Ecuador since 2000, El Salvador since 2001, and San Marino since 1999 were the ones of the new money, so the value of the old currency seemed to jump. Now the old currency keeps its last rate.</li>
 </ul>
 </section>
-<section id="section-2" class="level2">
-<h2 class="anchored" data-anchor-id="section-2">0.8.0</h2>
+<section id="section-3" class="level2">
+<h2 class="anchored" data-anchor-id="section-3">0.8.0</h2>
 <p>The library now draws the data figures of the book. <code>pm.facts</code> has 73 functions, one for each topic. Without an argument, almost every function draws a figure of the book. With arguments, it draws your countries and your years.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.facts.inflation().plot()                                         <span class="co"># the figure of the book</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pm.facts.inflation([<span class="st">"Bolivia"</span>, <span class="st">"Peru"</span>, <span class="st">"Japan"</span>], start<span class="op">=</span><span class="dv">1992</span>).plot()  <span class="co"># other countries and years</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pm.facts.investment_rate(<span class="st">"all"</span>, by<span class="op">=</span><span class="st">"region"</span>, start<span class="op">=</span><span class="dv">1980</span>).plot()      <span class="co"># the median country of each region</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.facts.inflation().plot()                                         <span class="co"># the figure of the book</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pm.facts.inflation([<span class="st">"Bolivia"</span>, <span class="st">"Peru"</span>, <span class="st">"Japan"</span>], start<span class="op">=</span><span class="dv">1992</span>).plot()  <span class="co"># other countries and years</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>pm.facts.investment_rate(<span class="st">"all"</span>, by<span class="op">=</span><span class="st">"region"</span>, start<span class="op">=</span><span class="dv">1980</span>).plot()      <span class="co"># the median country of each region</span></span></code></pre></div>
 <p><strong>The functions</strong></p>
 <ul>
 <li><strong>The names are the topics:</strong> <code>income_per_person()</code>, <code>unemployment_rate()</code>, <code>government_debt_ratio()</code>, <code>trade_balance()</code>, and many more. When a figure of the book gets another number, the code stays the same. <a href="https://quarcs-lab.github.io/pymacro102/facts/">The list</a> has all of them.</li>
@@ -537,8 +555,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong><code>pm.data("groups")</code></strong> has the region and the income level of each country, and the clubs that it belongs to.</li>
 </ul>
 </section>
-<section id="section-3" class="level2">
-<h2 class="anchored" data-anchor-id="section-3">0.7.0</h2>
+<section id="section-4" class="level2">
+<h2 class="anchored" data-anchor-id="section-4">0.7.0</h2>
 <p>Real data can now set the numbers of a model. Name a country, and look at the model beside the data. The website explains it in <a href="https://quarcs-lab.github.io/pymacro102/data.html">Real data in the models</a>, and <a href="https://quarcs-lab.github.io/pymacro102/models-with-data.html">Models with real data</a> lists what the data do in each model.</p>
 <p><strong>Real data in the models</strong></p>
 <ul>
@@ -573,8 +591,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Almost every chapter notebook has a part with real data and a task about your own country.</li>
 </ul>
 </section>
-<section id="section-4" class="level2">
-<h2 class="anchored" data-anchor-id="section-4">0.6.0</h2>
+<section id="section-5" class="level2">
+<h2 class="anchored" data-anchor-id="section-5">0.6.0</h2>
 <p>Eleven choices after the audit. Six of them make the library go further than the book, and each page, graph, or table says so where a student meets it. Each choice has a test in <code>tests/test_choices.py</code>. Issue 26 has the reasons.</p>
 <p><strong>Models</strong></p>
 <ul>
@@ -594,8 +612,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>r*</code> is the marginal product of capital, before depreciation. The yearly equation for capital per person is a close approximation. The OECD countries were not chosen by chance. The nominal rate of <code>pm.as_ad()</code> uses the inflation of the same year.</li>
 </ul>
 </section>
-<section id="section-5" class="level2">
-<h2 class="anchored" data-anchor-id="section-5">0.5.0</h2>
+<section id="section-6" class="level2">
+<h2 class="anchored" data-anchor-id="section-6">0.5.0</h2>
 <p>An audit of all functions: economics, code, statistics, and explanations. Nine separate readings compared each model with the book and with own calculations. The equations and the simulated numbers were correct. Most errors were sentences that became false when a slider moved. Each correction has a test in <code>tests/test_audit_*.py</code>.</p>
 <p><strong>Economics</strong></p>
 <ul>
@@ -635,8 +653,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Website:</strong> a page for teachers, chapters and models in the order of the parts of the book, and lessons on the page of each model and each chapter.</li>
 </ul>
 </section>
-<section id="section-6" class="level2">
-<h2 class="anchored" data-anchor-id="section-6">0.4.0</h2>
+<section id="section-7" class="level2">
+<h2 class="anchored" data-anchor-id="section-7">0.4.0</h2>
 <p>Real data for Chapters 4, 8, and 9. Each graph names its source and its last year.</p>
 <ul>
 <li><strong><code>pm.production().plot("predicted income")</code></strong>, <strong><code>"capital and income"</code></strong>, and <strong><code>"productivity"</code></strong> (Chapter 4): 110 countries from 1980 to 2023. Capital alone predicts incomes that are too high, and total factor productivity explains the rest.</li>
@@ -647,8 +665,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>New sections with these graphs in the notebooks of Chapters 4, 8, and 9.</li>
 </ul>
 </section>
-<section id="section-7" class="level2">
-<h2 class="anchored" data-anchor-id="section-7">0.3.1</h2>
+<section id="section-8" class="level2">
+<h2 class="anchored" data-anchor-id="section-8">0.3.1</h2>
 <p>Better sentences: all notebooks and all texts of the graphs were read once more against the book.</p>
 <ul>
 <li>A reason now fits the direction and the place of each change. For example, a fall of research productivity has its own words, a household that cannot borrow no longer “spreads” its income, and a line that falls and then rises is not called steeper.</li>
@@ -658,8 +676,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Several hidden answers in the notebooks are more exact.</li>
 </ul>
 </section>
-<section id="section-8" class="level2">
-<h2 class="anchored" data-anchor-id="section-8">0.3.0</h2>
+<section id="section-9" class="level2">
+<h2 class="anchored" data-anchor-id="section-9">0.3.0</h2>
 <p>The last graphs of the plan.</p>
 <ul>
 <li><strong><code>pm.seigniorage()</code></strong> (Chapter 8): how much inflation a government needs to pay for a deficit with new money, and why this revenue has a ceiling.</li>
@@ -668,8 +686,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong><code>pm.convergence().plot("dispersion")</code></strong> (Appendix E): the spread of incomes across 84 countries since 1960, and what catching up alone would do.</li>
 </ul>
 </section>
-<section id="section-9" class="level2">
-<h2 class="anchored" data-anchor-id="section-9">0.2.0</h2>
+<section id="section-10" class="level2">
+<h2 class="anchored" data-anchor-id="section-10">0.2.0</h2>
 <p>All chapters of the book with a model, from Chapter 3 to Chapter 20, and Appendices D to G.</p>
 <ul>
 <li><strong>Growth in the long run:</strong> <code>growth()</code>, <code>production()</code>, <code>romer()</code>, and <code>solow_romer()</code>.</li>
@@ -683,8 +701,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>.check()</code> finds more mistakes with a letter that stands at zero.</li>
 </ul>
 </section>
-<section id="section-10" class="level2">
-<h2 class="anchored" data-anchor-id="section-10">0.1.0</h2>
+<section id="section-11" class="level2">
+<h2 class="anchored" data-anchor-id="section-11">0.1.0</h2>
 <p>The first version, with the Solow growth model of Chapter 5.</p>
 <ul>
 <li><code>pm.solow()</code> opens the model in one line, and <code>pm.learn.solow()</code> reads the equations that a student types.</li>

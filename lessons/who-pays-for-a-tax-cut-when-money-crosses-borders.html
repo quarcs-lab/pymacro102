@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -745,7 +749,7 @@ window.Quarto = {
 <p>The tax cut raises demand by 3 percent. The central bank keeps the quantity of money.</p>
 <p><strong>Predict:</strong> output rises. Why does it rise by less than 3 percent?</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.is_lm().change(a<span class="op">=</span><span class="dv">3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/010b6ccdff1156.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6a924decc7f850.html" title="Output and the interest rate in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Output rises by 1.7 percent. People buy more and need more money for this. There is no more money, so the interest rate rises by 0.9 points, and firms invest less. A part of the demand also goes to imports. So investors pay a part of the tax cut.</p>
 </details>
@@ -755,7 +759,7 @@ window.Quarto = {
 <p>Now foreigners can lend, and the exchange rate is fixed.</p>
 <p><strong>Predict:</strong> the interest rate wants to rise again. What do foreign lenders do, and what does the central bank have to do?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"fixed"</span>).change(a<span class="op">=</span><span class="dv">3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/774187fcf1fac9.html" title="A fixed exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/895744b986329a.html" title="A fixed exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Foreign money comes in at once. The central bank has to buy it, or the currency would become stronger. It pays with new money, so the interest rate does not rise at all. Output rises by 2.4 percent. Here the promise is true, and foreigners pay first: the country now borrows more from them.</p>
 </details>
@@ -764,7 +768,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="open-borders-and-a-flexible-rate">3. Open borders and a flexible rate</h2>
 <p><strong>Predict:</strong> the same tax cut in the third country. Who pays for it?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"flexible"</span>).change(a<span class="op">=</span><span class="dv">3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ba74a8982eaf52.html" title="A flexible exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6ce0e14deae099.html" title="A flexible exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The exporters. The currency becomes 9 percent stronger, and their goods are too expensive for foreigners. They lose exactly as much as the others gain, so output does not change. The promise of new jobs is not true. Some people win, and others lose.</p>
 </details>
@@ -774,7 +778,7 @@ window.Quarto = {
 <p>In the third country, the central bank wants to help. It creates 3 percent more money.</p>
 <p><strong>Predict:</strong> is this tool weak too?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"flexible"</span>).change(m<span class="op">=</span><span class="dv">3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/40c240c9ff21db.html" title="A flexible exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/84e276ffaa2414.html" title="A flexible exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No, it is strong: output rises by 3 percent. The currency becomes weaker, and exports rise. With a fixed rate, the central bank could not do this at all. So the exchange rate regime decides which tool works, and the other one does nothing.</p>
 </details>
@@ -784,7 +788,7 @@ window.Quarto = {
 <p>Real countries are not perfectly open. The graph shows the effect of a tax cut and of more money, for every degree of openness to foreign lenders.</p>
 <p><strong>Predict:</strong> a country opens its borders for money, step by step. Which policy loses its power when the rate is flexible?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(a<span class="op">=</span><span class="dv">0</span>).plot(<span class="st">"mobility"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0c0d6ab7ecaa86.html" title="Policy and the mobility of capital in Islandia" loading="lazy" style="height:803px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/47a2f28613a1b9.html" title="Policy and the mobility of capital in Islandia" loading="lazy" style="height:803px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The tax cut. On the left side, a tax cut works better with a flexible rate, and on the right side with a fixed one. So the sentence “fiscal policy does not work with a flexible rate” is true only for a very open country.</p>
 </details>
@@ -794,7 +798,7 @@ window.Quarto = {
 <p>More money makes the currency weaker. In the third country, prices need two years to adjust.</p>
 <p><strong>Predict:</strong> money rises by 3 percent. Does the currency lose 3 percent on the first day, or more?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.overshooting(n<span class="op">=</span><span class="dv">2</span>).change(m<span class="op">=</span><span class="dv">3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b7255a0189d041.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0939c2b17b25c5.html" title="The exchange rate of Islandia after a change of money" loading="lazy" style="height:783px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>More: 6 percent. As long as prices wait, the interest rate is low, and people hold the currency only when they expect it to rise. So it first falls too far. A headline about a crash can be a normal answer to a small change.</p>
 </details>
@@ -804,7 +808,7 @@ window.Quarto = {
 <p>The fixed rate gives up the own monetary policy, and in return inflation is as low as in the partner country. In this country, shocks to output are large: 6 percent in a typical year.</p>
 <p><strong>Predict:</strong> which regime has the smaller loss?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.exchange_rate_regime().change(shock<span class="op">=</span><span class="dv">6</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c68cd34b1d16b3.html" title="A fixed or a flexible rate for Islandia" loading="lazy" style="height:881px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d2c26f71100f95.html" title="A fixed or a flexible rate for Islandia" loading="lazy" style="height:881px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The flexible one. The central bank can fight the large recessions, and this is worth more than the lower inflation. With small shocks, it was the other way round. The answer also depends on trust: a central bank that people trust does not need the anchor.</p>
 </details>

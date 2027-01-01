@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -942,7 +946,7 @@ window.Quarto = {
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">    w* = a_d - b_d L*             # wage</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a606b91f483cd7.html" title="The labor market of Islandia" loading="lazy" style="height:879px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ba06d23e9d3408.html" title="The labor market of Islandia" loading="lazy" style="height:879px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Employment is 45, and the wage is 55. At this wage, everybody who wants to work has a job.</p>
 </details>
@@ -952,7 +956,7 @@ window.Quarto = {
 <p>The government takes 25 percent of each wage. A worker now keeps only <span class="math inline">\((1 - \bar{\tau})\,w\)</span>.</p>
 <p><strong>Predict:</strong> which line moves, demand or supply? Who pays the tax, the firm or the worker?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.labor_market().change(tau<span class="op">=</span><span class="fl">0.25</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/eca4715ae424c7.html" title="The labor market of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1e1f823cb76110.html" title="The labor market of Islandia" loading="lazy" style="height:915px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The supply line turns up, because people look at the wage after tax. Employment falls from 45 to 37.1. The firm pays 62.9, which is more than 55, and the worker keeps 47.1, which is less than 55. So both pay a part of the tax: the firm 7.9 more, and the worker 7.9 less. With equal slopes, the two parts are equal. The distance between the two wages is the <strong>tax wedge</strong>, and the shaded area is the tax revenue, 584.</p>
 </details>
@@ -962,7 +966,7 @@ window.Quarto = {
 <p>In a recession, firms can sell less. The value of each worker falls by 20.</p>
 <p><strong>Predict:</strong> do employment and the wage both fall?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.labor_market().change(a_d<span class="op">=</span><span class="dv">80</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e5f86f9d195620.html" title="The labor market of Islandia" loading="lazy" style="height:879px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/87ceec32f70e7e.html" title="The labor market of Islandia" loading="lazy" style="height:879px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes. Labor demand shifts down, and the economy moves along the supply line. Employment falls to 35, and the wage falls to 45.</p>
 </details>
@@ -972,7 +976,7 @@ window.Quarto = {
 <p>Contracts and laws can stop a wage from falling. Now the wage has to stay at 55 or above.</p>
 <p><strong>Predict:</strong> is employment higher or lower than in the last graph? How many people are unemployed?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.labor_market(w_bar<span class="op">=</span><span class="dv">55</span>).change(a_d<span class="op">=</span><span class="dv">80</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/84141bac6e8327.html" title="The labor market of Islandia" loading="lazy" style="height:941px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0f598d8f179a2c.html" title="The labor market of Islandia" loading="lazy" style="height:941px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Employment falls to 25, much more than before. At a wage of 55, 45 people want to work, so 20 people find no job. The rigid wage protects the income of the people who keep their job, and the others pay for it.</p>
 </details>
@@ -990,13 +994,13 @@ window.Quarto = {
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="st">    u* = s / (s + f)      # natural rate</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>bath.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2e82270441239d.html" title="The bathtub model of Islandia" loading="lazy" style="height:879px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2341fcded69da2.html" title="The bathtub model of Islandia" loading="lazy" style="height:879px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;It falls to 4.8 percent, and there the two flows are equal. This is the <strong>natural rate of unemployment</strong>, <span class="math inline">\(u^* = \bar{s}/(\bar{s}+\bar{f})\)</span>.</p>
 </details>
 <p><strong>Predict:</strong> a new website helps people to find a job. Each month, 30 percent of the unemployed find one, and not 20 percent. Which line moves, and what happens to the natural rate?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.bathtub(u0<span class="op">=</span><span class="va">None</span>).change(f<span class="op">=</span><span class="fl">0.3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/209ebed8309284.html" title="The bathtub model of Islandia" loading="lazy" style="height:879px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ab9d6fe6fd97ed.html" title="The bathtub model of Islandia" loading="lazy" style="height:879px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The outflow line turns up. The natural rate falls from 4.8 to 3.2 percent. The change needs only a few months, because the flows are large.</p>
 </details>
@@ -1006,14 +1010,14 @@ window.Quarto = {
 <p>The bathtub model has a natural rate that depends only on s and f.&nbsp;The data have the unemployment rate of each year.</p>
 <p><strong>Predict:</strong> is the unemployment rate of Bolivia constant, as in the steady state of the model?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.bathtub(country<span class="op">=</span><span class="st">"Bolivia"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1b7655588bffee.html" title="Unemployment in Bolivia, 2000 to 2025" loading="lazy" style="height:691px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7495afc3ef4761.html" title="Unemployment in Bolivia, 2000 to 2025" loading="lazy" style="height:691px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;It was 5.8 percent on average since 2000, but it was much higher in 2003 and in 2020 than in the years around 2012. The model gives 4.8 percent with the numbers of the book. The bathtub model explains why the average is not zero, and Chapter 9 explains why the rate moves around it. Be careful with one point: many people in Bolivia have informal work, and they count as employed.</p>
 </details>
 <p>The next graph has another number: the share of all people of 15 years and older who work.</p>
 <p><strong>Predict:</strong> did this share rise or fall in Japan since 1991?</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.labor_market().plot(<span class="st">"data"</span>, country<span class="op">=</span><span class="st">"Japan"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2bfeef5780b05d.html" title="Employment in Japan" loading="lazy" style="height:675px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3618c456c81d6d.html" title="Employment in Japan" loading="lazy" style="height:675px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It fell for about twenty years, and then it rose again. Two changes work against each other: the population became older, and more women and more older people work. The line shows only the sum. In the model, a change of labor demand or of labor supply could stand behind it, and the line alone does not say which one.</p>
 </details>

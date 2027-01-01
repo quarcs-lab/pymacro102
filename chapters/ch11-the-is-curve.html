@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -940,7 +944,7 @@ window.Quarto = {
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">    Y_tilde = a - b (R - r_bar)   # short-run output (percent)</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bd36ecfdf84a30.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1c10d9312878ae.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It is zero: output is at its potential. Firms invest just as much as in the long run.</p>
 </details>
@@ -949,7 +953,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-change-of-the-interest-rate">2. A change of the interest rate</h2>
 <p><strong>Predict:</strong> the interest rate rises from 5 to 6 percent. Does the curve shift? How far does output fall?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.is_curve().change(R<span class="op">=</span><span class="dv">6</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d778b0b7846f38.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0d5125d8033818.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The curve stays where it is, and the economy moves <strong>along</strong> it. Output falls to −2 percent, because each point of the interest rate takes away 2 percent of output.</p>
 </details>
@@ -959,13 +963,13 @@ window.Quarto = {
 <p>New software makes firms optimistic, and they want to invest more at every interest rate. The interest rate stays at 5 percent.</p>
 <p><strong>Predict:</strong> what happens to the curve this time?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.is_curve().change(a<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e5ecdc047eea2e.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b13adc9b524118.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The curve <strong>shifts</strong> to the right. At the same interest rate, output is 2 percent above potential. A shift of the curve comes from everything that is not on the two axes.</p>
 </details>
 <p><strong>Predict:</strong> people become pessimistic, and they consume less. Which value of the interest rate brings output back to potential? Move <strong>R</strong> in the graph, and find it.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.is_curve().change(a<span class="op">=-</span><span class="dv">2</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/364cae656dfcee.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a0b13941b9fd7c.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>An interest rate of 4 percent. The lower rate brings back in investment what is missing in consumption. This is the task of a central bank, and the next chapter shows how it works.</p>
 </details>
@@ -976,7 +980,7 @@ window.Quarto = {
 <p><span class="math display">\[\tilde{Y}_t = \frac{1}{1-\bar{x}}\,\big(\bar{a} - \bar{b}\,(R_t - \bar{r})\big)\]</span></p>
 <p><strong>Predict:</strong> <span class="math inline">\(\bar{x}\)</span> is one third. Without the multiplier, a rise of the interest rate to 6 percent takes away 2 percent of output. How large is the loss with it?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.is_curve(x<span class="op">=</span><span class="dv">1</span><span class="op">/</span><span class="dv">3</span>).change(R<span class="op">=</span><span class="dv">6</span>).plot(<span class="st">"multiplier"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/daa09b0d24fa49.html" title="The multiplier in Islandia" loading="lazy" style="height:855px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e5512017f45d76.html" title="The multiplier in Islandia" loading="lazy" style="height:855px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The loss is 3 percent. The first round takes 2 percent, the second one a third of it, and each later round is again a third of the one before.</p>
 </details>
@@ -986,7 +990,7 @@ window.Quarto = {
 <p>Each point of the next graph is one year in the United States. The horizontal axis shows short-run output, and the vertical axis shows the real interest rate.</p>
 <p><strong>Predict:</strong> the IS curve falls. Do the points also fall from the left to the right?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.is_curve().plot(<span class="st">"data"</span>, country<span class="op">=</span><span class="st">"United States"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f31abe970717ae.html" title="Short-run output and the real interest rate in the United States" loading="lazy" style="height:833px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ab858e264e0dba.html" title="Short-run output and the real interest rate in the United States" loading="lazy" style="height:833px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;There is almost no pattern, and the line of least squares even rises a little. This does not say that the IS curve is wrong. A demand shock moves the whole curve, and the central bank raises its interest rate when output is high. So each point lies on another IS curve. The points show both the curve and the answer of the central bank, and one graph cannot separate them.</p>
 </details>

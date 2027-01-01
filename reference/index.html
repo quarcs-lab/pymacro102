@@ -328,6 +328,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -429,6 +433,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="../reference/solow.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">pm.solow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.fixed_cost</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -738,6 +748,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../reference/learn-fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.learn.fixed_cost</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../reference/learn-romer.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">pm.learn.romer</span></a>
   </div>
@@ -1041,6 +1057,12 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">pm.relationship</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.estimates</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -1226,226 +1248,231 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/solow.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;"><a href="../reference/fixed_cost.html"><code>pm.fixed_cost</code></a></td>
+<td style="text-align: left;">A fixed cost and increasing returns, Chapter 6: output is Y = b (X − F) when the input X is larger than the fixed cost F, and zero otherwise.</td>
+<td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/fixed_cost.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
+</tr>
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/romer.html"><code>pm.romer</code></a></td>
 <td style="text-align: left;">The Romer model of Chapter 6: ideas are nonrival, so they raise output per person without end.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/romer.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/solow_romer.html"><code>pm.solow_romer</code></a></td>
 <td style="text-align: left;">The Solow and the Romer model in one, Chapter 6: ideas give growth in the long run, and capital gives transition dynamics.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/solow_romer.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/labor_market.html"><code>pm.labor_market</code></a></td>
 <td style="text-align: left;">The labor market of Chapter 7: labor demand w = a_d − b_d L and labor supply w = a_s + b_s L.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/labor_market.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/bathtub.html"><code>pm.bathtub</code></a></td>
 <td style="text-align: left;">The bathtub model of Chapter 7: the unemployment rate, month by month.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/bathtub.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/quantity_theory.html"><code>pm.quantity_theory</code></a></td>
 <td style="text-align: left;">The quantity theory of money, Chapter 8: M V = P Y, so inflation is money growth minus the growth of real GDP.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/quantity_theory.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/seigniorage.html"><code>pm.seigniorage</code></a></td>
 <td style="text-align: left;">Seigniorage, Chapter 8: how much inflation a government needs to pay for a deficit with new money.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/seigniorage.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/fisher.html"><code>pm.fisher</code></a></td>
 <td style="text-align: left;">The Fisher equation of Chapter 8: the real interest rate is the nominal interest rate minus inflation, R = i − π.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/fisher.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/okun_law.html"><code>pm.okun_law</code></a></td>
 <td style="text-align: left;">The law of Okun, Chapter 9: when output is one percent below potential, unemployment is half a point above its natural rate.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/okun_law.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/phillips_curve.html"><code>pm.phillips_curve</code></a></td>
 <td style="text-align: left;">The Phillips curve of Chapters 9 and 12: a boom raises inflation and a slump lowers it, π = past π + ν Ỹ + o.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/phillips_curve.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/is_curve.html"><code>pm.is_curve</code></a></td>
 <td style="text-align: left;">The IS curve of Chapter 11: short-run output falls when the real interest rate rises, Ỹ = a − b (R − r_bar).</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/is_curve.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/is_mp.html"><code>pm.is_mp</code></a></td>
 <td style="text-align: left;">The IS/MP diagram of Chapter 12: the central bank sets the real interest rate, and the IS curve gives short-run output.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/is_mp.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/as_ad.html"><code>pm.as_ad</code></a></td>
 <td style="text-align: left;">The AS/AD framework of Chapter 13: short-run output and inflation, year by year.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/as_ad.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/taylor_rule.html"><code>pm.taylor_rule</code></a></td>
 <td style="text-align: left;">The policy rule of Chapter 13: the central bank raises its interest rate when inflation is above the target, i = r_bar + π + m (π − π_bar) + x Ỹ.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/taylor_rule.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/deflationary_spiral.html"><code>pm.deflationary_spiral</code></a></td>
 <td style="text-align: left;">The deflationary spiral of Chapter 14: the nominal interest rate is stuck, so falling inflation raises the real interest rate.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/deflationary_spiral.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/dsge.html"><code>pm.dsge</code></a></td>
 <td style="text-align: left;">A simple DSGE model, Chapter 15: the labor market, a productivity shock that fades, and a sticky wage.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/dsge.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/consumption.html"><code>pm.consumption</code></a></td>
 <td style="text-align: left;">The model of consumption of Chapter 16: a household spreads its total wealth over today and the future.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/consumption.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/investment.html"><code>pm.investment</code></a></td>
 <td style="text-align: left;">The model of investment of Chapter 17: a firm invests until the marginal product of capital is equal to its user cost.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/investment.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/stock_price.html"><code>pm.stock_price</code></a></td>
 <td style="text-align: left;">The price of a share in Chapter 17: the dividend divided by the interest rate minus the growth of the dividend.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/stock_price.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/government_debt.html"><code>pm.government_debt</code></a></td>
 <td style="text-align: left;">The debt-GDP ratio of Chapter 18: old debt grows with the interest rate and shrinks with the growth of GDP.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/government_debt.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/trade.html"><code>pm.trade</code></a></td>
 <td style="text-align: left;">The model of trade of Chapter 19: the North and the South make apples and computers, with labor alone.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/trade.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/saving_and_investment.html"><code>pm.saving_and_investment</code></a></td>
 <td style="text-align: left;">Saving, investment, and the trade balance, Chapters 18 and 19: what a country saves and does not invest at home goes abroad, NX = S − I.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/saving_and_investment.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/foreign_debt.html"><code>pm.foreign_debt</code></a></td>
 <td style="text-align: left;">The foreign debt of Chapter 19: a country with a trade deficit borrows from the rest of the world.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/foreign_debt.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/exchange_rate.html"><code>pm.exchange_rate</code></a></td>
 <td style="text-align: left;">The exchange rate of Chapter 20: the foreign money that one unit of the currency of this country buys.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/exchange_rate.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/purchasing_power.html"><code>pm.purchasing_power</code></a></td>
 <td style="text-align: left;">Purchasing power parity, Chapter 20: the exchange rate at which a basket costs the same in two countries, and the real exchange rate RER = E P / P_w.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/purchasing_power.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/currency_peg.html"><code>pm.currency_peg</code></a></td>
 <td style="text-align: left;">A fixed exchange rate, Chapter 20: which interest rate and which price level it allows.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/currency_peg.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/open_economy.html"><code>pm.open_economy</code></a></td>
 <td style="text-align: left;">The open economy of Chapter 20: net exports in the IS curve, and the AS/AD framework.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/open_economy.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/growth_accounting.html"><code>pm.growth_accounting</code></a></td>
 <td style="text-align: left;">Growth accounting, Appendix D: the growth of output that capital and labor do not explain is growth of total factor productivity.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/growth_accounting.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/development_accounting.html"><code>pm.development_accounting</code></a></td>
 <td style="text-align: left;">Development accounting, Appendix D: why output per worker is lower than in the United States.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/development_accounting.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/convergence.html"><code>pm.convergence</code></a></td>
 <td style="text-align: left;">The speed of convergence, Appendix E: how fast an economy closes the gap to its steady state.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/convergence.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/augmented_solow.html"><code>pm.augmented_solow</code></a></td>
 <td style="text-align: left;">The Solow model with human capital, Appendix F: the economy invests in machines and in people.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/augmented_solow.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/institutions.html"><code>pm.institutions</code></a></td>
 <td style="text-align: left;">Institutions and income, Appendix G: 64 imaginary islands show why a simple regression misleads.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/institutions.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/balance_of_payments.html"><code>pm.balance_of_payments</code></a></td>
 <td style="text-align: left;">The balance of payments, Appendix J: every transaction with other countries has two entries, so CA + KA + EO = FA.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/balance_of_payments.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/current_account.html"><code>pm.current_account</code></a></td>
 <td style="text-align: left;">The current account and the real exchange rate, Appendix J: CA = S − I, and the real exchange rate that makes trade agree with it.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/current_account.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/debt_run.html"><code>pm.debt_run</code></a></td>
 <td style="text-align: left;">A run on short-term foreign debt, Appendices J and K: the share that lenders must renew, x_min = max(0, 1 − (FX + CA) / STD).</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/debt_run.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/currency_market.html"><code>pm.currency_market</code></a></td>
 <td style="text-align: left;">The market for the home currency, Appendix J: after a fall in demand, the exchange rate falls, or the reserves do.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/currency_market.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/reserves_and_credit.html"><code>pm.reserves_and_credit</code></a></td>
 <td style="text-align: left;">The balance sheet of a central bank with a fixed rate, Appendix J: money is domestic credit plus reserves, M = DC + FX / E.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/reserves_and_credit.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/exchange_rate_regime.html"><code>pm.exchange_rate_regime</code></a></td>
 <td style="text-align: left;">Fixed or flexible, Appendix J: a fixed rate ends the temptation to create inflation, and it takes away the answer to shocks.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/exchange_rate_regime.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/is_lm.html"><code>pm.is_lm</code></a></td>
 <td style="text-align: left;">The goods market and the money market, Appendix K: output and the interest rate for a given exchange rate.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/is_lm.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/mundell_fleming.html"><code>pm.mundell_fleming</code></a></td>
 <td style="text-align: left;">The Mundell-Fleming model, Appendix K: output, the interest rate, and the exchange rate of a country that borrows and lends abroad.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/mundell_fleming.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/overshooting.html"><code>pm.overshooting</code></a></td>
 <td style="text-align: left;">Overshooting, Appendix K: after a rise of money, the exchange rate falls too far on the first day, and then returns.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/overshooting.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/speculative_attack.html"><code>pm.speculative_attack</code></a></td>
 <td style="text-align: left;">Crisis 1, Appendix K: credit drains the reserves, and a speculative attack ends the fixed rate before they are gone.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/speculative_attack.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/defend_or_quit.html"><code>pm.defend_or_quit</code></a></td>
 <td style="text-align: left;">Crisis 2, Appendix K: a government compares the cost of the defense with the cost of quitting, so fear alone can end a fixed rate.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/defend_or_quit.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/sudden_stop.html"><code>pm.sudden_stop</code></a></td>
 <td style="text-align: left;">Crisis 3, Appendix K: foreign lending stops, and net exports have to rise at once, −b_e e − b_y Ỹ = s.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/sudden_stop.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/required_depreciation.html"><code>pm.required_depreciation</code></a></td>
 <td style="text-align: left;">The real depreciation that a sudden stop requires, Appendix K: the fall in the real exchange rate is x / (1 + x), with x = (1 − ω) / 0.4.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/required_depreciation.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/debt_in_foreign_money.html"><code>pm.debt_in_foreign_money</code></a></td>
 <td style="text-align: left;">Crisis 4, Appendix K: firms owe foreign money, so a weaker currency makes them poorer, and fear can feed itself.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/debt_in_foreign_money.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
@@ -1490,231 +1517,236 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-solow.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;"><a href="../reference/learn-fixed_cost.html"><code>pm.learn.fixed_cost</code></a></td>
+<td style="text-align: left;">A fixed cost and increasing returns, typed by you.</td>
+<td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-fixed_cost.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
+</tr>
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-romer.html"><code>pm.learn.romer</code></a></td>
 <td style="text-align: left;">The Romer model, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-romer.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-solow_romer.html"><code>pm.learn.solow_romer</code></a></td>
 <td style="text-align: left;">The Solow and the Romer model in one, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-solow_romer.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-labor_market.html"><code>pm.learn.labor_market</code></a></td>
 <td style="text-align: left;">The labor market, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-labor_market.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-bathtub.html"><code>pm.learn.bathtub</code></a></td>
 <td style="text-align: left;">The bathtub model of unemployment, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-bathtub.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-quantity_theory.html"><code>pm.learn.quantity_theory</code></a></td>
 <td style="text-align: left;">The quantity theory of money, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-quantity_theory.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-seigniorage.html"><code>pm.learn.seigniorage</code></a></td>
 <td style="text-align: left;">Seigniorage of Chapter 8, from equations that you type.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-seigniorage.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-fisher.html"><code>pm.learn.fisher</code></a></td>
 <td style="text-align: left;">The Fisher equation, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-fisher.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-okun_law.html"><code>pm.learn.okun_law</code></a></td>
 <td style="text-align: left;">The law of Okun, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-okun_law.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-phillips_curve.html"><code>pm.learn.phillips_curve</code></a></td>
 <td style="text-align: left;">The Phillips curve, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-phillips_curve.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-is_curve.html"><code>pm.learn.is_curve</code></a></td>
 <td style="text-align: left;">The IS curve, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-is_curve.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-is_mp.html"><code>pm.learn.is_mp</code></a></td>
 <td style="text-align: left;">The IS/MP diagram, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-is_mp.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-as_ad.html"><code>pm.learn.as_ad</code></a></td>
 <td style="text-align: left;">The AS/AD framework, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-as_ad.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-taylor_rule.html"><code>pm.learn.taylor_rule</code></a></td>
 <td style="text-align: left;">The policy rule of a central bank, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-taylor_rule.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-deflationary_spiral.html"><code>pm.learn.deflationary_spiral</code></a></td>
 <td style="text-align: left;">The deflationary spiral, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-deflationary_spiral.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-dsge.html"><code>pm.learn.dsge</code></a></td>
 <td style="text-align: left;">The labor market of a DSGE model, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-dsge.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-consumption.html"><code>pm.learn.consumption</code></a></td>
 <td style="text-align: left;">The model of consumption, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-consumption.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-investment.html"><code>pm.learn.investment</code></a></td>
 <td style="text-align: left;">The model of investment, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-investment.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-stock_price.html"><code>pm.learn.stock_price</code></a></td>
 <td style="text-align: left;">The price of a share, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-stock_price.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-government_debt.html"><code>pm.learn.government_debt</code></a></td>
 <td style="text-align: left;">The debt-GDP ratio, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-government_debt.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-trade.html"><code>pm.learn.trade</code></a></td>
 <td style="text-align: left;">The model of trade, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-trade.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-saving_and_investment.html"><code>pm.learn.saving_and_investment</code></a></td>
 <td style="text-align: left;">Saving, investment, and net exports, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-saving_and_investment.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-foreign_debt.html"><code>pm.learn.foreign_debt</code></a></td>
 <td style="text-align: left;">Net foreign assets, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-foreign_debt.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-exchange_rate.html"><code>pm.learn.exchange_rate</code></a></td>
 <td style="text-align: left;">The exchange rate, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-exchange_rate.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-purchasing_power.html"><code>pm.learn.purchasing_power</code></a></td>
 <td style="text-align: left;">Purchasing power parity and the real exchange rate, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-purchasing_power.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-currency_peg.html"><code>pm.learn.currency_peg</code></a></td>
 <td style="text-align: left;">A fixed exchange rate of Chapter 20, from equations that you type.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-currency_peg.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-open_economy.html"><code>pm.learn.open_economy</code></a></td>
 <td style="text-align: left;">The open economy in the AS/AD framework, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-open_economy.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-growth_accounting.html"><code>pm.learn.growth_accounting</code></a></td>
 <td style="text-align: left;">Growth accounting, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-growth_accounting.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-development_accounting.html"><code>pm.learn.development_accounting</code></a></td>
 <td style="text-align: left;">Development accounting, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-development_accounting.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-convergence.html"><code>pm.learn.convergence</code></a></td>
 <td style="text-align: left;">The speed of convergence, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-convergence.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-augmented_solow.html"><code>pm.learn.augmented_solow</code></a></td>
 <td style="text-align: left;">The Solow model with human capital, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-augmented_solow.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-institutions.html"><code>pm.learn.institutions</code></a></td>
 <td style="text-align: left;">Institutions and income, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-institutions.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-balance_of_payments.html"><code>pm.learn.balance_of_payments</code></a></td>
 <td style="text-align: left;">The balance of payments, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-balance_of_payments.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-current_account.html"><code>pm.learn.current_account</code></a></td>
 <td style="text-align: left;">The current account and the real exchange rate, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-current_account.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-debt_run.html"><code>pm.learn.debt_run</code></a></td>
 <td style="text-align: left;">A run on short-term debt, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-debt_run.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-currency_market.html"><code>pm.learn.currency_market</code></a></td>
 <td style="text-align: left;">The market for a currency, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-currency_market.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-reserves_and_credit.html"><code>pm.learn.reserves_and_credit</code></a></td>
 <td style="text-align: left;">The balance sheet of a central bank, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-reserves_and_credit.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-exchange_rate_regime.html"><code>pm.learn.exchange_rate_regime</code></a></td>
 <td style="text-align: left;">A fixed or a flexible exchange rate, typed by you: the regime with the smaller loss is the better one.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-exchange_rate_regime.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-is_lm.html"><code>pm.learn.is_lm</code></a></td>
 <td style="text-align: left;">The IS-LM model, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-is_lm.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-mundell_fleming.html"><code>pm.learn.mundell_fleming</code></a></td>
 <td style="text-align: left;">The Mundell-Fleming model, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-mundell_fleming.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-overshooting.html"><code>pm.learn.overshooting</code></a></td>
 <td style="text-align: left;">The exchange rate overshoots, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-overshooting.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-speculative_attack.html"><code>pm.learn.speculative_attack</code></a></td>
 <td style="text-align: left;">A speculative attack, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-speculative_attack.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-defend_or_quit.html"><code>pm.learn.defend_or_quit</code></a></td>
 <td style="text-align: left;">A government that defends its fixed exchange rate or gives it up, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-defend_or_quit.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-sudden_stop.html"><code>pm.learn.sudden_stop</code></a></td>
 <td style="text-align: left;">A sudden stop of foreign lending, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-sudden_stop.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-required_depreciation.html"><code>pm.learn.required_depreciation</code></a></td>
 <td style="text-align: left;">The real depreciation that a sudden stop requires, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-required_depreciation.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><a href="../reference/learn-debt_in_foreign_money.html"><code>pm.learn.debt_in_foreign_money</code></a></td>
 <td style="text-align: left;">Debts in foreign money, typed by you.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-debt_in_foreign_money.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><a href="../reference/learn-model.html"><code>pm.learn.model</code></a></td>
 <td style="text-align: left;">Your own model, with any letters.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/learn-model.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
@@ -1752,6 +1784,11 @@ ul.task-list li input[type="checkbox"] {
 <td style="text-align: left;"><a href="../reference/relationship.html"><code>pm.relationship</code></a></td>
 <td style="text-align: left;">How two variables go together, across countries or over the years of one country: the points, a line, and how sure we can be about its slope.</td>
 <td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/relationship.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="../reference/estimates.html"><code>pm.estimates</code></a></td>
+<td style="text-align: left;">Estimates of several regressions, side by side: a graph with their 95 percent intervals, and the usual table.</td>
+<td style="text-align: left;"><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/estimates.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Open in Colab</a></td>
 </tr>
 </tbody>
 </table>

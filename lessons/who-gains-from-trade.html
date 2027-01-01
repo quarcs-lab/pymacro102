@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -745,7 +749,7 @@ window.Quarto = {
 <p>One worker in the North makes 160 apples or 16 computers. One worker in the South makes 100 apples or 2 computers.</p>
 <p><strong>Predict:</strong> the North is better at both. Who has more to consume after the border opens: the North, the South, or both?</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.trade().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/44e9f1f18c13f5.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f5fd6efd49d918.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Both. A person in the North has 120 more apples and as many computers as before. A person in the South has twice as many computers and as many apples as before. When we count both goods together, trade is as good as 58 percent more of both goods without trade in the North, and 41 percent more in the South. In the North, a computer costs 10 apples that nobody makes, and in the South it costs 50. So the North makes computers, the South makes apples, and they trade at a price between the two.</p>
 </details>
@@ -755,7 +759,7 @@ window.Quarto = {
 <p>A new method doubles everything in the North: 320 apples or 32 computers.</p>
 <p><strong>Predict:</strong> is this bad for the workers in the South, who are now even less productive than their competitors?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.trade().change(x_n<span class="op">=</span><span class="dv">320</span>, z_n<span class="op">=</span><span class="dv">32</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/519673f7775425.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/03109ea02bceb9.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No, they gain more than before: 100 percent. The new method did not change what a computer costs in apples in the North, so the pattern of trade is the same. But there are more computers, and they are cheaper: 12.5 apples, and not 25.</p>
 </details>
@@ -765,7 +769,7 @@ window.Quarto = {
 <p>Now the farmers in the South become better: 150 apples for each worker, and not 100.</p>
 <p><strong>Predict:</strong> do the workers in the North win or lose from this?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.trade().change(x_s<span class="op">=</span><span class="dv">150</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/18b70d9b0f8261.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9322e56b0dd331.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>They win. Apples are what they buy, and apples become cheaper. With a computer, they now get 37.5 apples. A country gains when its partner becomes better at making the goods that the country imports. It can lose when the partner becomes better at making the goods that the country exports. To see this, move <strong>z_s</strong> from 2 to 8, so that computers from the South compete with those from the North: the price of a computer falls to 18.8 apples, and the North consumes less than at the start.</p>
 </details>
@@ -775,7 +779,7 @@ window.Quarto = {
 <p>Before trade, some people in the North grew apples. Now apples come from abroad, and the demand for the workers of these farms falls. If they cannot move to a computer factory, their market looks like this.</p>
 <p><strong>Predict:</strong> what happens to their wage and to their jobs?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.labor_market().change(a_d<span class="op">=</span><span class="dv">70</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3de43dec5c64e4.html" title="The labor market of Islandia" loading="lazy" style="height:879px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7efd8f4fd768d0.html" title="The labor market of Islandia" loading="lazy" style="height:879px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The wage falls from 55 to 40, and employment falls from 45 to 30. The model of trade has only one kind of worker, who can change the job at no cost, so it does not show this loss. A country as a whole gains, and some of its people lose. The gain is large enough to pay them, but this does not happen by itself.</p>
 </details>
@@ -785,7 +789,7 @@ window.Quarto = {
 <p>Mainland imports 3 percent of GDP more than it exports, every year. It pays the difference with loans from abroad.</p>
 <p><strong>Predict:</strong> GDP grows by 4 percent. Does the foreign debt rise forever?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.foreign_debt().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6ed7e301ea6ba1.html" title="Net foreign assets of Islandia" loading="lazy" style="height:845px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bc1c3f888fe780.html" title="Net foreign assets of Islandia" loading="lazy" style="height:845px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;It moves toward 78 percent of GDP and stays there. A trade deficit is a loan and not a defeat: Mainland consumes or invests more today. It can go on when the economy grows. This graph assumes that foreign lenders ask for no return.</p>
 </details>
@@ -795,7 +799,7 @@ window.Quarto = {
 <p>People often say that a country has a trade deficit because other countries do not buy enough. Look at the accounts of the United States: what it saves, what it invests, and what comes from abroad.</p>
 <p><strong>Predict:</strong> does the country save more or less than it invests?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.saving_and_investment(country<span class="op">=</span><span class="st">"United States"</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b67f489357278e.html" title="Saving and investment in the United States" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/eeab9cadb08df2.html" title="Saving and investment in the United States" loading="lazy" style="height:783px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Less. It saves about 18 percent of its GDP and invests about 22 percent, so money has to come from abroad. This is true whatever the partners do. A tariff can change with whom a country trades. It changes the whole deficit only when it changes saving or investment.</p>
 </details>
@@ -805,7 +809,7 @@ window.Quarto = {
 <p>Now foreign lenders ask for 5 percent a year.</p>
 <p><strong>Predict:</strong> GDP still grows by 4 percent. Can Mainland have a trade deficit every year?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.foreign_debt().change(r<span class="op">=</span><span class="fl">0.05</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5ed04fd72bc014.html" title="Net foreign assets of Islandia" loading="lazy" style="height:845px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/da6f2b9f845e14.html" title="Net foreign assets of Islandia" loading="lazy" style="height:845px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;The debt now grows faster than GDP, and there is no steady state that it can reach. At some time, Mainland needs a trade surplus. It is the same race as for the debt of a government: the return against growth.</p>
 </details>

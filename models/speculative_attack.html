@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1109,7 +1125,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="the-attack">The attack</h2>
 <p>At the left side, reserves fall slowly and then in one day. At the right side, the exchange rate follows the shadow rate after the attack, without a jump.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e11a3adb8fdc8a.html" title="A speculative attack on the currency of Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c475a1f19ee3eb.html" title="A speculative attack on the currency of Islandia" loading="lazy" style="height:819px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1122,31 +1138,31 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="credit-grows-faster">Credit grows faster</h2>
 <p>The attack comes earlier, and people take more reserves on this day.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().change(g_DC<span class="op">=</span><span class="fl">0.25</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c7fae9c9dd4e27.html" title="A speculative attack on the currency of Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6d1e59d7117887.html" title="A speculative attack on the currency of Islandia" loading="lazy" style="height:819px"></iframe></div>
 </section>
 <section id="nobody-reacts-to-a-weaker-currency" class="level2">
 <h2 class="anchored" data-anchor-id="nobody-reacts-to-a-weaker-currency">Nobody reacts to a weaker currency</h2>
 <p>Without a fall of the demand for money, nobody returns money on one day. The reserves just run out.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().change(psi<span class="op">=</span><span class="dv">0</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/dd56a1ee2c9ccc.html" title="A speculative attack on the currency of Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d159b2aab03556.html" title="A speculative attack on the currency of Islandia" loading="lazy" style="height:819px"></iframe></div>
 </section>
 <section id="only-the-reserves" class="level2">
 <h2 class="anchored" data-anchor-id="only-the-reserves">Only the reserves</h2>
 <p>The dotted line is the path without an attack. The vertical part is the day on which everybody comes.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().plot(<span class="st">"reserves"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ee4993f1ffc464.html" title="The reserves of the central bank of Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/65d822d40363e2.html" title="The reserves of the central bank of Islandia" loading="lazy" style="height:819px"></iframe></div>
 </section>
 <section id="only-the-exchange-rate" class="level2">
 <h2 class="anchored" data-anchor-id="only-the-exchange-rate">Only the exchange rate</h2>
 <p>The fixed rate and the shadow rate meet on the day of the attack. For this reason, the rate does not jump.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().plot(<span class="st">"exchange rate"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0140999398735c.html" title="The fixed rate and its shadow in Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/056f2a54401e31.html" title="The fixed rate and its shadow in Islandia" loading="lazy" style="height:819px"></iframe></div>
 </section>
 <section id="the-date-for-every-growth-rate" class="level2">
 <h2 class="anchored" data-anchor-id="the-date-for-every-growth-rate">The date for every growth rate</h2>
 <p>Very fast credit ends the fixed rate on the first day.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().plot(<span class="st">"date"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9ae77ded41d64a.html" title="The date of the attack in Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f992dd7bfa907d.html" title="The date of the attack in Islandia" loading="lazy" style="height:793px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1195,7 +1211,7 @@ window.Quarto = {
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="st">    T = max(0, T_end - psi)                     # when the attack comes</span></span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="st">    lost = M - DC exp(g_DC T)</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e11a3adb8fdc8a.html" title="A speculative attack on the currency of Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c475a1f19ee3eb.html" title="A speculative attack on the currency of Islandia" loading="lazy" style="height:819px"></iframe></div>
 <p><a href="../reference/learn-speculative_attack.html">All about <code>pm.learn.speculative_attack</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

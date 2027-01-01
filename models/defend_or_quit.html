@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1113,7 +1129,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="three-zones">Three zones</h2>
 <p>Islandia has a small recession. With trust it keeps the rate, and with fear it gives up. Move <strong>a</strong> through the zones.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.defend_or_quit().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bdd217ecbb47bd.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e1e28eb5ee0de8.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1126,19 +1142,19 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="demand-is-back-to-normal">Demand is back to normal</h2>
 <p>The same fear does no harm now.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.defend_or_quit().change(a<span class="op">=</span><span class="dv">0</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/173772e0edb891.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9d578e08067e52.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
 </section>
 <section id="a-smaller-fear" class="level2">
 <h2 class="anchored" data-anchor-id="a-smaller-fear">A smaller fear</h2>
 <p>People fear a devaluation of 2 percent. The fragile zone becomes smaller.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.defend_or_quit().change(delta<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4110724c792338.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2af1356eab59e9.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
 </section>
 <section id="a-promise-that-costs-more" class="level2">
 <h2 class="anchored" data-anchor-id="a-promise-that-costs-more">A promise that costs more</h2>
 <p>A government that loses more when it quits can defend the rate in a deeper recession.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.defend_or_quit().change(q<span class="op">=</span><span class="dv">8</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/593a668099ae06.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bc5bfbf997b565.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1192,7 +1208,7 @@ window.Quarto = {
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="st">    doomed = -(1 + b_y) q</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="st">    safe = doomed + b_i delta</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bdd217ecbb47bd.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e1e28eb5ee0de8.html" title="Defend or quit: Islandia" loading="lazy" style="height:907px"></iframe></div>
 <p><a href="../reference/learn-defend_or_quit.html">All about <code>pm.learn.defend_or_quit</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

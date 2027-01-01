@@ -365,6 +365,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -466,6 +470,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../reference/solow.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">pm.solow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.fixed_cost</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -775,6 +785,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../reference/learn-fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.learn.fixed_cost</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../reference/learn-romer.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">pm.learn.romer</span></a>
   </div>
@@ -1078,6 +1094,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">pm.relationship</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.estimates</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -1301,37 +1323,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Capital per person starts below its steady state. Press <strong>Play</strong>, and then move <strong>s</strong>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>islandia <span class="op">=</span> pm.solow(k0<span class="op">=</span><span class="fl">2.7</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>islandia.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d303dfc6c079e2.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8b8e0c1be45a02.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
 </section>
 <section id="another-graph-of-the-same-model" class="level3">
 <h3 class="anchored" data-anchor-id="another-graph-of-the-same-model">Another graph of the same model</h3>
 <p>Each model has several graphs, and each graph has a name. A wrong name gives you the list of all names.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>islandia.plot(<span class="st">"golden rule"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9e4e65164d9c67.html" title="The golden rule in Islandia" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e2a0c44c73fcd8.html" title="The golden rule in Islandia" loading="lazy" style="height:783px"></iframe></div>
 </section>
 <section id="a-graph-of-your-own" class="level3">
 <h3 class="anchored" data-anchor-id="a-graph-of-your-own">A graph of your own</h3>
 <p><strong>x</strong> is a number that you can move, and <strong>y</strong> is a result of the model. Several lines stand in square brackets.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>islandia.plot(x<span class="op">=</span><span class="st">"k"</span>, y<span class="op">=</span>[<span class="st">"s y"</span>, <span class="st">"d k"</span>])</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/87c2830be1fc29.html" title="Islandia" loading="lazy" style="height:749px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/12ad2c9b31a07e.html" title="Islandia" loading="lazy" style="height:749px"></iframe></div>
 </section>
 <section id="only-some-sliders" class="level3">
 <h3 class="anchored" data-anchor-id="only-some-sliders">Only some sliders</h3>
 <p>In class, one slider is often enough.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>islandia.plot(<span class="st">"output"</span>, sliders<span class="op">=</span>[<span class="st">"s"</span>])</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/eb6c1840e7bad5.html" title="The Solow diagram with output, Islandia" loading="lazy" style="height:737px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/47d07f14663bf1.html" title="The Solow diagram with output, Islandia" loading="lazy" style="height:737px"></iframe></div>
 </section>
 <section id="real-countries" class="level3">
 <h3 class="anchored" data-anchor-id="real-countries">Real countries</h3>
 <p>Some graphs show data. <code>country</code> follows one country, and this graph also takes several of them.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>islandia.plot(<span class="st">"investment"</span>, country<span class="op">=</span>[<span class="st">"Japan"</span>, <span class="st">"Bolivia"</span>])</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9a8423c8b8edfa.html" title="Investment in Japan, Bolivia, and the United States" loading="lazy" style="height:675px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/592ad786ed8ab3.html" title="Investment in Japan, Bolivia, and the United States" loading="lazy" style="height:675px"></iframe></div>
 </section>
 <section id="a-change-step-by-step" class="level3">
 <h3 class="anchored" data-anchor-id="a-change-step-by-step">A change, step by step</h3>
 <p>First change a parameter with <code>.change()</code>. Then <code>steps=True</code> explains the change in small steps: which line shifts, how the economy moves year by year, and where the new steady state is. Press <strong>Next</strong>. <strong>Predict:</strong> which of the two lines will move?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(d<span class="op">=</span><span class="fl">0.15</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d5ca4a8452125b.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6a73af2bb4a826.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
 </section>
 </section>
 <section id="good-to-know" class="level2">

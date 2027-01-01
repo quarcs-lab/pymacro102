@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -744,7 +748,7 @@ window.Quarto = {
 <p>Before the crisis, the nominal rate is 3 percent, inflation is 1 percent, and output is at potential. Then demand falls by 4 percent.</p>
 <p><strong>Predict:</strong> the bank cuts its rate from 3 to 0 percent. Is this enough?</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp(i<span class="op">=</span><span class="dv">3</span>, pi<span class="op">=</span><span class="dv">1</span>, b<span class="op">=</span><span class="dv">1</span>, r_bar<span class="op">=</span><span class="dv">2</span>, a<span class="op">=-</span><span class="dv">4</span>).change(i<span class="op">=</span><span class="dv">0</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/741492b9cd0ae7.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3c1ae8661dc6e9.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;The real rate falls to −1 percent, and output is still −1 percent. The bank needs a real rate of −2 percent. But cash pays zero, so nobody accepts a nominal rate far below zero. This is the <strong>zero lower bound</strong>.</p>
 </details>
@@ -754,7 +758,7 @@ window.Quarto = {
 <p>A small gap of 1 percent does not sound dangerous. The bank leaves its rate at zero and waits.</p>
 <p><strong>Predict:</strong> does output come back by itself?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.deflationary_spiral(i_bar<span class="op">=</span><span class="dv">0</span>, a<span class="op">=-</span><span class="dv">4</span>, pi_start<span class="op">=</span><span class="dv">1</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/888acbed75d427.html" title="A stuck interest rate in Islandia" loading="lazy" style="height:943px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/108baf842b07bd.html" title="A stuck interest rate in Islandia" loading="lazy" style="height:943px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No, it becomes worse: output is −1.0, −1.5, and then −2.2 percent. Weak demand lowers inflation. Lower inflation raises the real rate, and this weakens demand again. When prices fall, a loan becomes more expensive every year.</p>
 </details>
@@ -764,7 +768,7 @@ window.Quarto = {
 <p>The bank can do no more. But the government can buy more. It builds railways for 2 percent of GDP, so demand is −2 and not −4 percent.</p>
 <p><strong>Predict:</strong> does the spiral stop, or does it turn around?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.deflationary_spiral(i_bar<span class="op">=</span><span class="dv">0</span>, a<span class="op">=-</span><span class="dv">4</span>, pi_start<span class="op">=</span><span class="dv">1</span>).change(a<span class="op">=-</span><span class="dv">2</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3b8e8fb9da20b3.html" title="A stuck interest rate in Islandia" loading="lazy" style="height:943px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ae03464b4135a5.html" title="A stuck interest rate in Islandia" loading="lazy" style="height:943px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It turns around. Output is 1 percent in year 1, inflation rises, and the real rate falls. At the zero lower bound, public spending is stronger than usual, because the central bank does not raise its rate against it. And now the bank has to be ready to raise its rate in time.</p>
 </details>
@@ -774,7 +778,7 @@ window.Quarto = {
 <p>In a crisis, a firm pays more than the rate of the central bank, because banks fear that it cannot pay back. Here this risk premium is 3 points. The central bank lends directly to firms, and the premium falls to 1 point.</p>
 <p><strong>Predict:</strong> the policy rate is zero before and after. Does output change?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp(i<span class="op">=</span><span class="dv">0</span>, pi<span class="op">=</span><span class="dv">1</span>, b<span class="op">=</span><span class="dv">1</span>, r_bar<span class="op">=</span><span class="dv">2</span>, a<span class="op">=-</span><span class="dv">2</span>, f<span class="op">=</span><span class="dv">3</span>).change(f<span class="op">=</span><span class="dv">1</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/eddc22da1d2d03.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:1003px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/89ed432df753dc.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:1003px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes. The rate that firms pay falls by 2 points, and output rises from −2 to 0 percent. A bank at zero can still lower other interest rates. This is what central banks tried after 2008 when they bought bonds.</p>
 </details>
@@ -784,7 +788,7 @@ window.Quarto = {
 <p>Before the crisis, suppose that Islandia had an inflation of 3 percent, and not 1 percent.</p>
 <p><strong>Predict:</strong> the same fall in demand, and again a rate of zero. How large is output now?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp(i<span class="op">=</span><span class="dv">0</span>, pi<span class="op">=</span><span class="dv">1</span>, b<span class="op">=</span><span class="dv">1</span>, r_bar<span class="op">=</span><span class="dv">2</span>, a<span class="op">=-</span><span class="dv">4</span>).change(pi<span class="op">=</span><span class="dv">3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d144b337f940f9.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bb95605afc45e2.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It is 1 percent above potential. With an inflation of 3 percent, a nominal rate of zero is a real rate of −3 percent. So a little inflation gives the bank more room. This is one reason why most central banks have a target of about 2 percent, and not of zero. In the middle of a crisis, it is hard to make people believe in higher inflation.</p>
 </details>
@@ -794,7 +798,7 @@ window.Quarto = {
 <p>The next graph shows which nominal rate the usual rule asks for when demand is 5 percent lower for three years, and the target is 2 percent.</p>
 <p><strong>Predict:</strong> is the rate below zero in one of these years?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad(years<span class="op">=</span><span class="dv">3</span>, m<span class="op">=</span><span class="dv">1</span>).change(a<span class="op">=-</span><span class="dv">5</span>).plot(<span class="st">"interest rate"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d6ccf7d1268f0d.html" title="The interest rate of the central bank of Islandia" loading="lazy" style="height:919px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/179b942233414b.html" title="The interest rate of the central bank of Islandia" loading="lazy" style="height:919px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes. In year 2, the rule asks for −0.4 percent, and in year 3 for −0.8 percent. The rule is a formula, and it does not know that zero is a limit. Here the normal rate is 4 percent. When it is lower, a smaller recession is enough to reach the limit.</p>
 </details>

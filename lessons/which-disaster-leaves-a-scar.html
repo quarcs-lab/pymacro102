@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -744,7 +748,7 @@ window.Quarto = {
 <p>An earthquake destroys three quarters of the capital. People, knowledge, and laws are as before.</p>
 <p><strong>Predict:</strong> output per person was 2. How large is it right after the earthquake? And in the long run?</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(k0<span class="op">=</span><span class="dv">2</span>).plot(<span class="st">"transition"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c327bc9368ef85.html" title="Output per person in Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/60c7656b02b82c.html" title="Output per person in Islandia" loading="lazy" style="height:819px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It falls to 1.26, so three quarters of the capital are only 37 percent of the output. Then Islandia grows fast: output per person is 1.67 after 10 years and 1.92 after 30 years. In the long run, there is no scar.</p>
 </details>
@@ -754,7 +758,7 @@ window.Quarto = {
 <p>A civil war destroys hardly any machine. But people stop trusting contracts, and firms lose their best partners. Productivity falls by one fifth, and it does not come back.</p>
 <p><strong>Predict:</strong> which line of the diagram moves this time? Is the first year the worst year?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(A<span class="op">=</span><span class="fl">0.8</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0fa6ead1c042a2.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/07d7d2115b6375.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The investment curve shifts down, because it is a share of a smaller output. The first year is not the worst one. Output per person falls at once to 1.60. Then investment no longer pays for depreciation, so capital also falls, and output comes to rest at 1.43.</p>
 </details>
@@ -766,7 +770,7 @@ window.Quarto = {
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>quake <span class="op">=</span> pm.solow().change(k0<span class="op">=</span><span class="dv">2</span>, name<span class="op">=</span><span class="st">"Earthquake"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>war <span class="op">=</span> pm.solow().change(A<span class="op">=</span><span class="fl">0.8</span>, name<span class="op">=</span><span class="st">"Civil war"</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>quake.compare(war).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5ffc0dc968090f.html" title="Earthquake and Civil war" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6e548dd0591405.html" title="Earthquake and Civil war" loading="lazy" style="height:819px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>After about six years. Photos of the first day show the earthquake as the larger disaster. After 60 years, nothing of it is left, and the civil war still costs 28 percent of income each year.</p>
 </details>
@@ -776,7 +780,7 @@ window.Quarto = {
 <p>An epidemic kills one third of the people. All machines are still there.</p>
 <p><strong>Predict:</strong> what happens to capital per person, and to the income of those who survive?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(k0<span class="op">=</span><span class="dv">12</span>).plot(<span class="st">"transition"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1c497ef8902885.html" title="Output per person in Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ee156c85310b7e.html" title="Output per person in Islandia" loading="lazy" style="height:819px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Capital per person rises from 8 to 12, because fewer people share it. Output per person rises to 2.29. Then it falls back to 2, because investment is not enough to replace so much capital for each person. Total output is lower, and the loss of life is not in this number at all. Historians report higher wages in Europe after the plague of the 14th century.</p>
 </details>
@@ -786,7 +790,7 @@ window.Quarto = {
 <p>The time to recover has a number: the <strong>half-life</strong>, the years until half of the gap to the steady state is gone.</p>
 <p><strong>Predict:</strong> an economy has only half of the output of its steady state. After how many years has it three quarters: 5, 10, or 30?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.convergence(start<span class="op">=</span><span class="fl">0.5</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/61ba5a316d490c.html" title="The way of Islandia to its steady state" loading="lazy" style="height:855px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bb676fcdfc98b4.html" title="The way of Islandia to its steady state" loading="lazy" style="height:855px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>After about 10 years: output is then 75 percent of its steady state. The point in the graph stands at 7.6 years, because economists measure the gap in logs. Half of this log gap is gone when output is 71 percent of the steady state. Far below the steady state, capital is scarce and very productive, so the first part of the recovery is fast. The last part is slow.</p>
 </details>
@@ -796,7 +800,7 @@ window.Quarto = {
 <p>Now Islandia also has new ideas every year, so it grows in the long run. A bombing destroys three quarters of its capital. The ideas survive in books and in heads.</p>
 <p><strong>Predict:</strong> does the economy return to its old path, or to a lower one that is parallel?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.solow_romer().change(K0<span class="op">=</span><span class="fl">0.25</span> <span class="op">*</span> pm.solow_romer()[<span class="st">"K"</span>]).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ca54f971a09d36.html" title="Output per person in Islandia" loading="lazy" style="height:1015px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4db7c8b166b4a7.html" title="Output per person in Islandia" loading="lazy" style="height:1015px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It returns to the old path. For some decades, it grows faster than before. Ideas decide the path, and capital only decides how far below it the economy is.</p>
 </details>

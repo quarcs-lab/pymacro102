@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -945,7 +949,7 @@ window.Quarto = {
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="st">    c_future = beta (1 + R) c_today # the Euler equation</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9dcd5cf1c47a7e.html" title="The choice of a household in Islandia" loading="lazy" style="height:967px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d1ae9bc1c1837f.html" title="The choice of a household in Islandia" loading="lazy" style="height:967px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;Its total wealth is 5.76, and it consumes 2.88 today. For this, it borrows 1.88. It <strong>smooths its consumption</strong>: the two periods are almost the same, though the incomes are very different.</p>
 </details>
@@ -954,7 +958,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="more-income-today">2. More income today</h2>
 <p><strong>Predict:</strong> the household gets one more unit of income today. Does it consume all of it today?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.consumption().change(y_today<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/53b5da3d84d7ca.html" title="The choice of a household in Islandia" loading="lazy" style="height:967px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9ab2230c9528d8.html" title="The choice of a household in Islandia" loading="lazy" style="height:967px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;Consumption today rises by only one half, from 2.88 to 3.38. The rest goes to the future. So the marginal propensity to consume is one half here. With more periods, it would be even smaller. This is the <strong>permanent income hypothesis</strong>.</p>
 </details>
@@ -963,7 +967,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-higher-interest-rate">3. A higher interest rate</h2>
 <p><strong>Predict:</strong> the interest rate rises to 50 percent. This is a loan over many years. The household is a borrower. Does it consume more or less today?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.consumption().change(R<span class="op">=</span><span class="fl">0.5</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/90c47d940f8d33.html" title="The choice of a household in Islandia" loading="lazy" style="height:967px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/016338587b5a50.html" title="The choice of a household in Islandia" loading="lazy" style="height:967px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Less. The future income is worth less today, so total wealth falls to 4.33, and consumption today falls to 2.17. The budget line turns around the point where the household neither borrows nor saves.</p>
 </details>
@@ -973,13 +977,13 @@ window.Quarto = {
 <p>Banks do not lend to everybody. Now the household cannot borrow at all.</p>
 <p><strong>Predict:</strong> what does it consume today? Is it worse off?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.consumption().change(b_max<span class="op">=</span><span class="dv">0</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d7904b411227da.html" title="The choice of a household in Islandia" loading="lazy" style="height:1003px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/df0a24677cc5e1.html" title="The choice of a household in Islandia" loading="lazy" style="height:1003px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It consumes 1 today, just its income, and 5 in the future. It would like to have more today, so it is worse off.</p>
 </details>
 <p><strong>Predict:</strong> the household that cannot borrow gets one more unit of income today, for example from the government. How much of it does it consume?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.consumption(b_max<span class="op">=</span><span class="dv">0</span>).change(y_today<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/502a31cd709854.html" title="The choice of a household in Islandia" loading="lazy" style="height:1003px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6cbcac1a7128f0.html" title="The choice of a household in Islandia" loading="lazy" style="height:1003px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>All of it: consumption today rises from 1 to 2. For this household, the marginal propensity to consume is one. So a payment to people who cannot borrow has a much larger effect on spending than a payment to people who can.</p>
 </details>
@@ -989,7 +993,7 @@ window.Quarto = {
 <p>The model says something that data can show: a household that expects fast growth of its income borrows from its future, so it saves less. Each point of the next graph is a country.</p>
 <p><strong>Predict:</strong> do the households of countries with fast growth save less?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.consumption(country<span class="op">=</span><span class="st">"Japan"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/355eb2f71d9c4b.html" title="Growth of income and saving of households in 28 countries" loading="lazy" style="height:787px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/530d9dd026362d.html" title="Growth of income and saving of households in 28 countries" loading="lazy" style="height:787px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No, the points do not fall. The one country with very fast growth, China, has a very high saving rate. Without China, there is almost no pattern. A country is not one household: its saving also depends on the ages of its people, on pensions, and on risk. And growth can depend on saving, so the direction is not clear. The model is about one household, and this graph is not a test of it.</p>
 </details>

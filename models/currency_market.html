@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1110,7 +1126,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="demand-for-dollars-falls">Demand for dollars falls</h2>
 <p>With a flexible rate, the economy goes to the point where the lines cross. With the fixed rate, the thick line shows how many dollars the central bank has to buy each day.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.currency_market().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/238e727a62d808.html" title="The market for the dollar of Islandia" loading="lazy" style="height:869px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/66a1c1414c5006.html" title="The market for the dollar of Islandia" loading="lazy" style="height:869px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1123,19 +1139,19 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="step-by-step">Step by step</h2>
 <p>First demand shifts. Then look at the two answers.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.currency_market(fall<span class="op">=</span><span class="dv">0</span>).change(fall<span class="op">=</span><span class="dv">20</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/891af6d2d518c6.html" title="The market for the dollar of Islandia" loading="lazy" style="height:869px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1b516d40a12adc.html" title="The market for the dollar of Islandia" loading="lazy" style="height:869px"></iframe></div>
 </section>
 <section id="how-long-do-the-reserves-last" class="level2">
 <h2 class="anchored" data-anchor-id="how-long-do-the-reserves-last">How long do the reserves last?</h2>
 <p>Each day costs the same amount, so reserves fall along a straight line.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.currency_market().plot(<span class="st">"reserves"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1977367066c416.html" title="How long the reserves of Islandia last" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/544b699fb511ca.html" title="How long the reserves of Islandia last" loading="lazy" style="height:783px"></iframe></div>
 </section>
 <section id="half-of-the-reserves" class="level2">
 <h2 class="anchored" data-anchor-id="half-of-the-reserves">Half of the reserves</h2>
 <p>The bank buys as many dollars each day, and it can do so for half as many days.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.currency_market().change(FX<span class="op">=</span><span class="dv">920</span>).plot(<span class="st">"reserves"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8e48f853980295.html" title="How long the reserves of Islandia last" loading="lazy" style="height:783px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/cf45751c2ef44d.html" title="How long the reserves of Islandia last" loading="lazy" style="height:783px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1181,7 +1197,7 @@ window.Quarto = {
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="st">    lost = E_fix bought                         # reserves that leave in one day</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="st">    days = FX / lost</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/238e727a62d808.html" title="The market for the dollar of Islandia" loading="lazy" style="height:869px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/66a1c1414c5006.html" title="The market for the dollar of Islandia" loading="lazy" style="height:869px"></iframe></div>
 <p><a href="../reference/learn-currency_market.html">All about <code>pm.learn.currency_market</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

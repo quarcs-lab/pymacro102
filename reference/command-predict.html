@@ -365,6 +365,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -466,6 +470,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../reference/solow.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">pm.solow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.fixed_cost</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -775,6 +785,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../reference/learn-fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.learn.fixed_cost</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../reference/learn-romer.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">pm.learn.romer</span></a>
   </div>
@@ -1078,6 +1094,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">pm.relationship</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.estimates</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -1279,25 +1301,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The investment rate rises from 0.4 to 0.6, which is 1.5 times as high. Do you expect 1.5 times the output per person in the steady state, so 3? Put your own number in the place of 3 before you run the cell.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>islandia <span class="op">=</span> pm.solow()</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>islandia.predict(s<span class="op">=</span><span class="fl">0.6</span>, y<span class="op">=</span><span class="dv">3</span>, after<span class="op">=</span><span class="st">"steady state"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0fac159e59ae36.html" title="Output per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3babb7af2f1254.html" title="Output per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
 </section>
 <section id="only-a-direction" class="level3">
 <h3 class="anchored" data-anchor-id="only-a-direction">Only a direction</h3>
 <p>Sometimes “up”, “down”, or “same” is enough. What happens to consumption per person in the steady state?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>islandia.predict(s<span class="op">=</span><span class="fl">0.6</span>, c<span class="op">=</span><span class="st">"up"</span>, after<span class="op">=</span><span class="st">"steady state"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/09ba531198f8f9.html" title="Consumption per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/cf0f94ebd52797.html" title="Consumption per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
 </section>
 <section id="after-some-years" class="level3">
 <h3 class="anchored" data-anchor-id="after-some-years">After some years</h3>
 <p>You can also say when you look: here after 20 years.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>islandia.predict(s<span class="op">=</span><span class="fl">0.6</span>, y<span class="op">=</span><span class="fl">2.4</span>, after<span class="op">=</span><span class="dv">20</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/227e1d1500293c.html" title="Output per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c22326c2bbd733.html" title="Output per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
 </section>
 <section id="a-loss-of-capital" class="level3">
 <h3 class="anchored" data-anchor-id="a-loss-of-capital">A loss of capital</h3>
 <p>An earthquake destroys half of the capital. Where is output per person in the long run?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>islandia.predict(k0<span class="op">=</span><span class="dv">4</span>, y<span class="op">=</span><span class="st">"down"</span>, after<span class="op">=</span><span class="st">"steady state"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5dc5d3efe310a3.html" title="Output per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/360a877be716bc.html" title="Output per person in Islandia" loading="lazy" style="height:723px"></iframe></div>
 </section>
 </section>
 <section id="good-to-know" class="level2">

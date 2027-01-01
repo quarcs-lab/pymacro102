@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -937,7 +941,7 @@ window.Quarto = {
 <p>The next graph starts with a housing crash: demand is 2 percent lower, and the central bank has cut its real rate to zero. Then the risk premium rises from 0 to 4 points.</p>
 <p><strong>Predict:</strong> which curve does the premium move? What happens to output?</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp(i<span class="op">=</span><span class="dv">2</span>, pi<span class="op">=</span><span class="dv">2</span>, a<span class="op">=-</span><span class="dv">2</span>, b<span class="op">=</span><span class="dv">1</span>, r_bar<span class="op">=</span><span class="dv">2</span>).change(f<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0d02f834d34b85.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:1003px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f73bc21bb31503.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:1003px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The MP curve. It shifts up by 4 points, because firms now pay the rate of the central bank plus the premium. The rate for firms rises to 4 percent, although the central bank did not do anything. The economy moves along the IS curve, and output falls to −4 percent.</p>
 </details>
@@ -947,7 +951,7 @@ window.Quarto = {
 <p>The central bank wants to bring output back to potential.</p>
 <p><strong>Predict:</strong> lower <strong>i</strong> in the graph above as far as it goes. Is this enough?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp(i<span class="op">=</span><span class="dv">2</span>, pi<span class="op">=</span><span class="dv">2</span>, a<span class="op">=-</span><span class="dv">2</span>, b<span class="op">=</span><span class="dv">1</span>, r_bar<span class="op">=</span><span class="dv">2</span>, f<span class="op">=</span><span class="dv">4</span>).change(i<span class="op">=</span><span class="dv">0</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c422dd824781a5.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:1003px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9220bec4ffbfde.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:1003px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;Cash pays zero, so nobody accepts a nominal rate far below zero. With i = 0, the real rate for firms is still 2 percent, and output is −2 percent. The central bank needs a real rate of −4 percent for this, and it cannot reach it.</p>
 </details>
@@ -957,7 +961,7 @@ window.Quarto = {
 <p>Now year by year. Demand is lower and the risk premium is 4 points, for eight years.</p>
 <p><strong>Predict:</strong> in which direction does the AD curve shift? What happens to inflation over the years?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad(b<span class="op">=</span><span class="dv">1</span>, m<span class="op">=</span><span class="dv">1</span>, nu<span class="op">=</span><span class="fl">0.5</span>, years<span class="op">=</span><span class="dv">8</span>).change(a<span class="op">=-</span><span class="dv">2</span>, f<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e5f89b7c583616.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1059px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e5ab6c95d143b5.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1059px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The AD curve shifts to the left. In year 1, output is −4.0 percent, and inflation falls to 0.0 percent. The AS curve then shifts down each year, and prices begin to fall. This graph assumes that the central bank can follow its rule. The graph “interest rate” shows that it would need a rate below zero.</p>
 </details>
@@ -977,13 +981,13 @@ window.Quarto = {
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="st">    pi = past pi + nu Y_tilde     # the Phillips curve</span></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>spiral.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bb4ebb8871a419.html" title="A stuck interest rate in Islandia" loading="lazy" style="height:943px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/098e3b19054ff0.html" title="A stuck interest rate in Islandia" loading="lazy" style="height:943px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Output is −6, then −9, and then −13.5 percent. Falling prices raise the real rate, the higher rate lowers output, and lower output makes prices fall faster. The recession becomes one and a half times as deep each year.</p>
 </details>
 <p><strong>Predict:</strong> the central bank cuts the rate to zero at once, and the government raises its purchases by 2 percent. Is the spiral over?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.deflationary_spiral(i_bar<span class="op">=</span><span class="dv">5</span>, a<span class="op">=-</span><span class="dv">3</span>).change(i_bar<span class="op">=</span><span class="dv">0</span>, a<span class="op">=-</span><span class="dv">1</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f2098e90eb5003.html" title="A stuck interest rate in Islandia" loading="lazy" style="height:943px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d8e89ab5bd6e4a.html" title="A stuck interest rate in Islandia" loading="lazy" style="height:943px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes. Output is now 1 percent in year 1, so inflation rises, and the real rate falls. The same mechanism now works in the other direction, so the central bank has to raise its rate again in time.</p>
 </details>
@@ -993,7 +997,7 @@ window.Quarto = {
 <p>The interest rate of Japan has been near zero since the end of the 1990s. The next graph gives the model the interest rate of Japan and the inflation of 1997.</p>
 <p><strong>Predict:</strong> the model has a spiral. Does it go up or down here? What happened in the data?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.deflationary_spiral(country<span class="op">=</span><span class="st">"Japan"</span>, start<span class="op">=</span><span class="dv">1998</span>, end<span class="op">=</span><span class="dv">2003</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3c4d91a0125e43.html" title="A stuck interest rate in Japan, 1998 to 2003: the model and the data" loading="lazy" style="height:923px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/417bdddb339e42.html" title="A stuck interest rate in Japan, 1998 to 2003: the model and the data" loading="lazy" style="height:923px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In the model, it goes up. The stuck real rate is below the long-run rate of the book, so output is above potential, and inflation rises faster and faster. In the data, neither spiral happened: inflation fell a little below zero and stayed there. Two things are different in reality. Demand was weak after the crisis of the banks, so <code>a</code> was below zero. And people did not expect that the inflation of the last year simply goes on. Move <code>a</code> to about −5, and look at the first years.</p>
 </details>

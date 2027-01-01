@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -945,7 +949,7 @@ window.Quarto = {
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="st">    pi = past pi + nu Y_tilde + o     # the AS curve</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5d58f419fa8b22.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d48ca407fb0365.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>They cross at an inflation of 2 percent, the target, and at a short-run output of zero. This is the <strong>steady state</strong>. Nothing changes from year to year.</p>
 </details>
@@ -956,14 +960,14 @@ window.Quarto = {
 <p><strong>Predict:</strong> which curve shifts in year 1? And in year 2, when the shock is over: is the curve back at its old place?</p>
 <p><strong>Try this:</strong> press <strong>Next</strong>, and say for each year which curve moves and why.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad().change(o<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/89d372ce5238ec.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b00236ed19bd38.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The AS curve shifts up in year 1. Inflation is 3 percent and output is −1 percent. This is <strong>stagflation</strong>: a recession with high inflation. In year 2, the shock is over, but people expect an inflation of 3 percent, so the AS curve comes only a part of the way back. Inflation is 2.5 percent, then 2.25 percent, and so on. The AD curve never moves.</p>
 </details>
 <p>The same shock as a path over the years.</p>
 <p><strong>Predict:</strong> how large is the total loss of output over all years?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad().change(o<span class="op">=</span><span class="dv">2</span>).plot(<span class="st">"path"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/00525af62eb74e.html" title="Inflation and short-run output in Islandia" loading="lazy" style="height:883px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/23abfa9994af6c.html" title="Inflation and short-run output in Islandia" loading="lazy" style="height:883px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The losses are 1, 0.5, 0.25, and so on. Together, they come close to 2 percent of the output of one year. This is the price for bringing inflation back to the target.</p>
 </details>
@@ -973,7 +977,7 @@ window.Quarto = {
 <p>The target of the central bank is 4 percent, and the central bank lowers it to 2 percent.</p>
 <p><strong>Predict:</strong> which curve shifts first? Is there a recession, though nobody wanted one?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad(pi_bar<span class="op">=</span><span class="dv">4</span>).change(pi_bar<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/92f0cfd7c38207.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5ecf1eb5ec6548.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The AD curve shifts down in year 1, because the central bank raises the real interest rate. Output is −1 percent, and inflation is 3 percent. Then the AS curve shifts down year by year, because people expect less inflation. In the new steady state, inflation is 2 percent, and output is at potential.</p>
 </details>
@@ -983,13 +987,13 @@ window.Quarto = {
 <p>The rest of the world buys more from Islandia, for nine years.</p>
 <p><strong>Predict:</strong> is output above potential in all nine years? What happens in year 10, when the shock ends?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad(years<span class="op">=</span><span class="dv">9</span>).change(a<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b04624960c2250.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1023px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d4cf665fc22be3.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1023px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In year 1, output is 1 percent above potential. Then inflation rises each year, the central bank raises its rate, and output returns to potential with an inflation near 4 percent. In year 10, the AD curve shifts back, and output falls to about −1 percent. The boom has to be paid back: over all years, the gains and the losses of output add up to zero.</p>
 </details>
 <p><strong>Predict:</strong> in the next graph, each point is one year, with output on the horizontal axis and inflation on the vertical one. In which direction does the economy go around?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad(years<span class="op">=</span><span class="dv">9</span>).change(a<span class="op">=</span><span class="dv">2</span>).plot(<span class="st">"loop"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/fa3aaed0a9a24d.html" title="The inflation-output loop of Islandia" loading="lazy" style="height:883px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/53ec9d93699d58.html" title="The inflation-output loop of Islandia" loading="lazy" style="height:883px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Counterclockwise. First, output rises, and then inflation. After the shock, output falls below potential, and then inflation comes down.</p>
 </details>
@@ -1001,7 +1005,7 @@ window.Quarto = {
 <p>The full rule of John Taylor also adds a part for short-run output, <span class="math inline">\(\bar{x}\,\tilde{Y}_t\)</span>.</p>
 <p><strong>Predict:</strong> the next graph shows the interest rate of the central bank of the United States beside the full rule. In which years was the rate far below the rule?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.taylor_rule(country<span class="op">=</span><span class="st">"United States"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/883b43b867576a.html" title="The interest rate of the United States and the policy rule" loading="lazy" style="height:839px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/50a23509f92382.html" title="The interest rate of the United States and the policy rule" loading="lazy" style="height:839px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In the 1970s, when inflation was high, in the years after the crisis of 2008, when the rate could not go much below zero, and in 2021 and 2022, when inflation rose fast. In the early 1980s, the rate was far above the rule, and inflation fell. A distance is not a mistake by itself: a central bank knows more than two numbers, and it does not know the corrected data of today. Set <strong>x</strong> to zero to see equation (10).</p>
 </details>
@@ -1011,7 +1015,7 @@ window.Quarto = {
 <p>In 1979, inflation in the United States was high, and the central bank decided to end it. The model starts with the inflation of 1978 and with a target of 2 percent. The blue loop is what happened.</p>
 <p><strong>Predict:</strong> was the recession in the data deeper or milder than in the model?</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad(country<span class="op">=</span><span class="st">"United States"</span>, start<span class="op">=</span><span class="dv">1979</span>, end<span class="op">=</span><span class="dv">1986</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4141110dc503a9.html" title="Inflation and short-run output of the United States, 1978 to 1986" loading="lazy" style="height:931px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2ddbfcd0128ade.html" title="Inflation and short-run output of the United States, 1978 to 1986" loading="lazy" style="height:931px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It was much deeper. Both loops end near 2 percent, but added up over the years, the loss of output was almost three times as large as in the model. The model knows only the inflation of 1978. In the data, an oil shock in 1979 raised inflation further. Move <code>o</code> and <code>m</code>: a shock and a stricter central bank bring the two loops closer to each other.</p>
 </details>

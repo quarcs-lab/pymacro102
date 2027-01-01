@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -745,7 +749,7 @@ window.Quarto = {
 <p>A foreign customer cancels large orders. At the interest rate of today, 5 percent, output would be 3 percent below potential.</p>
 <p><strong>Your task:</strong> move <strong>R</strong> until output is back at potential.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.is_curve().change(a<span class="op">=-</span><span class="dv">3</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3ec63619070473.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7a97fbc3f898fc.html" title="The IS curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>A real interest rate of 3.5 percent. The order from abroad does not come back. But loans are cheaper now, so firms build and families buy, and this fills the gap.</p>
 </details>
@@ -755,7 +759,7 @@ window.Quarto = {
 <p>Your button does not say <strong>real interest rate</strong>. It sets the nominal rate <span class="math inline">\(i\)</span>, which is 7 percent today, and inflation is 2 percent.</p>
 <p><strong>Predict:</strong> which nominal rate gives a real rate of 3.5 percent?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp(a<span class="op">=-</span><span class="dv">3</span>).change(i<span class="op">=</span><span class="fl">5.5</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/80b67b138d144b.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/cc14f87f713e09.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>5.5 percent. The MP curve shifts down, the economy moves along the IS curve, and output is 0. This works because inflation is slow. If prices reacted at once, a new nominal rate would change only prices.</p>
 </details>
@@ -765,7 +769,7 @@ window.Quarto = {
 <p>A year later, all is quiet, and your rate is 7 percent again. Then inflation rises from 2 to 4 percent. You do not want to scare anybody, so you leave the rate at 7 percent.</p>
 <p><strong>Predict:</strong> is your policy now the same as before, looser, or tighter?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp().change(pi<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/eb75ddd80dea9a.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/75ba2b43031d98.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Looser. The real rate falls from 5 to 3 percent, loans become cheap, and output rises to 4 percent above potential. This boom raises inflation further. Doing nothing was a decision.</p>
 </details>
@@ -774,7 +778,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="how-much-is-enough">4. How much is enough?</h2>
 <p><strong>Predict:</strong> inflation is 4 percent. Is a nominal rate of 9 percent enough to bring inflation down, or does it only stop the boom?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp(pi<span class="op">=</span><span class="dv">4</span>).change(i<span class="op">=</span><span class="dv">10</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4457160f6f39b1.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/009c994d21bcfe.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:941px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>With 9 percent, the real rate is 5 percent, so output is at potential, and inflation stays at 4 percent. To bring it down, you need more, for example 10 percent. Then output is −2 percent. When inflation rises by one point, a central bank has to raise its rate by <strong>more</strong> than one point. This is called the Taylor principle.</p>
 </details>
@@ -785,7 +789,7 @@ window.Quarto = {
 <p><strong>Predict:</strong> what happens to inflation in these four years?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>boom <span class="op">=</span> pm.is_mp(i<span class="op">=</span><span class="fl">5.5</span>)[<span class="st">"Y_tilde"</span>]</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>pm.phillips_curve(years<span class="op">=</span><span class="dv">4</span>).change(Y_tilde<span class="op">=</span>boom).plot(<span class="st">"path"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b99ac6d17d4a51.html" title="Inflation and short-run output in Islandia" loading="lazy" style="height:855px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3a121f1203915a.html" title="Inflation and short-run output in Islandia" loading="lazy" style="height:855px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Output is 3 percent above potential in each year, so inflation climbs from 2 to 8 percent. If you kept the nominal rate at 5.5 percent, the real rate would fall each year, as in Section 3, and inflation would rise even faster. A central bank never sees short-run output today. It sees old numbers, and it corrects them later.</p>
 </details>
@@ -795,7 +799,7 @@ window.Quarto = {
 <p>A rule can react to something that you do see: inflation. The rule raises the real rate when inflation is above its target of 2 percent. In the next graph, the orders fall by 3 percent, for three years.</p>
 <p><strong>Predict:</strong> the rule knows nothing about the orders. Does it still help?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad(years<span class="op">=</span><span class="dv">3</span>).change(a<span class="op">=-</span><span class="dv">3</span>).plot(<span class="st">"interest rate"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/40fa4b7a0e1d97.html" title="The interest rate of the central bank of Islandia" loading="lazy" style="height:919px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/06e03b00d092ce.html" title="The interest rate of the central bank of Islandia" loading="lazy" style="height:919px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes, but only in part. Lower orders reduce inflation, and the rule lowers the rate in the same year. So output in year 1 is −1.5 percent, and not −3 percent. The rule does not close the whole gap, because it reacts to inflation and not to the orders. When the orders come back, output is above potential for some time. A rule makes smaller mistakes than a person who guesses wrong, and it is less exact than a person who guesses right.</p>
 </details>
@@ -805,7 +809,7 @@ window.Quarto = {
 <p>In 2022, prices in the United States rose faster than in the 40 years before. The next graph shows what a well-known rule would have asked for, part by part. The dashed line is what the central bank did, on average over the year.</p>
 <p><strong>Predict:</strong> was the central bank faster or slower than the rule?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.taylor_rule(country<span class="op">=</span><span class="st">"United States"</span>, year<span class="op">=</span><span class="dv">2022</span>).plot(<span class="st">"parts"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/aeb1b83678de37.html" title="The interest rate of the rule in the United States" loading="lazy" style="height:891px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/99cd59b3e5ab40.html" title="The interest rate of the rule in the United States" loading="lazy" style="height:891px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Slower. The rule asks for 9.5 percent, and the average rate was 1.7 percent. In 2023, the rate was 5.0 percent, closer to the rule. Was this a mistake? You see the corrected data of today, and the central bank saw the first numbers. Many people also expected that inflation would go away by itself.</p>
 </details>

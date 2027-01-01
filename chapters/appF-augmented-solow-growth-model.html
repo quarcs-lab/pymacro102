@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -945,7 +949,7 @@ window.Quarto = {
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="st">    Δh = s_H y - (n + g + d) h        # human capital</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bb70e33cf30d60.html" title="The transition of Islandia" loading="lazy" style="height:1025px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/01c34415aa460e.html" title="The transition of Islandia" loading="lazy" style="height:1025px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>More than 100 years. Near the steady state, only about 2 percent of the gap closes each year.</p>
 </details>
@@ -955,14 +959,14 @@ window.Quarto = {
 <p>The economy is in its steady state. Then the investment rate in machines rises from 20 to 30 percent.</p>
 <p><strong>Predict:</strong> in the Solow model without human capital, output would rise by 22 percent in the long run. Is it more or less here?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.augmented_solow().change(s_K<span class="op">=</span><span class="fl">0.3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3f2203ae0600a1.html" title="The transition of Islandia" loading="lazy" style="height:1025px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/592cfcc3c45542.html" title="The transition of Islandia" loading="lazy" style="height:1025px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It is more: 50 percent. More machines raise output, and a part of this output becomes human capital, which raises output again.</p>
 </details>
 <p>The next graph shows the steady state for every investment rate, in both models.</p>
 <p><strong>Predict:</strong> which curve is steeper?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.augmented_solow().change(s_K<span class="op">=</span><span class="fl">0.3</span>).plot(<span class="st">"investment rate"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4b1eab17784f08.html" title="Investment and income in Islandia" loading="lazy" style="height:857px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b6d2b61f516a49.html" title="Investment and income in Islandia" loading="lazy" style="height:857px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The one with human capital. One percent more investment raises output by 1 percent, and not by only 0.5 percent. So differences in investment explain a larger part of the differences between countries.</p>
 </details>
@@ -971,7 +975,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="more-investment-in-people">3. More investment in people</h2>
 <p><strong>Predict:</strong> the investment rate in human capital rises from 10 to 15 percent. Does physical capital change too?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.augmented_solow().change(s_H<span class="op">=</span><span class="fl">0.15</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7eed35c0d4b9ce.html" title="The transition of Islandia" loading="lazy" style="height:1025px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/fd6ac8f61dad56.html" title="The transition of Islandia" loading="lazy" style="height:1025px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes. Output rises, and the same share of a larger output is invested in machines. In the new steady state, physical capital is 27.8, and not 18.5.</p>
 </details>
@@ -982,7 +986,7 @@ window.Quarto = {
 <p><span class="math display">\[\lambda = (1 - \alpha - \beta)\,(\bar{n}+\bar{g}+\bar{d})\]</span></p>
 <p><strong>Predict:</strong> is convergence faster or slower than without human capital?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.augmented_solow().plot(<span class="st">"speed"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/cbd563061e0475.html" title="How fast does Islandia converge?" loading="lazy" style="height:811px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/557befe98f78ab.html" title="How fast does Islandia converge?" loading="lazy" style="height:811px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Slower: 2 percent a year, and not 4. The half-life of the log gap is 35 years. This is close to the usual estimate of conditional convergence, 2 percent a year.</p>
 </details>
@@ -992,7 +996,7 @@ window.Quarto = {
 <p>Each point of the next graph is a country. The horizontal axis shows what the model predicts from investment, population growth, and schooling. The vertical axis shows the income in the data.</p>
 <p><strong>Predict:</strong> move beta to zero, so that human capital leaves the model. Do the points come closer to the dotted line, or do they move away from it?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.augmented_solow(country<span class="op">=</span><span class="st">"Bolivia"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/09df256a77bc66.html" title="Does human capital help to explain incomes? 123 countries" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a4d2c4a2d99d49.html" title="Does human capital help to explain incomes? 123 countries" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>They move away. With schooling, the model describes a larger part of the differences between countries. But most poor countries are still below the line. For Bolivia, the model predicts more than half of the American income, and the data show 13 percent. So productivity still matters. And this is a correlation: rich countries can also afford more schools.</p>
 </details>

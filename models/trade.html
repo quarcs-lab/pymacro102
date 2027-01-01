@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1110,7 +1126,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="consumption-with-and-without-trade">Consumption with and without trade</h2>
 <p>Each person spends half of the income on apples and half on computers.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.trade().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/44e9f1f18c13f5.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f5fd6efd49d918.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1123,19 +1139,19 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-larger-south">A larger South</h2>
 <p>More apples come to the world market, so computers become more expensive. Who gains from this?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.trade().change(L_s<span class="op">=</span><span class="dv">600</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3c98c058a453bc.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5300c5367a45b6.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
 </section>
 <section id="the-price-of-a-computer" class="level2">
 <h2 class="anchored" data-anchor-id="the-price-of-a-computer">The price of a computer</h2>
 <p>The price stays between the prices that the two countries had without trade.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.trade().plot(<span class="st">"price"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/408c77b2b23b1b.html" title="The price of a computer with free trade" loading="lazy" style="height:865px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0bf3ef427df669.html" title="The price of a computer with free trade" loading="lazy" style="height:865px"></iframe></div>
 </section>
 <section id="who-gains-more" class="level2">
 <h2 class="anchored" data-anchor-id="who-gains-more">Who gains more?</h2>
 <p>What counts is the ratio of the two prices, and not their difference. Here the world price is 2.5 times the old price of the North, and the old price of the South is only 2 times the world price, so the North gains more.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.trade().plot(<span class="st">"gains"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ef20926ca4a222.html" title="The gains from trade" loading="lazy" style="height:847px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4300c2a929993d.html" title="The gains from trade" loading="lazy" style="height:847px"></iframe></div>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
@@ -1143,13 +1159,13 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="the-trade-of-a-real-country">The trade of a real country</h3>
 <p>The numbers of this model are invented, and no data measure how many apples or computers a worker can make. So <code>country=</code> works only here, in a graph beside the model. It shows how much a country sells to the rest of the world and how much it buys, in percent of its GDP. The data come from the World Bank, for 186 countries. When the two lines differ, the country lends or borrows, and <code>pm.foreign_debt</code> is the model for this.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.trade().plot(<span class="st">"data"</span>, country<span class="op">=</span><span class="st">"Bolivia"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4bf1c757879c9d.html" title="The trade of Bolivia" loading="lazy" style="height:675px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/79be7af63da506.html" title="The trade of Bolivia" loading="lazy" style="height:675px"></iframe></div>
 </section>
 <section id="another-country" class="level3">
 <h3 class="anchored" data-anchor-id="another-country">Another country</h3>
 <p>The trade of the United States is a smaller share of its GDP than the one of Bolivia. Large countries can buy more from their own people. A large share does not show that a country gains more from trade.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.trade().plot(<span class="st">"data"</span>, country<span class="op">=</span><span class="st">"United States"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2d5d7fadeb6660.html" title="The trade of United States" loading="lazy" style="height:675px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/857812bf3c340d.html" title="The trade of United States" loading="lazy" style="height:675px"></iframe></div>
 </section>
 </section>
 <section id="the-parameters" class="level2">
@@ -1201,7 +1217,7 @@ window.Quarto = {
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="st">    w_n = max(x_n, p z_n)</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="st">    w_s = max(x_s, p z_s)</span></span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/44e9f1f18c13f5.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f5fd6efd49d918.html" title="Trade between the North and the South" loading="lazy" style="height:917px"></iframe></div>
 <p><a href="../reference/learn-trade.html">All about <code>pm.learn.trade</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

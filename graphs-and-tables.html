@@ -363,6 +363,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="./models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -442,6 +446,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#graphs-growth" id="toc-graphs-growth" class="nav-link" data-scroll-target="#graphs-growth"><code>pm.growth()</code></a></li>
   <li><a href="#graphs-production" id="toc-graphs-production" class="nav-link" data-scroll-target="#graphs-production"><code>pm.production()</code></a></li>
   <li><a href="#graphs-solow" id="toc-graphs-solow" class="nav-link" data-scroll-target="#graphs-solow"><code>pm.solow()</code></a></li>
+  <li><a href="#graphs-fixed_cost" id="toc-graphs-fixed_cost" class="nav-link" data-scroll-target="#graphs-fixed_cost"><code>pm.fixed_cost()</code></a></li>
   <li><a href="#graphs-romer" id="toc-graphs-romer" class="nav-link" data-scroll-target="#graphs-romer"><code>pm.romer()</code></a></li>
   <li><a href="#graphs-solow_romer" id="toc-graphs-solow_romer" class="nav-link" data-scroll-target="#graphs-solow_romer"><code>pm.solow_romer()</code></a></li>
   <li><a href="#graphs-labor_market" id="toc-graphs-labor_market" class="nav-link" data-scroll-target="#graphs-labor_market"><code>pm.labor_market()</code></a></li>
@@ -490,6 +495,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#graphs-country_profile" id="toc-graphs-country_profile" class="nav-link" data-scroll-target="#graphs-country_profile"><code>pm.country_profile()</code></a></li>
   <li><a href="#graphs-business_cycle" id="toc-graphs-business_cycle" class="nav-link" data-scroll-target="#graphs-business_cycle"><code>pm.business_cycle()</code></a></li>
   <li><a href="#graphs-relationship" id="toc-graphs-relationship" class="nav-link" data-scroll-target="#graphs-relationship"><code>pm.relationship()</code></a></li>
+  <li><a href="#graphs-estimates" id="toc-graphs-estimates" class="nav-link" data-scroll-target="#graphs-estimates"><code>pm.estimates()</code></a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
@@ -1145,6 +1151,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;"><code>"investment"</code></td>
 <td style="text-align: left;">Investment in South Korea, the Philippines, and the United States</td>
 <td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-fixed_cost" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-fixed_cost"><code>pm.fixed_cost()</code></h3>
+<p><code>pm.fixed_cost()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"returns"</code></td>
+<td style="text-align: left;">Output with a fixed cost</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"break even"</code></td>
+<td style="text-align: left;">Revenue and costs with a fixed cost</td>
+<td style="text-align: left;">steps</td>
 </tr>
 </tbody>
 </table>
@@ -2902,6 +2938,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">What the simple regression finds</td>
 <td style="text-align: left;">steps</td>
 </tr>
+<tr class="even">
+<td style="text-align: left;"><code>"samples"</code></td>
+<td style="text-align: left;">The estimates of 1,000 archipelagos</td>
+<td style="text-align: left;"></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -3648,6 +3689,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;"><code>"misses"</code></td>
 <td style="text-align: left;">What the line leaves open in the United States</td>
 <td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-estimates" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-estimates"><code>pm.estimates()</code></h3>
+<p><code>pm.estimates({"OLS": (0.52, 0.42, 0.62), "IV": (0.94, 0.60, 1.29)})</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"estimates"</code></td>
+<td style="text-align: left;">Estimates</td>
+<td style="text-align: left;"></td>
 </tr>
 </tbody>
 </table>

@@ -328,6 +328,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="dropdown-item" href="./models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -451,6 +455,7 @@ My question:</code></pre>
 <li>Choose years with <code>start=</code> and <code>end=</code>, or with <code>year=</code> in a model of one moment. <code>pm.convergence()</code> has <code>period=</code>. Do not write a letter that comes from the data in the same call: use <code>.change(s=0.3)</code> after it.</li>
 <li><code>data=</code> takes a dictionary, a DataFrame, or a CSV file of the user, with the column names and the units of <code>pm.data("variables")</code>. Do not invent numbers for a country: use <code>pm.data("countries")</code>.</li>
 <li><code>pm.country_profile()</code>, <code>pm.business_cycle()</code>, and <code>pm.relationship()</code> describe data and have no equations. A correlation is not a cause, so do not write “because” about it.</li>
+<li><code>pm.estimates()</code> compares regressions that were fitted before, with statsmodels, linearmodels, or pyfixest. It does not fit any regression. Do not invent an estimate or an interval.</li>
 <li><code>.predict(s=0.6, y="up", after=20)</code> compares the economy with the change and without it, in the same year.</li>
 <li><code>.plot(steps=True)</code> explains a graph. <code>.steps()</code> is another command: it shows each equation with its numbers.</li>
 <li>When a name is wrong, the library says which names exist. Read this message, and do not guess again.</li>

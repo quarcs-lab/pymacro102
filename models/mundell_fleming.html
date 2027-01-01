@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1114,7 +1130,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-tax-cut-with-a-fixed-rate">A tax cut with a fixed rate</h2>
 <p>First output rises along LM. Then foreign money comes in, and the central bank has to create money until the interest rate is back.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"fixed"</span>).change(a<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/73546c95abf474.html" title="A fixed exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bf783d25c40d76.html" title="A fixed exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1127,37 +1143,37 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="the-same-tax-cut-with-a-flexible-rate">The same tax cut with a flexible rate</h2>
 <p>Foreign money comes in here too, and it moves the exchange rate. IS goes back to where it was.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"flexible"</span>).change(a<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/32aa09d52041a7.html" title="A flexible exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0fefed68e2d96a.html" title="A flexible exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
 </section>
 <section id="more-money-with-a-flexible-rate" class="level2">
 <h2 class="anchored" data-anchor-id="more-money-with-a-flexible-rate">More money with a flexible rate</h2>
 <p>The currency becomes weaker, and this shifts IS to the right as well.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"flexible"</span>).change(m<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b38ec3ac41ac01.html" title="A flexible exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a4d07485565d83.html" title="A flexible exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
 </section>
 <section id="a-devaluation" class="level2">
 <h2 class="anchored" data-anchor-id="a-devaluation">A devaluation</h2>
 <p>With a fixed rate, the government can choose another rate. A lower E helps exporters.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"fixed"</span>).change(e<span class="op">=-</span><span class="dv">10</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6f50c082a11fd9.html" title="A fixed exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/405205b56a22a6.html" title="A fixed exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
 </section>
 <section id="the-external-balance" class="level2">
 <h2 class="anchored" data-anchor-id="the-external-balance">The external balance</h2>
 <p>Above the line, more foreign money comes in than goes out. With perfect mobility, the line is flat, and with little mobility it is steep.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming().plot(<span class="st">"external balance"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/dc87981cfa97d6.html" title="External balance in Islandia" loading="lazy" style="height:937px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e215f95469626d.html" title="External balance in Islandia" loading="lazy" style="height:937px"></iframe></div>
 </section>
 <section id="between-closed-and-open" class="level2">
 <h2 class="anchored" data-anchor-id="between-closed-and-open">Between closed and open</h2>
 <p>b_k is the reaction of foreign lenders. At the left side, nobody lends across the border. At the right side, mobility is perfect. The two regimes change their roles on the way.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming().plot(<span class="st">"mobility"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0c0d6ab7ecaa86.html" title="Policy and the mobility of capital in Islandia" loading="lazy" style="height:803px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/47a2f28613a1b9.html" title="Policy and the mobility of capital in Islandia" loading="lazy" style="height:803px"></iframe></div>
 </section>
 <section id="four-shocks-and-three-rules" class="level2">
 <h2 class="anchored" data-anchor-id="four-shocks-and-three-rules">Four shocks and three rules</h2>
 <p>Each group of bars is one shock. Look for the rule with the smallest bar in each group.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming().plot(<span class="st">"rules"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ee982cc5e659a8.html" title="Four shocks and three rules in Islandia" loading="lazy" style="height:947px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ec4114169b1eec.html" title="Four shocks and three rules in Islandia" loading="lazy" style="height:947px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1247,7 +1263,7 @@ window.Quarto = {
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="st">    Y_tilde = (a - b_i i - b_e e) / (1 + b_y)</span></span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="st">    m = Y_tilde - psi i + u                         # the central bank has to supply this money</span></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0bd049ee5d5a82.html" title="A fixed exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3ea5020bfe0edc.html" title="A fixed exchange rate in Islandia" loading="lazy" style="height:1121px"></iframe></div>
 <p><a href="../reference/learn-mundell_fleming.html">All about <code>pm.learn.mundell_fleming</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

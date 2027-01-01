@@ -67,7 +67,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../reference/solow_romer.html" rel="next">
-<link href="../reference/solow.html" rel="prev">
+<link href="../reference/fixed_cost.html" rel="prev">
 <link href="../images/favicon.png" rel="icon" type="image/png">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -365,6 +365,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -466,6 +470,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../reference/solow.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">pm.solow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.fixed_cost</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -775,6 +785,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../reference/learn-fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.learn.fixed_cost</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../reference/learn-romer.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">pm.learn.romer</span></a>
   </div>
@@ -1078,6 +1094,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">pm.relationship</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">pm.estimates</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -1299,7 +1321,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="pm-examples">
 <p>The balanced growth path:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.romer(gamma<span class="op">=</span><span class="fl">0.7</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/997d1b599746d3.html" title="Output per person in Islandia" loading="lazy" style="height:881px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4791b686cdfca9.html" title="Output per person in Islandia" loading="lazy" style="height:881px"></iframe></div>
 <p>A rise in research productivity:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.romer().change(z<span class="op">=</span><span class="dv">8</span>).plot()</span></code></pre></div>
 <p>A rise in the research share, step by step:</p>
@@ -1876,8 +1898,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="../reference/solow.html" class="pagination-link" aria-label="pm.solow">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">pm.solow</span>
+      <a href="../reference/fixed_cost.html" class="pagination-link" aria-label="pm.fixed_cost">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">pm.fixed_cost</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

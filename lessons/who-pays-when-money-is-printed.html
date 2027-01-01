@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -746,7 +750,7 @@ window.Quarto = {
 <p>The curve shows how much the government can buy with new money, for every rate of money growth.</p>
 <p><strong>Predict:</strong> how much inflation does a deficit of 4 percent of GDP need: 4 percent, about 20 percent, or more than 80 percent?</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.seigniorage().change(sigma<span class="op">=</span><span class="dv">4</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4ae8154b4478d3.html" title="Seigniorage in Islandia" loading="lazy" style="height:843px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/866785d8d27adb.html" title="Seigniorage in Islandia" loading="lazy" style="height:843px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>87 percent a year. People hold only a small part of their income as cash, about one twelfth of GDP. So the government has to take a large part of the value of this cash each year.</p>
 </details>
@@ -756,7 +760,7 @@ window.Quarto = {
 <p>An election is near, and the deficit rises step by step.</p>
 <p><strong>Predict:</strong> at 4 percent of GDP, inflation is about 87 percent. How high is it at 7 percent?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.seigniorage(sigma<span class="op">=</span><span class="dv">4</span>).change(sigma<span class="op">=</span><span class="dv">7</span>).plot(<span class="st">"inflation"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4ef09a50efcbe0.html" title="The deficit and inflation in Islandia" loading="lazy" style="height:757px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/21b3ed6f72fcf9.html" title="The deficit and inflation in Islandia" loading="lazy" style="height:757px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>507 percent. Each additional point of the deficit costs more inflation than the one before. At 8.3 percent of GDP, the road ends: no rate of inflation is high enough.</p>
 </details>
@@ -766,7 +770,7 @@ window.Quarto = {
 <p>The money supply now grows by 90 percent a year, and real GDP grows by 3 percent.</p>
 <p><strong>Predict:</strong> a loaf of bread costs 1 coin today. What does it cost after 5 years?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.quantity_theory(g_M<span class="op">=</span><span class="dv">90</span>).plot(<span class="st">"price level"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/36c7a12d37bc12.html" title="The price level of Islandia" loading="lazy" style="height:891px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/539e556a38e031.html" title="The price level of Islandia" loading="lazy" style="height:891px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>About 21 coins. The government got real things for its new money, and the money of everybody else lost its value.</p>
 </details>
@@ -776,7 +780,7 @@ window.Quarto = {
 <p>A family keeps its savings in cash. Cash pays no interest.</p>
 <p><strong>Predict:</strong> inflation is 80 percent. How much of its savings does the family lose in one year?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.fisher(i<span class="op">=</span><span class="dv">0</span>).change(pi<span class="op">=</span><span class="dv">80</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/354c70bf08b5bb.html" title="The real interest rate in Islandia" loading="lazy" style="height:721px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ef9a8193f31fbe.html" title="The real interest rate in Islandia" loading="lazy" style="height:721px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The simple rule says a real rate of −80 percent. With such large numbers, the exact loss is smaller: 100 coins buy what 56 coins bought before, so the family loses 44 percent. This is the <strong>inflation tax</strong>. Rich families hold only a small share of their wealth in cash, and they can buy land or foreign money. So the tax takes a larger share from the poor.</p>
 </details>
@@ -786,7 +790,7 @@ window.Quarto = {
 <p>A farmer has a loan with an interest rate of 10 percent. When the contract was made, everybody expected an inflation of 5 percent. Now it is 40 percent.</p>
 <p><strong>Predict:</strong> is the farmer happy? Who is not?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.fisher(i<span class="op">=</span><span class="dv">10</span>, pi_e<span class="op">=</span><span class="dv">5</span>).change(pi<span class="op">=</span><span class="dv">40</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b30230ea2cbc6f.html" title="The real interest rate in Islandia" loading="lazy" style="height:721px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/81c867e00f5f4d.html" title="The real interest rate in Islandia" loading="lazy" style="height:721px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The farmer expected a real rate of 5 percent. By the simple rule it is −30 percent, and exactly it is −21 percent. The farmer pays back with coins that are worth much less. The lender loses the same amount. The largest borrower of the country is the government itself.</p>
 </details>
@@ -796,7 +800,7 @@ window.Quarto = {
 <p>People learn. They spend their wages on the day on which they receive them, so each coin changes hands more often: velocity rises from 12 to 16.</p>
 <p><strong>Predict:</strong> the government still wants 4 percent of GDP. Is inflation higher or lower than before?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.seigniorage(sigma<span class="op">=</span><span class="dv">4</span>).change(V<span class="op">=</span><span class="dv">16</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d55d1e431dec22.html" title="Seigniorage in Islandia" loading="lazy" style="height:843px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e520c97c2b7b70.html" title="Seigniorage in Islandia" loading="lazy" style="height:843px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Higher: 170 percent, and not 87. People hold less cash, so there is less to tax, and the rate has to rise. Higher inflation then makes people hold even less cash. This is how a high inflation can become a hyperinflation.</p>
 </details>
@@ -805,7 +809,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="real-countries">7. Real countries</h2>
 <p><strong>Predict:</strong> find Türkiye in the list. Is its point near the line of the quantity theory?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.quantity_theory().plot(<span class="st">"countries"</span>, country<span class="op">=</span><span class="st">"Türkiye"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b88d4b1e93e900.html" title="Money growth and inflation in 147 countries" loading="lazy" style="height:771px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4a7e0eb0d32dd9.html" title="Money growth and inflation in 147 countries" loading="lazy" style="height:771px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In Türkiye, the yearly growth of money was 47 percent on average since 1990, and yearly inflation was 37 percent. These are simple averages, so a few years of very high inflation count a lot. No country in the graph had very high inflation without fast money growth. The other direction is less strict: in Vietnam, the growth of money was 24 percent on average, and inflation was only 6 percent, because the economy grew fast and people began to use much more money. Some of the most extreme cases are missing here, because the World Bank has no complete data for them.</p>
 </details>

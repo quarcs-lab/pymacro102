@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -959,7 +963,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="inflation-and-the-exchange-rate">2. Inflation and the exchange rate</h2>
 <p><strong>Predict:</strong> inflation at home is 4 percent a year, and abroad it is 2 percent. What happens to the own currency over 25 years?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.exchange_rate().change(pi<span class="op">=</span><span class="fl">0.04</span>).plot(<span class="st">"long run"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/70c329b1dc2c1c.html" title="The exchange rate of Islandia in the long run" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9447573320fe7a.html" title="The exchange rate of Islandia in the long run" loading="lazy" style="height:819px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It loses about 2 percent of its value each year. After 25 years, it is worth 38 percent less than in the beginning. In the long run, the exchange rate follows the price levels. This is purchasing power parity in growth rates.</p>
 </details>
@@ -969,13 +973,13 @@ window.Quarto = {
 <p>The <strong>real exchange rate</strong> compares the two prices in one currency: <span class="math inline">\(RER_t = E_t P_t / P_t^w\)</span>. With purchasing power parity, it is one.</p>
 <p><strong>Predict:</strong> a basket costs 100 dollars in the United States. What does the same basket cost in Bolivia, in dollars: more than 100, about 100, or less?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.purchasing_power(country<span class="op">=</span><span class="st">"Bolivia"</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/cfd9973ddf507f.html" title="Prices at home and abroad: Bolivia" loading="lazy" style="height:843px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6db5cceca39aa9.html" title="Prices at home and abroad: Bolivia" loading="lazy" style="height:843px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Much less: 35 dollars in 2023. Many goods and services of the basket never cross a border, such as haircuts and rents, so nothing pulls their prices together.</p>
 </details>
 <p><strong>Predict:</strong> each point of the next graph is a country. Are prices higher or lower in rich countries?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.purchasing_power(country<span class="op">=</span><span class="st">"Bolivia"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/408feac001a6f1.html" title="Prices and income in 150 countries" loading="lazy" style="height:691px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/71454778aa17be.html" title="Prices and income in 150 countries" loading="lazy" style="height:691px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Higher, on average. One explanation is productivity: a rich country makes traded goods with little work, so its wages are high, also for services. But the graph shows only a pattern, and many countries are far from the line.</p>
 </details>
@@ -987,7 +991,7 @@ window.Quarto = {
 <p>This is <strong>uncovered interest parity</strong>. The central bank at home raises its interest rate from 5 to 6 percent, for five years.</p>
 <p><strong>Predict:</strong> does the own currency become stronger or weaker? When is the change largest?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.exchange_rate(n<span class="op">=</span><span class="dv">5</span>).change(i<span class="op">=</span><span class="fl">0.06</span>).plot(<span class="st">"path"</span>, steps<span class="op">=</span><span class="va">False</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/76fff5ea24a47c.html" title="The exchange rate of Islandia over the years" loading="lazy" style="height:855px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1d74c6b706fc7b.html" title="The exchange rate of Islandia over the years" loading="lazy" style="height:855px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It becomes stronger at once, from 0.92 to 0.965. Everybody wants the currency that pays more. After that, it loses value year by year, until it is back at 0.92. This expected loss takes away the additional interest, so both currencies give the same return in every year.</p>
 </details>
@@ -998,7 +1002,7 @@ window.Quarto = {
 <p><span class="math display">\[1 + i_t = (1 + i^w)\,\frac{E_{fix}}{E^e_{t+1}}\]</span></p>
 <p><strong>Predict:</strong> the interest rate abroad is 5 percent, and investors begin to expect a fall of 10 percent. Which interest rate defends the peg?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.currency_peg().change(fall<span class="op">=</span><span class="fl">0.1</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e162e81f8f41d8.html" title="The interest rate that defends the peg of Islandia" loading="lazy" style="height:721px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f6c97ae08b0b77.html" title="The interest rate that defends the peg of Islandia" loading="lazy" style="height:721px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It has to rise from 5 to 16.7 percent, also in a recession. If the central bank does not pay so much, investors take its foreign reserves, and at the end the peg breaks. This is the <strong>policy trilemma</strong>: a country can have only two of three things, a fixed exchange rate, free flows of capital, and its own monetary policy.</p>
 </details>
@@ -1009,7 +1013,7 @@ window.Quarto = {
 <p><span class="math display">\[\tilde{Y}_t = \bar{a} - \bar{b}_i\,(R_t - \bar{r}) + \bar{b}_{nx}\,(\bar{R}^w - R_t)\]</span></p>
 <p><strong>Predict:</strong> is the IS curve of an open economy flatter or steeper than the one of a closed economy?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.open_economy().plot(<span class="st">"is curve"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/44c8e295926f95.html" title="The IS curve of the open economy Islandia" loading="lazy" style="height:865px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a8d7db7b468459.html" title="The IS curve of the open economy Islandia" loading="lazy" style="height:865px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It is flatter. The same rise of the interest rate lowers output by more, because investment and net exports both fall.</p>
 </details>
@@ -1019,13 +1023,13 @@ window.Quarto = {
 <p>The central bank of Mainland raises its real rate from 5 to 7 percent, for nine years. The central bank at home follows its own rule.</p>
 <p><strong>Predict:</strong> is this good or bad for output at home in year 1? And in year 10, when it ends?</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.open_economy().change(R_w<span class="op">=</span><span class="dv">7</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/05caffab4acece.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1095px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/eea2cd133bdd87.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1095px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In year 1, the own currency becomes weaker, net exports rise, and output is 1 percent above potential. Then inflation rises year by year, the central bank at home raises its rate too, and output returns to potential. When the rate abroad falls again in year 10, output at home is −1.0 percent. A decision abroad has moved the economy at home for many years.</p>
 </details>
 <p><strong>Predict:</strong> the next graph shows net exports in each year. Are they above zero during all nine years?</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pm.open_economy().change(R_w<span class="op">=</span><span class="dv">7</span>).plot(<span class="st">"net exports"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/03f6eb3251f669.html" title="Net exports of Islandia" loading="lazy" style="height:929px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0beb0583671ae1.html" title="Net exports of Islandia" loading="lazy" style="height:929px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>They are highest in year 1, and then they fall a little, because the interest rate at home rises too. They stay above zero as long as the rate abroad is higher. After year 9, they are below zero for some time.</p>
 </details>
@@ -1035,7 +1039,7 @@ window.Quarto = {
 <p>Prices rose more slowly in Japan than in the United States. In the long run, the currency of the country with less inflation should gain value.</p>
 <p><strong>Predict:</strong> did one yen buy more or fewer US dollars in 2023 than in 2000?</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pm.exchange_rate(country<span class="op">=</span><span class="st">"Japan"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/17f7894acd5108.html" title="The value of the currency of Japan in US dollars, 2000 to 2023" loading="lazy" style="height:691px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3fad4f152941ac.html" title="The value of the currency of Japan in US dollars, 2000 to 2023" loading="lazy" style="height:691px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Fewer. The model expects a gain of value. Until 2012, the yen did gain value, but after that it lost more than it had gained. So the real exchange rate changed: Japan became cheap for Americans. One possible reason for the last years is the interest rate, which rose in the United States and stayed near zero in Japan. The law of one price needs a very long time, and many goods and services are never traded.</p>
 </details>
@@ -1045,7 +1049,7 @@ window.Quarto = {
 <p>From 2012 to 2023, one US dollar cost 6.91 bolivianos in every year at the official exchange rate.</p>
 <p><strong>Predict:</strong> with a fixed exchange rate and free flows of money, the interest rates of the two countries should be equal. Are they?</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pm.currency_peg(country<span class="op">=</span><span class="st">"Bolivia"</span>, start<span class="op">=</span><span class="dv">2012</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/fd38c7333412c7.html" title="The interest rate and the exchange rate of Bolivia, 2012 to 2023" loading="lazy" style="height:655px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f8a2ef8718c43c.html" title="The interest rate and the exchange rate of Bolivia, 2012 to 2023" loading="lazy" style="height:655px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;The rate in Bolivia was higher in most years. In the model, investors then expect that the currency will lose value one day. But in the data, other reasons are possible too: Bolivia is not fully open to flows of money, and a loan there has other risks. The gap alone does not say which reason is right.</p>
 </details>

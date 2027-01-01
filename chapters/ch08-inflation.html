@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -958,13 +962,13 @@ window.Quarto = {
 <p><span class="math display">\[\pi^* = \bar{g}_M - \bar{g}_Y\]</span></p>
 <p><strong>Predict:</strong> real GDP grows by 3 percent a year. Which rate of money growth gives an inflation of zero?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.quantity_theory().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5263c0230bf2d5.html" title="Money growth and inflation in Islandia" loading="lazy" style="height:757px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/62e85a6fac451c.html" title="Money growth and inflation in Islandia" loading="lazy" style="height:757px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>A rate of 3 percent. The money supply then grows as fast as the goods. With a money growth of 5 percent, inflation is 2 percent.</p>
 </details>
 <p><strong>Predict:</strong> the central bank lets the money supply grow by 10 percent a year, and not by 5 percent. How does the path of the price level change? Is there a jump in year 0?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.quantity_theory().change(g_M<span class="op">=</span><span class="dv">10</span>).plot(<span class="st">"price level"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d5cbafa5044894.html" title="The price level of Islandia" loading="lazy" style="height:891px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5cd064204fc289.html" title="The price level of Islandia" loading="lazy" style="height:891px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Inflation rises from about 2 to about 7 percent a year. The price level does not jump in year 0. The two paths move apart, and the distance grows every year.</p>
 </details>
@@ -974,7 +978,7 @@ window.Quarto = {
 <p>Does this work outside of Islandia? Each point in the next graph is a real country, with the averages of its yearly money growth and of its yearly inflation since 1990. The line is the quantity theory.</p>
 <p><strong>Predict:</strong> do the points rise from the left to the right? Set <strong>g_Y</strong> to zero: do most countries lie above or below the line then?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.quantity_theory().plot(<span class="st">"countries"</span>, country<span class="op">=</span><span class="st">"Bolivia"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9fee17e8f58719.html" title="Money growth and inflation in 147 countries" loading="lazy" style="height:771px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f17ac1cd130ee3.html" title="Money growth and inflation in 147 countries" loading="lazy" style="height:771px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The points rise: where money grows fast, prices grow fast. With g_Y = 0, most countries lie below the line, because their real GDP grows and needs a part of the new money. Half of the countries lie above the line when g_Y is about 5.8 percent. This is more than the growth of real GDP in most countries, which suggests that velocity fell in many of them.</p>
 </details>
@@ -986,7 +990,7 @@ window.Quarto = {
 <p>Here <span class="math inline">\(\bar{V} = 12\)</span> is the velocity of currency.</p>
 <p><strong>Predict:</strong> the deficit rises from 3 to 5 percent of GDP. Does inflation rise by two thirds too?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.seigniorage().change(sigma<span class="op">=</span><span class="dv">5</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/803058a1c13c8a.html" title="Seigniorage in Islandia" loading="lazy" style="height:843px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2e0321d37ae628.html" title="Seigniorage in Islandia" loading="lazy" style="height:843px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It rises much more, from 52 to 143 percent a year. The curve becomes flatter, because the revenue depends on the share of new money in all money, and this share cannot become larger than 100 percent. The revenue has a ceiling of 1/12 of GDP, about 8 percent. Very high inflation begins in the budget of the government.</p>
 </details>
@@ -998,7 +1002,7 @@ window.Quarto = {
 <p>This is an approximation that is good for low rates. Exactly, <span class="math inline">\(1 + R = (1 + i)/(1 + \pi)\)</span>, with rates as fractions.</p>
 <p><strong>Predict:</strong> the bank pays 4 percent, and inflation is 8 percent. Is the saver richer or poorer after one year?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.fisher().change(pi<span class="op">=</span><span class="dv">8</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2d043741a791fe.html" title="The real interest rate in Islandia" loading="lazy" style="height:721px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/aa0a10e445bb32.html" title="The real interest rate in Islandia" loading="lazy" style="height:721px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Poorer. The real rate is −4 percent. The saver has 4 percent more money, but prices are 8 percent higher.</p>
 </details>
@@ -1008,7 +1012,7 @@ window.Quarto = {
 <p>A borrower and a lender agreed on 4 percent, and both expected an inflation of 2 percent. Then inflation is 8 percent.</p>
 <p><strong>Predict:</strong> who gains from this surprise? How much?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.fisher(pi_e<span class="op">=</span><span class="dv">2</span>).change(pi<span class="op">=</span><span class="dv">8</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3806e3293907b7.html" title="The real interest rate in Islandia" loading="lazy" style="height:721px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8384f1bd8a6498.html" title="The real interest rate in Islandia" loading="lazy" style="height:721px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The borrower gains 6 points, and the lender loses them. The borrower pays back money that is worth less than both of them expected. Inflation that everybody expects does not have this effect, because the nominal rate already includes it.</p>
 </details>
@@ -1018,7 +1022,7 @@ window.Quarto = {
 <p>The government taxes nominal interest at 25 percent.</p>
 <p><strong>Predict:</strong> the nominal rate rises one for one with inflation, so the real rate before tax stays the same. Does the real return after tax stay the same too? Move <strong>pi</strong> and <strong>i</strong> together.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.fisher(tau<span class="op">=</span><span class="fl">0.25</span>).plot(<span class="st">"after tax"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/eaa91fed676f82.html" title="The tax on interest in Islandia" loading="lazy" style="height:739px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a5f834b2e70f51.html" title="The tax on interest in Islandia" loading="lazy" style="height:739px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No, it falls. With i = 4 and π = 2, the return after tax is 1 percent. With i = 10 and π = 8, it is −0.5 percent. The tax also takes a part of the interest that only makes up for inflation.</p>
 </details>
@@ -1028,7 +1032,7 @@ window.Quarto = {
 <p>With <code>country=</code>, the data set the growth of money and of real GDP. The model then predicts inflation, and the graph compares it with actual inflation.</p>
 <p><strong>Predict:</strong> the money supply of Bolivia grew by about 15 percent a year since 1990, and real GDP by about 3.5 percent. Which inflation does the quantity theory predict? Was actual inflation higher or lower?</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pm.quantity_theory(country<span class="op">=</span><span class="st">"Bolivia"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5595ae46af1b14.html" title="Money growth and inflation in Bolivia, 1990 to 2025" loading="lazy" style="height:727px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/03e2bbc07f6269.html" title="Money growth and inflation in Bolivia, 1990 to 2025" loading="lazy" style="height:727px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The prediction is 11.4 percent, and actual inflation was much lower. So velocity was not constant: it fell, because people and firms held more money for each unit of GDP. After the hyperinflation of 1985, people slowly began to trust their money and their banks again. This is one possible reason, and the graph does not prove it.</p>
 </details>
@@ -1037,7 +1041,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="the-real-interest-rate-of-a-country">9. The real interest rate of a country</h2>
 <p><strong>Predict:</strong> the nominal interest rate of Japan was close to zero for many years. Was the real interest rate also close to zero, or was it far below?</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pm.fisher(country<span class="op">=</span><span class="st">"Japan"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/61fdfc555a316b.html" title="Interest rates and inflation in Japan" loading="lazy" style="height:675px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3b721d4df92afd.html" title="Interest rates and inflation in Japan" loading="lazy" style="height:675px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It was 0.3 percent on average, because inflation was also very low for most of the time. When prices rose quickly after 2021, the nominal rate stayed near zero, and the real rate was far below zero. This was good for borrowers and bad for lenders.</p>
 </details>

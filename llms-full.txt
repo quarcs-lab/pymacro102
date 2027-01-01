@@ -1,7 +1,7 @@
 # pymacro102
 
 > Models of intermediate macroeconomics, in Python: the companion of the book Intermediate Macroeconomics: An Interactive Python Approach
-> (Macro 102). Every graph has a slider for each parameter. Library version 0.9.1.
+> (Macro 102). Every graph has a slider for each parameter. Library version 0.10.0.
 
 Install: pip install git+https://github.com/quarcs-lab/pymacro102
 The library is not on PyPI. Import: import pymacro102 as pm. It needs Python 3.11 or newer.
@@ -47,6 +47,8 @@ Rules:
   "low income", or "all". country= marks one country in a group. start=, end=, and year= choose the years: year=(2003, 2007) is an average, and
   year=[2000, 2020] has two bars. form= is "level", "growth", "log", "index", "relative" (United States = 100), or "change". by= is "region",
   "income", or "decade". Not every function has every argument, so read its help.
+- pm.estimates({"short": a, "long": b}, "investment").plot() compares a coefficient of fitted regressions (statsmodels, linearmodels, or pyfixest).
+  Without a letter, it is the table of the regressions. It does not fit anything itself.
 - Do not invent data for a country. Name the source that the graph names. A correlation is not a cause.
 - For students: ask for a prediction before you show a result.
 
@@ -57,6 +59,7 @@ Rules:
 - [pm.growth](https://quarcs-lab.github.io/pymacro102/models/growth.html): Constant growth, Chapter 3. How does a small growth rate turn into a large difference in income?
 - [pm.production](https://quarcs-lab.github.io/pymacro102/models/production.html): The production model, Chapter 4. Why does a worker in a rich country produce so much more than a worker in a poor one?
 - [pm.solow](https://quarcs-lab.github.io/pymacro102/models/solow.html): The Solow growth model, Chapter 5. Can more and more capital make a country rich forever?
+- [pm.fixed_cost](https://quarcs-lab.github.io/pymacro102/models/fixed_cost.html): A fixed cost and increasing returns, Chapter 6. Why does twice the spending give more than twice the output?
 - [pm.romer](https://quarcs-lab.github.io/pymacro102/models/romer.html): The Romer model, Chapter 6. What can keep income per person rising, decade after decade?
 - [pm.solow_romer](https://quarcs-lab.github.io/pymacro102/models/solow_romer.html): The Solow and Romer model, Chapter 6. What do capital and ideas do together?
 - [pm.labor_market](https://quarcs-lab.github.io/pymacro102/models/labor_market.html): The labor market, Chapter 7. What decides how many people work, and what they earn?
@@ -110,6 +113,7 @@ These functions have no equations. They have .plot(), .table(), .sources(), .dat
 - [pm.country_profile](https://quarcs-lab.github.io/pymacro102/models/country_profile.html): A country in numbers. How rich is a country, how fast does it grow, and what is it worried about?
 - [pm.business_cycle](https://quarcs-lab.github.io/pymacro102/models/business_cycle.html): The business cycle of a country. Is an economy above or below its usual level, and how sure can we be?
 - [pm.relationship](https://quarcs-lab.github.io/pymacro102/models/relationship.html): Two variables and a line. Do two variables go together, and how sure can we be?
+- [pm.estimates](https://quarcs-lab.github.io/pymacro102/models/estimates.html): Estimates side by side. Do several regressions agree, and how sure is each of them?
 
 ## Facts: figures with real data
 
@@ -688,6 +692,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"investment"` | Investment in South Korea, the Philippines, and the United States | country |
 
 
+#### `pm.fixed_cost()`
+
+`pm.fixed_cost()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"returns"` | Output with a fixed cost | steps |
+| `"break even"` | Revenue and costs with a fixed cost | steps |
+
+
 #### `pm.romer()`
 
 `pm.romer()`
@@ -1208,6 +1222,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"islands"` | Do better institutions make a country richer? | steps |
 | `"instrument"` | An instrument: old fevers, institutions, and income | steps |
 | `"bias"` | What the simple regression finds | steps |
+| `"samples"` | The estimates of 1,000 archipelagos |  |
 
 
 #### `pm.balance_of_payments()`
@@ -1443,6 +1458,15 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"misses"` | What the line leaves open in the United States | country |
 
 
+#### `pm.estimates()`
+
+`pm.estimates({"OLS": (0.52, 0.42, 0.62), "IV": (0.94, 0.60, 1.29)})`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"estimates"` | Estimates |  |
+
+
 
 
 ## Simulate
@@ -1581,6 +1605,31 @@ data: your own table, with the columns year, investment_rate (percent of GDP), a
 
 The graphs are "diagram", "output", "transition", "growth", and "golden rule". Four more show real countries:
 "data", "capital output", "convergence", and "investment".
+
+
+### pm.fixed_cost
+
+pm.fixed_cost(F: 'float' = 2.5, b: 'float' = 100, X: 'float | None' = None, p: 'float' = 0.02, name: 'str' = 'the firm') -> 'FixedCost'
+
+A fixed cost and increasing returns, Chapter 6: output is Y = b (X − F) when the input X is larger than the fixed cost F, and zero otherwise.
+
+pm.fixed_cost().plot()                               twice the input gives more than twice the output
+pm.fixed_cost().change(F=0).plot()                   without a fixed cost, it gives exactly twice the output
+pm.fixed_cost().plot("break even")                   how many units pay for all costs?
+pm.fixed_cost().change(p=0.01).plot("break even")    at a price equal to the marginal cost, none do
+pm.fixed_cost(F=100, b=1, p=20).plot("break even")   a program that costs 100 million to write, and 1 dollar for each copy
+pm.fixed_cost(F=100, b=1, p=20)["Y_even"]            the break-even output alone
+
+F: fixed cost, the input that the firm pays once, before the first unit of output. A new medicine costs 2.5 billion dollars of research.
+b: output for each unit of input above the fixed cost. One billion dollars then makes 100 million doses, so a dose costs 10 dollars.
+X: input, all the spending of the firm. Without it: 7.2, or twice the fixed cost when this is larger.
+p: price of one unit of output, in the units of X and Y. With billions of dollars and millions of doses, p=0.02 is 20 dollars for one dose.
+name: the name of the firm
+
+AP is the average product Y / X, and it rises with X as long as there is a fixed cost. The letters Y_half and AP_half are the same two
+numbers with half of the input. The marginal cost is c = 1 / b, and Y_even = F / (p − c) is the output at which the revenue pays for all costs.
+
+The graphs are "returns" and "break even".
 
 
 ### pm.romer
@@ -2644,6 +2693,7 @@ pm.institutions().change(noise=0).plot()          institutions measured without 
 pm.institutions().change(confound=0).plot()       no omitted factor
 pm.institutions().plot("instrument")              the estimate with an instrument, as the ratio of two slopes
 pm.institutions().plot("bias")
+pm.institutions().plot("samples")                 both estimates in 1,000 archipelagos of random islands
 
 phi: effect of institutions on log productivity
 psi: effect of institutions on the log investment rate
@@ -2652,7 +2702,8 @@ noise: size of the error in the measure of institutions
 strength: effect of the old fevers, the instrument, on institutions
 name: the name of the group of islands
 
-The graphs are "islands", "instrument", and "bias".
+The graphs are "islands", "instrument", "bias", and "samples". The 64 islands of the first three have no luck in
+them, so their estimates are the ones of a very large sample. In "samples", every archipelago has other islands, as in real data.
 
 
 ### pm.balance_of_payments
@@ -3130,6 +3181,22 @@ More lines give more graphs. `.check()` compares each of them with pm.solow:
 
 With country="Bolivia", the data replace your numbers for s and n. `.sources()` lists them, and `.plot("data")`
 compares the model with the income in the data. start, end, and data choose the years or your own table, as in pm.solow.
+
+
+### pm.learn.fixed_cost
+
+pm.learn.fixed_cost(text: 'str', name: 'str' = 'the firm') -> 'Model'
+
+A fixed cost and increasing returns, typed by you.
+
+pm.learn.fixed_cost('''
+    F = 2.5, b = 100, X = 7.2, p = 0.02
+    Y = b max(0, X - F)
+    AP = Y / X
+    Y_even = F / (p - 1/b)
+''').plot()
+
+`.check()` compares each line with pm.fixed_cost. Below the fixed cost there is no output, and max(0, ...) says this.
 
 
 ### pm.learn.romer
@@ -4035,6 +4102,28 @@ data: your own table with a column country, a column year, or both. A variable t
 
 Its graphs are .plot("points"), .plot("misses"), and with country= also .plot("over time").
 Its tables are .table("line"), .table("outliers"), .table("points").
+
+
+### pm.estimates
+
+pm.estimates(models: 'dict', letter: 'str | None' = None) -> 'Estimates'
+
+Estimates of several regressions, side by side: a graph with their 95 percent intervals, and the usual table.
+
+pm.estimates({"OLS": (0.52, 0.42, 0.62), "IV": (0.94, 0.60, 1.29)}).plot()       an estimate, and the two ends of its interval
+pm.estimates({"1960 to 1985": 0.31, "1990 to 2023": 0.47}, "alpha").table()      numbers alone, with a name for them
+pm.estimates({"OLS": {"no controls": (0.52, 0.42, 0.62), "latitude": (0.47, 0.34, 0.59)}, "IV": {"no controls": (0.94, 0.60, 1.29), "latitude": (1.00, 0.52, 1.47)}}).plot()
+
+The library does not estimate these regressions. Fit them with statsmodels, linearmodels, or pyfixest, and give the fitted models to this
+function: estimates({"poor": a, "rich": b}, "investment").plot() compares one coefficient, and estimates({"poor": a, "rich": b}) is the table of all of them.
+
+models: a dictionary with a name for each fitted model. In the place of a model, a number or three numbers work too: the estimate, and the lower
+    and the upper end of its interval. For two or more groups, each group has a dictionary of its own.
+letter: the coefficient to compare, with the name that it has in the regression, such as "investment". Without it, the table shows all coefficients
+    with their standard errors in parentheses, the number of observations, and R².
+
+Its graph is .plot("estimates").
+Its tables are .table("estimates") and, for fitted models, .table("regressions").
 
 
 ## Facts: figures with real data

@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -941,7 +945,7 @@ window.Quarto = {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">    Δy = g y          # increase in one year</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d6b5eec424a29f.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e93e97e0b42c02.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Income is 43.5 after 100 years, more than twice as much as without compounding. Each year, income also grows on top of all earlier growth.</p>
 </details>
@@ -951,14 +955,14 @@ window.Quarto = {
 <p>On a normal scale, constant growth looks like an explosion. Turn on the <strong>ratio scale</strong> in the next graph. On this scale, equal distances mean equal ratios.</p>
 <p><strong>Predict:</strong> what is the shape of constant growth on a ratio scale? What does a change of <strong>g</strong> do to it?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.growth().change(g<span class="op">=</span><span class="fl">0.03</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f91dbac4ae52cc.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/aaeb0dde714c6b.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Constant growth is a straight line on a ratio scale, and its slope is almost exactly the growth rate. With 3 percent, the line is steeper. After 100 years, income is 115.3, and not 43.5.</p>
 </details>
 <p>A higher start is another kind of change. Move <strong>y0</strong> in the graph above, and compare.</p>
 <p><strong>Predict:</strong> two countries grow by 2 percent a year, and the first one is twice as rich in year 0. Does the ratio of their incomes change over time?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.growth().change(y0<span class="op">=</span><span class="dv">12</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/fe8d89e15179b7.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/67934dbc3a2ff1.html" title="Constant growth in Islandia" loading="lazy" style="height:747px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The ratio stays at 2 forever. On a ratio scale, the two lines are parallel. This is a <strong>level effect</strong>, and a change of the growth rate is a <strong>growth effect</strong>.</p>
 </details>
@@ -970,7 +974,7 @@ window.Quarto = {
 <p>The second part is the <strong>Rule of 70</strong>.</p>
 <p><strong>Predict:</strong> how many years does a doubling take with a growth rate of 2 percent, and with 7 percent?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.growth().plot(<span class="st">"doubling time"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/677727df72d659.html" title="The doubling time in Islandia" loading="lazy" style="height:685px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3d5631c82709e0.html" title="The doubling time in Islandia" loading="lazy" style="height:685px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It takes 35.0 years with 2 percent, and 10.2 years with 7 percent. The Rule of 70 says 35 and 10. For small growth rates, the rule is almost exact.</p>
 </details>
@@ -981,13 +985,13 @@ window.Quarto = {
 <p><strong>Predict:</strong> in which years was the income of Bolivia above the line? What happened after them?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>bolivia <span class="op">=</span> pm.growth(country<span class="op">=</span><span class="st">"Bolivia"</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>bolivia.plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4fbc2963149887.html" title="GDP per person of Bolivia, 1990 to 2023" loading="lazy" style="height:691px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ba0a314eef7f75.html" title="GDP per person of Bolivia, 1990 to 2023" loading="lazy" style="height:691px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Income grew by 2.0 percent a year on average. It was below the line from 2000 to 2010, and above it from 2011 to 2019. In 2020, the year of the pandemic, it fell below the line again. So a constant rate describes the long run, and not each decade.</p>
 </details>
 <p><strong>Predict:</strong> the next graph shows Japan since 1970. Is one constant growth rate a good description of this country?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.growth(country<span class="op">=</span><span class="st">"Japan"</span>, start<span class="op">=</span><span class="dv">1970</span>, end<span class="op">=</span><span class="dv">2023</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/97b06093c30aac.html" title="GDP per person of Japan, 1970 to 2023" loading="lazy" style="height:691px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0acbc4b7964065.html" title="GDP per person of Japan, 1970 to 2023" loading="lazy" style="height:691px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;From 1970 to 1991, GDP per person grew by 3.7 percent a year, and since then by only 0.7 percent. One average hides this change. Chapter 5 gives a reason for growth that is fast first and slow later.</p>
 </details>

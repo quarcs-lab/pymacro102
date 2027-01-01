@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -946,7 +950,7 @@ window.Quarto = {
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="st">    ΔA = (rho - 1) (A - 1)               # a shock fades</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9aee03449c6be0.html" title="The labor market of the DSGE model for Islandia" loading="lazy" style="height:905px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a93f07ef383efe.html" title="The labor market of the DSGE model for Islandia" loading="lazy" style="height:905px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Labor demand falls: each additional worker has less capital, so the marginal product is lower. The two curves cross at an employment of 1 and a real wage of 0.67.</p>
 </details>
@@ -955,7 +959,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-negative-productivity-shock">2. A negative productivity shock</h2>
 <p><strong>Predict:</strong> productivity falls by 10 percent. Which curve shifts? Does output fall by 10 percent?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.dsge().change(A<span class="op">=</span><span class="fl">0.9</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/91e4bfec75efa5.html" title="The labor market of the DSGE model for Islandia" loading="lazy" style="height:905px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e9d8d08460dcfc.html" title="The labor market of the DSGE model for Islandia" loading="lazy" style="height:905px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Labor demand shifts down, and the economy moves along the supply curve. Employment falls to 0.92, and the wage to 0.62. Output falls to 0.85, which is more than 10 percent, because people also work less.</p>
 </details>
@@ -966,7 +970,7 @@ window.Quarto = {
 <p><span class="math display">\[A_{t+1} - 1 = \rho\,(A_t - 1)\]</span></p>
 <p><strong>Predict:</strong> productivity is 3 percent below its steady state, and <span class="math inline">\(\rho\)</span> is 0.958. After how many quarters is half of the shock gone?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.dsge(A<span class="op">=</span><span class="fl">0.97</span>).plot(<span class="st">"impulse response"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4c9b8e708723d4.html" title="The impulse response of Islandia" loading="lazy" style="height:773px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7e95ddf18352d9.html" title="The impulse response of Islandia" loading="lazy" style="height:773px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>After about 16 quarters, or four years. Such a graph is called an <strong>impulse response</strong>. It is the usual way to show what a DSGE model does.</p>
 </details>
@@ -976,7 +980,7 @@ window.Quarto = {
 <p>The government takes 10 percent of all sales.</p>
 <p><strong>Predict:</strong> does the tax change labor demand or labor supply? What does it do to output?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.dsge().change(tau<span class="op">=</span><span class="fl">0.1</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/67103c0d4d897b.html" title="The labor market of the DSGE model for Islandia" loading="lazy" style="height:941px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a7628d430d3f1c.html" title="The labor market of the DSGE model for Islandia" loading="lazy" style="height:941px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Labor demand shifts down, because a firm keeps only 90 percent of what a worker produces. Employment falls to 0.92, as after a fall of productivity by 10 percent. Output falls by less, to 0.95, because total factor productivity is the same as before.</p>
 </details>
@@ -986,7 +990,7 @@ window.Quarto = {
 <p>Many wages stand in contracts. Now the nominal wage is fixed at 0.75, and the price level rises by 5 percent, for example because of a monetary expansion.</p>
 <p><strong>Predict:</strong> what happens to the real wage, and to employment?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.dsge(W_bar<span class="op">=</span><span class="fl">0.75</span>).change(P<span class="op">=</span><span class="fl">1.05</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b5154402f5bd35.html" title="The labor market of the DSGE model for Islandia" loading="lazy" style="height:951px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0ee9d41d954a27.html" title="The labor market of the DSGE model for Islandia" loading="lazy" style="height:951px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The real wage falls from 0.75 to 0.71. Labor is cheaper for firms, so they hire more people: employment rises from 0.70 to 0.81. With a flexible wage, the same expansion would change no real variable, because the nominal wage would rise by 5 percent too. So a sticky wage gives monetary policy its power.</p>
 </details>
@@ -994,7 +998,7 @@ window.Quarto = {
 <p><span class="math display">\[\Delta \bar{W}_{t+1} = (1 - \xi_w)\,(P\,w^*_{t+1} - \bar{W}_t)\]</span></p>
 <p><strong>Predict:</strong> how long does the monetary expansion raise employment?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.dsge(W_bar<span class="op">=</span><span class="fl">0.75</span>).change(P<span class="op">=</span><span class="fl">1.05</span>).plot(<span class="st">"impulse response"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0e494d06f70bbd.html" title="The impulse response of Islandia" loading="lazy" style="height:897px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e82f185888867c.html" title="The impulse response of Islandia" loading="lazy" style="height:897px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Compare the solid lines with the dashed ones, the same economy without the expansion. In quarter 0, employment is higher by 0.11. After two years, most of the difference is gone, and in the long run money is neutral again. The solid and the dashed lines both rise, because a wage of 0.75 was too high from the beginning.</p>
 </details>
@@ -1004,7 +1008,7 @@ window.Quarto = {
 <p>The idea of the model is that shocks to productivity move output. The next graph shows both for the United States, as distances from their trends.</p>
 <p><strong>Predict:</strong> which of the two lines moves more? Do they move together?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.dsge(country<span class="op">=</span><span class="st">"United States"</span>, year<span class="op">=</span><span class="dv">2009</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6b9044919238f2.html" title="Productivity and real GDP of the United States, 1970 to 2023" loading="lazy" style="height:639px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/64e209222ba662.html" title="Productivity and real GDP of the United States, 1970 to 2023" loading="lazy" style="height:639px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Output moves about twice as much as productivity, and in most years they move in the same direction. In the model, this happens because people also work less when productivity is low. But the graph does not show that productivity moves output. This productivity is what is left of GDP after capital, hours, and the education of the workers. When firms have few customers, they use less of their machines and of the time of their workers, and measured productivity falls too.</p>
 </details>

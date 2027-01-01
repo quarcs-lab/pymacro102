@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -744,7 +748,7 @@ window.Quarto = {
 <p>You decide: on these islands, laws have <strong>no</strong> effect on income. But fertile soil helps an island to have good laws, because farmers stayed there for good and made rules about their land. And it also makes people more productive.</p>
 <p><strong>Predict:</strong> you see only laws and income, and not the soil. Do islands with better laws look richer?</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.institutions(phi<span class="op">=</span><span class="dv">0</span>, psi<span class="op">=</span><span class="dv">0</span>, confound<span class="op">=</span><span class="dv">1</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/dff70c3b2eca17.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c6f63ccf277ee8.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes. The line of the regression rises, with a slope of 0.17, although the true effect is zero. A newspaper would write that better laws raise income. The soil did it, and the graph does not show the soil. This is an <strong>omitted variable</strong>. Income can also change laws, when rich islands pay for better courts. This <strong>reverse causality</strong> makes the slope too large as well. These islands do not have it.</p>
 </details>
@@ -754,7 +758,7 @@ window.Quarto = {
 <p>In the second world, laws have a true effect of 1. But nobody can measure laws exactly. An expert looks at an island for a week and writes down a number, which is sometimes too high and sometimes too low.</p>
 <p><strong>Predict:</strong> the soil is the same on all islands now. Does the regression find 1?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.institutions(confound<span class="op">=</span><span class="dv">0</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/932c00995dac03.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6a6f7f4c87108d.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No, it finds 0.50, which is too small. The errors pull points to the left and to the right, and this makes the line flatter. So a weak slope can hide a strong effect.</p>
 </details>
@@ -764,7 +768,7 @@ window.Quarto = {
 <p>In a real country, both problems are at work: one makes the slope too large, and the other one makes it too small.</p>
 <p><strong>Predict:</strong> when you add 10,000 more islands, does the slope come closer to the truth?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0ff14890f7170e.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e0f6d592ad0b05.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;The slope is 0.67, and more islands would only make this wrong number more precise. More data help against luck. They do not help against an omitted variable or a bad measure.</p>
 </details>
@@ -774,7 +778,7 @@ window.Quarto = {
 <p>You need something that changed the laws of some islands, and that has nothing to do with the soil or with the mistakes of the expert. Long ago, deadly fevers kept settlers away from some islands. There, nobody built courts. The fevers are gone now.</p>
 <p><strong>Predict:</strong> islands with old fevers have worse laws and lower incomes. How can this help you?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot(<span class="st">"instrument"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/84b1a0231affd4.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4a5020fb00a223.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The fevers move laws, and only through laws can they move income. So divide the effect on income, −0.6, by the effect on laws, −0.6. The answer is 1, the truth. The old fevers are an <strong>instrument</strong>.</p>
 </details>
@@ -784,7 +788,7 @@ window.Quarto = {
 <p>Use the same instrument in the world in which laws do nothing.</p>
 <p><strong>Predict:</strong> the simple regression was fooled there. Is the instrument fooled too?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.institutions(phi<span class="op">=</span><span class="dv">0</span>, psi<span class="op">=</span><span class="dv">0</span>, confound<span class="op">=</span><span class="dv">1</span>).plot(<span class="st">"instrument"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/176a09696a7aea.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/df73c64c3a99dc.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;It says 0, which is right. A good method can also say that there is no effect. The text of the graph adds a warning: the instrument is weak in this world, so with 64 random islands, luck could move this answer away from zero.</p>
 </details>
@@ -794,7 +798,7 @@ window.Quarto = {
 <p>Suppose that better laws raise productivity by half.</p>
 <p><strong>Predict:</strong> does this only raise output directly, or does it also change where investors build factories?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.production().change(A<span class="op">=</span><span class="fl">1.5</span>).plot(<span class="st">"capital market"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0e4ec0badc8ac4.html" title="The market for capital in Islandia" loading="lazy" style="height:853px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/091694f4fe3419.html" title="The market for capital in Islandia" loading="lazy" style="height:853px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Both. Output rises at once, and each machine earns more: the rental price of capital rises from 0.33 to 0.50. So investors bring more capital, and this raises output again. This is the channel that the 64 islands have built in.</p>
 </details>

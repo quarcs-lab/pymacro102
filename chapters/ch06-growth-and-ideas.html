@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -882,15 +886,16 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-romer-model" id="toc-the-romer-model" class="nav-link active" data-scroll-target="#the-romer-model">1. The Romer model</a></li>
-  <li><a href="#a-rise-in-research-productivity" id="toc-a-rise-in-research-productivity" class="nav-link" data-scroll-target="#a-rise-in-research-productivity">2. A rise in research productivity</a></li>
-  <li><a href="#a-rise-in-the-research-share" id="toc-a-rise-in-the-research-share" class="nav-link" data-scroll-target="#a-rise-in-the-research-share">3. A rise in the research share</a></li>
-  <li><a href="#what-decides-growth-in-the-long-run" id="toc-what-decides-growth-in-the-long-run" class="nav-link" data-scroll-target="#what-decides-growth-in-the-long-run">4. What decides growth in the long run?</a></li>
-  <li><a href="#capital-and-ideas-together" id="toc-capital-and-ideas-together" class="nav-link" data-scroll-target="#capital-and-ideas-together">5. Capital and ideas together</a></li>
-  <li><a href="#constant-growth-in-real-countries" id="toc-constant-growth-in-real-countries" class="nav-link" data-scroll-target="#constant-growth-in-real-countries">6. Constant growth in real countries</a></li>
-  <li><a href="#bolivia-beside-the-model" id="toc-bolivia-beside-the-model" class="nav-link" data-scroll-target="#bolivia-beside-the-model">7. Bolivia beside the model</a></li>
-  <li><a href="#the-same-results-in-plain-python" id="toc-the-same-results-in-plain-python" class="nav-link" data-scroll-target="#the-same-results-in-plain-python">8. The same results in plain Python</a></li>
-  <li><a href="#your-turn" id="toc-your-turn" class="nav-link" data-scroll-target="#your-turn">9. Your turn</a></li>
+  <li><a href="#why-ideas-are-different" id="toc-why-ideas-are-different" class="nav-link active" data-scroll-target="#why-ideas-are-different">1. Why ideas are different</a></li>
+  <li><a href="#the-romer-model" id="toc-the-romer-model" class="nav-link" data-scroll-target="#the-romer-model">2. The Romer model</a></li>
+  <li><a href="#a-rise-in-research-productivity" id="toc-a-rise-in-research-productivity" class="nav-link" data-scroll-target="#a-rise-in-research-productivity">3. A rise in research productivity</a></li>
+  <li><a href="#a-rise-in-the-research-share" id="toc-a-rise-in-the-research-share" class="nav-link" data-scroll-target="#a-rise-in-the-research-share">4. A rise in the research share</a></li>
+  <li><a href="#what-decides-growth-in-the-long-run" id="toc-what-decides-growth-in-the-long-run" class="nav-link" data-scroll-target="#what-decides-growth-in-the-long-run">5. What decides growth in the long run?</a></li>
+  <li><a href="#capital-and-ideas-together" id="toc-capital-and-ideas-together" class="nav-link" data-scroll-target="#capital-and-ideas-together">6. Capital and ideas together</a></li>
+  <li><a href="#constant-growth-in-real-countries" id="toc-constant-growth-in-real-countries" class="nav-link" data-scroll-target="#constant-growth-in-real-countries">7. Constant growth in real countries</a></li>
+  <li><a href="#bolivia-beside-the-model" id="toc-bolivia-beside-the-model" class="nav-link" data-scroll-target="#bolivia-beside-the-model">8. Bolivia beside the model</a></li>
+  <li><a href="#the-same-results-in-plain-python" id="toc-the-same-results-in-plain-python" class="nav-link" data-scroll-target="#the-same-results-in-plain-python">9. The same results in plain Python</a></li>
+  <li><a href="#your-turn" id="toc-your-turn" class="nav-link" data-scroll-target="#your-turn">10. Your turn</a></li>
   <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
   <li><a href="#data-figures-of-this-chapter" id="toc-data-figures-of-this-chapter" class="nav-link" data-scroll-target="#data-figures-of-this-chapter">Data figures of this chapter</a></li>
   <li><a href="#lessons-with-these-models" id="toc-lessons-with-these-models" class="nav-link" data-scroll-target="#lessons-with-these-models">Lessons with these models</a></li>
@@ -922,117 +927,136 @@ window.Quarto = {
 
 
 <div class="pm-actions">
-<p><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch06-growth-and-ideas.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" data-pm-notebook="ch06-growth-and-ideas" target="_blank" rel="noopener">Open in Colab</a> <a href="../models/romer.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.romer()</a> <a href="../models/solow_romer.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.solow_romer()</a> <a href="https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html" class="pm-btn pm-btn--ghost pm-btn--sm" target="_blank" rel="noopener">The chapter in the book</a></p>
+<p><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch06-growth-and-ideas.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" data-pm-notebook="ch06-growth-and-ideas" target="_blank" rel="noopener">Open in Colab</a> <a href="../models/fixed_cost.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.fixed_cost()</a> <a href="../models/romer.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.romer()</a> <a href="../models/solow_romer.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.solow_romer()</a> <a href="https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html" class="pm-btn pm-btn--ghost pm-btn--sm" target="_blank" rel="noopener">The chapter in the book</a></p>
 </div>
 <p><em>A companion to Chapter 6 of the book <a href="https://quarcs-lab.github.io/macro102-site/notebooks/ch06-growth-and-ideas.html">Intermediate Macroeconomics: An Interactive Python Approach</a>, by Carlos Mendez.</em></p>
 <p>In the Solow model, growth ends in the steady state. In this notebook you replace capital by ideas. An idea is nonrival, so everybody can use it at the same time, and this is enough to make growth last.</p>
 <div class="pm-note">
 <p><strong>How to use this page.</strong> Read the question, write down your prediction, and then move a slider. After that, open the box <em>What happened?</em>. To change the code, open the notebook in Google Colab. You need nothing on your computer.</p>
 </div>
+<section id="why-ideas-are-different" class="level2">
+<h2 class="anchored" data-anchor-id="why-ideas-are-different">1. Why ideas are different</h2>
+<p>A new medicine costs 2.5 billion dollars of research. This is a fixed cost <span class="math inline">\(\bar{F}\)</span>: the firm pays it once. After that, each dose costs 10 dollars, so one billion dollars makes 100 million doses:</p>
+<p><span class="math display">\[Y = 100\,(X - \bar{F}) \quad \text{for } X &gt; \bar{F}\]</span></p>
+<p>Here <span class="math inline">\(X\)</span> is all the spending in billions of dollars, and <span class="math inline">\(Y\)</span> is the output in millions of doses.</p>
+<p><strong>Predict:</strong> the firm spends 7.2 billion and not 3.6 billion, twice as much. Is its output twice as large?</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.fixed_cost().plot()</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/416b1aaa77447c.html" title="Output with a fixed cost" loading="lazy" style="height:809px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>It is 4.3 times as large. The research is paid only once, so a larger firm needs a smaller part of its spending for it. Doses for each billion dollars rise from 31 to 65 million. These are <strong>increasing returns to scale</strong>. Move <strong>F</strong> to zero: then twice the spending gives exactly twice the output.</p>
+</details>
+<p>A price of 20 dollars for one dose is <code>p=0.02</code> in these units. The graph shows the revenue and all costs.</p>
+<p><strong>Predict:</strong> now the price falls to 10 dollars, which is what one more dose costs. How many doses does the firm need to sell to pay for its research?</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.fixed_cost().change(p<span class="op">=</span><span class="fl">0.01</span>).plot(<span class="st">"break even"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f38b0efb528d3f.html" title="Revenue and costs with a fixed cost" loading="lazy" style="height:843px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>No number is large enough. With a price of 20 dollars, 250 million doses were enough. At 10 dollars, each dose pays only for itself, and the firm loses its research. So somebody has to pay for new ideas: buyers, through a patent and a higher price, or the public, through taxes and prizes.</p>
+</details>
+</section>
 <section id="the-romer-model" class="level2">
-<h2 class="anchored" data-anchor-id="the-romer-model">1. The Romer model</h2>
+<h2 class="anchored" data-anchor-id="the-romer-model">2. The Romer model</h2>
 <p>Each person produces output or looks for new ideas. The share <span class="math inline">\(\bar{\ell}\)</span> of the people does research:</p>
 <p><span class="math display">\[Y_t = A_t^{\gamma}\,(1-\bar{\ell})\,N_t \qquad\qquad \Delta A_{t+1} = \bar{z}\,\bar{\ell}\,N_t \qquad\qquad \Delta N_{t+1} = \bar{n}\,N_t\]</span></p>
 <p>The stock of ideas <span class="math inline">\(A_t\)</span> has no depreciation. In the code, <span class="math inline">\(\bar{\ell}\)</span> is <code>l</code>, and <span class="math inline">\(\gamma\)</span> is <code>gamma</code>.</p>
 <p><strong>Predict:</strong> the scale of the graph is a ratio scale. Does the path of output per person become flat, as in the Solow model?</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mine <span class="op">=</span> pm.learn.romer(<span class="st">"""</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">    z = 1, l = 0.1, gamma = 0.6, n = 0.05</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">    N0 = 1, A0 = 2</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">    y = (1 - l) A^gamma      # output per person</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">    ΔA = z l N               # new ideas</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">    ΔN = n N                 # new people</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/18db9c3ac34249.html" title="Output per person in Islandia" loading="lazy" style="height:881px"></iframe></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>mine <span class="op">=</span> pm.learn.romer(<span class="st">"""</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="st">    z = 1, l = 0.1, gamma = 0.6, n = 0.05</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="st">    N0 = 1, A0 = 2</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="st">    y = (1 - l) A^gamma      # output per person</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="st">    ΔA = z l N               # new ideas</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="st">    ΔN = n N                 # new people</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5cb4ef99bb3a58.html" title="Output per person in Islandia" loading="lazy" style="height:881px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;It is a straight line on a ratio scale, so growth never ends. This is a <strong>balanced growth path</strong>: the growth rate of output per person is constant, about 3 percent a year.</p>
 </details>
 </section>
 <section id="a-rise-in-research-productivity" class="level2">
-<h2 class="anchored" data-anchor-id="a-rise-in-research-productivity">2. A rise in research productivity</h2>
+<h2 class="anchored" data-anchor-id="a-rise-in-research-productivity">3. A rise in research productivity</h2>
 <p>Researchers become better: each of them finds eight times as many ideas, so <span class="math inline">\(\bar{z}\)</span> rises from 1 to 8.</p>
 <p><strong>Predict:</strong> does output per person jump in year 0? Is growth higher forever, or only for some time?</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.romer().change(z<span class="op">=</span><span class="dv">8</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/32142ab5a45353.html" title="Output per person in Islandia" loading="lazy" style="height:881px"></iframe></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.romer().change(z<span class="op">=</span><span class="dv">8</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ec70efc807fac6.html" title="Output per person in Islandia" loading="lazy" style="height:881px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Nothing jumps in year 0, because the stock of ideas is still the old one. Then growth is very high for some years, and it slows down step by step. In the long run, the growth rate is the old one, but the path is 3.5 times higher. This is a <strong>level effect</strong>.</p>
 </details>
 </section>
 <section id="a-rise-in-the-research-share" class="level2">
-<h2 class="anchored" data-anchor-id="a-rise-in-the-research-share">3. A rise in the research share</h2>
+<h2 class="anchored" data-anchor-id="a-rise-in-the-research-share">4. A rise in the research share</h2>
 <p>Now more people do research: <span class="math inline">\(\bar{\ell}\)</span> rises from 3 to 35 percent.</p>
 <p><strong>Predict:</strong> this change has a cost. What happens to output per person in year 0?</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.romer(l<span class="op">=</span><span class="fl">0.03</span>).change(l<span class="op">=</span><span class="fl">0.35</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6f4e4ed32c44d4.html" title="Output per person in Islandia" loading="lazy" style="height:881px"></iframe></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.romer(l<span class="op">=</span><span class="fl">0.03</span>).change(l<span class="op">=</span><span class="fl">0.35</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/00df7add7b621c.html" title="Output per person in Islandia" loading="lazy" style="height:881px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Output per person falls at once, from 0.71 to 0.48, because fewer people produce it. But there are many more new ideas every year. Already in year 2, output per person is 0.77, and without the change it would be 0.76.</p>
 </details>
 </section>
 <section id="what-decides-growth-in-the-long-run" class="level2">
-<h2 class="anchored" data-anchor-id="what-decides-growth-in-the-long-run">4. What decides growth in the long run?</h2>
+<h2 class="anchored" data-anchor-id="what-decides-growth-in-the-long-run">5. What decides growth in the long run?</h2>
 <p>On the balanced growth path, the growth rate is</p>
 <p><span class="math display">\[g_y^* = \gamma\,\bar{n}\]</span></p>
 <p>This is an approximation for small rates. In whole years, the exact rate is <span class="math inline">\((1+\bar{n})^{\gamma} - 1\)</span>, which is a little lower here.</p>
 <p><strong>Predict:</strong> population growth falls from 5 to 3 percent a year. What happens to the growth of output per person?</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.romer().change(n<span class="op">=</span><span class="fl">0.03</span>).plot(<span class="st">"growth"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3acc69edfe49d9.html" title="The growth rate of output per person in Islandia" loading="lazy" style="height:829px"></iframe></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.romer().change(n<span class="op">=</span><span class="fl">0.03</span>).plot(<span class="st">"growth"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/248ee5958c9915.html" title="The growth rate of output per person in Islandia" loading="lazy" style="height:829px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It falls slowly, year after year, from about 3 to about 1.8 percent, and in the long run it stays there. To keep growth constant, the number of researchers has to keep growing.</p>
 </details>
 </section>
 <section id="capital-and-ideas-together" class="level2">
-<h2 class="anchored" data-anchor-id="capital-and-ideas-together">5. Capital and ideas together</h2>
+<h2 class="anchored" data-anchor-id="capital-and-ideas-together">6. Capital and ideas together</h2>
 <p>The last model has both engines. Investment adds capital, as in the Solow model, and research adds ideas.</p>
 <p><strong>Predict:</strong> the investment rate rises from 5 to 15 percent. Does the growth rate rise forever?</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.solow_romer().change(s<span class="op">=</span><span class="fl">0.15</span>).plot(<span class="st">"growth"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/52a72eff03bfea.html" title="The growth rate of output per person in Islandia" loading="lazy" style="height:937px"></iframe></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.solow_romer().change(s<span class="op">=</span><span class="fl">0.15</span>).plot(<span class="st">"growth"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f783147b262ae9.html" title="The growth rate of output per person in Islandia" loading="lazy" style="height:937px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;Growth is higher during the transition, and then it returns to the rate of the balanced growth path, 3.0 percent a year. The investment rate has a level effect, and only ideas make growth last.</p>
 </details>
 <p>The next graph shows the path itself.</p>
 <p><strong>Predict:</strong> are the two paths parallel in the end?</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.solow_romer().change(s<span class="op">=</span><span class="fl">0.15</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/379796167b460e.html" title="Output per person in Islandia" loading="lazy" style="height:1015px"></iframe></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.solow_romer().change(s<span class="op">=</span><span class="fl">0.15</span>).plot()</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/aef83bd029981b.html" title="Output per person in Islandia" loading="lazy" style="height:1015px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Yes. On a ratio scale, the new path becomes parallel to the old one. It is 1.73 times higher, the square root of 3, because the capital-output ratio is three times as large.</p>
 </details>
 </section>
 <section id="constant-growth-in-real-countries" class="level2">
-<h2 class="anchored" data-anchor-id="constant-growth-in-real-countries">6. Constant growth in real countries</h2>
+<h2 class="anchored" data-anchor-id="constant-growth-in-real-countries">7. Constant growth in real countries</h2>
 <p>In the long run, output per person of the model grows at a constant rate. On a ratio scale, this is a straight line.</p>
 <p><strong>Predict:</strong> look at the United States since 1970. Does its GDP per person stay close to a straight line?</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.romer().plot(<span class="st">"data"</span>, country<span class="op">=</span><span class="st">"United States"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/edd047bef5542d.html" title="Does the United States grow at a constant rate?" loading="lazy" style="height:695px"></iframe></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pm.romer().plot(<span class="st">"data"</span>, country<span class="op">=</span><span class="st">"United States"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/962467087d9aed.html" title="Does the United States grow at a constant rate?" loading="lazy" style="height:695px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It stays quite close, but growth was not the same in both halves: 2.1 percent a year until 1997, and 1.5 percent after that. Now choose Japan in the list. Its line bends: 3.1 percent first, and then 0.7 percent.</p>
 </details>
 </section>
 <section id="bolivia-beside-the-model" class="level2">
-<h2 class="anchored" data-anchor-id="bolivia-beside-the-model">7. Bolivia beside the model</h2>
+<h2 class="anchored" data-anchor-id="bolivia-beside-the-model">8. Bolivia beside the model</h2>
 <p>The model with capital and ideas can take the investment rate and the population growth of a real country. The numbers of the ideas stay as in the book.</p>
 <p><strong>Predict:</strong> the population of Bolivia grew by about 1.7 percent a year. How fast does output per person grow in the model in the long run?</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.solow_romer(country<span class="op">=</span><span class="st">"Bolivia"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b2e8777291234a.html" title="GDP per person of Bolivia beside the model with ideas, 1990 to 2023" loading="lazy" style="height:835px"></iframe></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pm.solow_romer(country<span class="op">=</span><span class="st">"Bolivia"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2935eab2095c27.html" title="GDP per person of Bolivia beside the model with ideas, 1990 to 2023" loading="lazy" style="height:835px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>At the same rate as the population, because of the numbers of the book for ideas: more people find more ideas. The line is close to the data, but this is no proof. The model has only the ideas of one country, and real countries use the ideas of the whole world.</p>
 </details>
 </section>
 <section id="the-same-results-in-plain-python" class="level2">
-<h2 class="anchored" data-anchor-id="the-same-results-in-plain-python">8. The same results in plain Python</h2>
+<h2 class="anchored" data-anchor-id="the-same-results-in-plain-python">9. The same results in plain Python</h2>
 <p>You can skip this part. It shows that the library hides nothing. The heart of the program is a loop. Each year, it adds the new ideas and the new people:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>z, l, gamma, n <span class="op">=</span> <span class="dv">1</span>, <span class="fl">0.1</span>, <span class="fl">0.6</span>, <span class="fl">0.05</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>A, N <span class="op">=</span> <span class="dv">2</span>, <span class="dv">1</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    A, N <span class="op">=</span> A <span class="op">+</span> z <span class="op">*</span> l <span class="op">*</span> N, N <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> n)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Output per person after 100 years:"</span>, <span class="bu">round</span>((<span class="dv">1</span> <span class="op">-</span> l) <span class="op">*</span> A<span class="op">**</span>gamma, <span class="dv">1</span>))</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"With the library:"</span>, <span class="bu">round</span>(mine.simulate(years<span class="op">=</span><span class="dv">100</span>).data[<span class="st">"y"</span>].iloc[<span class="op">-</span><span class="dv">1</span>], <span class="dv">1</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>z, l, gamma, n <span class="op">=</span> <span class="dv">1</span>, <span class="fl">0.1</span>, <span class="fl">0.6</span>, <span class="fl">0.05</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>A, N <span class="op">=</span> <span class="dv">2</span>, <span class="dv">1</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    A, N <span class="op">=</span> A <span class="op">+</span> z <span class="op">*</span> l <span class="op">*</span> N, N <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> n)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Output per person after 100 years:"</span>, <span class="bu">round</span>((<span class="dv">1</span> <span class="op">-</span> l) <span class="op">*</span> A<span class="op">**</span>gamma, <span class="dv">1</span>))</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"With the library:"</span>, <span class="bu">round</span>(mine.simulate(years<span class="op">=</span><span class="dv">100</span>).data[<span class="st">"y"</span>].iloc[<span class="op">-</span><span class="dv">1</span>], <span class="dv">1</span>))</span></code></pre></div>
 <pre class="pm-printed pm-printed--words">Output per person after 100 years: 25.5
 With the library: 25.5</pre>
 </section>
 <section id="your-turn" class="level2">
-<h2 class="anchored" data-anchor-id="your-turn">9. Your turn</h2>
+<h2 class="anchored" data-anchor-id="your-turn">10. Your turn</h2>
 <ol type="1">
 <li><strong>The best research share.</strong> Which research share gives the highest balanced growth path? Use <code>pm.romer().plot("research share")</code>.</li>
 <li><strong>Slower population growth.</strong> What happens to growth when the population grows by only 1 percent a year? Predict first, and use <code>pm.romer().change(n=0.01).plot("growth")</code>.</li>

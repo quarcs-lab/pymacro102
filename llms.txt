@@ -1,7 +1,7 @@
 # pymacro102
 
 > Models of intermediate macroeconomics, in Python: the companion of the book Intermediate Macroeconomics: An Interactive Python Approach
-> (Macro 102). Every graph has a slider for each parameter. Library version 0.9.1.
+> (Macro 102). Every graph has a slider for each parameter. Library version 0.10.0.
 
 Install: pip install git+https://github.com/quarcs-lab/pymacro102
 The library is not on PyPI. Import: import pymacro102 as pm. It needs Python 3.11 or newer.
@@ -47,6 +47,8 @@ Rules:
   "low income", or "all". country= marks one country in a group. start=, end=, and year= choose the years: year=(2003, 2007) is an average, and
   year=[2000, 2020] has two bars. form= is "level", "growth", "log", "index", "relative" (United States = 100), or "change". by= is "region",
   "income", or "decade". Not every function has every argument, so read its help.
+- pm.estimates({"short": a, "long": b}, "investment").plot() compares a coefficient of fitted regressions (statsmodels, linearmodels, or pyfixest).
+  Without a letter, it is the table of the regressions. It does not fit anything itself.
 - Do not invent data for a country. Name the source that the graph names. A correlation is not a cause.
 - For students: ask for a prediction before you show a result.
 
@@ -57,6 +59,7 @@ Rules:
 - [pm.growth](https://quarcs-lab.github.io/pymacro102/models/growth.html): Constant growth, Chapter 3. How does a small growth rate turn into a large difference in income?
 - [pm.production](https://quarcs-lab.github.io/pymacro102/models/production.html): The production model, Chapter 4. Why does a worker in a rich country produce so much more than a worker in a poor one?
 - [pm.solow](https://quarcs-lab.github.io/pymacro102/models/solow.html): The Solow growth model, Chapter 5. Can more and more capital make a country rich forever?
+- [pm.fixed_cost](https://quarcs-lab.github.io/pymacro102/models/fixed_cost.html): A fixed cost and increasing returns, Chapter 6. Why does twice the spending give more than twice the output?
 - [pm.romer](https://quarcs-lab.github.io/pymacro102/models/romer.html): The Romer model, Chapter 6. What can keep income per person rising, decade after decade?
 - [pm.solow_romer](https://quarcs-lab.github.io/pymacro102/models/solow_romer.html): The Solow and Romer model, Chapter 6. What do capital and ideas do together?
 - [pm.labor_market](https://quarcs-lab.github.io/pymacro102/models/labor_market.html): The labor market, Chapter 7. What decides how many people work, and what they earn?
@@ -110,6 +113,7 @@ These functions have no equations. They have .plot(), .table(), .sources(), .dat
 - [pm.country_profile](https://quarcs-lab.github.io/pymacro102/models/country_profile.html): A country in numbers. How rich is a country, how fast does it grow, and what is it worried about?
 - [pm.business_cycle](https://quarcs-lab.github.io/pymacro102/models/business_cycle.html): The business cycle of a country. Is an economy above or below its usual level, and how sure can we be?
 - [pm.relationship](https://quarcs-lab.github.io/pymacro102/models/relationship.html): Two variables and a line. Do two variables go together, and how sure can we be?
+- [pm.estimates](https://quarcs-lab.github.io/pymacro102/models/estimates.html): Estimates side by side. Do several regressions agree, and how sure is each of them?
 
 ## Facts: figures with real data
 

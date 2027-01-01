@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1066,6 +1082,8 @@ window.Quarto = {
   <li><a href="#institutions-without-an-error-of-measurement" id="toc-institutions-without-an-error-of-measurement" class="nav-link" data-scroll-target="#institutions-without-an-error-of-measurement">Institutions without an error of measurement</a></li>
   <li><a href="#the-instrument" id="toc-the-instrument" class="nav-link" data-scroll-target="#the-instrument">The instrument</a></li>
   <li><a href="#the-size-of-the-mistake" id="toc-the-size-of-the-mistake" class="nav-link" data-scroll-target="#the-size-of-the-mistake">The size of the mistake</a></li>
+  <li><a href="#real-samples-have-luck" id="toc-real-samples-have-luck" class="nav-link" data-scroll-target="#real-samples-have-luck">Real samples have luck</a></li>
+  <li><a href="#measurement-without-an-error" id="toc-measurement-without-an-error" class="nav-link" data-scroll-target="#measurement-without-an-error">Measurement without an error</a></li>
   <li><a href="#the-parameters" id="toc-the-parameters" class="nav-link" data-scroll-target="#the-parameters">The parameters</a></li>
   <li><a href="#write-the-model-yourself" id="toc-write-the-model-yourself" class="nav-link" data-scroll-target="#write-the-model-yourself">Write the model yourself</a></li>
   <li><a href="#the-chapter-and-the-lessons-with-this-model" id="toc-the-chapter-and-the-lessons-with-this-model" class="nav-link" data-scroll-target="#the-chapter-and-the-lessons-with-this-model">The chapter and the lessons with this model</a></li>
@@ -1107,7 +1125,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="the-simple-regression-and-the-truth">The simple regression and the truth</h2>
 <p>The slopes are different. Set <strong>noise</strong> to zero, and then <strong>confound</strong> to zero.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0ff14890f7170e.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e0f6d592ad0b05.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1120,19 +1138,31 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="institutions-without-an-error-of-measurement">Institutions without an error of measurement</h2>
 <p>Now only the omitted factor is left, and the slope is too large.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().change(noise<span class="op">=</span><span class="dv">0</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/487b38ad85ea1d.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9a83079dbc65ea.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 </section>
 <section id="the-instrument" class="level2">
 <h2 class="anchored" data-anchor-id="the-instrument">The instrument</h2>
 <p>The first graph shows what the fevers did to institutions, and the second one what they did to income. The ratio of the two slopes is the effect of institutions. Make <strong>strength</strong> small: with 64 random islands, a weak instrument could give an estimate far from the truth.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot(<span class="st">"instrument"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/84b1a0231affd4.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4a5020fb00a223.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
 </section>
 <section id="the-size-of-the-mistake" class="level2">
 <h2 class="anchored" data-anchor-id="the-size-of-the-mistake">The size of the mistake</h2>
 <p>More noise makes the slope of the simple regression smaller.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot(<span class="st">"bias"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9b4dfe730d81f7.html" title="What the simple regression finds" loading="lazy" style="height:829px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/92347483f81738.html" title="What the simple regression finds" loading="lazy" style="height:829px"></iframe></div>
+</section>
+<section id="real-samples-have-luck" class="level2">
+<h2 class="anchored" data-anchor-id="real-samples-have-luck">Real samples have luck</h2>
+<p>In the graphs above, chance plays no role. In this one it does: each of 1,000 archipelagos has 64 random islands, and both methods give one estimate for each archipelago. The estimates of the simple regression stand close together, but around a wrong number. The ones with the instrument differ more, and the true effect is in their middle. Then move <strong>strength</strong> to 0.15: with a weak instrument, a single sample says little.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot(<span class="st">"samples"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9b8ee2559a9b4e.html" title="The estimates of 1,000 archipelagos" loading="lazy" style="height:887px"></iframe></div>
+</section>
+<section id="measurement-without-an-error" class="level2">
+<h2 class="anchored" data-anchor-id="measurement-without-an-error">Measurement without an error</h2>
+<p>Now the estimates of the simple regression move to the other side of the true effect.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().change(noise<span class="op">=</span><span class="dv">0</span>).plot(<span class="st">"samples"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1d3c4b66c012f1.html" title="The estimates of 1,000 archipelagos" loading="lazy" style="height:887px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1179,13 +1209,13 @@ window.Quarto = {
 <section id="write-the-model-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="write-the-model-yourself">Write the model yourself</h2>
 <p>You can also type the equations in normal mathematics. The numbers and the graphs are the same.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.learn.institutions(<span class="st">"""</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="st">    phi = 0.5, psi = 0.5, confound = 0.5, noise = 1, strength = 0.6</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="st">    beta = 3/2 phi + 1/2 psi</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="st">    Var_R = strength^2 + confound^2 + 0.64</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="st">    OLS = (beta Var_R + 0.5 confound) / (Var_R + noise^2)</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0ff14890f7170e.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.learn.institutions(<span class="st">"""</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="st">    phi = 0.5, psi = 0.5, confound = 0.5, noise = 1, strength = 0.6</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="st">    beta = 3/2 phi + 1/2 psi</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="st">    Var_R = strength^2 + confound^2 + 0.64</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="st">    OLS = (beta Var_R + 0.5 confound) / (Var_R + noise^2)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e0f6d592ad0b05.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 <p><a href="../reference/learn-institutions.html">All about <code>pm.learn.institutions</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

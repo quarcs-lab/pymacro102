@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1111,7 +1127,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="fear-that-feeds-itself">Fear that feeds itself</h2>
 <p>The curve is the fall that follows from the fall that people see. Where it crosses the dotted line, a fall produces exactly itself: calm, or a crisis. The square between them is the border.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.debt_in_foreign_money().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d1ab7164f93e7c.html" title="When fear feeds itself in Islandia" loading="lazy" style="height:1097px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/98efdd4c5326ae.html" title="When fear feeds itself in Islandia" loading="lazy" style="height:1097px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1124,19 +1140,19 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-smaller-debt">A smaller debt</h2>
 <p>With a debt of 20 percent of GDP, only the calm outcome is left.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.debt_in_foreign_money().change(d<span class="op">=</span><span class="fl">0.2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a55f581138122b.html" title="When fear feeds itself in Islandia" loading="lazy" style="height:1097px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8f6c699863de28.html" title="When fear feeds itself in Islandia" loading="lazy" style="height:1097px"></iframe></div>
 </section>
 <section id="defend-with-a-higher-interest-rate" class="level2">
 <h2 class="anchored" data-anchor-id="defend-with-a-higher-interest-rate">Defend with a higher interest rate</h2>
 <p>The crisis is not possible any more, but the calm outcome costs more output.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.debt_in_foreign_money().change(i<span class="op">=</span><span class="fl">1.5</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/47823f33a824cd.html" title="When fear feeds itself in Islandia" loading="lazy" style="height:1097px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bc75c41c62ef37.html" title="When fear feeds itself in Islandia" loading="lazy" style="height:1097px"></iframe></div>
 </section>
 <section id="from-help-into-harm" class="level2">
 <h2 class="anchored" data-anchor-id="from-help-into-harm">From help into harm</h2>
 <p>Each line is output in the worst outcome. A large shock helps a country without foreign debts, and it hurts one with many.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.debt_in_foreign_money().plot(<span class="st">"debt"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/86cdb942bf70da.html" title="Does a weaker currency help or hurt Islandia?" loading="lazy" style="height:1071px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/311f5e43c0c25f.html" title="Does a weaker currency help or hurt Islandia?" loading="lazy" style="height:1071px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1208,7 +1224,7 @@ window.Quarto = {
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="st">    Y_crisis = (-b_i (i + f_max) - (b_e - beta d) e_crisis) / (1 + b_y)</span></span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="st">    critical = b_e / beta</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d1ab7164f93e7c.html" title="When fear feeds itself in Islandia" loading="lazy" style="height:1097px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/98efdd4c5326ae.html" title="When fear feeds itself in Islandia" loading="lazy" style="height:1097px"></iframe></div>
 <p><a href="../reference/learn-debt_in_foreign_money.html">All about <code>pm.learn.debt_in_foreign_money</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

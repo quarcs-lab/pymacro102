@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -939,13 +943,13 @@ window.Quarto = {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">    g_A = g_Y - alpha g_K - (1 - alpha) g_L   # growth of productivity</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/712b5815a224f9.html" title="Where does growth come from in Islandia?" loading="lazy" style="height:845px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b585fa6aa8b0f9.html" title="Where does growth come from in Islandia?" loading="lazy" style="height:845px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>By 1 percent. Capital contributes 1 point, labor contributes 1 point, and productivity the last one.</p>
 </details>
 <p><strong>Predict:</strong> capital grows by 6 percent, and output still grows by 3 percent. What does this say about productivity?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.growth_accounting().change(g_K<span class="op">=</span><span class="dv">6</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5da2fd8423b8ed.html" title="Where does growth come from in Islandia?" loading="lazy" style="height:845px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2aeb33ec987c0b.html" title="Where does growth come from in Islandia?" loading="lazy" style="height:845px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Productivity does not grow at all. The economy invested more and has nothing more to show for it.</p>
 </details>
@@ -955,7 +959,7 @@ window.Quarto = {
 <p>Now real numbers: the averages of China from 1990 to 2023.</p>
 <p><strong>Predict:</strong> output grew by almost 9 percent a year. Did this come only from the many new factories?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.growth_accounting(country<span class="op">=</span><span class="st">"China"</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c00817013b9e4a.html" title="Where does growth come from in China?" loading="lazy" style="height:845px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f65838f520cb61.html" title="Where does growth come from in China?" loading="lazy" style="height:845px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;The contribution of capital is about 3.5 points, and productivity gives 4.9 points, more than half of the growth. The number of workers grew very little.</p>
 </details>
@@ -964,7 +968,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="decade-by-decade">3. Decade by decade</h2>
 <p><strong>Predict:</strong> the next graph shows South Korea in each decade. In which decade did productivity give the most? <strong>Try this:</strong> choose your own country in the list.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.growth_accounting().plot(<span class="st">"countries"</span>, country<span class="op">=</span><span class="st">"South Korea"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/92393fa1ba2122.html" title="Growth accounting in South Korea" loading="lazy" style="height:731px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7ba44e31941c20.html" title="Growth accounting in South Korea" loading="lazy" style="height:731px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In the 1970s and 1980s. Growth became slower in each decade, as in an economy that comes closer to its steady state.</p>
 </details>
@@ -976,7 +980,7 @@ window.Quarto = {
 <p>The part of productivity has the exponent <span class="math inline">\(1/(1-\alpha)\)</span>, and it is not <span class="math inline">\(A\)</span> itself. Higher productivity also brings more capital, and this effect is counted here.</p>
 <p><strong>Predict:</strong> workers in Mexico produce about 29 percent of the output of workers in the United States. Is this because Mexico has too little capital?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.development_accounting(country<span class="op">=</span><span class="st">"Mexico"</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/dacc34898bf41f.html" title="Output per worker in Mexico, compared with the United States" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b18e232ba4ef4c.html" title="Output per worker in Mexico, compared with the United States" loading="lazy" style="height:819px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;Mexico has even more capital for each unit of output than the United States. Its human capital is about three quarters of the American one, and the part of productivity is about one third. So productivity explains most of the gap: 71 percent by the measure of the book, and 86 percent when the gap is measured in logs. The measure of the book is for parts below one, and here the part of capital is above one. (Productivity <span class="math inline">\(A\)</span> itself is about 49 percent of the American one.)</p>
 </details>
@@ -985,7 +989,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="all-countries">5. All countries</h2>
 <p><strong>Predict:</strong> each point is a country. On the dotted line, productivity explains the whole gap. Are the poorest countries on the line?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.development_accounting().plot(<span class="st">"countries"</span>, country<span class="op">=</span><span class="st">"Bolivia"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/82b4ac4dabfa3b.html" title="Why are some countries poor? 142 countries" loading="lazy" style="height:691px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2c763aad803aa4.html" title="Why are some countries poor? 142 countries" loading="lazy" style="height:691px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Almost all of them are above it. Their human capital is only about half of the American one, so productivity does not explain everything. Capital is not the reason: compared with its output, the typical poor country has about as much capital as the United States. Productivity explains the largest part. This leads to the next question, and accounting cannot answer it: why is productivity so different?</p>
 </details>

@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -941,13 +945,13 @@ window.Quarto = {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">    u = u_bar - 1/2 × Y_tilde    # unemployment rate</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a83428549c0560.html" title="Okun's law in Islandia" loading="lazy" style="height:757px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2b48d78a3687f0.html" title="Okun's law in Islandia" loading="lazy" style="height:757px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It is 6 percent. Each percent of lost output adds half a point to unemployment. Firms keep some workers in a recession, so unemployment moves by less than output.</p>
 </details>
 <p><strong>Predict:</strong> the economy goes from this recession into a boom, with output 2 percent above potential. Is unemployment zero?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.okun_law(Y_tilde<span class="op">=-</span><span class="dv">2</span>).change(Y_tilde<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/11b15fd6582955.html" title="Okun's law in Islandia" loading="lazy" style="height:757px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4cf5a0b69cb9c3.html" title="Okun's law in Islandia" loading="lazy" style="height:757px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;It is 4 percent, one point below the natural rate. Even in a boom, people change jobs, and some of them are between two jobs.</p>
 </details>
@@ -957,7 +961,7 @@ window.Quarto = {
 <p>The next graph shows eight years: first a recession, then a boom. On the left you see actual and potential output, and on the right unemployment.</p>
 <p><strong>Predict:</strong> in which year is unemployment highest: when output is lowest, or when it is farthest below potential?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.okun_law().change(Y_tilde<span class="op">=-</span><span class="dv">3</span>).plot(<span class="st">"cycle"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7351c3fc057ac0.html" title="A business cycle in Islandia" loading="lazy" style="height:749px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c990477aaefbdc.html" title="A business cycle in Islandia" loading="lazy" style="height:749px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>When output is farthest below potential, in year 2. Output itself is lowest in year 1, but potential output grows every year, so the distance still becomes larger.</p>
 </details>
@@ -967,7 +971,7 @@ window.Quarto = {
 <p>The law of Okun also has a form with growth rates. Potential output grows by 2 percent a year.</p>
 <p><strong>Predict:</strong> output does not grow at all this year. Does unemployment stay the same?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.okun_law().change(g<span class="op">=</span><span class="dv">0</span>).plot(<span class="st">"growth"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a6381794073390.html" title="Growth and unemployment in Islandia" loading="lazy" style="height:757px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/fd10ca872def6a.html" title="Growth and unemployment in Islandia" loading="lazy" style="height:757px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No, it rises by 1 point. The economy can produce 2 percent more each year. When output stays the same, some workers are not needed any more.</p>
 </details>
@@ -977,14 +981,14 @@ window.Quarto = {
 <p>Now the data. The left side shows actual and potential GDP of the United States on a ratio scale, and the right side shows short-run output.</p>
 <p><strong>Predict:</strong> which two events before 1950 have the largest numbers on the right? After 1950, how far below potential was output in the deepest year?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.okun_law().plot(<span class="st">"actual and potential"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/16b4183a5e50af.html" title="Actual and potential GDP in the United States, 1929 to 2025" loading="lazy" style="height:655px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/bb235ee3fae46e.html" title="Actual and potential GDP in the United States, 1929 to 2025" loading="lazy" style="height:655px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The Great Depression, with output 23 percent below potential in 1933, and the Second World War, with output 35 percent above potential in 1944. After 1950, the deepest year is 1982, with 6.2 percent below potential. These are averages of whole years, and a quarter can be deeper: in the second quarter of 2020, output was 8.8 percent below potential, but the average of 2020 is only 3.3 percent below potential. Nobody published potential GDP before 1949, so the dotted part is an estimate, and its first years are not reliable: 1929 was no boom of 25 percent.</p>
 </details>
 <p>Each point in the next graph is one year of the United States since 1960.</p>
 <p><strong>Predict:</strong> is the slope of one half a good description of these points? Move <strong>slope</strong> until the squared misses are as small as possible.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.okun_law().plot(<span class="st">"united states"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2b44a7a9be8329.html" title="Okun's law in the United States, 1960 to 2025" loading="lazy" style="height:751px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/76ddb5d4ba7862.html" title="Okun's law in the United States, 1960 to 2025" loading="lazy" style="height:751px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The points fall close to a line. The squared misses are smallest with a slope of about 0.63, so unemployment reacted a little more than the one half of the rule. After the Great Recession, in 2010, unemployment stayed high although output was already recovering.</p>
 </details>
@@ -1003,13 +1007,13 @@ window.Quarto = {
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="st">    pi = past pi + nu Y_tilde + o  # inflation</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>phillips.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4d544e9ee24a82.html" title="The Phillips curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/efb7694501d0a6.html" title="The Phillips curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;Inflation stays at 2 percent. Firms expect that prices rise as they did last year, and nothing gives them a reason to do something else.</p>
 </details>
 <p><strong>Predict:</strong> a boom begins, and output is 2 percent above potential. Does the Phillips curve shift?</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.phillips_curve().change(Y_tilde<span class="op">=</span><span class="dv">2</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ae3876ff0ea7f8.html" title="The Phillips curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ec60d5d93411f7.html" title="The Phillips curve in Islandia" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The curve does not shift, because output is on the horizontal axis. The economy moves along it, and inflation rises from 2 to 3 percent.</p>
 </details>
@@ -1018,7 +1022,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-boom-over-several-years">6. A boom over several years</h2>
 <p><strong>Predict:</strong> the boom lasts five years. What is inflation in year 5? Does it come back when the boom is over?</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pm.phillips_curve().change(Y_tilde<span class="op">=</span><span class="dv">2</span>).plot(<span class="st">"path"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/72584d5fd3bec5.html" title="Inflation and short-run output in Islandia" loading="lazy" style="height:855px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/01c5be611ea415.html" title="Inflation and short-run output in Islandia" loading="lazy" style="height:855px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It rises by one point each year and reaches 7 percent in year 5. After the boom, it stays there. To bring it down again, output has to be below potential for some time.</p>
 </details>
@@ -1028,7 +1032,7 @@ window.Quarto = {
 <p>Each point in the next graph is one year of the United States since 1961, with its short-run output and the change of its inflation.</p>
 <p><strong>Predict:</strong> do all years lie close to a line, as with the law of Okun? Move <strong>nu</strong> until the squared misses are as small as possible, and find the years that stay far away.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pm.phillips_curve().plot(<span class="st">"united states"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b581c7cfbcd186.html" title="The Phillips curve in the United States, 1961 to 2025" loading="lazy" style="height:751px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6282544b866591.html" title="The Phillips curve in the United States, 1961 to 2025" loading="lazy" style="height:751px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The points rise, but they are far from any line. The squared misses are smallest with a nu of about 0.35. In 1974, after the jump of the price of oil, inflation rose by almost 5 points, although output was below potential. In 2023, inflation fell by almost 4 points, while output was above potential. Inflation shocks move the points away from the line, and this is why the equation has <span class="math inline">\(\bar{o}\)</span>.</p>
 </details>
@@ -1038,7 +1042,7 @@ window.Quarto = {
 <p>The numbers of the book come from the United States. With <code>country=</code>, the function draws the points of another country, and <code>slope</code> comes from the line of least squares.</p>
 <p><strong>Predict:</strong> output falls by the same percentage in the United States and in Japan. In which country does unemployment rise more?</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pm.okun_law(country<span class="op">=</span><span class="st">"Japan"</span>).plot(<span class="st">"data"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/31d6269426e9e7.html" title="Okun's law in Japan" loading="lazy" style="height:751px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/eb00a368eb660e.html" title="Okun's law in Japan" loading="lazy" style="height:751px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In the United States. There, unemployment was 0.62 points higher for each percent of output below potential, and in Japan only 0.13 points. Japanese firms often keep their workers in a recession and reduce their hours. So one half is not a law of nature. It describes one country.</p>
 </details>

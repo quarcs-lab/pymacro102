@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -887,8 +891,9 @@ window.Quarto = {
   <li><a href="#error-of-measurement" id="toc-error-of-measurement" class="nav-link" data-scroll-target="#error-of-measurement">3. Error of measurement</a></li>
   <li><a href="#an-omitted-factor" id="toc-an-omitted-factor" class="nav-link" data-scroll-target="#an-omitted-factor">4. An omitted factor</a></li>
   <li><a href="#an-instrument" id="toc-an-instrument" class="nav-link" data-scroll-target="#an-instrument">5. An instrument</a></li>
-  <li><a href="#the-same-results-in-plain-python" id="toc-the-same-results-in-plain-python" class="nav-link" data-scroll-target="#the-same-results-in-plain-python">6. The same results in plain Python</a></li>
-  <li><a href="#your-turn" id="toc-your-turn" class="nav-link" data-scroll-target="#your-turn">7. Your turn</a></li>
+  <li><a href="#luck" id="toc-luck" class="nav-link" data-scroll-target="#luck">6. Luck</a></li>
+  <li><a href="#the-same-results-in-plain-python" id="toc-the-same-results-in-plain-python" class="nav-link" data-scroll-target="#the-same-results-in-plain-python">7. The same results in plain Python</a></li>
+  <li><a href="#your-turn" id="toc-your-turn" class="nav-link" data-scroll-target="#your-turn">8. Your turn</a></li>
   <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
   <li><a href="#data-figures-of-this-chapter" id="toc-data-figures-of-this-chapter" class="nav-link" data-scroll-target="#data-figures-of-this-chapter">Data figures of this chapter</a></li>
   <li><a href="#lessons-with-these-models" id="toc-lessons-with-these-models" class="nav-link" data-scroll-target="#lessons-with-these-models">Lessons with these models</a>
@@ -957,7 +962,7 @@ window.Quarto = {
 <p>The next graph shows the islands. The blue line has the true slope, and the orange line is the simple regression.</p>
 <p><strong>Predict:</strong> does the regression find the true effect?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/0ff14890f7170e.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/e0f6d592ad0b05.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;Its slope is 0.67, and the true one is 1. Two mistakes are at work, and they go in opposite directions.</p>
 </details>
@@ -967,7 +972,7 @@ window.Quarto = {
 <p>Nobody can measure institutions exactly. In the next graph, this error goes away.</p>
 <p><strong>Predict:</strong> is the slope right now?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().change(noise<span class="op">=</span><span class="dv">0</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/487b38ad85ea1d.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9a83079dbc65ea.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;It is 1.20, which is too large. The error of measurement made the line flatter. Without it, only the other mistake is left.</p>
 </details>
@@ -977,7 +982,7 @@ window.Quarto = {
 <p>Some islands have fertile soil. Farmers stayed there for good and made laws about their land, so fertile soil helps institutions. It also raises income directly, because harvests are larger. The regression does not see the soil. (The book uses a healthy climate as its example. Here it is the soil, because a healthy climate has fewer fevers, and the fevers are the instrument of the next section.)</p>
 <p><strong>Predict:</strong> now this factor goes away too. What is the slope?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.institutions(noise<span class="op">=</span><span class="dv">0</span>).change(confound<span class="op">=</span><span class="dv">0</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8b38c225380cce.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/221977f9f30587.html" title="Do better institutions make a country richer?" loading="lazy" style="height:945px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>It is 1, the true effect. Before, the regression gave the credit of the soil to the institutions. In real data, we cannot simply switch off these two mistakes. There is also a third one, <strong>reverse causality</strong>: rich countries can pay for better courts, so income also changes institutions. This makes the slope too large as well. These islands do not have it.</p>
 </details>
@@ -987,35 +992,45 @@ window.Quarto = {
 <p>Hundreds of years ago, deadly fevers decided where settlers stayed and which laws they made. On these islands, the fevers of that time have no other effect on income today, and they are not related to the omitted factor or to the error of measurement. So they are an <strong>instrument</strong>.</p>
 <p><strong>Predict:</strong> the left graph shows what the fevers did to institutions, and the right one shows what they did to income. How do you get the effect of institutions from the two slopes?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot(<span class="st">"instrument"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/84b1a0231affd4.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/4a5020fb00a223.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Divide the second slope by the first one: −0.6 divided by −0.6 is 1, the true effect. Move <strong>noise</strong> and <strong>confound</strong>: the answer stays the same.</p>
 </details>
 <p><strong>Predict:</strong> the instrument has only a weak effect on institutions: strength is 0.1. Look at the first stage. Would you trust the ratio of the two slopes?</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().change(strength<span class="op">=</span><span class="fl">0.1</span>).plot(<span class="st">"instrument"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2033ef57a67bca.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/85e8aeea7a8fc3.html" title="An instrument: old fevers, institutions, and income" loading="lazy" style="height:905px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Be careful. In this graph, the ratio is still right, because the islands were built without any correlation between the fevers and the other factors. In real data, there is always a little, and a weak instrument makes a small mistake very large. With 64 random islands and this strength, 95 percent of the estimates lie between about −8 and 10. The F statistic of the first stage is typically about 0.6, and a common rule asks for more than 10.</p>
 </details>
 </section>
+<section id="luck" class="level2">
+<h2 class="anchored" data-anchor-id="luck">6. Luck</h2>
+<p>Until now, chance played no role on these islands. In real data, it does. The next graph has 1,000 archipelagos, each with 64 random islands. Each archipelago gives one estimate with each method.</p>
+<p><strong>Predict:</strong> which of the two methods gives estimates that stand close together? And which one is right in the middle?</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.institutions().plot(<span class="st">"samples"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/9b8ee2559a9b4e.html" title="The estimates of 1,000 archipelagos" loading="lazy" style="height:887px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>The simple regression is more precise, but around a wrong number: its middle estimate is about 0.67, and the true effect is 1. The estimates with the instrument are spread more widely, and their middle is right. Move <strong>strength</strong> to 0.15. Then many estimates with the instrument are far away, and even their middle is too low.</p>
+</details>
+</section>
 <section id="the-same-results-in-plain-python" class="level2">
-<h2 class="anchored" data-anchor-id="the-same-results-in-plain-python">6. The same results in plain Python</h2>
+<h2 class="anchored" data-anchor-id="the-same-results-in-plain-python">7. The same results in plain Python</h2>
 <p>You can skip this part. It shows that the library hides nothing. The same estimates from random islands. With only 64 of them, each sample gives other numbers, and the estimate with the instrument moves a lot:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>fever, soil, own, luck, error <span class="op">=</span> rng.normal(size<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">64</span>))</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>true <span class="op">=</span> <span class="dv">5</span> <span class="op">-</span> <span class="fl">0.6</span> <span class="op">*</span> fever <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> soil <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> own</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>income <span class="op">=</span> <span class="dv">2</span> <span class="op">+</span> true <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> soil <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> luck</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>measured <span class="op">=</span> true <span class="op">+</span> error</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Simple regression:"</span>, <span class="bu">round</span>(np.cov(measured, income)[<span class="dv">0</span>, <span class="dv">1</span>] <span class="op">/</span> np.var(measured, ddof<span class="op">=</span><span class="dv">1</span>), <span class="dv">2</span>))</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"With the instrument:"</span>, <span class="bu">round</span>(np.cov(fever, income)[<span class="dv">0</span>, <span class="dv">1</span>] <span class="op">/</span> np.cov(fever, measured)[<span class="dv">0</span>, <span class="dv">1</span>], <span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>fever, soil, own, luck, error <span class="op">=</span> rng.normal(size<span class="op">=</span>(<span class="dv">5</span>, <span class="dv">64</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>true <span class="op">=</span> <span class="dv">5</span> <span class="op">-</span> <span class="fl">0.6</span> <span class="op">*</span> fever <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> soil <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> own</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>income <span class="op">=</span> <span class="dv">2</span> <span class="op">+</span> true <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> soil <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> luck</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>measured <span class="op">=</span> true <span class="op">+</span> error</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Simple regression:"</span>, <span class="bu">round</span>(np.cov(measured, income)[<span class="dv">0</span>, <span class="dv">1</span>] <span class="op">/</span> np.var(measured, ddof<span class="op">=</span><span class="dv">1</span>), <span class="dv">2</span>))</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"With the instrument:"</span>, <span class="bu">round</span>(np.cov(fever, income)[<span class="dv">0</span>, <span class="dv">1</span>] <span class="op">/</span> np.cov(fever, measured)[<span class="dv">0</span>, <span class="dv">1</span>], <span class="dv">2</span>))</span></code></pre></div>
 <pre class="pm-printed pm-printed--words">Simple regression: 0.64
 With the instrument: 0.78</pre>
 </section>
 <section id="your-turn" class="level2">
-<h2 class="anchored" data-anchor-id="your-turn">7. Your turn</h2>
+<h2 class="anchored" data-anchor-id="your-turn">8. Your turn</h2>
 <ol type="1">
 <li><strong>Many samples.</strong> Change the number in <code>default_rng(1)</code> and run the cell again, ten times. Which of the two estimates moves more from sample to sample?</li>
 <li><strong>A bad instrument.</strong> Suppose that the fevers of the past also make people ill today, and this lowers income. Is the estimate with the instrument still right?</li>

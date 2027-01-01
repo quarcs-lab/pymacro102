@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -541,6 +545,12 @@ window.Quarto = {
           </a> 
       </div>
       <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/fixed_cost.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A fixed cost and increasing returns</span></a>
+  </div>
+</li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../models/romer.html" class="sidebar-item-text sidebar-link">
@@ -1049,6 +1059,12 @@ window.Quarto = {
  <span class="menu-text">Two variables and a line</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../models/estimates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Estimates side by side</span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -1106,7 +1122,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="the-balance-sheet-year-by-year">The balance sheet, year by year</h2>
 <p>The height of all bars is the money of the country. The gray part grows, and the reserves shrink.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.reserves_and_credit().plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/90933bccd76469.html" title="Credit and reserves of the central bank of Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7fe9fd76807edd.html" title="Credit and reserves of the central bank of Islandia" loading="lazy" style="height:819px"></iframe></div>
 </section>
 <section id="the-equations" class="level2">
 <h2 class="anchored" data-anchor-id="the-equations">The equations</h2>
@@ -1119,19 +1135,19 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="faster-credit">Faster credit</h2>
 <p>Credit grows by 25 percent a year, and not by 15.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.reserves_and_credit().change(g_DC<span class="op">=</span><span class="fl">0.25</span>).plot(<span class="st">"path"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3dea445e72bdf0.html" title="Reserves of the central bank of Islandia" loading="lazy" style="height:767px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/52f9bf94a8c2cf.html" title="Reserves of the central bank of Islandia" loading="lazy" style="height:767px"></iframe></div>
 </section>
 <section id="how-many-years-are-left" class="level2">
 <h2 class="anchored" data-anchor-id="how-many-years-are-left">How many years are left?</h2>
 <p>The curve is steep at the left side: a little less credit gives many more years.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.reserves_and_credit().plot(<span class="st">"years left"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/74c4ffbe731d8f.html" title="How long the reserves of Islandia last" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1f2d9dffc4cedd.html" title="How long the reserves of Islandia last" loading="lazy" style="height:793px"></iframe></div>
 </section>
 <section id="an-economy-that-grows" class="level2">
 <h2 class="anchored" data-anchor-id="an-economy-that-grows">An economy that grows</h2>
 <p>People want 5 percent more money each year, so the bank can create some credit without a loss of reserves.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.reserves_and_credit().change(g_M<span class="op">=</span><span class="fl">0.05</span>).plot(<span class="st">"years left"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/fe5c5f402860e1.html" title="How long the reserves of Islandia last" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/862b4e45b12129.html" title="How long the reserves of Islandia last" loading="lazy" style="height:793px"></iframe></div>
 </section>
 <section id="the-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="the-parameters">The parameters</h2>
@@ -1185,7 +1201,7 @@ window.Quarto = {
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="st">    ΔDC = (exp(g_DC) - 1) DC</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="st">    years_left = ln(max(1, M / DC)) / max(0, g_DC - g_M)</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>).plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/656caef758b4ae.html" title="Credit and reserves of the central bank of Islandia" loading="lazy" style="height:819px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1c838ecaa4c985.html" title="Credit and reserves of the central bank of Islandia" loading="lazy" style="height:819px"></iframe></div>
 <p><a href="../reference/learn-reserves_and_credit.html">All about <code>pm.learn.reserves_and_credit</code></a>, and <a href="../equations.html">how to write an equation</a>.</p>
 </section>
 <section id="the-chapter-and-the-lessons-with-this-model" class="level2">

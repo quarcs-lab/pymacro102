@@ -394,6 +394,10 @@ window.Quarto = {
     <a class="dropdown-item" href="../models/relationship.html">
  <span class="dropdown-text">Two variables and a line</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="../models/estimates.html">
+ <span class="dropdown-text">Estimates side by side</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item dropdown ">
@@ -952,7 +956,7 @@ window.Quarto = {
 <p>The next graph draws output against capital. Labor stays at 64.</p>
 <p><strong>Predict:</strong> each additional unit of capital adds output. Does it always add the same amount?</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7e3ab08dc74df2.html" title="The production function of Islandia" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3e7afb868269bf.html" title="The production function of Islandia" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>No.&nbsp;The curve becomes flatter, because each additional unit of capital has less labor to work with. This is the <strong>diminishing marginal product of capital</strong>.</p>
 </details>
@@ -964,13 +968,13 @@ window.Quarto = {
 <p>The supply of capital and the supply of labor are fixed, so they are vertical lines.</p>
 <p><strong>Predict:</strong> the economy gets twice as much capital. Which line shifts, and what happens to the rental price?</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.production().change(K<span class="op">=</span><span class="dv">2</span>).plot(<span class="st">"capital market"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5ae04b5e52c2c8.html" title="The market for capital in Islandia" loading="lazy" style="height:853px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/831c21356569fa.html" title="The market for capital in Islandia" loading="lazy" style="height:853px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>The supply of capital shifts to the right, and demand stays. The rental price falls from 0.333 to 0.21.</p>
 </details>
 <p><strong>Predict:</strong> the same change in the market for labor. Does the wage rise or fall? Does the supply of labor shift?</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.production().change(K<span class="op">=</span><span class="dv">2</span>).plot(<span class="st">"labor market"</span>, steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/2d433b841cbfe3.html" title="The market for labor in Islandia" loading="lazy" style="height:853px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/99550038ec10c6.html" title="The market for labor in Islandia" loading="lazy" style="height:853px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Labor demand shifts up and to the right, because each worker now has more capital. The wage rises from 0.667 to 0.84. Labor supply does not move.</p>
 </details>
@@ -980,7 +984,7 @@ window.Quarto = {
 <p>The payments to labor and capital add up to all output. In the next graph, move <strong>K</strong>, <strong>L</strong>, and <strong>A</strong>.</p>
 <p><strong>Predict:</strong> which of these sliders changes the share of labor in GDP?</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.production().plot(<span class="st">"shares"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/b553d02c7884e1.html" title="Who earns the GDP of Islandia?" loading="lazy" style="height:601px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/de988634147176.html" title="Who earns the GDP of Islandia?" loading="lazy" style="height:601px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>None of them. The share of labor is always two thirds, and the share of capital is one third. They come from the exponents of the production function.</p>
 </details>
@@ -992,7 +996,7 @@ window.Quarto = {
 <div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>islandia <span class="op">=</span> pm.production()</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>mainland <span class="op">=</span> pm.production(A<span class="op">=</span><span class="dv">4</span>, K<span class="op">=</span><span class="dv">8</span>, name<span class="op">=</span><span class="st">"Mainland"</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>mainland.compare(islandia).plot(<span class="st">"y*"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5391be4eb93ccf.html" title="GDP per person, side by side" loading="lazy" style="height:651px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1b9d5e76a871c8.html" title="GDP per person, side by side" loading="lazy" style="height:651px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Mainland is 8 times as rich. Eight times the capital gives only a factor of 2, because capital has diminishing returns. Productivity gives a factor of 4.</p>
 </details>
@@ -1002,7 +1006,7 @@ window.Quarto = {
 <p>Now the data. Give every country the same productivity as the United States, <span class="math inline">\(\bar{A} = 1\)</span>. Then the model predicts income from capital alone: <span class="math inline">\(y^* = \bar{k}^{1/3}\)</span>. All numbers are relative to the United States.</p>
 <p><strong>Predict:</strong> in the next graph, a country on the dotted line is exactly as rich as the model says. Where do the poor countries lie: on the line, above it, or below it?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.production().plot(<span class="st">"predicted income"</span>, country<span class="op">=</span><span class="st">"Bolivia"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/fe7608ea895212.html" title="Can capital alone explain incomes? 110 countries" loading="lazy" style="height:771px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1a959977c918eb.html" title="Can capital alone explain incomes? 110 countries" loading="lazy" style="height:771px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Far above it. The model predicts that poor countries are much richer than they are. For the typical country, the prediction is 2.8 times the actual income. With alpha = 1, most poor countries fall below the line, and most rich ones stay above it. And capital earns about one third of income in the data, and not all of it. So another exponent is not the answer.</p>
 </details>
@@ -1010,13 +1014,13 @@ window.Quarto = {
 <p><span class="math display">\[\bar{A} = \frac{y^*}{\bar{k}^{1/3}}\]</span></p>
 <p><strong>Predict:</strong> in 2023, China had 35 percent of the capital per person of the United States, and 30 percent of its income. Is its productivity closer to 40 percent or to 90 percent of the American one?</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.production().plot(<span class="st">"capital and income"</span>, country<span class="op">=</span><span class="st">"China"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8c704abbc25f72.html" title="Capital and productivity of China" loading="lazy" style="height:771px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/892c3f18768de5.html" title="Capital and productivity of China" loading="lazy" style="height:771px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Closer to 40 percent: it was 0.42. With American productivity, China would have 71 percent of American income. Press Play: from 1980 to 2023, both capital and productivity came closer to the ones of the United States.</p>
 </details>
 <p><strong>Predict:</strong> which countries have a higher productivity than the United States? And is productivity more important for the income gap of poor countries than capital?</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pm.production().plot(<span class="st">"productivity"</span>, country<span class="op">=</span><span class="st">"Burundi"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/96d1d3967cda92.html" title="Productivity and income in 110 countries" loading="lazy" style="height:747px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/f68a3ea28e4ebb.html" title="Productivity and income in 110 countries" loading="lazy" style="height:747px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>In 2023, five of the 110 countries had a higher productivity: Ireland, Luxembourg, Norway, Singapore, and Switzerland. The five richest countries were 82 times as rich as the five poorest ones. Capital explains a factor of about 5, and productivity a factor of about 16.</p>
 </details>
@@ -1027,7 +1031,7 @@ window.Quarto = {
 <p><strong>Predict:</strong> Bolivia gets the capital per person of the United States, and its productivity stays the same. Which part of the American income does it reach?</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>bolivia <span class="op">=</span> pm.production(country<span class="op">=</span><span class="st">"Bolivia"</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>bolivia.change(K<span class="op">=</span><span class="dv">1</span>).plot(<span class="st">"per person"</span>)</span></code></pre></div>
-<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/8c961b77e9c855.html" title="GDP per person in Bolivia (with other numbers)" loading="lazy" style="height:793px"></iframe></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/7de40313c93631.html" title="GDP per person in Bolivia (with other numbers)" loading="lazy" style="height:793px"></iframe></div>
 <details class="pm-answer"><summary><b>What happened?</b></summary>
 <p>Only 32 percent, and before it was 13 percent. This is also the productivity of Bolivia, because <span class="math inline">\(1^{1/3} = 1\)</span>. So with the same capital, a person in Bolivia would still produce about one third of the output of a person in the United States.</p>
 </details>
