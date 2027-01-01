@@ -39,7 +39,7 @@ def test_every_function_has_a_page_and_every_chapter_a_place():
 def test_a_page_is_plain_and_complete(name):
     page, text = FACTS[name], words_of(name)
     code = "\n".join([page.call, page.own, *(source for _, _, source in page.graphs)])
-    assert not re.search(r"—|–|\b(don't|can't|isn't|it's|doesn't)\b|\w's\b", text.replace("McDonald's", "").replace("Moody's", "")), re.findall(r"\w+'\w+|—|–", text)
+    assert not re.search(r"—|–|\b(don't|can't|isn't|it's|doesn't)\b|\w's\b", text.replace("McDonald's", "")), re.findall(r"\w+'\w+|—|–", text)
     assert page.question.endswith("?") and len(page.care) >= 2 and page.yours and len(page.graphs) >= 3
     assert f"pm.facts.{name}(" in page.call and code.count(f"pm.facts.{name}(") >= 4
     assert "Predict:" in text and not re.search(r"Figure \d", text)

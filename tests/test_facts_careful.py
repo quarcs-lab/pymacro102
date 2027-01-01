@@ -167,6 +167,18 @@ def test_the_euro_area_has_one_rate():
         facts.government_bond_rates(["Euro area"])
 
 
+def test_the_companies_are_the_ones_of_the_file():
+    """The book changed the series of Figure 14.1 in January 2027: bonds rated A or better, and not the grade Baa."""
+    f = facts.interest_rate_spreads()
+    assert "High Quality Market" in f.sources().data.to_string() and "A or better" in f.text and "risky" not in f.story
+    t = book("ch14/fig14-1.csv")
+    assert list(t) == ["date", "corporate_yield", "treasury_10y", "spread"]
+    assert (t.corporate_yield - t.treasury_10y - t.spread).abs().max() < 1e-6
+    assert f"{t.spread.max():.1f} points in October 2008" in f.text
+    for word in ("Moody", "Baa"):
+        assert word not in f.sources().data.to_string() + f.text + facts.interest_rate_spreads.__doc__
+
+
 def test_rates_of_central_banks_are_not_all_the_same_thing():
     f = facts.policy_interest_rate(["United States", "Euro area"], start=2020).text
     assert "average of each month" in f and "September 2024" in f
