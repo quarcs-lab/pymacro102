@@ -1,6 +1,6 @@
 # Changes
 
-## Not released yet
+## 0.10.0
 
 Three additions for the chapters of the book about ideas and about regressions.
 
