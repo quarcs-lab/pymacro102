@@ -106,7 +106,7 @@ pm.facts.interest_rates_by_maturity(data=my_country).plot()""",
 )
 
 PAGES["interest_rate_spreads"] = Study(
-    title="The extra interest of risky borrowers",
+    title="The extra interest that companies and banks pay",
     question="How afraid are lenders?",
     idea="""A loan to a company is less safe than a loan to the government. So the company pays more, and the difference is called a **spread**. It is in percentage points. In quiet years, it is small. In a financial crisis, lenders are afraid, and it jumps up. Then companies pay high rates, even when the central bank cuts its own rate. Chapter 14 of the book adds this extra interest to the short-run model.""",
     call="pm.facts.interest_rate_spreads().plot()",
@@ -114,7 +114,7 @@ PAGES["interest_rate_spreads"] = Study(
         ("Banks in the financial crisis", '`measure="banks"` has two lines: what banks pay each other for three months, and what they pay for their commercial paper, which is a short loan from investors. **Predict:** in which month was the fear largest?', 'pm.facts.interest_rate_spreads(measure="banks", start=2005, end=2010).plot()'),
         ("Only the commercial paper", '`measure="commercial paper"` goes on after 2022, when the old rate between banks ended. **Predict:** can you see the pandemic in this line?', 'pm.facts.interest_rate_spreads(measure="commercial paper", start=2015).plot()'),
         ("Other countries", 'For other countries, the data have only `measure="money market"`: loans between banks for three months, compared with loans for one day. **Predict:** did the crisis of 2008 also reach Japan and the euro area?', 'pm.facts.interest_rate_spreads(["Japan", "Euro area", "United States"], measure="money market", start=2005).plot()'),
-        ("Companies, from month to month", 'The usual measure is `"companies"`. `start=` and `end=` also take months.', 'pm.facts.interest_rate_spreads(measure="companies", start="2007-01", end="2010-12").plot()'),
+        ("Companies, from month to month", 'The usual measure is `"companies"`: large companies with a high credit rating, A or better. `start=` and `end=` also take months.', 'pm.facts.interest_rate_spreads(measure="companies", start="2007-01", end="2010-12").plot()'),
         ("Averages of decades as a table", "", 'pm.facts.interest_rate_spreads(by="decade").table()'),
     ],
     own="""my_country = {
@@ -126,7 +126,7 @@ pm.facts.interest_rate_spreads(country="My country", data=my_country).plot()""",
     care=(
         "**A spread mixes two things.** Lenders want more when they expect that some companies will not pay. They also want more when they are afraid. The number cannot tell them apart.",
         "**The money market is a different measure.** Its spread also moves when people expect a new policy rate, without any fear.",
-        "**The averages hide small firms.** These companies are large enough to sell bonds. A small firm depends on its bank, and in a crisis it may get no loan at all.",
+        "**These are strong companies.** They are large enough to sell bonds, and their credit rating is A or better. Companies with a lower rating pay more. A small firm depends on its bank, and in a crisis it may get no loan at all.",
     ),
     yours="Compare the largest extra interest of companies in 2008, in 2020, and today. Then use `pm.is_mp()` or `pm.as_ad()` to show what such a jump does to output.",
 )

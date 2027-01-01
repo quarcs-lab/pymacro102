@@ -140,7 +140,6 @@ These files have no copy here, because we found no permission for one. `pm.facts
 - Mankiw, Romer, and Weil (1992), data of their appendix: `appF/mrw1992.csv`
 - Mankiw, Romer, and Weil (1992), table of their appendix, from the Penn World Table 4.0: `appF/mrw1992.csv`
 - MeasuringWorth, dollar-pound exchange rate: `ch20/fig20-6.csv`
-- Moody's, corporate bonds with the grade Baa; and Board of Governors of the Federal Reserve System, through FRED: `ch14/fig14-1.csv`
 - National Statistics Institute of Bolivia, through the International Monetary Fund, Consumer Price Index: `ch10/bolivia.csv`
 - Numbers of 1960 to 1985 from the Penn World Table 11.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0: `appF/pwt_mrw.csv`
 - OECD, Economic Outlook and financial market statistics; World Bank, World Development Indicators, CC BY 4.0; and World Bank, Global Database of Inflation: `ch08/interest_rates_panel.csv`
@@ -149,6 +148,7 @@ These files have no copy here, because we found no permission for one. `pm.facts
 - Robert Shiller, stock market data: `ch14/fig14-7.csv`
 - S&P 500 index: Robert Shiller, stock market data, and FRED; consumer prices: U.S. Bureau of Labor Statistics, through FRED: `ch04/fig4-3.csv`
 - U.S. Bureau of Labor Statistics, through FRED; OECD Data Explorer; European Commission, AMECO database: `ch07/fig7-7.csv`
+- U.S. Department of the Treasury, High Quality Market corporate bond yield curve; and Board of Governors of the Federal Reserve System, through FRED: `ch14/fig14-1.csv`
 - World Bank, World Development Indicators, CC BY 4.0; earlier years: World Bank, Global Database of Inflation (Ha, Kose, and Ohnsorge): `ch08/inflation_panel.csv`
 - World Health Organization, through the World Bank, World Development Indicators, CC BY 4.0: `ch18/bolivia.csv`
 - World Inequality Database: `ch07/bolivia.csv`, `ch07/fig7-11.csv`, `ch07/percentile_growth_countries.csv`, `ch07/top01_share_countries.csv`

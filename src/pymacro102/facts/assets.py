@@ -395,11 +395,11 @@ def interest_rates_by_maturity(countries=None, *, dates=None, data=None) -> Curv
     return Curve(locals())
 
 
-# The extra interest of risky loans --------------------------------------------------------------------------
+# The extra interest of companies and banks ------------------------------------------------------------------
 
 BANKS = File("ch10/fig10-3.csv", {"ted_spread": "libor", "cp_tbill_spread": "commercial_paper"}, "Federal Reserve Bank of St. Louis, TED spread; and Board of Governors of the Federal Reserve System, commercial paper, through FRED", kept=False, country="United States")
 SPREADS = {
-    "companies": What("companies", "extra interest of companies", "percentage points", (File("ch14/fig14-1.csv", {"spread": "companies"}, "Moody's, corporate bonds with the grade Baa; and Board of Governors of the Federal Reserve System, through FRED", kept=False, country="United States"),), label="companies", note="The rate of bonds of companies with the grade Baa, minus the rate of government bonds of ten years."),
+    "companies": What("companies", "extra interest of companies", "percentage points", (File("ch14/fig14-1.csv", {"spread": "companies"}, "U.S. Department of the Treasury, High Quality Market corporate bond yield curve; and Board of Governors of the Federal Reserve System, through FRED", kept=False, country="United States"),), label="companies", note="The rate of ten-year bonds of companies with a high credit rating (A or better), minus the rate of government bonds of ten years. Companies with a lower rating pay more."),
     "banks": What("libor", "extra interest of banks", "percentage points", (BANKS,), label="loans between banks (LIBOR)", note="The rate of three-month loans between banks, minus the one of three-month loans to the government. LIBOR ended in January 2022, and the commercial paper of banks goes on."),
     "commercial paper": What("commercial_paper", "extra interest of commercial paper", "percentage points", (BANKS,), label="commercial paper of banks", note="Commercial paper is a loan for a few months that a bank takes by selling a paper. Its extra interest is its rate minus the one of the government for the same time."),
     "money market": What("money_market", "extra interest of three months in the money market", "percentage points", (File("ch10/interbank_spreads_panel.csv", {"spread": "money_market"}, f"{OECD}, financial market statistics"),), label="money market", note="The rate of three-month loans between banks, minus the one of loans for one day. It also moves when people expect a new policy rate."),
@@ -407,10 +407,10 @@ SPREADS = {
 
 
 def interest_rate_spreads(countries=None, *, country=None, start=None, end=None, year=None, form="level", by=None, measure=None, average=None, data=None) -> Lines:
-    """The extra interest that risky borrowers pay, in percentage points more than a safe loan. In a crisis, it rises fast, because lenders are afraid to lose their money.
+    """The extra interest that companies and banks pay, in percentage points more than a safe loan. In a crisis, it rises fast, because lenders are afraid to lose their money.
 
     countries: names, or a group. "euro area" is the money market of the whole area.
-    measure: "companies" for bonds of companies, "banks" for loans between banks and their commercial paper, "commercial paper" alone, or "money market". Other countries than the United States have only the money market. A list such as ["banks", "commercial paper"] shows both for one country.
+    measure: "companies" for bonds of companies with a high credit rating (A or better), "banks" for loans between banks and their commercial paper, "commercial paper" alone, or "money market". Other countries than the United States have only the money market. A list such as ["banks", "commercial paper"] shows both for one country.
     form: "level", or "change" for the change in percentage points over one year
     data: your own table with the columns country, year, and companies, in percentage points
 
@@ -425,7 +425,7 @@ def interest_rate_spreads(countries=None, *, country=None, start=None, end=None,
         ask = ask | {"measure": "money market"}
     elif data is None and word == "banks":
         ask = ask | {"measure": ["banks", "commercial paper"]}
-    story = "When did lenders ask for much more interest from risky borrowers?" if year is None else "Where did banks pay much more interest for a longer loan?"
+    story = "When did lenders ask for much more interest than in quiet years?" if year is None else "Where did banks pay much more interest for a longer loan?"
     made = Careful("interest_rate_spreads", ask, SPREADS, US, topic="extra interest of banks", model="is_mp()", story=story)
     made.typed = typed
     return made

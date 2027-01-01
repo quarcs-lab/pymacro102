@@ -49,6 +49,16 @@ def opened(browser):
         page.close()
 
 
+@pytest.mark.parametrize("call, said", [
+    ('pm.facts.currency_crises("Mexico", year=1994)', "Open View values to read the points with a keyboard."),
+    ("pm.facts.interest_rate_spreads()", "Year on the horizontal axis and Percentage points on the vertical axis. Open View values to read the points with a keyboard."),
+])  # fmt: skip
+def test_the_text_above_a_graph_names_only_axes_that_have_a_name(opened, call, said):
+    graph, errors = opened(eval(call, {"pm": pm}).plot())  # noqa: S307
+    pw.expect(graph.locator("#chart-description")).to_have_text(said)
+    assert not errors
+
+
 def test_keyboard_advances_every_step_without_losing_focus(opened):
     graph, errors = opened(pm.solow().change(s=0.6).plot(steps=True))
     next_ = graph.locator('#tell button[data-focus="tell-next"]')

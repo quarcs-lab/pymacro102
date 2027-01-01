@@ -8,8 +8,8 @@ tools/build_notebook.py and tools/build_reference_notebooks.py.
 import subprocess
 from pathlib import Path
 
-VERSION = "0.9.0"
-COMMIT = "96014c1de2daa80f2bf4c7bae5a892a0435840e5"  # the full name of the commit with this version: it cannot change, but a tag can
+VERSION = "0.9.1"
+COMMIT = "fc825b3786bcec492344ab944b163bb256ccfa78"  # the full name of the commit with this version: it cannot change, but a tag can
 
 HOME = "git+https://github.com/quarcs-lab/pymacro102@"
 SOURCE = HOME + COMMIT

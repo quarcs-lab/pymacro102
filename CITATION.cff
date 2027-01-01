@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use pymacro102, please cite it as below."
 title: "pymacro102: models of intermediate macroeconomics"
 type: software
-version: 0.9.0
-date-released: 2026-12-30
+version: 0.9.1
+date-released: 2027-01-01
 license: MIT
 repository-code: "https://github.com/quarcs-lab/pymacro102"
 authors:
