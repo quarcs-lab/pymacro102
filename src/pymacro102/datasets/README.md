@@ -107,6 +107,7 @@ The folder `book` has copies of files from [the data folder of the book](https:/
 - U.S. Bureau of Economic Analysis, through FRED; U.S. Congressional Budget Office; U.S. Bureau of Labor Statistics, through FRED: `ch09/fig9-8.csv`, `ch13/fig13-17.csv`
 - U.S. Bureau of Labor Statistics, through FRED: `ch07/fig7-1.csv`, `ch07/fig7-10.csv`, `ch07/fig7-2.csv`, `ch08/fig8-1.csv`, `ch09/fig9-4.csv`, `ch09/payroll_employment.csv`, `ch14/fig14-11.csv`
 - U.S. Bureau of Labor Statistics, through FRED; U.S. Congressional Budget Office, letter of February 11, 2009: `ch11/fig11-6.csv`
+- U.S. Department of the Treasury, High Quality Market corporate bond yield curve; and Board of Governors of the Federal Reserve System, through FRED: `ch14/fig14-1.csv`. FRED labels both series as public domain and asks for a citation
 - U.S. Department of the Treasury, daily par yield curve rates: `ch12/fig12-6.csv`, `ch12/yield_curves_monthly.csv`
 - U.S. Office of Management and Budget, Historical Tables: `ch18/fig18-1.csv`, `ch18/fig18-2.csv`
 - U.S. Office of Management and Budget, Historical Tables, and U.S. Congressional Budget Office: `ch18/fig18-6.csv`, `ch18/fig18-7.csv`
@@ -148,7 +149,6 @@ These files have no copy here, because we found no permission for one. `pm.facts
 - Robert Shiller, stock market data: `ch14/fig14-7.csv`
 - S&P 500 index: Robert Shiller, stock market data, and FRED; consumer prices: U.S. Bureau of Labor Statistics, through FRED: `ch04/fig4-3.csv`
 - U.S. Bureau of Labor Statistics, through FRED; OECD Data Explorer; European Commission, AMECO database: `ch07/fig7-7.csv`
-- U.S. Department of the Treasury, High Quality Market corporate bond yield curve; and Board of Governors of the Federal Reserve System, through FRED: `ch14/fig14-1.csv`
 - World Bank, World Development Indicators, CC BY 4.0; earlier years: World Bank, Global Database of Inflation (Ha, Kose, and Ohnsorge): `ch08/inflation_panel.csv`
 - World Health Organization, through the World Bank, World Development Indicators, CC BY 4.0: `ch18/bolivia.csv`
 - World Inequality Database: `ch07/bolivia.csv`, `ch07/fig7-11.csv`, `ch07/percentile_growth_countries.csv`, `ch07/top01_share_countries.csv`

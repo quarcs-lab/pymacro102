@@ -101,7 +101,12 @@ def test_the_site_knows_which_numbers_are_read_from_the_internet():
         pytest.skip("the data folder of the book is not here")
     _files.ONLINE.clear()
     pm.facts.inflation()
+    for form in ({}, {"start": "2007-01", "end": "2010-12"}, {"by": "decade"}):
+        pm.facts.interest_rate_spreads(**form)
     assert not _files.ONLINE
+    pm.facts.interest_rate_spreads(measure="banks")
+    assert _files.ONLINE
+    _files.ONLINE.clear()
     pm.facts.share_prices_and_earnings()
     assert _files.ONLINE and "does not allow a copy" in NOT_COPIED
 

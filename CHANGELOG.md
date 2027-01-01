@@ -1,5 +1,9 @@
 # Changes
 
+## Next version
+
+- **The extra interest that companies pay:** the library has its own copy of these numbers now, because both series are public domain. So `pm.facts.interest_rate_spreads()` needs no internet, and its page has the live graph and the table with the averages of decades. The numbers for banks are still read from the data folder of the book.
+
 ## 0.9.1
 
 The graph of the extra interest that companies pay, `pm.facts.interest_rate_spreads()`, now names the right source. In January 2027, the book changed the data of Figure 14.1, and the library reads the file of the book.
