@@ -20,6 +20,7 @@ FORMS = {
     "growth": ["pm.growth()", 'pm.growth(country="Japan")'],
     "production": ["pm.production()"],
     "solow": ["pm.solow()"],
+    "fixed_cost": ["pm.fixed_cost()"],
     "romer": ["pm.romer()"],
     "solow_romer": ["pm.solow_romer()", 'pm.solow_romer(country="Bolivia")'],
     "labor_market": ["pm.labor_market()"],
@@ -72,6 +73,7 @@ STUDIES = {  # the functions for data analysis
     "country_profile": ["pm.country_profile()"],
     "business_cycle": ["pm.business_cycle()"],
     "relationship": ['pm.relationship("human_capital", "gdp_per_person", log="y")', 'pm.relationship("growth", "change of unemployment", country="United States")'],
+    "estimates": ['pm.estimates({"OLS": (0.52, 0.42, 0.62), "IV": (0.94, 0.60, 1.29)})'],
 }
 FORMS |= STUDIES
 

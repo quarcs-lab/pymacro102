@@ -33,6 +33,7 @@ from pymacro102.models import crises as _crises
 from pymacro102.models import debt as _debt
 from pymacro102.models import dsge as _dsge
 from pymacro102.models import external as _external
+from pymacro102.models import fixedcost as _fixedcost
 from pymacro102.models import ideas as _ideas
 from pymacro102.models import identities as _identities
 from pymacro102.models import institutions as _institutions
@@ -48,7 +49,7 @@ from pymacro102.models import taylor as _taylor
 from pymacro102.models import trade as _trade
 from pymacro102.models._make import own_letters
 
-__all__ = ["as_ad", "augmented_solow", "balance_of_payments", "bathtub", "consumption", "convergence", "currency_market", "currency_peg", "current_account", "debt_in_foreign_money", "debt_run", "defend_or_quit", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "exchange_rate_regime", "fisher", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_lm", "is_mp", "labor_market", "model", "mundell_fleming", "okun_law", "open_economy", "overshooting", "phillips_curve", "production", "purchasing_power", "quantity_theory", "required_depreciation", "reserves_and_credit", "romer", "saving_and_investment", "seigniorage", "solow", "solow_romer", "speculative_attack", "stock_price", "sudden_stop", "taylor_rule", "trade"]
+__all__ = ["as_ad", "augmented_solow", "balance_of_payments", "bathtub", "consumption", "convergence", "currency_market", "currency_peg", "current_account", "debt_in_foreign_money", "debt_run", "defend_or_quit", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "exchange_rate_regime", "fisher", "fixed_cost", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_lm", "is_mp", "labor_market", "model", "mundell_fleming", "okun_law", "open_economy", "overshooting", "phillips_curve", "production", "purchasing_power", "quantity_theory", "required_depreciation", "reserves_and_credit", "romer", "saving_and_investment", "seigniorage", "solow", "solow_romer", "speculative_attack", "stock_price", "sudden_stop", "taylor_rule", "trade"]
 
 
 def __dir__() -> list[str]:
@@ -177,6 +178,21 @@ def production(text: str, name: str = "Islandia", country: str | None = None, ye
     `.plot("data")` shows the prediction beside the income in the data. year and data work as in pm.production.
     """
     return _typed(_production.Production, text, name, _production.production, country=country, year=year, data=data)
+
+
+def fixed_cost(text: str, name: str = "the firm") -> Model:
+    """A fixed cost and increasing returns, typed by you.
+
+    pm.learn.fixed_cost('''
+        F = 2.5, b = 100, X = 7.2, p = 0.02
+        Y = b max(0, X - F)
+        AP = Y / X
+        Y_even = F / (p - 1/b)
+    ''').plot()
+
+    `.check()` compares each line with pm.fixed_cost. Below the fixed cost there is no output, and max(0, ...) says this.
+    """
+    return _typed(_fixedcost.FixedCost, text, name, _fixedcost.fixed_cost)
 
 
 def romer(text: str, name: str = "Islandia") -> Model:

@@ -68,6 +68,8 @@ Rules:
   "low income", or "all". country= marks one country in a group. start=, end=, and year= choose the years: year=(2003, 2007) is an average, and
   year=[2000, 2020] has two bars. form= is "level", "growth", "log", "index", "relative" (United States = 100), or "change". by= is "region",
   "income", or "decade". Not every function has every argument, so read its help.
+- pm.estimates({{"short": a, "long": b}}, "investment").plot() compares a coefficient of fitted regressions (statsmodels, linearmodels, or pyfixest).
+  Without a letter, it is the table of the regressions. It does not fit anything itself.
 - Do not invent data for a country. Name the source that the graph names. A correlation is not a cause.
 - For students: ask for a prediction before you show a result.
 """

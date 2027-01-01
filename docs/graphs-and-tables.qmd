@@ -291,6 +291,17 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.fixed_cost()` {#graphs-fixed_cost}
+
+`pm.fixed_cost()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"returns"` | Output with a fixed cost | steps |
+| `"break even"` | Revenue and costs with a fixed cost | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.romer()` {#graphs-romer}
 
 `pm.romer()`
@@ -859,6 +870,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"islands"` | Do better institutions make a country richer? | steps |
 | `"instrument"` | An instrument: old fevers, institutions, and income | steps |
 | `"bias"` | What the simple regression finds | steps |
+| `"samples"` | The estimates of 1,000 archipelagos |  |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -1115,6 +1127,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"points"` | Change of the unemployment rate and growth rate of real GDP in the United States | country |
 | `"over time"` | Change of the unemployment rate and growth rate of real GDP over the years in the United States | country |
 | `"misses"` | What the line leaves open in the United States | country |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.estimates()` {#graphs-estimates}
+
+`pm.estimates({"OLS": (0.52, 0.42, 0.62), "IV": (0.94, 0.60, 1.29)})`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"estimates"` | Estimates |  |
 
 : {tbl-colwidths="[20,60,20]"}
 

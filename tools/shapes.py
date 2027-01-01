@@ -59,6 +59,7 @@ class Study:
     own_words: str = ""
     care: tuple[str, ...] = ()  # what the data cannot say
     yours: str = ""  # a small task for the student
+    from_library: bool = True  # False when all numbers come from the student, and none from the data of the library
 
 
 @dataclass

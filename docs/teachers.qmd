@@ -1,6 +1,6 @@
 ---
 title: "For teachers"
-subtitle: "26 lessons, 49 models, and one notebook for each chapter."
+subtitle: "26 lessons, 50 models, and one notebook for each chapter."
 description-meta: "An order for the lessons, their chapters in the book, and ideas for using the graphs of pymacro102 in class."
 ---
 
@@ -48,7 +48,7 @@ Almost every chapter notebook has a part with real data and a task about the cou
 - **Model and data in one picture.** Ask first where the model will be wrong, and then draw `.plot("data")`. The distance is a better topic for a discussion than a perfect fit.
 - **A small project.** Students choose a country, begin with `pm.country_profile()`, and then use two models of the course. One page is enough.
 - **Data of your region.** Every model with `country=` also takes a table of your own. [The page about real data](data.qmd#your-table) shows how.
-- **Statistics.** `pm.relationship()` reports the slope, its standard error, and the number of countries. It is a good place to say that a line between two variables is not a cause.
+- **Statistics.** `pm.institutions().plot("samples")` draws the estimates of 1,000 random samples, and `pm.estimates()` puts the regressions of your students side by side. `pm.relationship()` reports the slope, its standard error, and the number of countries. It is a good place to say that a line between two variables is not a cause.
 
 ## Graphs for slides, handouts, and exams
 

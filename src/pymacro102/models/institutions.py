@@ -8,11 +8,12 @@ import numpy as np
 
 from pymacro102._draw import Drawing
 from pymacro102._live import Graph, calc, if_positive, level, words
-from pymacro102._look import ALONG, BLUE, GRAY, axis
+from pymacro102._look import ALONG, BLUE, GRAY, INK, axis
 from pymacro102._say import first_of, hundredth, tenth
 from pymacro102._steps import Steps, because, both, goes
 from pymacro102.models._make import Book
 
+SAMPLES = 1000  # the archipelagos of the graph "samples"
 ISLANDS = 64  # the number of countries in Acemoglu, Johnson, and Robinson (2001)
 SOURCE = f"{ISLANDS} imaginary islands, built without any correlation by chance: each estimate is the one of a very large sample"
 OTHER = 0.8  # the part of institutions that no other number explains, so its variance is 0.64
@@ -45,6 +46,19 @@ def archipelago() -> dict[str, list[float]]:
     draws -= draws.mean(axis=0)
     draws = np.linalg.qr(draws)[0] * np.sqrt(ISLANDS - 1)
     return {i: [round(float(v), 4) for v in draws[:, k]] for k, i in enumerate(("fever", "other", "own", "luck", "error"))}
+
+
+@lru_cache
+def many_archipelagos() -> dict[str, list[float]]:
+    """The variances and covariances of 1,000 archipelagos with 64 random islands each, with the random numbers of Appendix G.
+
+    Every estimate is a fraction of sums of these numbers, so the graph follows its sliders without new random numbers.
+    """
+    names = ("fever", "other", "own", "luck", "error")  # the order in which the book draws them
+    draws = np.stack([np.random.default_rng(seed).normal(size=(5, ISLANDS)) for seed in range(SAMPLES)])
+    draws -= draws.mean(axis=2, keepdims=True)
+    every = np.einsum("rik,rjk->rij", draws, draws) / (ISLANDS - 1)
+    return {f"{a} {b}": [round(float(v), 5) for v in every[:, i, j]] for i, a in enumerate(names) for j, b in enumerate(names) if i <= j}
 
 
 class Institutions(Book):
@@ -83,7 +97,7 @@ class Institutions(Book):
     ]
     axes = (("noise", "OLS"), ("confound", "OLS"), ("strength", "OLS"), ("φ", "β"), ("ψ", "β"), ("φ", "OLS"), ("strength", "π"), ("φ", "IV"))
     reach = {"φ": (0.0, 1.0), "ψ": (0.0, 1.0), "confound": (0.0, 1.5), "noise": (0.0, 2.0), "strength": (0.1, 1.2)}
-    graphs = {"islands": "_draw_islands", "instrument": "_draw_instrument", "bias": "_draw_bias"}
+    graphs = {"islands": "_draw_islands", "instrument": "_draw_instrument", "bias": "_draw_bias", "samples": "_draw_samples"}
     main = "OLS"
     shape = "curve"
 
@@ -246,6 +260,65 @@ class Institutions(Book):
         return d.curve("noise", "OLS", ends=(0, end), title="What the simple regression finds", still=still,
                        reasons=self._why(d))  # fmt: skip
 
+    def _samples(self, d: Drawing, of: str) -> tuple[object, object]:
+        """The estimates of the 1,000 archipelagos: the simple regression, and the instrument. They are lists of recipes, so they follow the sliders."""
+        get = getattr(d, of)
+        known = {name: d.table(name, rows) for name, rows in many_archipelagos().items()}
+
+        def together(one: dict[str, object], two: dict[str, object]) -> object:
+            """The covariance of two sums, such as the measured institutions and income."""
+            total = None
+            for a, x in one.items():
+                for b, y in two.items():
+                    part = calc("*", known[f"{a} {b}"] if f"{a} {b}" in known else known[f"{b} {a}"], calc("*", x, y))
+                    total = part if total is None else calc("+", total, part)
+            return total
+
+        true = {"fever": calc("*", get("strength"), -1), "other": get("confound"), "own": OTHER}
+        seen = true | {"error": get("noise")}
+        income = {i: calc("*", v, get("β")) for i, v in true.items()} | {"other": calc("+", calc("*", get("confound"), get("β")), 0.5), "luck": 0.5}
+        fever = {"fever": 1}
+        return calc("/", together(seen, income), together(seen, seen)), calc("/", together(fever, income), together(fever, seen))
+
+    def _draw_samples(self) -> Graph:
+        """The estimates of 1,000 random archipelagos, without and with the instrument: Figure 1 of Appendix G."""
+        d = Drawing(self)
+        letters = list(self.keywords)
+        beta = d.now("β")
+        edges = calc("+", beta, [round(-2 + 0.05 * k, 2) for k in range(81)])
+        middles = calc("+", beta, [round(-1.975 + 0.05 * k, 3) for k in range(80)])
+        simple, instrument = self._samples(d, "now")
+        most, near, out = [], [], None
+        for name, color, found in (("simple regression", ALONG, simple), ("instrument", BLUE, instrument)):
+            count = calc("count", found, edges)
+            d.data.append({
+                "type": "bar", "x": middles, "y": count, "width": 0.05, "marker": {"color": color, "opacity": 0.6, "line": {"width": 0}},
+                "hovertemplate": f"{name}<br>estimate: about %{{x:.2f}}<br>archipelagos: %{{y}}<extra></extra>",
+            })  # fmt: skip
+            most.append(calc("max", count))
+            near.append(calc("sum", calc("above", 0.25, calc("size", calc("-", found, beta)))))
+            out = calc("-", SAMPLES, calc("sum", count))
+        top = level(250, calc("*", calc("most", *most), 1.05))
+        d.line([beta, beta], [0, top], INK, words("true effect: ", hundredth(beta)), width=1.8, dash="dot")
+        d.note(beta, top, "true effect", INK, xanchor="left", yanchor="top", xshift=6)
+        d.legend = [{"mark": "bar", "text": f"estimates of the {name}" if name == "simple regression" else f"estimates with the {name}", "color": color, "show": True} for name, color in (("simple regression", ALONG), ("instrument", BLUE))]
+        d.layout["barmode"] = "overlay"
+        d.layout["xaxis"] = axis("Estimated effect of institutions on log income", range=[calc("-", beta, 2), calc("+", beta, 2)], zeroline=False)
+        d.layout["yaxis"] = axis("Number of archipelagos", range=[0, top])
+        d.layout["margin"] |= {"r": 24}
+        d.source = f"{SAMPLES:,} archipelagos of {ISLANDS} imaginary islands, each with its own random numbers"
+        middle = [hundredth(calc("middle", i)) for i in (simple, instrument)]
+        share = calc("round", calc("/", out, SAMPLES / 100))
+        first = words(
+            "The true effect is ", hundredth(beta), f". The middle one of {SAMPLES:,} estimates is ", middle[0], " with the simple regression and ", middle[1], " with the instrument. Of these estimates, ",
+            near[0], " of the simple regression and ", near[1], " with the instrument are at most 0.25 away from the truth.",
+            if_positive(calc("-", share, 0.5), words(" The picture leaves out ", share, " percent of the estimates with the instrument, because they are too far away."), ""),
+        )  # fmt: skip
+        was = [hundredth(calc("middle", i)) for i in self._samples(d, "start")]
+        tell = [goes("the middle estimate of the simple regression", was[0], middle[0]), goes("the one with the instrument", was[1], middle[1])]
+        still = if_positive(calc("-", d.now("strength"), 0.21), "Move strength to 0.2. What happens to the estimates with the instrument?", "Move strength up. What happens to the estimates with the instrument?")
+        return d.finish(f"The estimates of {SAMPLES:,} archipelagos", d.story([], letters, still, [], first, tell), d.sliders(letters), [*d.equation("β"), *d.equation("OLS"), *d.equation("IV")], height=430)  # fmt: skip
+
 
 def institutions(phi: float = 0.5, psi: float = 0.5, confound: float = 0.5, noise: float = 1, strength: float = 0.6, name: str = "the islands") -> Institutions:
     """Institutions and income, Appendix G: 64 imaginary islands show why a simple regression misleads.
@@ -255,6 +328,7 @@ def institutions(phi: float = 0.5, psi: float = 0.5, confound: float = 0.5, nois
     pm.institutions().change(confound=0).plot()       no omitted factor
     pm.institutions().plot("instrument")              the estimate with an instrument, as the ratio of two slopes
     pm.institutions().plot("bias")
+    pm.institutions().plot("samples")                 both estimates in 1,000 archipelagos of random islands
 
     phi: effect of institutions on log productivity
     psi: effect of institutions on the log investment rate
@@ -263,7 +337,8 @@ def institutions(phi: float = 0.5, psi: float = 0.5, confound: float = 0.5, nois
     strength: effect of the old fevers, the instrument, on institutions
     name: the name of the group of islands
 
-    The graphs are "islands", "instrument", and "bias".
+    The graphs are "islands", "instrument", "bias", and "samples". The 64 islands of the first three have no luck in
+    them, so their estimates are the ones of a very large sample. In "samples", every archipelago has other islands, as in real data.
     """
     return Institutions.make(name, φ=phi, ψ=psi, confound=confound, noise=noise, strength=strength)
 

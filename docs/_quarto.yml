@@ -53,6 +53,8 @@ website:
             file: models/business_cycle.qmd
           - text: "Two variables and a line"
             file: models/relationship.qmd
+          - text: "Estimates side by side"
+            file: models/estimates.qmd
       - text: "More"
         menu:
           - text: "For teachers"

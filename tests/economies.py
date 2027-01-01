@@ -4,6 +4,7 @@ ECONOMIES = {
     "gdp_expenditure": ["pm.gdp_expenditure()", "pm.gdp_expenditure().change(NX=5)", "pm.gdp_expenditure(C=1200, I=400, G=300, NX=100).change(C=900, G=350)", "pm.gdp_expenditure(NX=0)"],
     "growth": ["pm.growth()", "pm.growth().change(g=0.03)", "pm.growth(g=-0.01)"],
     "production": ["pm.production(K=8, L=64)", "pm.production().change(K=2)", "pm.production(alpha=0.4).change(A=1.5, L=2)"],
+    "fixed_cost": ["pm.fixed_cost()", "pm.fixed_cost().change(F=1)", "pm.fixed_cost().change(p=0.01)", "pm.fixed_cost(F=100, b=1, p=20).change(p=2)", "pm.fixed_cost(F=0).change(F=3, X=5)", "pm.fixed_cost(p=0.005).change(b=300)"],
     "romer": ["pm.romer(gamma=0.7)", "pm.romer().change(z=8)", "pm.romer(l=0.03).change(l=0.35)", "pm.romer(A0=1).change(n=0.03)"],
     "solow_romer": ["pm.solow_romer()", "pm.solow_romer().change(s=0.15)", "pm.solow_romer(K0=1).change(n=0.02)"],
     "labor_market": ["pm.labor_market()", "pm.labor_market().change(tau=0.25)", "pm.labor_market(w_bar=55).change(a_d=80)", "pm.labor_market(tau=0.1).change(a_s=20, b_d=2)", "pm.labor_market(tau=0.8)", "pm.labor_market(w_bar=65, tau=0.6).change(tau=0.8)"],
@@ -164,4 +165,6 @@ STUDIES = [
     'pm.relationship("money_growth", "inflation", start=2000, countries="Latin America and Caribbean", country="Bolivia")',
     'pm.relationship("growth", "change of unemployment", country="United States")',
     'pm.relationship("population", "real_gdp", country="Bolivia", log="both")',
+    'pm.estimates({"OLS": {"short": (0.5, 0.4, 0.6), "long": (0.4, -0.1, 0.9)}, "IV": {"long": 1.1}}, "institutions")',
+    'pm.estimates({"first": 0.31, "second": 0.47})',
 ]

@@ -17,7 +17,7 @@ Every model comes in two forms that give the same numbers and the same graphs:
 - **Learn:** type the equations in normal mathematics, and see each step.
 - **Simulate:** get the results in one line, with just a few arguments.
 
-The library has 49 models, from Chapter 2 to Chapter 20 and from Appendices D to G, J, and K of the book, and three functions for data analysis. Most models accept a real country, with data for 217 countries. Names can still change.
+The library has 50 models, from Chapter 2 to Chapter 20 and from Appendices D to G, J, and K of the book, and four functions for data analysis and for estimates. Most models accept a real country, with data for 217 countries. Names can still change.
 
 The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/pymacro102/), with a live graph for every model.
 
@@ -132,6 +132,7 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 
 **Chapter 6: Growth and ideas**
 
+- [`pm.fixed_cost()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/fixed_cost.ipynb): a fixed cost and increasing returns
 - [`pm.romer()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/romer.ipynb): the Romer model
 - [`pm.solow_romer()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/solow_romer.ipynb): the Solow and Romer model
 
@@ -244,6 +245,7 @@ These functions have no equations. They show what the data say, for any country:
 - [`pm.country_profile()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/country_profile.ipynb): income, growth, inflation, unemployment, spending, debt, and the current account of one country
 - [`pm.business_cycle()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/business_cycle.ipynb): real GDP, its trend, and short-run output, also for countries without an official estimate
 - [`pm.relationship()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/relationship.ipynb): two variables, a line, and how sure we can be about its slope
+- [`pm.estimates()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/estimates.ipynb): the estimates of your own regressions side by side, as a graph with intervals or as a table
 
 ```python
 pm.country_profile("Bolivia")                                                    # the key numbers beside the United States

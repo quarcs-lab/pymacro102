@@ -42,6 +42,7 @@ An assistant can give you an answer before you think. This is comfortable, and y
 - Choose years with `start=` and `end=`, or with `year=` in a model of one moment. `pm.convergence()` has `period=`. Do not write a letter that comes from the data in the same call: use `.change(s=0.3)` after it.
 - `data=` takes a dictionary, a DataFrame, or a CSV file of the user, with the column names and the units of `pm.data("variables")`. Do not invent numbers for a country: use `pm.data("countries")`.
 - `pm.country_profile()`, `pm.business_cycle()`, and `pm.relationship()` describe data and have no equations. A correlation is not a cause, so do not write "because" about it.
+- `pm.estimates()` compares regressions that were fitted before, with statsmodels, linearmodels, or pyfixest. It does not fit any regression. Do not invent an estimate or an interval.
 - `.predict(s=0.6, y="up", after=20)` compares the economy with the change and without it, in the same year.
 - `.plot(steps=True)` explains a graph. `.steps()` is another command: it shows each equation with its numbers.
 - When a name is wrong, the library says which names exist. Read this message, and do not guess again.

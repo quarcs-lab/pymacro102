@@ -416,7 +416,8 @@ def study_page(name: str) -> str:
     if page.own:
         out.append(f"## Your own table\n\n{page.own_words}\n\n" + cell(page.own, names, "../"))
     out.append("::: {.callout-note}\n## What the data cannot say\n\n" + "".join(f"- {one}\n" for one in page.care) + ":::\n\n")
-    out.append("[All about true data in the library](../data.qmd): the tables, their sources, and their licenses.\n\n")
+    if page.from_library:
+        out.append("[All about true data in the library](../data.qmd): the tables, their sources, and their licenses.\n\n")
     out.append("## What it takes\n\n" + numbers_table(told["numbers"]) + f"`help(pm.{name})` shows the same list in a notebook. [The names of all its graphs](../graphs-and-tables.qmd#graphs-{name}).\n\n")
     out.append(f"## Your turn\n\n{page.yours}\n\n")
     out.append("## More data analysis\n\n" + grid([study_card(x, "../") for x in STUDIES if x != name]))

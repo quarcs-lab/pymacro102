@@ -103,3 +103,46 @@ pm.relationship("trust", "gdp_per_person", data=my_survey, year=2019, log="y")""
     ),
     yours="Choose two variables of `pm.data(\"variables\")`. Write down the sign that you expect, and then draw the graph.",
 )
+
+STUDIES["estimates"] = Study(
+    title="Estimates side by side",
+    question="Do several regressions agree, and how sure is each of them?",
+    idea="""A single regression gives a number, and the next one gives another number: with more countries, with one more variable, or with another method. This function puts such estimates beside each other. Each estimate is a point, and its **95 percent interval** is a line. A long line means that the data say little. `pm.estimates()` does not estimate anything itself. You fit your regressions with a package such as **statsmodels**, **linearmodels**, or **pyfixest**, and give the results to this function.""",
+    call='''income = pm.estimates({
+    "OLS": {"no controls": (0.52, 0.42, 0.62), "latitude": (0.47, 0.34, 0.59), "continents": (0.42, 0.31, 0.53)},
+    "IV": {"no controls": (0.94, 0.60, 1.29), "latitude": (1.00, 0.52, 1.47), "continents": (0.98, 0.33, 1.63)},
+}, "institutions")
+income''',
+    graphs=[
+        ("Points and intervals", "These are the estimates of Appendix G of the book: the effect of better institutions on log income, without and with an instrument. **Predict:** which of the two methods has the longer intervals? Do the two methods agree?", "income.plot()"),
+        ("Numbers without an interval", "An estimate can also be one number. These are the shares of capital that two regressions of Appendix F imply: the first one with the data of Mankiw, Romer, and Weil, and the second one with newer data. Without intervals, nobody can see whether the two numbers are really different.", 'pm.estimates({"1960 to 1985": 0.31, "1990 to 2023": 0.47}, "alpha").plot()'),
+        ("Where the numbers come from", "For a fitted model, this table names its package.", "income.sources()"),
+    ],
+    own="""my_estimates = {
+    "all regions": (0.42, 0.18, 0.66),       # the estimate, and the two ends of its interval
+    "without the capital": (0.25, -0.05, 0.55),
+}
+pm.estimates(my_estimates, "schooling").plot()""",
+    own_words="""With the package statsmodels, you do not have to type any number. This is how two fitted regressions become a graph and a table, for a table `d` with the columns `income`, `investment`, and `schooling`:
+
+```python
+import statsmodels.formula.api as smf
+
+models = {
+    "one variable": smf.ols("income ~ investment", data=d).fit(),
+    "two variables": smf.ols("income ~ investment + schooling", data=d).fit(),
+}
+pm.estimates(models, "investment").plot()    # one coefficient, with its interval in each model
+pm.estimates(models)                         # all coefficients, with their standard errors, observations, and R²
+```
+
+Numbers that you read in a paper work too. The next cell has invented ones:""",
+    care=(
+        "**An interval covers only luck.** It says how much an estimate could differ in another sample. It does not know whether the regression forgot a variable, or whether the cause goes in the other direction.",
+        "**A narrow interval is not a sign of truth.** A simple regression can be very precise and wrong. The graph `pm.institutions().plot(\"samples\")` shows this with 1,000 samples.",
+        "**Two intervals can overlap, and the estimates can still be different.** The right question is whether the difference of the two estimates is far from zero, and this needs a test of its own.",
+        "**The table shows what you fitted.** Robust standard errors, for example, belong into the call of `.fit()`.",
+    ),
+    yours="Take the estimates of a paper that you know. Type the main estimate of each column with its interval, and draw the graph. Does the conclusion of the paper depend on one column?",
+    from_library=False,
+)

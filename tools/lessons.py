@@ -170,7 +170,7 @@ STORIES.append(Story(
     "can-investment-keep-growth-going",
     "Can a country invest its way to lasting growth?",
     "Raise the investment rate again and again, and see what happens. Then let some people look for ideas.",
-    ["solow", "romer", "solow_romer"],
+    ["solow", "fixed_cost", "romer", "solow_romer"],
     ["5", "6"],
     "A new government in Islandia promises fast growth forever. Its plan is simple: invest more. In the first years, output rises. In this lesson you follow it for some decades, look for its limit, and find out what the plan forgot.",
     [
@@ -194,6 +194,11 @@ STORIES.append(Story(
 **Predict:** does growth fade here as well? The axis is a ratio scale, on which constant growth is a straight line.""",
          "pm.romer().plot()",
          "Growth does not fade. A new machine helps one worker, and a new idea helps everybody. Ideas do not wear out, and the number of people who look for them grows."),
+        ("Why one good idea is enough", """A person in Islandia works for years on a better engine for the boats. Say that this costs as much as ten boats, and that each boat with the new engine then costs as much as before. The idea is paid for once.
+
+**Predict:** Islandia spends the value of 20 boats, and then the value of 40. How many boats with the new engine does it get each time?""",
+         "pm.fixed_cost(F=10, b=1, X=40, p=2).plot()",
+         "⟦pm.fixed_cost(F=10, b=1, X=20, p=2)['Y'] : 0⟧ boats, and then ⟦pm.fixed_cost(F=10, b=1, X=40, p=2)['Y'] : 0⟧: with twice the spending, three times as many. The idea costs the same for 10 boats and for 1,000 boats, so it pays more in a larger country. Capital is the opposite: each additional machine is worth less than the one before."),
         ("Both engines together", """In the last model, Islandia has capital and ideas. The government raises the investment rate from 5 to 10 percent.
 
 **Predict:** is growth higher forever, or only for some time?""",

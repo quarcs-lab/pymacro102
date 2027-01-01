@@ -386,6 +386,8 @@ class Scene:
         b = self.resolve(r["b"])
         if do == "where":  # the place in b where the list a has its highest value
             return b[a.index(ONE["max"](a))]
+        if do == "count":  # how many numbers of the list a lie between each two neighbors of the list b
+            return [sum(low <= x < high for x in a) for low, high in zip(b, b[1:])]
         f = TWO[do]
         if isinstance(a, list):
             return [f(x, (b[i] if i < len(b) else NAN) if isinstance(b, list) else b) for i, x in enumerate(a)]

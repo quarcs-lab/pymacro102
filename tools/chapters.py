@@ -217,9 +217,23 @@ LESSONS.append(Lesson(
     "Growth and ideas",
     "What can keep income per person rising, decade after decade?",
     "The Romer model, balanced growth paths, and the Solow and Romer model together.",
-    ["romer", "solow_romer"],
+    ["fixed_cost", "romer", "solow_romer"],
     "In the Solow model, growth ends in the steady state. In this notebook you replace capital by ideas. An idea is nonrival, so everybody can use it at the same time, and this is enough to make growth last.",
     [
+        ("Why ideas are different", r"""A new medicine costs 2.5 billion dollars of research. This is a fixed cost $\bar{F}$: the firm pays it once. After that, each dose costs 10 dollars, so one billion dollars makes 100 million doses:
+
+$$Y = 100\,(X - \bar{F}) \quad \text{for } X > \bar{F}$$
+
+Here $X$ is all the spending in billions of dollars, and $Y$ is the output in millions of doses.
+
+**Predict:** the firm spends 7.2 billion and not 3.6 billion, twice as much. Is its output twice as large?""",
+         "pm.fixed_cost().plot()",
+         "It is ⟦pm.fixed_cost()['Y'] / pm.fixed_cost()['Y_half'] : 1⟧ times as large. The research is paid only once, so a larger firm needs a smaller part of its spending for it. Doses for each billion dollars rise from ⟦pm.fixed_cost()['AP_half'] : 0⟧ to ⟦pm.fixed_cost()['AP'] : 0⟧ million. These are **increasing returns to scale**. Move **F** to zero: then twice the spending gives exactly twice the output."),
+        ("", """A price of 20 dollars for one dose is `p=0.02` in these units. The graph shows the revenue and all costs.
+
+**Predict:** now the price falls to 10 dollars, which is what one more dose costs. How many doses does the firm need to sell to pay for its research?""",
+         'pm.fixed_cost().change(p=0.01).plot("break even", steps=True)',
+         "No number is large enough. With a price of 20 dollars, ⟦pm.fixed_cost()['Y_even'] : 0⟧ million doses were enough. At 10 dollars, each dose pays only for itself, and the firm loses its research. So somebody has to pay for new ideas: buyers, through a patent and a higher price, or the public, through taxes and prizes."),
         ("The Romer model", r"""Each person produces output or looks for new ideas. The share $\bar{\ell}$ of the people does research:
 
 $$Y_t = A_t^{\gamma}\,(1-\bar{\ell})\,N_t \qquad\qquad \Delta A_{t+1} = \bar{z}\,\bar{\ell}\,N_t \qquad\qquad \Delta N_{t+1} = \bar{n}\,N_t$$
@@ -1330,6 +1344,11 @@ $$\beta = \frac{3}{2}\,\bar{\phi} + \frac{1}{2}\,\bar{\psi}$$
         ("", """**Predict:** the instrument has only a weak effect on institutions: strength is 0.1. Look at the first stage. Would you trust the ratio of the two slopes?""",
          'pm.institutions().change(strength=0.1).plot("instrument")',
          "Be careful. In this graph, the ratio is still right, because the islands were built without any correlation between the fevers and the other factors. In real data, there is always a little, and a weak instrument makes a small mistake very large. With 64 random islands and this strength, 95 percent of the estimates lie between about −8 and 10. The F statistic of the first stage is typically about 0.6, and a common rule asks for more than 10."),
+        ("Luck", """Until now, chance played no role on these islands. In real data, it does. The next graph has 1,000 archipelagos, each with 64 random islands. Each archipelago gives one estimate with each method.
+
+**Predict:** which of the two methods gives estimates that stand close together? And which one is right in the middle?""",
+         'pm.institutions().plot("samples")',
+         "The simple regression is more precise, but around a wrong number: its middle estimate is about 0.67, and the true effect is 1. The estimates with the instrument are spread more widely, and their middle is right. Move **strength** to 0.15. Then many estimates with the instrument are far away, and even their middle is too low."),
     ],
     ("The same estimates from random islands. With only 64 of them, each sample gives other numbers, and the estimate with the instrument moves a lot:", "import numpy as np\n\nrng = np.random.default_rng(1)\nfever, soil, own, luck, error = rng.normal(size=(5, 64))\ntrue = 5 - 0.6 * fever + 0.5 * soil + 0.8 * own\nincome = 2 + true + 0.5 * soil + 0.5 * luck\nmeasured = true + error\n\nprint(\"Simple regression:\", round(np.cov(measured, income)[0, 1] / np.var(measured, ddof=1), 2))\nprint(\"With the instrument:\", round(np.cov(fever, income)[0, 1] / np.cov(fever, measured)[0, 1], 2))"),
     [

@@ -126,6 +126,48 @@ w* = 2/3 × Y* / L          # wage""",
 
 # Chapter 6 ------------------------------------------------------------------------------------------
 
+PAGES["fixed_cost"] = Page(
+    "A fixed cost and increasing returns",
+    "Why does twice the spending give more than twice the output?",
+    """An idea is expensive to find, and cheap to use once more. A new medicine needs billions of dollars of research before the first dose exists. After that, each dose costs only a few dollars. The research is a **fixed cost**: the firm pays it once, for one dose or for a billion doses.
+
+So output is zero until the fixed cost is paid, and then it rises in proportion to the rest of the spending. Twice the spending gives **more than twice** the output. These are **increasing returns to scale**, and the **average product**, output for each unit of spending, rises with the size of the firm.
+
+This has a price. The **marginal cost** is what one more unit costs. A firm that sells at its marginal cost earns nothing for its research, so it makes a loss at every output. This is why new ideas need patents, public money, prizes, or another way to a price above the marginal cost.
+
+In the usual numbers, spending is in billions of dollars and output in millions of doses, as in Figure 6.1 of the book. The price has the units of both: p=0.02 is 20 dollars for one dose.""",
+    [
+        ("Output for each spending", "The dotted lines start at zero, and their slope is the average product. Compare the slope at half of the spending with the slope at all of it. Then move **F** to zero.", "pm.fixed_cost().plot()"),
+        ("No fixed cost", "The whole curve becomes a straight line through zero. Now both dotted lines have the same slope, and twice the spending gives exactly twice the output.", "pm.fixed_cost().change(F=0).plot()"),
+        ("How much does the firm have to sell?", "The black line shows all costs. It starts at the fixed cost, and its slope is the marginal cost. The firm breaks even where the two lines cross.", 'pm.fixed_cost().plot("break even")'),
+        ("A price equal to the marginal cost", "The two lines are parallel, so they never cross. The firm never earns back its research.", 'pm.fixed_cost().change(p=0.01).plot("break even", steps=True)'),
+        ("A computer program", "A program costs 100 million dollars to write, and each copy costs 1 dollar. Output is in millions of copies here. At a price of 20 dollars, the firm needs to sell only a few million copies. Move **p** down to 2.", 'pm.fixed_cost(F=100, b=1, p=20).plot("break even")'),
+    ],
+    [],
+    [("Figure 6.1", "a fixed cost leads to increasing returns", "pm.fixed_cost().plot()"), ("Figure 6.7", "the word processor, here with its revenue and its costs", 'pm.fixed_cost(F=100, b=1, p=20).plot("break even")')],
+)
+TRIED["fixed_cost"] = Try(
+    "F=2.5, b=100, X=7.2, p=0.02",
+    "p=0.015",
+    "The price falls by one quarter, from 20 to 15 dollars for one dose. By how much does the break-even output rise: by one quarter, or by more?",
+    "By much more: it doubles, from ⟦old['Y_even'] : 0⟧ to ⟦new['Y_even'] : 0⟧ million doses. What counts is the distance between the price and the marginal cost of 10 dollars. This distance falls from 10 to 5 dollars, so the firm needs twice as many doses to pay for its research.",
+)
+LEARNED["fixed_cost"] = Learn(
+    """F = 2.5                    # fixed cost
+b = 100                    # output for each unit of input above the fixed cost
+X = 7.2                    # input
+p = 0.02                   # price of one unit of output
+Y = b max(0, X - F)        # output
+AP = Y / X                 # average product
+c = 1 / b                  # marginal cost
+Y_even = F / (p - c)       # break-even output""",
+    "X = 14.4",
+    "The firm spends twice as much. What happens to the average product?",
+    "It rises from ⟦old['AP'] : 1⟧ to ⟦new['AP'] : 1⟧ units of output for each unit of input. The fixed cost is the same, and it is a smaller part of the larger spending. However large the firm becomes, the average product stays below 100, the output that one unit of input gives without a fixed cost.",
+    "Y = b (X - F)",
+    "This line is right only when the spending is larger than the fixed cost. Below it, the output would be a number below zero. The word max takes the larger one of two numbers, so output is zero there.",
+)
+
 PAGES["romer"] = Page(
     "The Romer model",
     "What can keep income per person rising, decade after decade?",
@@ -1281,6 +1323,8 @@ The islands are invented. The famous data on this question, by Acemoglu, Johnson
         ("Institutions without an error of measurement", "Now only the omitted factor is left, and the slope is too large.", "pm.institutions().change(noise=0).plot(steps=True)"),
         ("The instrument", "The first graph shows what the fevers did to institutions, and the second one what they did to income. The ratio of the two slopes is the effect of institutions. Make **strength** small: with 64 random islands, a weak instrument could give an estimate far from the truth.", 'pm.institutions().plot("instrument")'),
         ("The size of the mistake", "More noise makes the slope of the simple regression smaller.", 'pm.institutions().plot("bias")'),
+        ("Real samples have luck", "In the graphs above, chance plays no role. In this one it does: each of 1,000 archipelagos has 64 random islands, and both methods give one estimate for each archipelago. The estimates of the simple regression stand close together, but around a wrong number. The ones with the instrument differ more, and the true effect is in their middle. Then move **strength** to 0.15: with a weak instrument, a single sample says little.", 'pm.institutions().plot("samples")'),
+        ("Measurement without an error", "Now the estimates of the simple regression move to the other side of the true effect.", 'pm.institutions().change(noise=0).plot("samples")'),
     ],
 )
 TRIED["institutions"] = Try(

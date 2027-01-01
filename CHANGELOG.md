@@ -1,5 +1,20 @@
 # Changes
 
+## Not released yet
+
+Three additions for the chapters of the book about ideas and about regressions.
+
+```python
+pm.fixed_cost().plot()                                              # twice the input gives more than twice the output
+pm.fixed_cost(F=100, b=1, p=20).plot("break even")                  # how many copies pay for a program?
+pm.estimates({"OLS": (0.52, 0.42, 0.62), "IV": (0.94, 0.60, 1.29)}).plot()    # estimates and their intervals
+pm.institutions().plot("samples")                                   # the estimates of 1,000 random archipelagos
+```
+
+- **`pm.fixed_cost()`**, a new model of Chapter 6: a fixed cost, increasing returns to scale, and the output at which the revenue pays for all costs. Its typed form is `pm.learn.fixed_cost()`.
+- **`pm.estimates()`**, a new function for the results of regressions. It reads fitted models of statsmodels, linearmodels, and pyfixest, or numbers that you type. With the name of a coefficient, it compares this coefficient. Without one, it is the usual table of regressions.
+- **`pm.institutions()`** has a new graph, `"samples"`: the estimates of a simple regression and of an instrument in 1,000 archipelagos of 64 random islands, with sliders.
+
 ## 0.9.1
 
 The graph of the extra interest that companies pay, `pm.facts.interest_rate_spreads()`, now names the right source. In January 2027, the book changed the data of Figure 14.1, and the library reads the file of the book.

@@ -206,6 +206,7 @@
           if (!("b" in r)) return Array.isArray(a) && (r.do === "round" || r.do === "log2" || r.do === "size" || r.do === "root") ? a.map(ONE[r.do]) : ONE[r.do](a);
           const b = this.resolve(r.b), f = TWO[r.do];
           if (r.do === "where") return b[a.indexOf(ONE.max(a))]; // the place in b where the list a has its highest value
+          if (r.do === "count") return b.slice(1).map((high, i) => a.filter((x) => b[i] <= x && x < high).length); // the numbers of a between each two neighbors of b
           if (Array.isArray(a)) return a.map((x, i) => f(x, Array.isArray(b) ? b[i] : b));
           return Array.isArray(b) ? b.map((y) => f(a, y)) : f(a, b);
         }

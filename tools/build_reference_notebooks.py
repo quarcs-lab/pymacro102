@@ -276,7 +276,7 @@ def study_rows(name: str) -> list:
         f"## What stands between the parentheses\n\n{listed(told['numbers'])}\n\n{told['other']}",
         f"## Your turn\n\n{page.yours}",
         python("# Write your line here, and run the cell.\n"),
-        f"## Where to go next\n\n[The page of the function]({SITE}/models/{name}.html) shows the same with live graphs, and [Data]({SITE}/data.html) has all sources.\n\nThe help of the library:",
+        f"## Where to go next\n\n[The page of the function]({SITE}/models/{name}.html) shows the same with live graphs{f', and [Data]({SITE}/data.html) has all sources' if page.from_library else ''}.\n\nThe help of the library:",
         python(f"help(pm.{name})"),
     ]
     return out

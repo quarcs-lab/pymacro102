@@ -346,7 +346,7 @@ def test_a_wrong_call_gets_help(call, told):
 # What all of them share ---------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", STUDIES)
+@pytest.mark.parametrize("name", [i for i, one in STUDIES.items() if one.from_library])
 def test_the_commands_of_a_study(name):
     study = pm.relationship("growth", "inflation", country="Japan") if name == "relationship" else getattr(pm, name)("Japan")
     assert isinstance(study, Study) and study._repr_html_() and repr(study).startswith(study.title)

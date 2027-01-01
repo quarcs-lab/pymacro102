@@ -13,6 +13,7 @@ pymacro102 has its own copy of the engine of [pymacro101](https://github.com/qua
 - **Predictions:** `.predict(..., after="steady state")` asks for the long run.
 - **Countries:** `country=` can be a list of several countries.
 - **Corrections of the audit (version 0.5.0):** the reader of equations, `.check()`, `.predict()`, `.compare()`, the sentences about moves, and the space of the axes changed. `tests/test_audit_enginea.py` and `tests/test_audit_engineb.py` hold the cases. Many of them can also matter for pymacro101.
+- **Counting:** `calc("count", a, b)` counts how many numbers of a list lie between each two neighbors of another list. The histograms of `pm.institutions().plot("samples")` use it, in Python and in the browser.
 - **Data and models:** `models/` and `datasets/` belong to pymacro102 alone.
 
 ## How to bring over a correction from pymacro101
