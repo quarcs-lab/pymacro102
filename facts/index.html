@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Figures with real data – pymacro102</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../facts/gallery.html" rel="next">
+<link href="../images/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5f1ab0d301078cc402702ba6f8979d86.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-5f08cb8d39070e187aa8ef59d583853c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-bf5cbc96ffe56d8188649ea25fdfe676.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-43340dfbd6554d2d937fac09774f1d2c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="theme-color" content="#0a1628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="alternate" type="text/markdown" href="https://quarcs-lab.github.io/pymacro102/llms.txt" title="llms.txt for LLMs">
+
+
+<meta property="og:title" content="Figures with real data – pymacro102">
+<meta property="og:description" content="77 functions, one for each topic. You choose the countries, the years, and the form of the numbers.">
+<meta property="og:image" content="https://quarcs-lab.github.io/pymacro102/facts/images/social-card.jpg">
+<meta property="og:site_name" content="pymacro102">
+<meta name="twitter:title" content="Figures with real data – pymacro102">
+<meta name="twitter:description" content="77 functions, one for each topic. You choose the countries, the years, and the form of the numbers.">
+<meta name="twitter:image" content="https://quarcs-lab.github.io/pymacro102/facts/images/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../images/logo-navbar.svg" alt="pymacro102" class="navbar-logo light-content">
+    <img src="../images/logo-navbar.svg" alt="pymacro102" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">pymacro102</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../lessons/start-here.html"> 
+<span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../lessons/index.html"> 
+<span class="menu-text">Lessons</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../chapters/index.html"> 
+<span class="menu-text">Chapters</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../models/index.html"> 
+<span class="menu-text">Models</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../reference/index.html"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Data</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-data">    
+        <li>
+    <a class="dropdown-item" href="../facts/gallery.html">
+ <span class="dropdown-text">Gallery of data figures</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../facts/index.html">
+ <span class="dropdown-text">Figures with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../choose-data.html">
+ <span class="dropdown-text">Countries, years, and forms</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="../data.html">
+ <span class="dropdown-text">Real data in the models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models-with-data.html">
+ <span class="dropdown-text">Models with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/country_profile.html">
+ <span class="dropdown-text">A profile of one country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/business_cycle.html">
+ <span class="dropdown-text">The business cycle of a country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/relationship.html">
+ <span class="dropdown-text">Two variables and a line</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-more" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">More</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-more">    
+        <li>
+    <a class="dropdown-item" href="../teachers.html">
+ <span class="dropdown-text">For teachers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../graphs-and-tables.html">
+ <span class="dropdown-text">Graphs and tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../equations.html">
+ <span class="dropdown-text">How to write an equation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../use-with-llms.html">
+ <span class="dropdown-text">For AI / LLMs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../changelog.html">
+ <span class="dropdown-text">Changelog</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://quarcs-lab.github.io/macro102-site/">
+ <span class="dropdown-text">The book</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/quarcs-lab/pymacro102"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../facts/index.html">All functions</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/index.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">All functions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">The figures of the book</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/gallery.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gallery of data figures</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Income and growth</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/income_per_person.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Income per person</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/growth_and_income.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Growth and income</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/speed_of_convergence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The speed of convergence</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/income_dispersion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The spread of incomes between countries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/population_by_income.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">People and the income of their country</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/output_and_population.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GDP, population, and GDP per person</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/output_per_worker.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Output per worker</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/predicted_and_actual_income.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Predicted and actual income</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/productivity_and_income.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Productivity and income across countries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/productivity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Total factor productivity over the years</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/investment_rate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Investment rate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/investment_and_capital.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Investment and the capital-output ratio</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/investment_and_income.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Investment and income</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/sources_of_growth.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sources of growth</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/sources_of_income_gaps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sources of income gaps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/commodity_prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Real prices of commodities</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/institutions_and_income.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Institutions and income</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/settler_mortality_and_institutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Settler mortality and institutions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/settler_mortality_and_income.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Settler mortality and income</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/data_coverage.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Countries with data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Work and wages</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/employment_rate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The employment rate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/unemployment_rate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The unemployment rate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/unemployment_forecasts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Forecasts of unemployment in the Great Recession</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/number_of_jobs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The number of jobs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/job_forecasts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Forecasts of the number of jobs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/labor_share.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The labor share</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/wages_and_education.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wages and education</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/top_income_share.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The income of the richest people</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/growth_by_income_group.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Growth for poor, middle, and rich people</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/unit_labor_costs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Unit labor costs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Prices and money</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Inflation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/inflation_over_centuries.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Inflation over centuries</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/countries_with_high_inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How common is high inflation?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/price_level.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The price level</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/money_growth_and_inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Money growth and inflation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/money_growth.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Money growth</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Interest rates and assets</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/policy_interest_rate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The policy interest rate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/policy_interest_rate_forecasts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Forecasts of the policy interest rate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/nominal_and_real_interest_rates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nominal and real interest rates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/interest_rates_by_maturity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interest rates of short and long loans</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/interest_rate_spreads.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The extra interest that companies and banks pay</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/government_bond_rates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interest rates of government bonds</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/central_bank_assets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What a central bank owns</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/bank_lending.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bank loans</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/share_prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Share prices</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/share_prices_and_earnings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Share prices and profits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/house_prices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">House prices</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Output in the short run</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/real_output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Real GDP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/actual_and_potential_output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Actual and potential output</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/short_run_output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Short-run output</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/short_run_output_and_inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Short-run output and inflation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/short_run_output_and_unemployment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Short-run output and unemployment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/pandemic_deaths_and_lost_output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Deaths and lost output in the pandemic</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Households and firms</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/household_income_and_consumption.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Income and consumption of households</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/household_saving_rate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Saving of households</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/household_debt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Debt of households</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/household_wealth.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wealth of households</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/investment_by_type.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Private investment by type</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
+ <span class="menu-text">Government</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/government_spending.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Government spending</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/government_spending_by_type.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What the government spends its money on</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/government_revenue_and_spending.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Revenue and spending of the government</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/government_debt_ratio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Government debt</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/debt_and_budget_balance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Debt and budget balance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/investment_and_budget_balance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Investment and the budget balance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/health_spending.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Health spending</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true">
+ <span class="menu-text">The world economy</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/exports_and_imports.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exports and imports</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/trade_balance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The trade balance</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/budget_and_trade_deficits.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Two deficits</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/current_account.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The current account</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/net_foreign_assets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What a country owns abroad</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/currency_value.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exchange rates</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/real_exchange_rate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The real exchange rate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/big_mac_index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Big Mac index</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/balance_of_payments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The balance of payments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/currency_crises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Currency crises</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/international_reserves.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">International reserves</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../facts/short_term_debt_and_reserves.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Short-term debt and reserves</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#income-and-growth" id="toc-income-and-growth" class="nav-link active" data-scroll-target="#income-and-growth">Income and growth</a></li>
+  <li><a href="#work-and-wages" id="toc-work-and-wages" class="nav-link" data-scroll-target="#work-and-wages">Work and wages</a></li>
+  <li><a href="#prices-and-money" id="toc-prices-and-money" class="nav-link" data-scroll-target="#prices-and-money">Prices and money</a></li>
+  <li><a href="#interest-rates-and-assets" id="toc-interest-rates-and-assets" class="nav-link" data-scroll-target="#interest-rates-and-assets">Interest rates and assets</a></li>
+  <li><a href="#output-in-the-short-run" id="toc-output-in-the-short-run" class="nav-link" data-scroll-target="#output-in-the-short-run">Output in the short run</a></li>
+  <li><a href="#households-and-firms" id="toc-households-and-firms" class="nav-link" data-scroll-target="#households-and-firms">Households and firms</a></li>
+  <li><a href="#government" id="toc-government" class="nav-link" data-scroll-target="#government">Government</a></li>
+  <li><a href="#the-world-economy" id="toc-the-world-economy" class="nav-link" data-scroll-target="#the-world-economy">The world economy</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Figures with real data</h1>
+<p class="subtitle lead">77 functions, one for each topic. You choose the countries, the years, and the form of the numbers.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Each function of <code>pm.facts</code> draws one topic: inflation, investment rates, government debt, and many more. Without an argument, almost every function draws a figure of the book. With arguments, it draws your countries and your years.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pymacro102 <span class="im">as</span> pm</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pm.facts.inflation().plot()                                   <span class="co"># the figure of the book</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pm.facts.inflation([<span class="st">"Bolivia"</span>, <span class="st">"Japan"</span>], start<span class="op">=</span><span class="dv">1990</span>).plot()   <span class="co"># your countries and your years</span></span></code></pre></div>
+<p><a href="../choose-data.html">Countries, years, and forms</a> shows how to choose. <a href="../facts/gallery.html">The gallery</a> has the data figures of the book, chapter by chapter, with its code.</p>
+<section id="income-and-growth" class="level2">
+<h2 class="anchored" data-anchor-id="income-and-growth">Income and growth</h2>
+<div class="pm-topics">
+<ul>
+<li><a href="../facts/income_per_person.html"><strong>Income per person</strong></a>: How much richer are people today than long ago, and do poor countries catch up? <span class="pm-call"><code>pm.facts.income_per_person()</code></span></li>
+<li><a href="../facts/growth_and_income.html"><strong>Growth and income</strong></a>: Did the countries that are rich today grow fast, and do poor countries grow faster than rich ones? <span class="pm-call"><code>pm.facts.growth_and_income()</code></span></li>
+<li><a href="../facts/speed_of_convergence.html"><strong>The speed of convergence</strong></a>: How fast do poor countries come closer to rich ones, and does it depend on the years? <span class="pm-call"><code>pm.facts.speed_of_convergence()</code></span></li>
+<li><a href="../facts/income_dispersion.html"><strong>The spread of incomes between countries</strong></a>: Do the average incomes of countries become more alike? <span class="pm-call"><code>pm.facts.income_dispersion()</code></span></li>
+<li><a href="../facts/population_by_income.html"><strong>People and the income of their country</strong></a>: How many people live in poor countries, and how did this change? <span class="pm-call"><code>pm.facts.population_by_income()</code></span></li>
+<li><a href="../facts/output_and_population.html"><strong>GDP, population, and GDP per person</strong></a>: Does an economy grow because it has more people, or because each person produces more? <span class="pm-call"><code>pm.facts.output_and_population()</code></span></li>
+<li><a href="../facts/output_per_worker.html"><strong>Output per worker</strong></a>: How much does one worker produce, and do countries differ less or more than in income per person? <span class="pm-call"><code>pm.facts.output_per_worker()</code></span></li>
+<li><a href="../facts/predicted_and_actual_income.html"><strong>Predicted and actual income</strong></a>: Can differences in capital explain why some countries are rich and others are poor? <span class="pm-call"><code>pm.facts.predicted_and_actual_income()</code></span></li>
+<li><a href="../facts/productivity_and_income.html"><strong>Productivity and income across countries</strong></a>: Are rich countries rich because they use their resources better? <span class="pm-call"><code>pm.facts.productivity_and_income()</code></span></li>
+<li><a href="../facts/productivity.html"><strong>Total factor productivity over the years</strong></a>: How fast do economies learn to produce more with the same resources? <span class="pm-call"><code>pm.facts.productivity()</code></span></li>
+<li><a href="../facts/investment_rate.html"><strong>Investment rate</strong></a>: Which part of its output does a country use to build machines, houses, and roads? <span class="pm-call"><code>pm.facts.investment_rate()</code></span></li>
+<li><a href="../facts/investment_and_capital.html"><strong>Investment and the capital-output ratio</strong></a>: Do countries with a high investment rate have more capital for each unit of output? <span class="pm-call"><code>pm.facts.investment_and_capital()</code></span></li>
+<li><a href="../facts/investment_and_income.html"><strong>Investment and income</strong></a>: Are countries that invest more also richer? <span class="pm-call"><code>pm.facts.investment_and_income()</code></span></li>
+<li><a href="../facts/sources_of_growth.html"><strong>Sources of growth</strong></a>: Does a country grow because it has more machines, because more people work, or because it uses them better? <span class="pm-call"><code>pm.facts.sources_of_growth()</code></span></li>
+<li><a href="../facts/sources_of_income_gaps.html"><strong>Sources of income gaps</strong></a>: Why does a worker in a poor country produce so much less than a worker in the United States? <span class="pm-call"><code>pm.facts.sources_of_income_gaps()</code></span></li>
+<li><a href="../facts/commodity_prices.html"><strong>Real prices of commodities</strong></a>: Do the prices of metals, fuels, and food rise, because the world needs more and more of them? <span class="pm-call"><code>pm.facts.commodity_prices()</code></span></li>
+<li><a href="../facts/institutions_and_income.html"><strong>Institutions and income</strong></a>: Are countries richer when the government protects property? <span class="pm-call"><code>pm.facts.institutions_and_income()</code></span></li>
+<li><a href="../facts/settler_mortality_and_institutions.html"><strong>Settler mortality and institutions</strong></a>: Do the diseases of colonial times still show in the institutions of a country? <span class="pm-call"><code>pm.facts.settler_mortality_and_institutions()</code></span></li>
+<li><a href="../facts/settler_mortality_and_income.html"><strong>Settler mortality and income</strong></a>: Are countries poorer today when diseases kept settlers away in the past? <span class="pm-call"><code>pm.facts.settler_mortality_and_income()</code></span></li>
+<li><a href="../facts/data_coverage.html"><strong>Countries with data</strong></a>: How many countries can we compare, and since when? <span class="pm-call"><code>pm.facts.data_coverage()</code></span></li>
+</ul>
+</div>
+</section>
+<section id="work-and-wages" class="level2">
+<h2 class="anchored" data-anchor-id="work-and-wages">Work and wages</h2>
+<div class="pm-topics">
+<ul>
+<li><a href="../facts/employment_rate.html"><strong>The employment rate</strong></a>: How many adults have a job, and does this number fall in every recession? <span class="pm-call"><code>pm.facts.employment_rate()</code></span></li>
+<li><a href="../facts/unemployment_rate.html"><strong>The unemployment rate</strong></a>: How many people look for a job and do not find one? <span class="pm-call"><code>pm.facts.unemployment_rate()</code></span></li>
+<li><a href="../facts/unemployment_forecasts.html"><strong>Forecasts of unemployment in the Great Recession</strong></a>: How well did experts know in 2009 what would happen to unemployment? <span class="pm-call"><code>pm.facts.unemployment_forecasts()</code></span></li>
+<li><a href="../facts/number_of_jobs.html"><strong>The number of jobs</strong></a>: How many jobs does an economy have, and where are they? <span class="pm-call"><code>pm.facts.number_of_jobs()</code></span></li>
+<li><a href="../facts/job_forecasts.html"><strong>Forecasts of the number of jobs</strong></a>: Did professional forecasters see the Great Recession coming? <span class="pm-call"><code>pm.facts.job_forecasts()</code></span></li>
+<li><a href="../facts/labor_share.html"><strong>The labor share</strong></a>: Which part of the income of a country goes to its workers? <span class="pm-call"><code>pm.facts.labor_share()</code></span></li>
+<li><a href="../facts/wages_and_education.html"><strong>Wages and education</strong></a>: How much more do people with a college degree earn, and is it because few people have one? <span class="pm-call"><code>pm.facts.wages_and_education()</code></span></li>
+<li><a href="../facts/top_income_share.html"><strong>The income of the richest people</strong></a>: How much of all income goes to the richest 0.1 percent of the people? <span class="pm-call"><code>pm.facts.top_income_share()</code></span></li>
+<li><a href="../facts/growth_by_income_group.html"><strong>Growth for poor, middle, and rich people</strong></a>: When a country grows, does the income of everybody grow? <span class="pm-call"><code>pm.facts.growth_by_income_group()</code></span></li>
+<li><a href="../facts/unit_labor_costs.html"><strong>Unit labor costs</strong></a>: Do wages grow faster than productivity? <span class="pm-call"><code>pm.facts.unit_labor_costs()</code></span></li>
+</ul>
+</div>
+</section>
+<section id="prices-and-money" class="level2">
+<h2 class="anchored" data-anchor-id="prices-and-money">Prices and money</h2>
+<div class="pm-topics">
+<ul>
+<li><a href="../facts/inflation.html"><strong>Inflation</strong></a>: How fast do prices rise, and is it the same everywhere? <span class="pm-call"><code>pm.facts.inflation()</code></span></li>
+<li><a href="../facts/inflation_over_centuries.html"><strong>Inflation over centuries</strong></a>: Is it normal that prices rise every year? <span class="pm-call"><code>pm.facts.inflation_over_centuries()</code></span></li>
+<li><a href="../facts/countries_with_high_inflation.html"><strong>How common is high inflation?</strong></a>: Is high inflation the problem of a few countries, or of many? <span class="pm-call"><code>pm.facts.countries_with_high_inflation()</code></span></li>
+<li><a href="../facts/price_level.html"><strong>The price level</strong></a>: How much more expensive did everything become? <span class="pm-call"><code>pm.facts.price_level()</code></span></li>
+<li><a href="../facts/money_growth_and_inflation.html"><strong>Money growth and inflation</strong></a>: Do countries with fast money growth have high inflation? <span class="pm-call"><code>pm.facts.money_growth_and_inflation()</code></span></li>
+<li><a href="../facts/money_growth.html"><strong>Money growth</strong></a>: How fast does the quantity of money grow, and what is money? <span class="pm-call"><code>pm.facts.money_growth()</code></span></li>
+</ul>
+</div>
+</section>
+<section id="interest-rates-and-assets" class="level2">
+<h2 class="anchored" data-anchor-id="interest-rates-and-assets">Interest rates and assets</h2>
+<div class="pm-topics">
+<ul>
+<li><a href="../facts/policy_interest_rate.html"><strong>The policy interest rate</strong></a>: When does a central bank raise its interest rate, and when does it cut it? <span class="pm-call"><code>pm.facts.policy_interest_rate()</code></span></li>
+<li><a href="../facts/policy_interest_rate_forecasts.html"><strong>Forecasts of the policy interest rate</strong></a>: Does the bond market know what the central bank will do? <span class="pm-call"><code>pm.facts.policy_interest_rate_forecasts()</code></span></li>
+<li><a href="../facts/nominal_and_real_interest_rates.html"><strong>Nominal and real interest rates</strong></a>: What does a loan really cost after inflation? <span class="pm-call"><code>pm.facts.nominal_and_real_interest_rates()</code></span></li>
+<li><a href="../facts/interest_rates_by_maturity.html"><strong>Interest rates of short and long loans</strong></a>: Is a loan for thirty years more expensive than a loan for three months? <span class="pm-call"><code>pm.facts.interest_rates_by_maturity()</code></span></li>
+<li><a href="../facts/interest_rate_spreads.html"><strong>The extra interest that companies and banks pay</strong></a>: How afraid are lenders? <span class="pm-call"><code>pm.facts.interest_rate_spreads()</code></span></li>
+<li><a href="../facts/government_bond_rates.html"><strong>Interest rates of government bonds</strong></a>: Why does one government pay more for its debt than another? <span class="pm-call"><code>pm.facts.government_bond_rates()</code></span></li>
+<li><a href="../facts/central_bank_assets.html"><strong>What a central bank owns</strong></a>: What did the central bank buy when its interest rate was already at zero? <span class="pm-call"><code>pm.facts.central_bank_assets()</code></span></li>
+<li><a href="../facts/bank_lending.html"><strong>Bank loans</strong></a>: How large was the credit boom before the crisis of the euro area? <span class="pm-call"><code>pm.facts.bank_lending()</code></span></li>
+<li><a href="../facts/share_prices.html"><strong>Share prices</strong></a>: How much did the shares of companies grow after inflation? <span class="pm-call"><code>pm.facts.share_prices()</code></span></li>
+<li><a href="../facts/share_prices_and_earnings.html"><strong>Share prices and profits</strong></a>: Are shares expensive, compared with the profits of the companies? <span class="pm-call"><code>pm.facts.share_prices_and_earnings()</code></span></li>
+<li><a href="../facts/house_prices.html"><strong>House prices</strong></a>: Do houses become more expensive than other goods? <span class="pm-call"><code>pm.facts.house_prices()</code></span></li>
+</ul>
+</div>
+</section>
+<section id="output-in-the-short-run" class="level2">
+<h2 class="anchored" data-anchor-id="output-in-the-short-run">Output in the short run</h2>
+<div class="pm-topics">
+<ul>
+<li><a href="../facts/real_output.html"><strong>Real GDP</strong></a>: How large is the economy, and in which years did it shrink? <span class="pm-call"><code>pm.facts.real_output()</code></span></li>
+<li><a href="../facts/actual_and_potential_output.html"><strong>Actual and potential output</strong></a>: Does an economy produce as much as it could? <span class="pm-call"><code>pm.facts.actual_and_potential_output()</code></span></li>
+<li><a href="../facts/short_run_output.html"><strong>Short-run output</strong></a>: How far is an economy above or below its potential? <span class="pm-call"><code>pm.facts.short_run_output()</code></span></li>
+<li><a href="../facts/short_run_output_and_inflation.html"><strong>Short-run output and inflation</strong></a>: Does inflation rise when an economy produces more than its potential? <span class="pm-call"><code>pm.facts.short_run_output_and_inflation()</code></span></li>
+<li><a href="../facts/short_run_output_and_unemployment.html"><strong>Short-run output and unemployment</strong></a>: How much does unemployment rise when output falls below its potential? <span class="pm-call"><code>pm.facts.short_run_output_and_unemployment()</code></span></li>
+<li><a href="../facts/pandemic_deaths_and_lost_output.html"><strong>Deaths and lost output in the pandemic</strong></a>: Did countries with fewer deaths lose more output, or less? <span class="pm-call"><code>pm.facts.pandemic_deaths_and_lost_output()</code></span></li>
+</ul>
+</div>
+</section>
+<section id="households-and-firms" class="level2">
+<h2 class="anchored" data-anchor-id="households-and-firms">Households and firms</h2>
+<div class="pm-topics">
+<ul>
+<li><a href="../facts/household_income_and_consumption.html"><strong>Income and consumption of households</strong></a>: When income jumps, does consumption jump too? <span class="pm-call"><code>pm.facts.household_income_and_consumption()</code></span></li>
+<li><a href="../facts/household_saving_rate.html"><strong>Saving of households</strong></a>: Which part of their income do households save? <span class="pm-call"><code>pm.facts.household_saving_rate()</code></span></li>
+<li><a href="../facts/household_debt.html"><strong>Debt of households</strong></a>: How much do families owe, compared with the size of the economy? <span class="pm-call"><code>pm.facts.household_debt()</code></span></li>
+<li><a href="../facts/household_wealth.html"><strong>Wealth of households</strong></a>: How many years of income are families worth? <span class="pm-call"><code>pm.facts.household_wealth()</code></span></li>
+<li><a href="../facts/investment_by_type.html"><strong>Private investment by type</strong></a>: Which kind of investment moves most in a recession? <span class="pm-call"><code>pm.facts.investment_by_type()</code></span></li>
+</ul>
+</div>
+</section>
+<section id="government" class="level2">
+<h2 class="anchored" data-anchor-id="government">Government</h2>
+<div class="pm-topics">
+<ul>
+<li><a href="../facts/government_spending.html"><strong>Government spending</strong></a>: How large is the government, compared with the economy? <span class="pm-call"><code>pm.facts.government_spending()</code></span></li>
+<li><a href="../facts/government_spending_by_type.html"><strong>What the government spends its money on</strong></a>: Which part of federal spending grows, and which one shrinks? <span class="pm-call"><code>pm.facts.government_spending_by_type()</code></span></li>
+<li><a href="../facts/government_revenue_and_spending.html"><strong>Revenue and spending of the government</strong></a>: Does the government spend more than it receives? <span class="pm-call"><code>pm.facts.government_revenue_and_spending()</code></span></li>
+<li><a href="../facts/government_debt_ratio.html"><strong>Government debt</strong></a>: How much does a government owe, and is the debt growing faster than the economy? <span class="pm-call"><code>pm.facts.government_debt_ratio()</code></span></li>
+<li><a href="../facts/debt_and_budget_balance.html"><strong>Debt and budget balance</strong></a>: How do the deficits of many years become a debt? <span class="pm-call"><code>pm.facts.debt_and_budget_balance()</code></span></li>
+<li><a href="../facts/investment_and_budget_balance.html"><strong>Investment and the budget balance</strong></a>: When the government borrows more, do firms invest less? <span class="pm-call"><code>pm.facts.investment_and_budget_balance()</code></span></li>
+<li><a href="../facts/health_spending.html"><strong>Health spending</strong></a>: Why does the United States spend so much more on health than other rich countries? <span class="pm-call"><code>pm.facts.health_spending()</code></span></li>
+</ul>
+</div>
+</section>
+<section id="the-world-economy" class="level2">
+<h2 class="anchored" data-anchor-id="the-world-economy">The world economy</h2>
+<div class="pm-topics">
+<ul>
+<li><a href="../facts/exports_and_imports.html"><strong>Exports and imports</strong></a>: How much does a country trade with the rest of the world? <span class="pm-call"><code>pm.facts.exports_and_imports()</code></span></li>
+<li><a href="../facts/trade_balance.html"><strong>The trade balance</strong></a>: Does a country sell more to the world than it buys? <span class="pm-call"><code>pm.facts.trade_balance()</code></span></li>
+<li><a href="../facts/budget_and_trade_deficits.html"><strong>Two deficits</strong></a>: When the government borrows more, does the country borrow more from abroad? <span class="pm-call"><code>pm.facts.budget_and_trade_deficits()</code></span></li>
+<li><a href="../facts/current_account.html"><strong>The current account</strong></a>: Which countries borrow from the rest of the world, and which ones lend? <span class="pm-call"><code>pm.facts.current_account()</code></span></li>
+<li><a href="../facts/net_foreign_assets.html"><strong>What a country owns abroad</strong></a>: Does a country own more in the world than it owes? <span class="pm-call"><code>pm.facts.net_foreign_assets()</code></span></li>
+<li><a href="../facts/currency_value.html"><strong>Exchange rates</strong></a>: How many yen, euros, or bolivianos does one dollar cost? <span class="pm-call"><code>pm.facts.currency_value()</code></span></li>
+<li><a href="../facts/real_exchange_rate.html"><strong>The real exchange rate</strong></a>: Is a country cheap or expensive, compared with the United States? <span class="pm-call"><code>pm.facts.real_exchange_rate()</code></span></li>
+<li><a href="../facts/big_mac_index.html"><strong>The Big Mac index</strong></a>: Which currencies look too expensive, and which ones too cheap? <span class="pm-call"><code>pm.facts.big_mac_index()</code></span></li>
+<li><a href="../facts/balance_of_payments.html"><strong>The balance of payments</strong></a>: Where did the foreign money of a country come from, and where did it go? <span class="pm-call"><code>pm.facts.balance_of_payments()</code></span></li>
+<li><a href="../facts/currency_crises.html"><strong>Currency crises</strong></a>: Which numbers were bad before a currency crisis, and which ones only after it? <span class="pm-call"><code>pm.facts.currency_crises()</code></span></li>
+<li><a href="../facts/international_reserves.html"><strong>International reserves</strong></a>: How much foreign money does a central bank have, and for how long is it enough? <span class="pm-call"><code>pm.facts.international_reserves()</code></span></li>
+<li><a href="../facts/short_term_debt_and_reserves.html"><strong>Short-term debt and reserves</strong></a>: Could a country pay its short-term debts if no lender stayed? <span class="pm-call"><code>pm.facts.short_term_debt_and_reserves()</code></span></li>
+</ul>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Code boxes: every block of code sits in a box with a title and a Copy button. Python boxes also get "Open in Colab",
+// which opens the notebook of the page. The page names it with its own button, an <a data-pm-notebook>. A box inside
+// .pm-no-colab, or on a page without such a button, has only Copy. The script comes from the geometrics website.
+(function () {
+  "use strict";
+
+  var SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  // Colab's two interlocking arcs, drawn inline (no third-party image request)
+  var SVG_COLAB = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path stroke="#f9ab00" d="M10.5 7.6a5 5 0 1 0 0 8.8"/><path stroke="#e8710a" d="M13.5 7.6a5 5 0 1 1 0 8.8"/></svg>';
+  var TITLES = { signature: "signature", terminal: "terminal" };
+  var TERMINAL_START = /^(\$ |pip |uv |git |quarto |python -m )/;
+
+  function isReferencePage() {
+    return !!document.querySelector("#quarto-document-content .pm-examples");
+  }
+
+  function pageNotebook() {
+    var marker = document.querySelector("a[data-pm-notebook]");
+    return marker ? marker.getAttribute("href") : null;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+      } catch (e) {
+        reject(e);
+      }
+      document.body.removeChild(area);
+    });
+  }
+
+  function copyButton(code, kind) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "pm-code__btn";
+    button.setAttribute("aria-label", "Copy to clipboard");
+    var idle = SVG_COPY + '<span aria-live="polite">Copy</span>';
+    button.innerHTML = idle;
+    var timer;
+    button.addEventListener("click", function () {
+      var text = code.innerText.replace(/\n$/, "");
+      if (kind === "terminal") text = text.replace(/^\$ /gm, "");
+      copyText(text).then(function () {
+        button.classList.add("is-copied");
+        button.innerHTML = SVG_CHECK + '<span aria-live="polite">Copied</span>';
+        button.setAttribute("aria-label", "Copied to clipboard");
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          button.classList.remove("is-copied");
+          button.innerHTML = idle;
+          button.setAttribute("aria-label", "Copy to clipboard");
+        }, 2000);
+      });
+    });
+    return button;
+  }
+
+  function colabButton(url) {
+    var link = document.createElement("a");
+    link.className = "pm-code__btn";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.innerHTML = SVG_COLAB + '<span>Open in Colab<span class="pm-visually-hidden">: ' +
+      "this page's notebook (opens in a new tab)</span></span>";
+    return link;
+  }
+
+  function kindOf(box, reference) {
+    var pre = box.querySelector("pre");
+    var code = box.querySelector("code");
+    if (!code) return null;
+    var classes = [box.className, pre && pre.className, code.className].join(" ");
+    if (/\bpm-signature\b/.test(classes)) return "signature";
+    var python = /\b(python|py)\b/.test(classes);
+    if (python && reference && !box.closest(".pm-examples")) return "signature";
+    if (python) return "python";
+    if (/\b(bash|sh|shell|console|zsh)\b/.test(classes)) return "terminal";
+    var first = (code.textContent || "").trim().split("\n")[0];
+    if (TERMINAL_START.test(first)) return "terminal";
+    return null;
+  }
+
+  function colabTarget(box, reference, notebook) {
+    if (box.closest(".pm-no-colab")) return null;
+    var explicit = box.closest("[data-colab]");
+    if (explicit) return explicit.getAttribute("data-colab");
+    if (reference && !box.closest(".pm-examples")) return null;
+    return notebook;
+  }
+
+  function wrap(box, reference, notebook) {
+    var kind = kindOf(box, reference);
+    var code = box.querySelector("code");
+    if (!kind || !code) return;
+    var target = kind === "python" ? colabTarget(box, reference, notebook) : null;
+    var title = TITLES[kind] || (target ? "python · runs in Colab" : "python");
+    var shell = document.createElement("div");
+    shell.className = "pm-code pm-code--" + kind;
+    var top = document.createElement("div");
+    top.className = "pm-code__bar pm-code__bar--top";
+    top.innerHTML = '<div class="pm-code__label"><div class="pm-code__dots" aria-hidden="true">' +
+      '<span></span><span></span><span></span></div><span class="pm-code__title">' + title +
+      "</span></div>";
+    top.appendChild(copyButton(code, kind));
+    box.parentNode.insertBefore(shell, box);
+    shell.appendChild(top);
+    shell.appendChild(box);
+    if (target) {
+      var bottom = document.createElement("div");
+      bottom.className = "pm-code__bar pm-code__bar--bottom";
+      bottom.appendChild(colabButton(target));
+      shell.appendChild(bottom);
+    }
+  }
+
+  function init() {
+    var reference = isReferencePage();
+    var notebook = pageNotebook();
+    var boxes = document.querySelectorAll("#quarto-document-content div.sourceCode");
+    Array.prototype.forEach.call(boxes, function (box) {
+      if (!box.closest(".pm-code")) wrap(box, reference, notebook);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+// "Start here" is also one of the lessons, so Quarto marks it in the menu on every lesson. Mark "Lessons" instead.
+(function () {
+  var links = document.querySelectorAll(".navbar-nav .nav-link");
+  var start = Array.prototype.find.call(links, function (a) { return /start-here\.html$/.test(a.pathname || ""); });
+  var lessons = Array.prototype.find.call(links, function (a) { return /lessons\/(index\.html)?$/.test(a.pathname || ""); });
+  if (!start || !lessons || !start.classList.contains("active") || start.pathname === location.pathname) return;
+  start.classList.remove("active");
+  start.removeAttribute("aria-current");
+  lessons.classList.add("active");
+})();
+
+// A live graph is a page of its own. It gets the height that its words and sliders need, also on a phone.
+(function () {
+  "use strict";
+  function fit(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart")) return;
+      var set = function () {
+        var high = Math.ceil(page.body.getBoundingClientRect().height) + 4;
+        if (high > 120 && Math.abs(high - frame.clientHeight) > 3) frame.style.height = high + "px";
+      };
+      set();
+      new frame.contentWindow.ResizeObserver(set).observe(page.body);
+    } catch (e) { /* a page from the disk: the height of the library stays */ }
+  }
+  // The dark theme shows the black lines of a graph in white. So the words of the graph say "white" there.
+  function words(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart") || page.pmWords) return;
+      var places = ["story", "source", "tell", "guide", "cards", "moves", "equations"].map(function (id) {
+        return page.getElementById(id);
+      }).filter(Boolean);
+      var set = page.pmWords = function () {
+        var dark = document.body.classList.contains("quarto-dark");
+        places.forEach(function (place) {
+          var walk = page.createTreeWalker(place, 4);  // 4: only the words, so that a bold title stays bold
+          while (walk.nextNode()) {
+            var now = walk.currentNode.nodeValue;
+            var text = dark ? now.replace(/\bblack\b/g, "white") : now.replace(/\bwhite\b/g, "black");
+            if (text !== now) walk.currentNode.nodeValue = text;
+          }
+        });
+      };
+      set();
+      var watch = new frame.contentWindow.MutationObserver(set);
+      places.forEach(function (place) { watch.observe(place, { childList: true, subtree: true }); });
+      new MutationObserver(set).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) { /* a page from the disk: the words of the library stay */ }
+  }
+  function start() {
+    Array.prototype.forEach.call(document.querySelectorAll("iframe.pm-graph"), function (frame) {
+      frame.addEventListener("load", function () { fit(frame); words(frame); });
+      fit(frame);
+      words(frame);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/quarcs-lab\.github\.io\/pymacro102\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../facts/gallery.html" class="pagination-link" aria-label="Gallery of data figures">
+        <span class="nav-page-text">Gallery of data figures</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Carlos Mendez. The code has the <a href="https://github.com/quarcs-lab/pymacro102/blob/main/LICENSE">MIT license</a>. The data keep <a href="../data.html">their own licenses</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://quarcs-lab.org">QuaRCS Lab</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="The Solow diagram, the steady state, comparative statics, transition dynamics, and the data of 110 countries.">
+
+<title>The Solow growth model – pymacro102</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/ch06-growth-and-ideas.html" rel="next">
+<link href="../chapters/ch04-a-model-of-production.html" rel="prev">
+<link href="../images/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5f1ab0d301078cc402702ba6f8979d86.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-5f08cb8d39070e187aa8ef59d583853c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-bf5cbc96ffe56d8188649ea25fdfe676.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-43340dfbd6554d2d937fac09774f1d2c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="theme-color" content="#0a1628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="alternate" type="text/markdown" href="https://quarcs-lab.github.io/pymacro102/llms.txt" title="llms.txt for LLMs">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="The Solow growth model – pymacro102">
+<meta property="og:description" content="Can more and more capital make a country rich forever?">
+<meta property="og:image" content="https://quarcs-lab.github.io/pymacro102/chapters/images/social-card.jpg">
+<meta property="og:site_name" content="pymacro102">
+<meta name="twitter:title" content="The Solow growth model – pymacro102">
+<meta name="twitter:description" content="Can more and more capital make a country rich forever?">
+<meta name="twitter:image" content="https://quarcs-lab.github.io/pymacro102/chapters/images/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../images/logo-navbar.svg" alt="pymacro102" class="navbar-logo light-content">
+    <img src="../images/logo-navbar.svg" alt="pymacro102" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">pymacro102</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../lessons/start-here.html"> 
+<span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../lessons/index.html"> 
+<span class="menu-text">Lessons</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../chapters/index.html" aria-current="page"> 
+<span class="menu-text">Chapters</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../models/index.html"> 
+<span class="menu-text">Models</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../reference/index.html"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Data</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-data">    
+        <li>
+    <a class="dropdown-item" href="../facts/gallery.html">
+ <span class="dropdown-text">Gallery of data figures</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../facts/index.html">
+ <span class="dropdown-text">Figures with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../choose-data.html">
+ <span class="dropdown-text">Countries, years, and forms</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="../data.html">
+ <span class="dropdown-text">Real data in the models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models-with-data.html">
+ <span class="dropdown-text">Models with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/country_profile.html">
+ <span class="dropdown-text">A profile of one country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/business_cycle.html">
+ <span class="dropdown-text">The business cycle of a country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/relationship.html">
+ <span class="dropdown-text">Two variables and a line</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-more" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">More</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-more">    
+        <li>
+    <a class="dropdown-item" href="../teachers.html">
+ <span class="dropdown-text">For teachers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../graphs-and-tables.html">
+ <span class="dropdown-text">Graphs and tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../equations.html">
+ <span class="dropdown-text">How to write an equation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../use-with-llms.html">
+ <span class="dropdown-text">For AI / LLMs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../changelog.html">
+ <span class="dropdown-text">Changelog</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://quarcs-lab.github.io/macro102-site/">
+ <span class="dropdown-text">The book</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/quarcs-lab/pymacro102"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/ch05-the-solow-growth-model.html">Chapter 5</a></li><li class="breadcrumb-item"><a href="../chapters/ch05-the-solow-growth-model.html">The Solow growth model</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">All chapters</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 2</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch02-measuring-the-macroeconomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Measuring the macroeconomy</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 3</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch03-an-overview-of-long-run-economic-growth.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">An overview of long-run economic growth</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch04-a-model-of-production.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A model of production</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch05-the-solow-growth-model.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">The Solow growth model</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 6</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch06-growth-and-ideas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Growth and ideas</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 7</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch07-the-labor-market-wages-and-unemployment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The labor market, wages, and unemployment</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 8</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch08-inflation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Inflation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 9</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch09-an-introduction-to-the-short-run.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">An introduction to the short run</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 11</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch11-the-is-curve.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The IS curve</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 12</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch12-monetary-policy-and-the-phillips-curve.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Monetary policy and the Phillips curve</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 13</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch13-stabilization-policy-and-the-as-ad-framework.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Stabilization policy and the AS/AD framework</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 14</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch14-financial-crises-and-the-short-run-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Financial crises and the short-run model</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 15</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch15-dsge-models-the-frontier-of-business-cycle-research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DSGE models: the frontier of business cycle research</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 16</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch16-consumption.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Consumption</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 17</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch17-investment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Investment</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 18</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch18-the-government-and-the-macroeconomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The government and the macroeconomy</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 19</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch19-international-trade.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">International trade</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 20</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-18" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/ch20-exchange-rates-and-international-finance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exchange rates and international finance</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendix D</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-19" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/appD-growth-and-development-accounting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Growth and development accounting</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendix E</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-20" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/appE-growth-and-convergence-across-countries.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Growth and convergence across countries</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendix F</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-21" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/appF-augmented-solow-growth-model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The augmented Solow growth model</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-22" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendix G</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-22" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-22" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/appG-growth-and-institutions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Growth and institutions</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-23" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendix J</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-23" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-23" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/appJ-balance-of-payments-and-exchange-rates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Balance of payments and exchange rates</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-24" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendix K</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-24" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-24" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/appK-the-mundell-fleming-model-and-exchange-rate-crises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Mundell-Fleming model and exchange rate crises</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-model-in-two-equations" id="toc-the-model-in-two-equations" class="nav-link active" data-scroll-target="#the-model-in-two-equations">1. The model in two equations</a></li>
+  <li><a href="#the-solow-diagram-and-the-steady-state" id="toc-the-solow-diagram-and-the-steady-state" class="nav-link" data-scroll-target="#the-solow-diagram-and-the-steady-state">2. The Solow diagram and the steady state</a></li>
+  <li><a href="#a-rise-in-the-investment-rate" id="toc-a-rise-in-the-investment-rate" class="nav-link" data-scroll-target="#a-rise-in-the-investment-rate">3. A rise in the investment rate</a></li>
+  <li><a href="#a-rise-in-the-depreciation-rate" id="toc-a-rise-in-the-depreciation-rate" class="nav-link" data-scroll-target="#a-rise-in-the-depreciation-rate">4. A rise in the depreciation rate</a></li>
+  <li><a href="#productivity-or-investment" id="toc-productivity-or-investment" class="nav-link" data-scroll-target="#productivity-or-investment">5. Productivity or investment?</a></li>
+  <li><a href="#the-golden-rule" id="toc-the-golden-rule" class="nav-link" data-scroll-target="#the-golden-rule">6. The golden rule</a></li>
+  <li><a href="#an-earthquake-and-transition-dynamics" id="toc-an-earthquake-and-transition-dynamics" class="nav-link" data-scroll-target="#an-earthquake-and-transition-dynamics">7. An earthquake and transition dynamics</a></li>
+  <li><a href="#population-growth" id="toc-population-growth" class="nav-link" data-scroll-target="#population-growth">8. Population growth</a></li>
+  <li><a href="#does-the-model-fit-the-data" id="toc-does-the-model-fit-the-data" class="nav-link" data-scroll-target="#does-the-model-fit-the-data">9. Does the model fit the data?</a></li>
+  <li><a href="#the-same-results-in-plain-python" id="toc-the-same-results-in-plain-python" class="nav-link" data-scroll-target="#the-same-results-in-plain-python">10. The same results in plain Python</a></li>
+  <li><a href="#your-turn" id="toc-your-turn" class="nav-link" data-scroll-target="#your-turn">11. Your turn</a></li>
+  <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
+  <li><a href="#data-figures-of-this-chapter" id="toc-data-figures-of-this-chapter" class="nav-link" data-scroll-target="#data-figures-of-this-chapter">Data figures of this chapter</a></li>
+  <li><a href="#lessons-with-these-models" id="toc-lessons-with-these-models" class="nav-link" data-scroll-target="#lessons-with-these-models">Lessons with these models</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/ch05-the-solow-growth-model.html">Chapter 5</a></li><li class="breadcrumb-item"><a href="../chapters/ch05-the-solow-growth-model.html">The Solow growth model</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">The Solow growth model</h1>
+<p class="subtitle lead">Can more and more capital make a country rich forever?</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="pm-actions">
+<p><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/ch05-the-solow-growth-model.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" data-pm-notebook="ch05-the-solow-growth-model" target="_blank" rel="noopener">Open in Colab</a> <a href="../models/solow.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.solow()</a> <a href="https://quarcs-lab.github.io/macro102-site/notebooks/ch05-the-solow-growth-model.html" class="pm-btn pm-btn--ghost pm-btn--sm" target="_blank" rel="noopener">The chapter in the book</a></p>
+</div>
+<p><em>A companion to Chapter 5 of the book <a href="https://quarcs-lab.github.io/macro102-site/notebooks/ch05-the-solow-growth-model.html">Intermediate Macroeconomics: An Interactive Python Approach</a>, by Carlos Mendez.</em></p>
+<p>Where does the capital of an economy come from, and can more and more capital make a country rich forever? In this notebook you type the two equations of the Solow model, move an economy with sliders, and trace each change from the old steady state to the new one. At the end, you compare the model with the data of 110 countries.</p>
+<div class="pm-note">
+<p><strong>How to use this page.</strong> Read the question, write down your prediction, and then move a slider. After that, open the box <em>What happened?</em>. To change the code, open the notebook in Google Colab. You need nothing on your computer.</p>
+</div>
+<section id="the-model-in-two-equations" class="level2">
+<h2 class="anchored" data-anchor-id="the-model-in-two-equations">1. The model in two equations</h2>
+<p>Islandia produces one good. Each year, people consume a part of it and invest the rest. Two equations hold the whole model:</p>
+<p><span class="math display">\[y_t = \bar{A}\,k_t^{1/3}\]</span></p>
+<p><span class="math display">\[\Delta k_{t+1} = \bar{s}\,y_t - \bar{d}\,k_t\]</span></p>
+<ul>
+<li>The first equation is the <strong>production function</strong>: capital per person <span class="math inline">\(k_t\)</span> gives output per person <span class="math inline">\(y_t\)</span>, with diminishing returns.</li>
+<li>The second one is <strong>capital accumulation</strong>: investment <span class="math inline">\(\bar{s}\,y_t\)</span> adds to capital, and depreciation <span class="math inline">\(\bar{d}\,k_t\)</span> takes it away. The difference is <strong>net investment</strong>.</li>
+</ul>
+<p>A bar marks a parameter, a number that we choose from outside the model. In the code, the parameters have short names: <code>s</code>, <code>d</code>, and <code>A</code>.</p>
+<p>Now type the model. A space means “times”, ^ means “to the power of”, and Δ means “change”. The words after # say what a letter means.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mine <span class="op">=</span> pm.learn.solow(<span class="st">"""</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">    s = 0.4                  # investment rate</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">    d = 0.1                  # depreciation rate</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">    A = 1                    # productivity</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">    k0 = 2.7                 # capital per person in year 0</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">    y = A k^(1/3)            # output per person</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="st">    Δk = s y - d k           # net investment</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="st">    k* = (s A / d)^(3/2)     # capital per person in the steady state</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="st">"""</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>mine.equations()</span></code></pre></div>
+<p><span class="math display">\[
+\begin{aligned}\bar{s} &amp;= 0.4 &amp;&amp; \text{investment rate} \\[4pt] \bar{d} &amp;= 0.1 &amp;&amp; \text{depreciation rate} \\[4pt] \bar{A} &amp;= 1 &amp;&amp; \text{productivity} \\[4pt] \bar{k}_0 &amp;= 2.7 &amp;&amp; \text{capital per person in year 0} \\[4pt] y_t &amp;= \bar{A}\, k_t^{1/3} &amp;&amp; \text{output per person} \\[4pt] \Delta k_{t+1} &amp;= \bar{s}\, y_t - \bar{d}\, k_t &amp;&amp; \text{net investment} \\[4pt] k^* &amp;= \left(\frac{\bar{s}\, \bar{A}}{\bar{d}}\right)^{3/2} &amp;&amp; \text{capital per person in the steady state}\end{aligned}
+\]</span></p>
+<p>The next cell puts the numbers into your equations.</p>
+<p><strong>Predict:</strong> capital per person is 2.7 in year 0. Is investment larger than depreciation, or smaller?</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mine.steps()</span></code></pre></div>
+<p><span class="math display">\[
+\begin{aligned}y_t &amp;= \bar{A}\, k_t^{1/3} = 1 \times 2.7^{1/3} = 1.39 &amp;&amp; \text{output per person} \\[4pt] \Delta k_{t+1} &amp;= \bar{s}\, y_t - \bar{d}\, k_t = 0.4 \times 1.39 - 0.1 \times 2.7 = 0.287 &amp;&amp; \text{net investment} \\[4pt] k^* &amp;= \left(\frac{\bar{s}\, \bar{A}}{\bar{d}}\right)^{3/2} = \left(\frac{0.4 \times 1}{0.1}\right)^{3/2} = 8 &amp;&amp; \text{capital per person in the steady state}\end{aligned}
+\]</span></p>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Output per person is 1.39. Islandia invests 40 percent of it, which is 0.557, and depreciation takes away only 0.27. So net investment is 0.287, and capital per person grows from 2.7 to 2.99 in one year.</p>
+</details>
+</section>
+<section id="the-solow-diagram-and-the-steady-state" class="level2">
+<h2 class="anchored" data-anchor-id="the-solow-diagram-and-the-steady-state">2. The Solow diagram and the steady state</h2>
+<p>This is the graph of your equations. The curve is investment, and the straight line is depreciation. The thick bar between them is net investment.</p>
+<p><strong>Predict:</strong> at which capital per person does the economy stop growing?</p>
+<p><strong>Try this:</strong> press <strong>Play</strong>, and watch the thick bar. Then move <strong>k in year 0</strong> above 8, and press <strong>Play</strong> again.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>mine.plot()</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/77e3c2ca055440.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>The two lines cross at <span class="math inline">\(k^* = 8\)</span>. There, investment is equal to depreciation, so net investment is zero. This is the <strong>steady state</strong>, with an output per person of <span class="math inline">\(y^* = 2\)</span>.</p>
+<p>Below the steady state, investment is larger than depreciation, and capital per person grows. Above it, depreciation is larger, and capital per person falls. So the economy converges to the same steady state from both sides.</p>
+</details>
+<p>Where does consumption come from? The next graph adds the output curve. Consumption is the gap between output and investment.</p>
+<p><strong>Predict:</strong> you raise the investment rate from 0.4 to 0.6. Does consumption per person rise in the steady state?</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.solow().plot(<span class="st">"output"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1c4da8e09a445d.html" title="The Solow diagram with output, Islandia" loading="lazy" style="height:809px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Output per person rises from 2 to 2.45, but consumption per person falls from 1.2 to 0.98. People now consume a smaller share, 40 percent, of a larger output. Section 6 comes back to this.</p>
+<p>This cell used the second form of the library. <code>pm.solow()</code> opens the same model in one line, with <span class="math inline">\(\bar{s} = 0.4\)</span>, <span class="math inline">\(\bar{d} = 0.1\)</span>, and <span class="math inline">\(\bar{A} = 1\)</span>. Without <code>k0</code>, the economy begins in its steady state.</p>
+</details>
+</section>
+<section id="a-rise-in-the-investment-rate" class="level2">
+<h2 class="anchored" data-anchor-id="a-rise-in-the-investment-rate">3. A rise in the investment rate</h2>
+<p>Islandia is in its steady state. From this year on, people invest 60 percent of their output, and not 40 percent.</p>
+<p><strong>Predict:</strong> does the investment curve shift, or the depreciation line? Does output per person jump at once, or does it rise year by year? Does it grow forever?</p>
+<p><strong>Try this:</strong> press <strong>Next</strong> below the graph, and read each step aloud.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(s<span class="op">=</span><span class="fl">0.6</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1abd4811c8f780.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>The investment curve shifts up. The depreciation line stays where it is, because <span class="math inline">\(\bar{d}\)</span> did not change. At the old steady state, investment is now larger than depreciation, so capital per person begins to grow.</p>
+<p>The rest happens year by year. The economy moves along the new investment curve and along the depreciation line, until the two meet again. The new steady state has <span class="math inline">\(k^* = 14.7\)</span> and <span class="math inline">\(y^* = 2.45\)</span>.</p>
+</details>
+<p>The next graph shows only output per person over the years. The dashed line is Islandia without the change.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(s<span class="op">=</span><span class="fl">0.6</span>).plot(<span class="st">"transition"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/dbc366262f49bd.html" title="Output per person in Islandia" loading="lazy" style="height:819px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>In year 0, output per person is still 2, because the economy has the same capital as before. After 10 years it is 2.23, and after 60 years it is 2.44, close to the new steady state. The growth fades: a higher investment rate raises the <strong>level</strong> of output per person, and not its growth in the long run.</p>
+</details>
+</section>
+<section id="a-rise-in-the-depreciation-rate" class="level2">
+<h2 class="anchored" data-anchor-id="a-rise-in-the-depreciation-rate">4. A rise in the depreciation rate</h2>
+<p>Now capital wears out faster: 15 percent each year, and not 10 percent. The investment rate is 0.4 again.</p>
+<p><strong>Predict:</strong> which line moves this time? Is the new steady state richer or poorer?</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(d<span class="op">=</span><span class="fl">0.15</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d5ca4a8452125b.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>The depreciation line rotates up, and the investment curve stays where it is. At the old capital per person, depreciation is larger than investment, so net investment is negative. Capital per person falls year by year, from 8 to 4.35, and output per person falls from 2 to 1.63.</p>
+</details>
+</section>
+<section id="productivity-or-investment" class="level2">
+<h2 class="anchored" data-anchor-id="productivity-or-investment">5. Productivity or investment?</h2>
+<p>The steady state has a formula for output per person:</p>
+<p><span class="math display">\[y^* = \left(\frac{\bar{s}}{\bar{d}}\right)^{1/2} \bar{A}^{3/2}\]</span></p>
+<p>The exponents are elasticities. A rise of 1 percent in <span class="math inline">\(\bar{s}\)</span> raises <span class="math inline">\(y^*\)</span> by 0.5 percent, and a rise of 1 percent in <span class="math inline">\(\bar{A}\)</span> raises it by 1.5 percent.</p>
+<p><strong>Predict:</strong> which experiment makes Islandia richer in the long run, twice the investment rate or twice the productivity? How large is the difference?</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>islandia <span class="op">=</span> pm.solow()</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>invest <span class="op">=</span> islandia.change(s<span class="op">=</span><span class="fl">0.8</span>, name<span class="op">=</span><span class="st">"Twice the investment"</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>productive <span class="op">=</span> islandia.change(A<span class="op">=</span><span class="dv">2</span>, name<span class="op">=</span><span class="st">"Twice the productivity"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>invest.compare(productive).plot()</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/cfb7803354ab98.html" title="Twice the investment and Twice the productivity" loading="lazy" style="height:819px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Both economies begin with the old capital, 8 per person. With twice the productivity, output per person jumps from 2 to 4 at once, and then it keeps growing for some decades. In the steady state, twice the investment rate gives <span class="math inline">\(y^* = 2.83\)</span>, which is 41 percent more than before. Twice the productivity gives <span class="math inline">\(y^* = 5.66\)</span>, which is 183 percent more.</p>
+<p>Productivity works in two ways. It makes the same capital more productive, and the higher output also pays for more investment. The investment rate has only the second effect. For this reason, differences in investment explain a small part of the income gaps between countries.</p>
+</details>
+<p>Move <strong>A</strong> in the next graph, and trace the change. Productivity shifts the investment curve, because investment is a share of output.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(A<span class="op">=</span><span class="fl">1.5</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ada4fa6434d3fa.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+</section>
+<section id="the-golden-rule" class="level2">
+<h2 class="anchored" data-anchor-id="the-golden-rule">6. The golden rule</h2>
+<p>A higher investment rate raises output per person in the steady state, but less of it is left for consumption.</p>
+<p><strong>Your task:</strong> find the investment rate with the highest consumption per person in the steady state. Is Islandia, with 0.4, above it or below it?</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pm.solow().plot(<span class="st">"golden rule"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/3a9aebba9d9865.html" title="The golden rule in Islandia" loading="lazy" style="height:783px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Consumption per person is highest at an investment rate of <span class="math inline">\(1/3\)</span>. This is the exponent of capital in the production function. With <span class="math inline">\(\bar{s} = 1/3\)</span>, consumption is 1.217, and with <span class="math inline">\(\bar{s} = 0.4\)</span> it is 1.2.</p>
+<p>Islandia invests a little more than the golden rule. A lower investment rate would raise consumption at once and also in the steady state. An economy below the golden rule has a trade-off: people have to consume less today, so that people in later years can consume more.</p>
+</details>
+</section>
+<section id="an-earthquake-and-transition-dynamics" class="level2">
+<h2 class="anchored" data-anchor-id="an-earthquake-and-transition-dynamics">7. An earthquake and transition dynamics</h2>
+<p>An earthquake destroys half of the capital. All parameters stay the same.</p>
+<p><strong>Predict:</strong> does the steady state change? In which year does Islandia grow fastest?</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(k0<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/a4d8fe53f0a721.html" title="The Solow diagram of Islandia" loading="lazy" style="height:915px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>No line shifts, so the steady state is still <span class="math inline">\(k^* = 8\)</span>. Only the position of the economy changes. Output per person falls from 2 to 1.59 at once, and then it comes back year by year: it is 1.80 after 10 years and 1.95 after 30 years. It grows fastest in the first year, by 1.9 percent, because it is farthest below its steady state then.</p>
+</details>
+<p>How fast is this growth? Divide capital accumulation by <span class="math inline">\(k_t\)</span>:</p>
+<p><span class="math display">\[g_{k,t} = \frac{\Delta k_{t+1}}{k_t} = \bar{d}\left[\left(\frac{k^*}{k_t}\right)^{2/3} - 1\right]\]</span></p>
+<p>The next graph draws this growth rate against capital per person. It shows the <strong>principle of transition dynamics</strong>: the farther an economy is below its steady state, in percent, the faster it grows.</p>
+<p><strong>Predict:</strong> two economies start with the same capital per person, 1. The first one invests 40 percent of its output, and the second one invests 10 percent. Do they grow at the same rate? Run the cell, and move <strong>s</strong>.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pm.solow(k0<span class="op">=</span><span class="dv">1</span>).plot(<span class="st">"growth"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ee34e03039b991.html" title="Transition dynamics in Islandia" loading="lazy" style="height:819px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>With an investment rate of 0.4, capital per person grows by 30 percent in the first year. With an investment rate of 0.1, it does not grow at all, because <span class="math inline">\(k^* = 1\)</span> and the economy is already there.</p>
+<p>So a country does not grow fast because it is poor. It grows fast because it is far below its <strong>own</strong> steady state.</p>
+</details>
+</section>
+<section id="population-growth" class="level2">
+<h2 class="anchored" data-anchor-id="population-growth">8. Population growth</h2>
+<p>Now the population grows at the rate <span class="math inline">\(\bar{n}\)</span>. New people need capital too, so capital accumulation has one more term:</p>
+<p><span class="math display">\[\Delta k_{t+1} = \bar{s}\,y_t - (\bar{n} + \bar{d})\,k_t\]</span></p>
+<p>For yearly data, this equation is a close approximation: with whole years, the change is a little smaller, by the factor <span class="math inline">\(1/(1 + \bar{n})\)</span>. The steady state is exact.</p>
+<p><strong>Predict:</strong> population growth rises from 2 to 3 percent. What happens to output per person, and what happens to total GDP?</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pm.solow(d<span class="op">=</span><span class="fl">0.08</span>, n<span class="op">=</span><span class="fl">0.02</span>).change(n<span class="op">=</span><span class="fl">0.03</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6aa0a7a2270185.html" title="The Solow diagram of Islandia" loading="lazy" style="height:951px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>The line <span class="math inline">\((\bar{n} + \bar{d})k\)</span> rotates up. Investment is no longer enough to give every new person the old capital, so capital per person falls. In the new steady state, output per person is 1.91, about 5 percent lower than before.</p>
+<p>Total GDP grows in the steady state, because the number of people grows. Its growth rate is <span class="math inline">\(\bar{n}\)</span>, so it rises from 2 to 3 percent a year. Growth of total GDP is not growth of output per person.</p>
+</details>
+</section>
+<section id="does-the-model-fit-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="does-the-model-fit-the-data">9. Does the model fit the data?</h2>
+<p><strong>Capital and investment.</strong> In the steady state, the capital-output ratio is <span class="math inline">\(K^*/Y^* = \bar{s}/\bar{d}\)</span>. So countries that invest more should have more capital for each unit of output. Each point is a country, and the line is the model.</p>
+<p><strong>Try this:</strong> move <strong>d</strong> until the line goes through the middle of the points. This capital was calculated with a depreciation rate of 5 percent for every country. Is your d also 0.05? Then choose a country in the list.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>pm.solow().plot(<span class="st">"capital output"</span>, country<span class="op">=</span><span class="st">"South Korea"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/fd483493167ea6.html" title="Capital and investment in 110 countries" loading="lazy" style="height:751px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Countries with a higher investment rate have a higher capital-output ratio, as the model predicts. The line goes through the middle of the points at <span class="math inline">\(\bar{d} = 0.08\)</span>, and not at 0.05. The reason is growth. When GDP grows at the rate <span class="math inline">\(g\)</span>, capital has to grow at the same rate, and the ratio settles at <span class="math inline">\(\bar{s}/(\bar{d} + g)\)</span>. So the d of this graph is depreciation plus the growth rate of GDP.</p>
+<p>The points do not lie on one line. Depreciation is not the reason, because it is the same number for every country here. But growth differs between countries, and many countries are not in their steady state.</p>
+<p>Be careful with one point: this estimate of capital comes from the same investment data, so the graph is not an independent test of the model.</p>
+</details>
+<p><strong>The steady state of a real country.</strong> With <code>country=</code>, the data set two numbers of the model: the investment rate and the growth rate of the population, as averages since 1990. No data measure productivity here, so it stays at 1 for every country. Each point of the graph is a country, with the prediction of the model on the horizontal axis and the income in the data on the vertical axis.</p>
+<p><strong>Predict:</strong> on the dotted line, the model is right. Is Bolivia on the line, above it, or below it?</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>bolivia <span class="op">=</span> pm.solow(country<span class="op">=</span><span class="st">"Bolivia"</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>bolivia.plot(<span class="st">"data"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/d9b55468a961b9.html" title="Is the Solow model right about income? 149 countries" loading="lazy" style="height:737px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Far below it. From its investment and its population growth alone, the model predicts a much higher income than the data show. The same is true for almost all poor countries. The model gives every country the same productivity, so the distance from the line is what productivity has to explain.</p>
+<p>Move <strong>d</strong>: another depreciation rate does not close the gap.</p>
+</details>
+<p><strong>Where does each number come from?</strong> This command says which numbers come from the data and which ones stay from the book. Look at it before you interpret a result.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>bolivia.sources()</span></code></pre></div>
+<div class="pm-table"><div id="jqvmdwdnjq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>
+#jqvmdwdnjq table {
+          font-family: var(--gt-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', 'Fira Sans', 'Droid Sans', Arial, sans-serif);
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+#jqvmdwdnjq {
+  color-scheme: light;
+  --_gt-background: var(--gt-table-background-color, var(--gt-color-background, #FFFFFF));
+  --_gt-border: var(--gt-color-border, #D3D3D3);
+  --_gt-border-strong: var(--gt-color-border-strong, #A8A8A8);
+  --_gt-stripe: var(--gt-color-stripe, #F4F4F4);
+  --_gt-text-dark: var(--gt-table-font-color, var(--gt-color-foreground, #333333));
+  --_gt-text-light: var(--gt-table-font-color-light, #FFFFFF);
+  --_gt-font-color-table: var(--_gt-text-dark);
+  --_gt-font-color-heading: var(--_gt-text-dark);
+  --_gt-font-color-column-labels: var(--_gt-text-dark);
+  --_gt-font-color-row-group: var(--_gt-text-dark);
+  --_gt-font-color-stub: var(--_gt-text-dark);
+  --_gt-font-color-stub-row-group: var(--_gt-text-dark);
+  --_gt-font-color-summary-row: var(--_gt-text-dark);
+  --_gt-font-color-grand-summary-row: var(--_gt-text-dark);
+  --_gt-font-color-footnotes: var(--_gt-text-dark);
+  --_gt-font-color-source-notes: var(--_gt-text-dark);
+  --_gt-font-color-row-striping: var(--_gt-text-dark);
+  --gt-font-family: Inter, Arial, Helvetica, sans-serif;
+  --gt-table-margin-left: 0;
+  --gt-table-margin-right: auto;
+  --gt-table-background-color: white;
+  --gt-table-font-size: 15px;
+  --gt-table-font-color: #191919;
+  --gt-table-border-top-style: none;
+  --gt-table-border-bottom-style: none;
+  --gt-heading-align: left;
+  --gt-heading-title-font-size: 18px;
+  --gt-heading-title-font-weight: bold;
+  --gt-heading-padding-horizontal: 12px;
+  --gt-heading-border-bottom-style: solid;
+  --gt-heading-border-bottom-width: 2px;
+  --gt-heading-border-bottom-color: #191919;
+  --gt-column-labels-font-weight: bold;
+  --gt-column-labels-padding-horizontal: 12px;
+  --gt-column-labels-border-top-style: solid;
+  --gt-column-labels-border-top-width: 2px;
+  --gt-column-labels-border-top-color: #191919;
+  --gt-column-labels-border-bottom-style: solid;
+  --gt-column-labels-border-bottom-width: 1px;
+  --gt-column-labels-border-bottom-color: #191919;
+  --gt-table-body-hlines-color: #e8e8e8;
+  --gt-table-body-border-top-style: none;
+  --gt-table-body-border-bottom-style: solid;
+  --gt-table-body-border-bottom-width: 2px;
+  --gt-table-body-border-bottom-color: #191919;
+  --gt-data-row-padding: 7px;
+  --gt-data-row-padding-horizontal: 12px;
+  --gt-source-notes-padding: 6px;
+  --gt-source-notes-padding-horizontal: 12px;
+  --gt-source-notes-font-size: 15px;
+}
+
+#jqvmdwdnjq thead, #jqvmdwdnjq tbody, #jqvmdwdnjq tfoot, #jqvmdwdnjq tr, #jqvmdwdnjq td, #jqvmdwdnjq th { border-style: none; }
+#jqvmdwdnjq tr { background-color: transparent; }
+#jqvmdwdnjq p { margin: 0; padding: 0; }
+ #jqvmdwdnjq .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: var(--gt-table-margin-left, auto); margin-right: var(--gt-table-margin-right, auto); color: var(--_gt-font-color-table); font-size: var(--gt-table-font-size, var(--gt-font-size, 16px)); font-weight: var(--gt-table-font-weight, normal); font-style: var(--gt-table-font-style, normal); background-color: var(--_gt-background); width: var(--gt-table-width, auto); border-top-style: var(--gt-table-border-top-style, solid); border-top-width: var(--gt-table-border-top-width, 2px); border-top-color: var(--gt-table-border-top-color, var(--_gt-border-strong)); border-right-style: var(--gt-table-border-right-style, none); border-right-width: var(--gt-table-border-right-width, 2px); border-right-color: var(--gt-table-border-right-color, var(--_gt-border)); border-bottom-style: var(--gt-table-border-bottom-style, solid); border-bottom-width: var(--gt-table-border-bottom-width, 2px); border-bottom-color: var(--gt-table-border-bottom-color, var(--_gt-border-strong)); border-left-style: var(--gt-table-border-left-style, none); border-left-width: var(--gt-table-border-left-width, 2px); border-left-color: var(--gt-table-border-left-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_caption { padding-top: 4px; padding-bottom: 4px; }
+ #jqvmdwdnjq .gt_title { color: var(--_gt-font-color-heading); font-size: var(--gt-heading-title-font-size, 125%); font-weight: var(--gt-heading-title-font-weight, initial); padding-top: var(--gt-heading-padding, 4px); padding-bottom: var(--gt-heading-padding, 4px); padding-left: var(--gt-heading-padding-horizontal, 5px); padding-right: var(--gt-heading-padding-horizontal, 5px); border-bottom-color: var(--_gt-background); border-bottom-width: 0; }
+ #jqvmdwdnjq .gt_subtitle { color: var(--_gt-font-color-heading); font-size: var(--gt-heading-subtitle-font-size, 85%); font-weight: var(--gt-heading-subtitle-font-weight, initial); padding-top: calc(var(--gt-heading-padding, 4px) - 1px); padding-bottom: calc(var(--gt-heading-padding, 4px) + 1px); padding-left: var(--gt-heading-padding-horizontal, 5px); padding-right: var(--gt-heading-padding-horizontal, 5px); border-top-color: var(--_gt-background); border-top-width: 0; }
+ #jqvmdwdnjq .gt_heading { background-color: var(--gt-heading-background-color, var(--_gt-background)); text-align: var(--gt-heading-align, center); border-bottom-color: var(--_gt-background); border-left-style: var(--gt-heading-border-lr-style, none); border-left-width: var(--gt-heading-border-lr-width, 1px); border-left-color: var(--gt-heading-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-heading-border-lr-style, none); border-right-width: var(--gt-heading-border-lr-width, 1px); border-right-color: var(--gt-heading-border-lr-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_bottom_border { border-bottom-style: var(--gt-heading-border-bottom-style, solid); border-bottom-width: var(--gt-heading-border-bottom-width, 2px); border-bottom-color: var(--gt-heading-border-bottom-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_col_headings { border-top-style: var(--gt-column-labels-border-top-style, solid); border-top-width: var(--gt-column-labels-border-top-width, 2px); border-top-color: var(--gt-column-labels-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-column-labels-border-bottom-style, solid); border-bottom-width: var(--gt-column-labels-border-bottom-width, 2px); border-bottom-color: var(--gt-column-labels-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-column-labels-border-lr-style, none); border-left-width: var(--gt-column-labels-border-lr-width, 1px); border-left-color: var(--gt-column-labels-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-column-labels-border-lr-style, none); border-right-width: var(--gt-column-labels-border-lr-width, 1px); border-right-color: var(--gt-column-labels-border-lr-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_col_heading { color: var(--_gt-font-color-column-labels); background-color: var(--gt-column-labels-background-color, var(--_gt-background)); font-size: var(--gt-column-labels-font-size, 100%); font-weight: var(--gt-column-labels-font-weight, normal); text-transform: var(--gt-column-labels-text-transform, inherit); border-left-style: var(--gt-column-labels-vlines-style, none); border-left-width: var(--gt-column-labels-vlines-width, 1px); border-left-color: var(--gt-column-labels-vlines-color, var(--_gt-border)); border-right-style: var(--gt-column-labels-vlines-style, none); border-right-width: var(--gt-column-labels-vlines-width, 1px); border-right-color: var(--gt-column-labels-vlines-color, var(--_gt-border)); vertical-align: bottom; padding-top: var(--gt-column-labels-padding, 5px); padding-bottom: calc(var(--gt-column-labels-padding, 5px) + 1px); padding-left: var(--gt-column-labels-padding-horizontal, 5px); padding-right: var(--gt-column-labels-padding-horizontal, 5px); overflow-x: hidden; }
+ #jqvmdwdnjq .gt_column_spanner_outer { color: var(--_gt-font-color-column-labels); background-color: var(--gt-column-labels-background-color, var(--_gt-background)); font-size: var(--gt-column-labels-font-size, 100%); font-weight: var(--gt-column-labels-font-weight, normal); text-transform: var(--gt-column-labels-text-transform, inherit); padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
+ #jqvmdwdnjq .gt_column_spanner_outer:first-child { padding-left: 0; }
+ #jqvmdwdnjq .gt_column_spanner_outer:last-child { padding-right: 0; }
+ #jqvmdwdnjq .gt_column_spanner { border-bottom-style: var(--gt-column-labels-border-bottom-style, solid); border-bottom-width: var(--gt-column-labels-border-bottom-width, 2px); border-bottom-color: var(--gt-column-labels-border-bottom-color, var(--_gt-border)); vertical-align: bottom; padding-top: var(--gt-column-labels-padding, 5px); padding-bottom: var(--gt-column-labels-padding, 5px); overflow-x: hidden; display: inline-block; width: 100%; }
+ #jqvmdwdnjq .gt_spanner_row { border-bottom-style: hidden; }
+ #jqvmdwdnjq .gt_group_heading { padding-top: var(--gt-row-group-padding, 8px); padding-bottom: var(--gt-row-group-padding, 8px); padding-left: var(--gt-row-group-padding-horizontal, 5px); padding-right: var(--gt-row-group-padding-horizontal, 5px); color: var(--_gt-font-color-row-group); background-color: var(--gt-row-group-background-color, var(--_gt-background)); font-size: var(--gt-row-group-font-size, 100%); font-weight: var(--gt-row-group-font-weight, initial); text-transform: var(--gt-row-group-text-transform, inherit); border-top-style: var(--gt-row-group-border-top-style, solid); border-top-width: var(--gt-row-group-border-top-width, 2px); border-top-color: var(--gt-row-group-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-row-group-border-bottom-style, solid); border-bottom-width: var(--gt-row-group-border-bottom-width, 2px); border-bottom-color: var(--gt-row-group-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-row-group-border-left-style, none); border-left-width: var(--gt-row-group-border-left-width, 1px); border-left-color: var(--gt-row-group-border-left-color, var(--_gt-border)); border-right-style: var(--gt-row-group-border-right-style, none); border-right-width: var(--gt-row-group-border-right-width, 1px); border-right-color: var(--gt-row-group-border-right-color, var(--_gt-border)); vertical-align: middle; text-align: left; }
+ #jqvmdwdnjq .gt_empty_group_heading { padding: 0.5px; color: var(--_gt-font-color-row-group); background-color: var(--gt-row-group-background-color, var(--_gt-background)); font-size: var(--gt-row-group-font-size, 100%); font-weight: var(--gt-row-group-font-weight, initial); border-top-style: var(--gt-row-group-border-top-style, solid); border-top-width: var(--gt-row-group-border-top-width, 2px); border-top-color: var(--gt-row-group-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-row-group-border-bottom-style, solid); border-bottom-width: var(--gt-row-group-border-bottom-width, 2px); border-bottom-color: var(--gt-row-group-border-bottom-color, var(--_gt-border)); vertical-align: middle; }
+ #jqvmdwdnjq .gt_from_md> :first-child { margin-top: 0; }
+ #jqvmdwdnjq .gt_from_md> :last-child { margin-bottom: 0; }
+ #jqvmdwdnjq .gt_row { padding-top: var(--gt-data-row-padding, 8px); padding-bottom: var(--gt-data-row-padding, 8px); padding-left: var(--gt-data-row-padding-horizontal, 5px); padding-right: var(--gt-data-row-padding-horizontal, 5px); margin: 10px; border-top-style: var(--gt-table-body-hlines-style, solid); border-top-width: var(--gt-table-body-hlines-width, 1px); border-top-color: var(--gt-table-body-hlines-color, var(--_gt-border)); border-left-style: var(--gt-table-body-vlines-style, none); border-left-width: var(--gt-table-body-vlines-width, 1px); border-left-color: var(--gt-table-body-vlines-color, var(--_gt-border)); border-right-style: var(--gt-table-body-vlines-style, none); border-right-width: var(--gt-table-body-vlines-width, 1px); border-right-color: var(--gt-table-body-vlines-color, var(--_gt-border)); vertical-align: middle; overflow-x: hidden; }
+ #jqvmdwdnjq .gt_stub { color: var(--_gt-font-color-stub); background-color: var(--gt-stub-background-color, var(--_gt-background)); font-size: var(--gt-stub-font-size, 100%); font-weight: var(--gt-stub-font-weight, initial); text-transform: var(--gt-stub-text-transform, inherit); border-right-style: var(--gt-stub-border-style, solid); border-right-width: var(--gt-stub-border-width, 2px); border-right-color: var(--gt-stub-border-color, var(--_gt-border)); padding-left: var(--gt-data-row-padding-horizontal, 5px); padding-right: var(--gt-data-row-padding-horizontal, 5px); }
+ #jqvmdwdnjq .gt_indent_1 { text-indent: var(--gt-stub-indent-length, 5px); }
+ #jqvmdwdnjq .gt_indent_2 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 2); }
+ #jqvmdwdnjq .gt_indent_3 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 3); }
+ #jqvmdwdnjq .gt_indent_4 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 4); }
+ #jqvmdwdnjq .gt_indent_5 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 5); }
+ #jqvmdwdnjq .gt_stub_row_group { color: var(--_gt-font-color-stub-row-group); background-color: var(--gt-stub-row-group-background-color, var(--_gt-background)); font-size: var(--gt-stub-row-group-font-size, 100%); font-weight: var(--gt-stub-row-group-font-weight, initial); text-transform: var(--gt-stub-row-group-text-transform, inherit); border-right-style: var(--gt-stub-row-group-border-style, solid); border-right-width: var(--gt-stub-row-group-border-width, 2px); border-right-color: var(--gt-stub-row-group-border-color, var(--_gt-border)); padding-left: var(--gt-row-group-padding-horizontal, 5px); padding-right: var(--gt-row-group-padding-horizontal, 5px); vertical-align: top; }
+ #jqvmdwdnjq .gt_row_group_first td { border-top-width: var(--gt-row-group-border-top-width, 2px); }
+ #jqvmdwdnjq .gt_row_group_first th { border-top-width: var(--gt-row-group-border-top-width, 2px); }
+ #jqvmdwdnjq .gt_striped { color: var(--_gt-font-color-row-striping); background-color: var(--gt-row-striping-background-color, var(--_gt-stripe)); }
+ #jqvmdwdnjq .gt_table_body { border-top-style: var(--gt-table-body-border-top-style, solid); border-top-width: var(--gt-table-body-border-top-width, 2px); border-top-color: var(--gt-table-body-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-table-body-border-bottom-style, solid); border-bottom-width: var(--gt-table-body-border-bottom-width, 2px); border-bottom-color: var(--gt-table-body-border-bottom-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_summary_row { color: var(--_gt-font-color-summary-row); background-color: var(--gt-summary-row-background-color, var(--_gt-background)); text-transform: var(--gt-summary-row-text-transform, inherit); padding-top: var(--gt-summary-row-padding, 8px); padding-bottom: var(--gt-summary-row-padding, 8px); padding-left: var(--gt-summary-row-padding-horizontal, 5px); padding-right: var(--gt-summary-row-padding-horizontal, 5px); }
+ #jqvmdwdnjq .gt_first_summary_row { border-top-style: var(--gt-summary-row-border-style, solid); border-top-width: var(--gt-summary-row-border-width, 2px); border-top-color: var(--gt-summary-row-border-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_last_summary_row_top { border-bottom-style: var(--gt-summary-row-border-style, solid); border-bottom-width: var(--gt-summary-row-border-width, 2px); border-bottom-color: var(--gt-summary-row-border-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_grand_summary_row { color: var(--_gt-font-color-grand-summary-row); background-color: var(--gt-grand-summary-row-background-color, var(--_gt-background)); text-transform: var(--gt-grand-summary-row-text-transform, inherit); padding-top: var(--gt-grand-summary-row-padding, 8px); padding-bottom: var(--gt-grand-summary-row-padding, 8px); padding-left: var(--gt-grand-summary-row-padding-horizontal, 5px); padding-right: var(--gt-grand-summary-row-padding-horizontal, 5px); }
+ #jqvmdwdnjq .gt_first_grand_summary_row_bottom { border-top-style: var(--gt-grand-summary-row-border-style, double); border-top-width: var(--gt-grand-summary-row-border-width, 6px); border-top-color: var(--gt-grand-summary-row-border-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_last_grand_summary_row_top { border-bottom-style: var(--gt-grand-summary-row-border-style, double); border-bottom-width: var(--gt-grand-summary-row-border-width, 6px); border-bottom-color: var(--gt-grand-summary-row-border-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_sourcenotes { color: var(--_gt-font-color-source-notes); background-color: var(--gt-source-notes-background-color, var(--_gt-background)); border-bottom-style: var(--gt-source-notes-border-bottom-style, none); border-bottom-width: var(--gt-source-notes-border-bottom-width, 2px); border-bottom-color: var(--gt-source-notes-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-source-notes-border-lr-style, none); border-left-width: var(--gt-source-notes-border-lr-width, 2px); border-left-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-source-notes-border-lr-style, none); border-right-width: var(--gt-source-notes-border-lr-width, 2px); border-right-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_sourcenote { font-size: var(--gt-source-notes-font-size, 90%); padding-top: var(--gt-source-notes-padding, 4px); padding-bottom: var(--gt-source-notes-padding, 4px); padding-left: var(--gt-source-notes-padding-horizontal, 5px); padding-right: var(--gt-source-notes-padding-horizontal, 5px); text-align: left; }
+ #jqvmdwdnjq .gt_left { text-align: left; }
+ #jqvmdwdnjq .gt_center { text-align: center; }
+ #jqvmdwdnjq .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
+ #jqvmdwdnjq .gt_font_normal { font-weight: normal; }
+ #jqvmdwdnjq .gt_font_bold { font-weight: bold; }
+ #jqvmdwdnjq .gt_font_italic { font-style: italic; }
+ #jqvmdwdnjq .gt_super { font-size: 65%; }
+ #jqvmdwdnjq .gt_footnotes { color: var(--_gt-font-color-footnotes); background-color: var(--gt-footnotes-background-color, var(--_gt-background)); border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
+ #jqvmdwdnjq .gt_footnote { margin: 0px; font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; }
+ #jqvmdwdnjq .gt_sourcenotes { color: var(--_gt-font-color-source-notes); background-color: var(--gt-source-notes-background-color, var(--_gt-background)); border-bottom-style: var(--gt-source-notes-border-bottom-style, none); border-bottom-width: var(--gt-source-notes-border-bottom-width, 2px); border-bottom-color: var(--gt-source-notes-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-source-notes-border-lr-style, none); border-left-width: var(--gt-source-notes-border-lr-width, 2px); border-left-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-source-notes-border-lr-style, none); border-right-width: var(--gt-source-notes-border-lr-width, 2px); border-right-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); }
+ #jqvmdwdnjq .gt_sourcenote { font-size: var(--gt-source-notes-font-size, 90%); padding-top: var(--gt-source-notes-padding, 4px); padding-bottom: var(--gt-source-notes-padding, 4px); padding-left: var(--gt-source-notes-padding-horizontal, 5px); padding-right: var(--gt-source-notes-padding-horizontal, 5px); text-align: left; }
+ #jqvmdwdnjq .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
+ #jqvmdwdnjq .gt_asterisk { font-size: 100%; vertical-align: 0; }
+ #jqvmdwdnjq .gt_table a { color: inherit; font-weight: inherit; text-decoration: underline; text-underline-position: under; text-underline-offset: auto; }
+
+.gt_table { max-width: 100%; }
+.gt_col_heading { vertical-align: bottom !important; }
+.gt_row { font-variant-numeric: tabular-nums; vertical-align: top !important; }
+.letter { white-space: nowrap; }
+.gt_row:first-child { white-space: nowrap; }
+.small { font-weight: normal; font-size: 12.5px; line-height: 1.25; color: #595959; max-width: 9.5em; }
+th .small { display: inline-block; }
+.gt_title { font-weight: 700 !important; padding-top: 10px !important; }
+.gt_sourcenote { max-width: 34em; line-height: 1.45; }
+
+</style>
+<table class="gt_table" aria-labelledby="title" data-quarto-disable-processing="true" data-quarto-bootstrap="false">
+<thead>
+
+  <tr class="gt_heading">
+    <td colspan="4" class="gt_heading gt_title gt_font_normal" id="title">The numbers of Bolivia</td>
+  </tr>
+<tr class="gt_col_headings">
+  <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" scope="col" id="row"></th>
+  <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" scope="col" id="c0"></th>
+  <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="c1">Value</th>
+  <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" scope="col" id="c2">Where it comes from</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>s</i></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">investment rate</td>
+    <td headers="c1" class="gt_row gt_right">0.141</td>
+    <td headers="c2" class="gt_row gt_left">The average investment rate, 1990 to 2023</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>d</i></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">depreciation rate</td>
+    <td headers="c1" class="gt_row gt_right">0.05</td>
+    <td headers="c2" class="gt_row gt_left">The value of the book</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>A</i></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">productivity</td>
+    <td headers="c1" class="gt_row gt_right">1</td>
+    <td headers="c2" class="gt_row gt_left">The value of the book</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>n</i></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">population growth rate</td>
+    <td headers="c1" class="gt_row gt_right">0.0165</td>
+    <td headers="c2" class="gt_row gt_left">The average (compound) growth rate of the population, 1990 to 2023</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>k</i><sub>0</sub></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">capital per person</td>
+    <td headers="c1" class="gt_row gt_right">3.08</td>
+    <td headers="c2" class="gt_row gt_left">The steady state with the first numbers of this economy</td>
+  </tr>
+</tbody>
+<tfoot><tr class="gt_sourcenotes"><td class="gt_sourcenote" colspan="4"><span class="gt_from_md"><span class="small">Data: Penn World Table 11.0 (Feenstra, Inklaar, and Timmer 2015), CC BY 4.0. The economy starts in its steady state.</span></span></td></tr></tfoot>
+</table>
+
+</div>
+</div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>The investment rate of 14 percent and the population growth of 1.7 percent are from the data. Depreciation and productivity are from the book. The first capital stock follows from the other numbers, because the economy starts in its steady state.</p>
+</details>
+<p><strong>Investment in three countries.</strong> In 1960, the GDP per person of the Philippines was higher than that of South Korea. The next graph shows the share of GDP that three countries invested.</p>
+<p><strong>Predict:</strong> what does a rising investment rate do to the steady state of a country, and to its growth?</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>pm.solow().plot(<span class="st">"investment"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/1443ab3f403952.html" title="Investment in South Korea, the Philippines, and the United States" loading="lazy" style="height:675px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Since 1990, South Korea has invested 37 percent of its GDP on average, the United States 24 percent, and the Philippines 18 percent. In the model, a rise in the investment rate moves the steady state up, so an economy that raises it is far below its new steady state, and it grows fast. This fits the experience of South Korea.</p>
+<p>Investment is only one part of the story. In the model, twice the investment rate gives 1.41 times the output per person, so productivity has to explain most of a large gap.</p>
+</details>
+<p><strong>Do poor countries catch up?</strong> The orange points are the 24 countries that joined the OECD by 1973, and the gray points are the other countries. Some of them are members today. The horizontal axis shows GDP per person in the first year, and the vertical axis shows growth since then.</p>
+<p><strong>Predict:</strong> did the poorer countries grow faster? Look at the orange points first, and then at all points.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>pm.solow().plot(<span class="st">"convergence"</span>, country<span class="op">=</span><span class="st">"Bolivia"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/5cad9e240259a4.html" title="Do poor countries catch up? 110 countries" loading="lazy" style="height:747px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Among the 24 early members of the OECD, the poorer countries grew faster. A country with half the GDP per person of another one grew 0.7 percentage points faster each year. Among all 110 countries, this difference is only 0.1 percentage points.</p>
+<p>The model gives a reason. Economies converge to their own steady states. The early members of the OECD are similar, so their steady states are close to each other. In the world, investment rates and productivity differ a lot, so a poor country can already be near its own steady state.</p>
+<p>Be careful with the first group. Countries joined the OECD because they were rich already, or because they grew fast. So this group was not chosen by chance, and a part of the pattern comes from the choice of the countries.</p>
+</details>
+</section>
+<section id="the-same-results-in-plain-python" class="level2">
+<h2 class="anchored" data-anchor-id="the-same-results-in-plain-python">10. The same results in plain Python</h2>
+<p>You can skip this part. It shows that the library hides nothing. This command writes the Python program of your model:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>mine.python(years<span class="op">=</span><span class="dv">60</span>)</span></code></pre></div>
+<div class="pm-no-colab">
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> <span class="fl">0.4</span>                              <span class="co"># investment rate</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="fl">0.1</span>                              <span class="co"># depreciation rate</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> <span class="dv">1</span>                                <span class="co"># productivity</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="fl">2.7</span>                              <span class="co"># capital per person</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">61</span>):               <span class="co"># from year 0 through year 60</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> A <span class="op">*</span> k <span class="op">**</span> (<span class="dv">1</span> <span class="op">/</span> <span class="dv">3</span>)             <span class="co"># output per person</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    change_k <span class="op">=</span> s <span class="op">*</span> y <span class="op">-</span> d <span class="op">*</span> k         <span class="co"># net investment</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    k_star <span class="op">=</span> (s <span class="op">*</span> A <span class="op">/</span> d) <span class="op">**</span> (<span class="dv">3</span> <span class="op">/</span> <span class="dv">2</span>)  <span class="co"># capital per person in the steady state</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> year <span class="op">&lt;</span> <span class="dv">60</span>:                    <span class="co"># advance only before the final period</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        k <span class="op">=</span> k <span class="op">+</span> change_k             <span class="co"># go to the next year</span></span></code></pre></div>
+</div>
+<p>The heart of the program is a loop. Each year, it adds investment to capital and takes depreciation away:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>s, d, A, k <span class="op">=</span> <span class="fl">0.4</span>, <span class="fl">0.1</span>, <span class="dv">1</span>, <span class="fl">2.7</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">60</span>):</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> A <span class="op">*</span> k <span class="op">**</span> (<span class="dv">1</span> <span class="op">/</span> <span class="dv">3</span>)       <span class="co"># output per person</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> k <span class="op">+</span> s <span class="op">*</span> y <span class="op">-</span> d <span class="op">*</span> k      <span class="co"># capital per person in the next year</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Capital per person after 60 years:"</span>, <span class="bu">round</span>(k, <span class="dv">2</span>))</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Steady state:"</span>, <span class="bu">round</span>((s <span class="op">*</span> A <span class="op">/</span> d) <span class="op">**</span> (<span class="dv">3</span> <span class="op">/</span> <span class="dv">2</span>), <span class="dv">2</span>))</span></code></pre></div>
+<pre class="pm-printed pm-printed--words">Capital per person after 60 years: 7.9
+Steady state: 8.0</pre>
+<p>All three ways give the same number:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>pm.table(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">"your equations"</span>: mine.simulate(years<span class="op">=</span><span class="dv">60</span>).data[<span class="st">"k"</span>].iloc[<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"one line"</span>: pm.solow(k0<span class="op">=</span><span class="fl">2.7</span>).simulate(years<span class="op">=</span><span class="dv">60</span>).data[<span class="st">"k"</span>].iloc[<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"plain Python"</span>: k,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    },</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Capital per person after 60 years"</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    decimals<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="pm-table"><div id="ownspeaswa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>
+#ownspeaswa table {
+          font-family: var(--gt-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', 'Fira Sans', 'Droid Sans', Arial, sans-serif);
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+#ownspeaswa {
+  color-scheme: light;
+  --_gt-background: var(--gt-table-background-color, var(--gt-color-background, #FFFFFF));
+  --_gt-border: var(--gt-color-border, #D3D3D3);
+  --_gt-border-strong: var(--gt-color-border-strong, #A8A8A8);
+  --_gt-stripe: var(--gt-color-stripe, #F4F4F4);
+  --_gt-text-dark: var(--gt-table-font-color, var(--gt-color-foreground, #333333));
+  --_gt-text-light: var(--gt-table-font-color-light, #FFFFFF);
+  --_gt-font-color-table: var(--_gt-text-dark);
+  --_gt-font-color-heading: var(--_gt-text-dark);
+  --_gt-font-color-column-labels: var(--_gt-text-dark);
+  --_gt-font-color-row-group: var(--_gt-text-dark);
+  --_gt-font-color-stub: var(--_gt-text-dark);
+  --_gt-font-color-stub-row-group: var(--_gt-text-dark);
+  --_gt-font-color-summary-row: var(--_gt-text-dark);
+  --_gt-font-color-grand-summary-row: var(--_gt-text-dark);
+  --_gt-font-color-footnotes: var(--_gt-text-dark);
+  --_gt-font-color-source-notes: var(--_gt-text-dark);
+  --_gt-font-color-row-striping: var(--_gt-text-dark);
+  --gt-font-family: Inter, Arial, Helvetica, sans-serif;
+  --gt-table-margin-left: 0;
+  --gt-table-margin-right: auto;
+  --gt-table-background-color: white;
+  --gt-table-font-size: 15px;
+  --gt-table-font-color: #191919;
+  --gt-table-border-top-style: none;
+  --gt-table-border-bottom-style: none;
+  --gt-heading-align: left;
+  --gt-heading-title-font-size: 18px;
+  --gt-heading-title-font-weight: bold;
+  --gt-heading-padding-horizontal: 12px;
+  --gt-heading-border-bottom-style: solid;
+  --gt-heading-border-bottom-width: 2px;
+  --gt-heading-border-bottom-color: #191919;
+  --gt-column-labels-font-weight: bold;
+  --gt-column-labels-padding-horizontal: 12px;
+  --gt-column-labels-border-top-style: solid;
+  --gt-column-labels-border-top-width: 2px;
+  --gt-column-labels-border-top-color: #191919;
+  --gt-column-labels-border-bottom-style: solid;
+  --gt-column-labels-border-bottom-width: 1px;
+  --gt-column-labels-border-bottom-color: #191919;
+  --gt-table-body-hlines-color: #e8e8e8;
+  --gt-table-body-border-top-style: none;
+  --gt-table-body-border-bottom-style: solid;
+  --gt-table-body-border-bottom-width: 2px;
+  --gt-table-body-border-bottom-color: #191919;
+  --gt-data-row-padding: 7px;
+  --gt-data-row-padding-horizontal: 12px;
+  --gt-source-notes-padding: 6px;
+  --gt-source-notes-padding-horizontal: 12px;
+  --gt-source-notes-font-size: 15px;
+}
+
+#ownspeaswa thead, #ownspeaswa tbody, #ownspeaswa tfoot, #ownspeaswa tr, #ownspeaswa td, #ownspeaswa th { border-style: none; }
+#ownspeaswa tr { background-color: transparent; }
+#ownspeaswa p { margin: 0; padding: 0; }
+ #ownspeaswa .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: var(--gt-table-margin-left, auto); margin-right: var(--gt-table-margin-right, auto); color: var(--_gt-font-color-table); font-size: var(--gt-table-font-size, var(--gt-font-size, 16px)); font-weight: var(--gt-table-font-weight, normal); font-style: var(--gt-table-font-style, normal); background-color: var(--_gt-background); width: var(--gt-table-width, auto); border-top-style: var(--gt-table-border-top-style, solid); border-top-width: var(--gt-table-border-top-width, 2px); border-top-color: var(--gt-table-border-top-color, var(--_gt-border-strong)); border-right-style: var(--gt-table-border-right-style, none); border-right-width: var(--gt-table-border-right-width, 2px); border-right-color: var(--gt-table-border-right-color, var(--_gt-border)); border-bottom-style: var(--gt-table-border-bottom-style, solid); border-bottom-width: var(--gt-table-border-bottom-width, 2px); border-bottom-color: var(--gt-table-border-bottom-color, var(--_gt-border-strong)); border-left-style: var(--gt-table-border-left-style, none); border-left-width: var(--gt-table-border-left-width, 2px); border-left-color: var(--gt-table-border-left-color, var(--_gt-border)); }
+ #ownspeaswa .gt_caption { padding-top: 4px; padding-bottom: 4px; }
+ #ownspeaswa .gt_title { color: var(--_gt-font-color-heading); font-size: var(--gt-heading-title-font-size, 125%); font-weight: var(--gt-heading-title-font-weight, initial); padding-top: var(--gt-heading-padding, 4px); padding-bottom: var(--gt-heading-padding, 4px); padding-left: var(--gt-heading-padding-horizontal, 5px); padding-right: var(--gt-heading-padding-horizontal, 5px); border-bottom-color: var(--_gt-background); border-bottom-width: 0; }
+ #ownspeaswa .gt_subtitle { color: var(--_gt-font-color-heading); font-size: var(--gt-heading-subtitle-font-size, 85%); font-weight: var(--gt-heading-subtitle-font-weight, initial); padding-top: calc(var(--gt-heading-padding, 4px) - 1px); padding-bottom: calc(var(--gt-heading-padding, 4px) + 1px); padding-left: var(--gt-heading-padding-horizontal, 5px); padding-right: var(--gt-heading-padding-horizontal, 5px); border-top-color: var(--_gt-background); border-top-width: 0; }
+ #ownspeaswa .gt_heading { background-color: var(--gt-heading-background-color, var(--_gt-background)); text-align: var(--gt-heading-align, center); border-bottom-color: var(--_gt-background); border-left-style: var(--gt-heading-border-lr-style, none); border-left-width: var(--gt-heading-border-lr-width, 1px); border-left-color: var(--gt-heading-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-heading-border-lr-style, none); border-right-width: var(--gt-heading-border-lr-width, 1px); border-right-color: var(--gt-heading-border-lr-color, var(--_gt-border)); }
+ #ownspeaswa .gt_bottom_border { border-bottom-style: var(--gt-heading-border-bottom-style, solid); border-bottom-width: var(--gt-heading-border-bottom-width, 2px); border-bottom-color: var(--gt-heading-border-bottom-color, var(--_gt-border)); }
+ #ownspeaswa .gt_col_headings { border-top-style: var(--gt-column-labels-border-top-style, solid); border-top-width: var(--gt-column-labels-border-top-width, 2px); border-top-color: var(--gt-column-labels-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-column-labels-border-bottom-style, solid); border-bottom-width: var(--gt-column-labels-border-bottom-width, 2px); border-bottom-color: var(--gt-column-labels-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-column-labels-border-lr-style, none); border-left-width: var(--gt-column-labels-border-lr-width, 1px); border-left-color: var(--gt-column-labels-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-column-labels-border-lr-style, none); border-right-width: var(--gt-column-labels-border-lr-width, 1px); border-right-color: var(--gt-column-labels-border-lr-color, var(--_gt-border)); }
+ #ownspeaswa .gt_col_heading { color: var(--_gt-font-color-column-labels); background-color: var(--gt-column-labels-background-color, var(--_gt-background)); font-size: var(--gt-column-labels-font-size, 100%); font-weight: var(--gt-column-labels-font-weight, normal); text-transform: var(--gt-column-labels-text-transform, inherit); border-left-style: var(--gt-column-labels-vlines-style, none); border-left-width: var(--gt-column-labels-vlines-width, 1px); border-left-color: var(--gt-column-labels-vlines-color, var(--_gt-border)); border-right-style: var(--gt-column-labels-vlines-style, none); border-right-width: var(--gt-column-labels-vlines-width, 1px); border-right-color: var(--gt-column-labels-vlines-color, var(--_gt-border)); vertical-align: bottom; padding-top: var(--gt-column-labels-padding, 5px); padding-bottom: calc(var(--gt-column-labels-padding, 5px) + 1px); padding-left: var(--gt-column-labels-padding-horizontal, 5px); padding-right: var(--gt-column-labels-padding-horizontal, 5px); overflow-x: hidden; }
+ #ownspeaswa .gt_column_spanner_outer { color: var(--_gt-font-color-column-labels); background-color: var(--gt-column-labels-background-color, var(--_gt-background)); font-size: var(--gt-column-labels-font-size, 100%); font-weight: var(--gt-column-labels-font-weight, normal); text-transform: var(--gt-column-labels-text-transform, inherit); padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
+ #ownspeaswa .gt_column_spanner_outer:first-child { padding-left: 0; }
+ #ownspeaswa .gt_column_spanner_outer:last-child { padding-right: 0; }
+ #ownspeaswa .gt_column_spanner { border-bottom-style: var(--gt-column-labels-border-bottom-style, solid); border-bottom-width: var(--gt-column-labels-border-bottom-width, 2px); border-bottom-color: var(--gt-column-labels-border-bottom-color, var(--_gt-border)); vertical-align: bottom; padding-top: var(--gt-column-labels-padding, 5px); padding-bottom: var(--gt-column-labels-padding, 5px); overflow-x: hidden; display: inline-block; width: 100%; }
+ #ownspeaswa .gt_spanner_row { border-bottom-style: hidden; }
+ #ownspeaswa .gt_group_heading { padding-top: var(--gt-row-group-padding, 8px); padding-bottom: var(--gt-row-group-padding, 8px); padding-left: var(--gt-row-group-padding-horizontal, 5px); padding-right: var(--gt-row-group-padding-horizontal, 5px); color: var(--_gt-font-color-row-group); background-color: var(--gt-row-group-background-color, var(--_gt-background)); font-size: var(--gt-row-group-font-size, 100%); font-weight: var(--gt-row-group-font-weight, initial); text-transform: var(--gt-row-group-text-transform, inherit); border-top-style: var(--gt-row-group-border-top-style, solid); border-top-width: var(--gt-row-group-border-top-width, 2px); border-top-color: var(--gt-row-group-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-row-group-border-bottom-style, solid); border-bottom-width: var(--gt-row-group-border-bottom-width, 2px); border-bottom-color: var(--gt-row-group-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-row-group-border-left-style, none); border-left-width: var(--gt-row-group-border-left-width, 1px); border-left-color: var(--gt-row-group-border-left-color, var(--_gt-border)); border-right-style: var(--gt-row-group-border-right-style, none); border-right-width: var(--gt-row-group-border-right-width, 1px); border-right-color: var(--gt-row-group-border-right-color, var(--_gt-border)); vertical-align: middle; text-align: left; }
+ #ownspeaswa .gt_empty_group_heading { padding: 0.5px; color: var(--_gt-font-color-row-group); background-color: var(--gt-row-group-background-color, var(--_gt-background)); font-size: var(--gt-row-group-font-size, 100%); font-weight: var(--gt-row-group-font-weight, initial); border-top-style: var(--gt-row-group-border-top-style, solid); border-top-width: var(--gt-row-group-border-top-width, 2px); border-top-color: var(--gt-row-group-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-row-group-border-bottom-style, solid); border-bottom-width: var(--gt-row-group-border-bottom-width, 2px); border-bottom-color: var(--gt-row-group-border-bottom-color, var(--_gt-border)); vertical-align: middle; }
+ #ownspeaswa .gt_from_md> :first-child { margin-top: 0; }
+ #ownspeaswa .gt_from_md> :last-child { margin-bottom: 0; }
+ #ownspeaswa .gt_row { padding-top: var(--gt-data-row-padding, 8px); padding-bottom: var(--gt-data-row-padding, 8px); padding-left: var(--gt-data-row-padding-horizontal, 5px); padding-right: var(--gt-data-row-padding-horizontal, 5px); margin: 10px; border-top-style: var(--gt-table-body-hlines-style, solid); border-top-width: var(--gt-table-body-hlines-width, 1px); border-top-color: var(--gt-table-body-hlines-color, var(--_gt-border)); border-left-style: var(--gt-table-body-vlines-style, none); border-left-width: var(--gt-table-body-vlines-width, 1px); border-left-color: var(--gt-table-body-vlines-color, var(--_gt-border)); border-right-style: var(--gt-table-body-vlines-style, none); border-right-width: var(--gt-table-body-vlines-width, 1px); border-right-color: var(--gt-table-body-vlines-color, var(--_gt-border)); vertical-align: middle; overflow-x: hidden; }
+ #ownspeaswa .gt_stub { color: var(--_gt-font-color-stub); background-color: var(--gt-stub-background-color, var(--_gt-background)); font-size: var(--gt-stub-font-size, 100%); font-weight: var(--gt-stub-font-weight, initial); text-transform: var(--gt-stub-text-transform, inherit); border-right-style: var(--gt-stub-border-style, solid); border-right-width: var(--gt-stub-border-width, 2px); border-right-color: var(--gt-stub-border-color, var(--_gt-border)); padding-left: var(--gt-data-row-padding-horizontal, 5px); padding-right: var(--gt-data-row-padding-horizontal, 5px); }
+ #ownspeaswa .gt_indent_1 { text-indent: var(--gt-stub-indent-length, 5px); }
+ #ownspeaswa .gt_indent_2 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 2); }
+ #ownspeaswa .gt_indent_3 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 3); }
+ #ownspeaswa .gt_indent_4 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 4); }
+ #ownspeaswa .gt_indent_5 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 5); }
+ #ownspeaswa .gt_stub_row_group { color: var(--_gt-font-color-stub-row-group); background-color: var(--gt-stub-row-group-background-color, var(--_gt-background)); font-size: var(--gt-stub-row-group-font-size, 100%); font-weight: var(--gt-stub-row-group-font-weight, initial); text-transform: var(--gt-stub-row-group-text-transform, inherit); border-right-style: var(--gt-stub-row-group-border-style, solid); border-right-width: var(--gt-stub-row-group-border-width, 2px); border-right-color: var(--gt-stub-row-group-border-color, var(--_gt-border)); padding-left: var(--gt-row-group-padding-horizontal, 5px); padding-right: var(--gt-row-group-padding-horizontal, 5px); vertical-align: top; }
+ #ownspeaswa .gt_row_group_first td { border-top-width: var(--gt-row-group-border-top-width, 2px); }
+ #ownspeaswa .gt_row_group_first th { border-top-width: var(--gt-row-group-border-top-width, 2px); }
+ #ownspeaswa .gt_striped { color: var(--_gt-font-color-row-striping); background-color: var(--gt-row-striping-background-color, var(--_gt-stripe)); }
+ #ownspeaswa .gt_table_body { border-top-style: var(--gt-table-body-border-top-style, solid); border-top-width: var(--gt-table-body-border-top-width, 2px); border-top-color: var(--gt-table-body-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-table-body-border-bottom-style, solid); border-bottom-width: var(--gt-table-body-border-bottom-width, 2px); border-bottom-color: var(--gt-table-body-border-bottom-color, var(--_gt-border)); }
+ #ownspeaswa .gt_summary_row { color: var(--_gt-font-color-summary-row); background-color: var(--gt-summary-row-background-color, var(--_gt-background)); text-transform: var(--gt-summary-row-text-transform, inherit); padding-top: var(--gt-summary-row-padding, 8px); padding-bottom: var(--gt-summary-row-padding, 8px); padding-left: var(--gt-summary-row-padding-horizontal, 5px); padding-right: var(--gt-summary-row-padding-horizontal, 5px); }
+ #ownspeaswa .gt_first_summary_row { border-top-style: var(--gt-summary-row-border-style, solid); border-top-width: var(--gt-summary-row-border-width, 2px); border-top-color: var(--gt-summary-row-border-color, var(--_gt-border)); }
+ #ownspeaswa .gt_last_summary_row_top { border-bottom-style: var(--gt-summary-row-border-style, solid); border-bottom-width: var(--gt-summary-row-border-width, 2px); border-bottom-color: var(--gt-summary-row-border-color, var(--_gt-border)); }
+ #ownspeaswa .gt_grand_summary_row { color: var(--_gt-font-color-grand-summary-row); background-color: var(--gt-grand-summary-row-background-color, var(--_gt-background)); text-transform: var(--gt-grand-summary-row-text-transform, inherit); padding-top: var(--gt-grand-summary-row-padding, 8px); padding-bottom: var(--gt-grand-summary-row-padding, 8px); padding-left: var(--gt-grand-summary-row-padding-horizontal, 5px); padding-right: var(--gt-grand-summary-row-padding-horizontal, 5px); }
+ #ownspeaswa .gt_first_grand_summary_row_bottom { border-top-style: var(--gt-grand-summary-row-border-style, double); border-top-width: var(--gt-grand-summary-row-border-width, 6px); border-top-color: var(--gt-grand-summary-row-border-color, var(--_gt-border)); }
+ #ownspeaswa .gt_last_grand_summary_row_top { border-bottom-style: var(--gt-grand-summary-row-border-style, double); border-bottom-width: var(--gt-grand-summary-row-border-width, 6px); border-bottom-color: var(--gt-grand-summary-row-border-color, var(--_gt-border)); }
+ #ownspeaswa .gt_sourcenotes { color: var(--_gt-font-color-source-notes); background-color: var(--gt-source-notes-background-color, var(--_gt-background)); border-bottom-style: var(--gt-source-notes-border-bottom-style, none); border-bottom-width: var(--gt-source-notes-border-bottom-width, 2px); border-bottom-color: var(--gt-source-notes-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-source-notes-border-lr-style, none); border-left-width: var(--gt-source-notes-border-lr-width, 2px); border-left-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-source-notes-border-lr-style, none); border-right-width: var(--gt-source-notes-border-lr-width, 2px); border-right-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); }
+ #ownspeaswa .gt_sourcenote { font-size: var(--gt-source-notes-font-size, 90%); padding-top: var(--gt-source-notes-padding, 4px); padding-bottom: var(--gt-source-notes-padding, 4px); padding-left: var(--gt-source-notes-padding-horizontal, 5px); padding-right: var(--gt-source-notes-padding-horizontal, 5px); text-align: left; }
+ #ownspeaswa .gt_left { text-align: left; }
+ #ownspeaswa .gt_center { text-align: center; }
+ #ownspeaswa .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
+ #ownspeaswa .gt_font_normal { font-weight: normal; }
+ #ownspeaswa .gt_font_bold { font-weight: bold; }
+ #ownspeaswa .gt_font_italic { font-style: italic; }
+ #ownspeaswa .gt_super { font-size: 65%; }
+ #ownspeaswa .gt_footnotes { color: var(--_gt-font-color-footnotes); background-color: var(--gt-footnotes-background-color, var(--_gt-background)); border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
+ #ownspeaswa .gt_footnote { margin: 0px; font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; }
+ #ownspeaswa .gt_sourcenotes { color: var(--_gt-font-color-source-notes); background-color: var(--gt-source-notes-background-color, var(--_gt-background)); border-bottom-style: var(--gt-source-notes-border-bottom-style, none); border-bottom-width: var(--gt-source-notes-border-bottom-width, 2px); border-bottom-color: var(--gt-source-notes-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-source-notes-border-lr-style, none); border-left-width: var(--gt-source-notes-border-lr-width, 2px); border-left-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-source-notes-border-lr-style, none); border-right-width: var(--gt-source-notes-border-lr-width, 2px); border-right-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); }
+ #ownspeaswa .gt_sourcenote { font-size: var(--gt-source-notes-font-size, 90%); padding-top: var(--gt-source-notes-padding, 4px); padding-bottom: var(--gt-source-notes-padding, 4px); padding-left: var(--gt-source-notes-padding-horizontal, 5px); padding-right: var(--gt-source-notes-padding-horizontal, 5px); text-align: left; }
+ #ownspeaswa .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
+ #ownspeaswa .gt_asterisk { font-size: 100%; vertical-align: 0; }
+ #ownspeaswa .gt_table a { color: inherit; font-weight: inherit; text-decoration: underline; text-underline-position: under; text-underline-offset: auto; }
+
+.gt_table { max-width: 100%; }
+.gt_col_heading { vertical-align: bottom !important; }
+.gt_row { font-variant-numeric: tabular-nums; vertical-align: top !important; }
+.letter { white-space: nowrap; }
+.gt_row:first-child { white-space: nowrap; }
+.small { font-weight: normal; font-size: 12.5px; line-height: 1.25; color: #595959; max-width: 9.5em; }
+th .small { display: inline-block; }
+.gt_title { font-weight: 700 !important; padding-top: 10px !important; }
+.gt_sourcenote { max-width: 34em; line-height: 1.45; }
+
+</style>
+<table class="gt_table" aria-labelledby="title" data-quarto-disable-processing="true" data-quarto-bootstrap="false">
+<thead>
+
+  <tr class="gt_heading">
+    <td colspan="2" class="gt_heading gt_title gt_font_normal" id="title">Capital per person after 60 years</td>
+  </tr>
+<tr class="gt_col_headings">
+  <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" scope="col" id="row"></th>
+  <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="c0">Value</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+  <tr>
+    <td headers="row" class="gt_row gt_left">your equations</td>
+    <td headers="c0" class="gt_row gt_right">7.9004</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left">one line</td>
+    <td headers="c0" class="gt_row gt_right">7.9004</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left">plain Python</td>
+    <td headers="c0" class="gt_row gt_right">7.9004</td>
+  </tr>
+</tbody>
+
+</table>
+
+</div>
+</div>
+</section>
+<section id="your-turn" class="level2">
+<h2 class="anchored" data-anchor-id="your-turn">11. Your turn</h2>
+<ol type="1">
+<li><strong>The same steady state.</strong> Find another pair of <span class="math inline">\(\bar{s}\)</span> and <span class="math inline">\(\bar{d}\)</span> with <span class="math inline">\(k^* = 8\)</span>. Use <code>pm.solow(s=..., d=...).plot()</code>, and explain why many pairs work.</li>
+<li><strong>Two shocks.</strong> An earthquake destroys half of the capital, and people answer with an investment rate of 0.6. Predict the path of output per person first. Then run <code>pm.solow().change(k0=4, s=0.6).plot("transition")</code>.</li>
+<li><strong>A temporary rise.</strong> The investment rate is 0.6 for one year only. Is the steady state different? Use <code>pm.solow().simulate(years=30, s={1: 0.6}).plot("k")</code>.</li>
+<li><strong>More powerful capital.</strong> Replace the production function with <code>y = A k^(1/2)</code>, and the steady state with <code>k* = (s A / d)^2</code>, in your equations of Section 1. How large is <span class="math inline">\(k^*\)</span> now?</li>
+<li><strong>A new case.</strong> Two countries have the same investment rate and the same depreciation rate, but the first one has twice the productivity. How many times richer is it in the steady state?</li>
+<li><strong>Your own country.</strong> Run <code>pm.solow(country="...").plot("data")</code> with your country, and then <code>.sources()</code>. What would the investment rate of South Korea change? Use <code>.change(s=...)</code>, and find its value with <code>pm.solow(country="South Korea").sources()</code>. <code>pm.data("country list")</code> has the names of all countries.</li>
+</ol>
+<details class="pm-answer"><summary><b>Answers</b></summary>
+<ol type="1">
+<li>Every pair with <span class="math inline">\(\bar{s}/\bar{d} = 4\)</span> works, such as 0.2 and 0.05, because <span class="math inline">\(k^* = (\bar{s}\bar{A}/\bar{d})^{3/2}\)</span> depends only on the ratio.</li>
+<li>Output per person falls to 1.59 at once. Then it grows to the higher steady state of 2.45, and not back to 2.</li>
+<li>No.&nbsp;Capital per person rises above 8 for some time, and then the economy converges back to <span class="math inline">\(k^* = 8\)</span>.</li>
+<li><span class="math inline">\(k^* = (0.4/0.1)^2 = 16\)</span>, and <span class="math inline">\(y^* = 4\)</span>. With an exponent of <span class="math inline">\(1/2\)</span>, the diminishing returns are weaker.</li>
+<li>It is <span class="math inline">\(2^{3/2} = 2.83\)</span> times richer: twice from the direct effect of productivity, and 1.41 times more from the additional capital.</li>
+<li>There is no single answer. A higher investment rate raises the steady state, but by less than most students expect: twice the rate gives 1.41 times the output per person. For a poor country, this closes only a small part of the gap. The rest is productivity.</li>
+</ol>
+</details>
+</section>
+<section id="sources" class="level2">
+<h2 class="anchored" data-anchor-id="sources">Sources</h2>
+<ul>
+<li>The model and its notation follow Chapter 5 of <em>Intermediate Macroeconomics: An Interactive Python Approach</em> by Carlos Mendez (CC BY-NC 4.0). The chapter follows the structure of C. I. Jones, <em>Macroeconomics</em>, 6th edition (2024).</li>
+<li>The original model: R. M. Solow, “A Contribution to the Theory of Economic Growth”, Quarterly Journal of Economics 70, 1956.</li>
+<li>The data: Penn World Table 11.0 (R. C. Feenstra, R. Inklaar, and M. P. Timmer, “The Next Generation of the Penn World Table”, American Economic Review 105, 2015), CC BY 4.0. The capital stock is an estimate of the book, with a depreciation rate of 5 percent.</li>
+</ul>
+</section>
+<section id="data-figures-of-this-chapter" class="level2">
+<h2 class="anchored" data-anchor-id="data-figures-of-this-chapter">Data figures of this chapter</h2>
+<p>Each line draws a figure of the book with real data. <a href="../facts/gallery.html#chapter-5">The gallery</a> shows them, and <a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/figures/data-figures-chapter-5.ipynb">a notebook</a> has them all.</p>
+<ul>
+<li>Investment rates and capital-output ratios of 110 countries: <code>pm.facts.investment_and_capital()</code></li>
+<li>Growth since 1960, and income in 1960, in the first members of the OECD: <code>pm.facts.growth_and_income(["Ireland", "Japan", "Portugal", "Spain", "Türkiye", "Greece", "Italy", "Austria", "Norway", "Finland", "Germany", "Belgium", "France", "Iceland", "Netherlands", "Denmark", "Sweden", "United Kingdom", "Australia", "Canada", "New Zealand", "United States", "Luxembourg", "Switzerland"], income="first year", measure="output")</code></li>
+<li>Growth since 1960, and income in 1960, in 110 countries: <code>pm.facts.growth_and_income(income="first year", measure="output")</code></li>
+<li>Investment rates of South Korea, the United States, and the Philippines: <code>pm.facts.investment_rate()</code></li>
+</ul>
+</section>
+<section id="lessons-with-these-models" class="level2">
+<h2 class="anchored" data-anchor-id="lessons-with-these-models">Lessons with these models</h2>
+<div class="grid pm-grid">
+<section id="can-a-country-invest-its-way-to-lasting-growth" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="can-a-country-invest-its-way-to-lasting-growth"><a href="../lessons/can-investment-keep-growth-going.html">Can a country invest its way to lasting growth?</a></h3>
+<p>Raise the investment rate again and again, and see what happens. Then let some people look for ideas.</p>
+<div class="pm-card__links">
+<p><a href="../lessons/can-investment-keep-growth-going.html" class="pm-btn pm-btn--ghost pm-btn--sm">Read</a> <a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/can-investment-keep-growth-going.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Colab</a></p>
+</div>
+</section>
+<section id="which-disaster-leaves-a-scar" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="which-disaster-leaves-a-scar"><a href="../lessons/which-disaster-leaves-a-scar.html">Which disaster leaves a scar?</a></h3>
+<p>An earthquake, a civil war, and an epidemic hit the same island. One of them makes it poorer forever, and one makes the survivors richer for some time.</p>
+<div class="pm-card__links">
+<p><a href="../lessons/which-disaster-leaves-a-scar.html" class="pm-btn pm-btn--ghost pm-btn--sm">Read</a> <a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/which-disaster-leaves-a-scar.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Colab</a></p>
+</div>
+</section>
+<section id="two-poor-countries-why-does-only-one-of-them-catch-up" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="two-poor-countries-why-does-only-one-of-them-catch-up"><a href="../lessons/do-poor-countries-catch-up.html">Two poor countries: why does only one of them catch up?</a></h3>
+<p>Two economies start with the same capital, and one of them hardly grows. Then ask the same question to 110 real countries.</p>
+<div class="pm-card__links">
+<p><a href="../lessons/do-poor-countries-catch-up.html" class="pm-btn pm-btn--ghost pm-btn--sm">Read</a> <a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/do-poor-countries-catch-up.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Colab</a> <span class="pm-chip">110 countries</span></p>
+</div>
+</section>
+<section id="one-crisis-from-the-first-day-to-the-last-decade" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="one-crisis-from-the-first-day-to-the-last-decade"><a href="../lessons/one-crisis-from-start-to-end.html">One crisis, from the first day to the last decade</a></h3>
+<p>A bank fails in Islandia. Follow it through six models, and finish with a project of your own.</p>
+<div class="pm-card__links">
+<p><a href="../lessons/one-crisis-from-start-to-end.html" class="pm-btn pm-btn--ghost pm-btn--sm">Read</a> <a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/one-crisis-from-start-to-end.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Colab</a></p>
+</div>
+</section>
+<section id="start-here-four-questions-about-an-economy" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="start-here-four-questions-about-an-economy"><a href="../lessons/start-here.html">Start here: four questions about an economy</a></h3>
+<p>The first lesson, for students who have not used Python before: growth, recessions, prices, and five commands.</p>
+<div class="pm-card__links">
+<p><a href="../lessons/start-here.html" class="pm-btn pm-btn--ghost pm-btn--sm">Read</a> <a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/start-here.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" target="_blank" rel="noopener">Colab</a> <span class="pm-chip">United States and 147 countries</span></p>
+</div>
+</section>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Code boxes: every block of code sits in a box with a title and a Copy button. Python boxes also get "Open in Colab",
+// which opens the notebook of the page. The page names it with its own button, an <a data-pm-notebook>. A box inside
+// .pm-no-colab, or on a page without such a button, has only Copy. The script comes from the geometrics website.
+(function () {
+  "use strict";
+
+  var SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  // Colab's two interlocking arcs, drawn inline (no third-party image request)
+  var SVG_COLAB = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path stroke="#f9ab00" d="M10.5 7.6a5 5 0 1 0 0 8.8"/><path stroke="#e8710a" d="M13.5 7.6a5 5 0 1 1 0 8.8"/></svg>';
+  var TITLES = { signature: "signature", terminal: "terminal" };
+  var TERMINAL_START = /^(\$ |pip |uv |git |quarto |python -m )/;
+
+  function isReferencePage() {
+    return !!document.querySelector("#quarto-document-content .pm-examples");
+  }
+
+  function pageNotebook() {
+    var marker = document.querySelector("a[data-pm-notebook]");
+    return marker ? marker.getAttribute("href") : null;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+      } catch (e) {
+        reject(e);
+      }
+      document.body.removeChild(area);
+    });
+  }
+
+  function copyButton(code, kind) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "pm-code__btn";
+    button.setAttribute("aria-label", "Copy to clipboard");
+    var idle = SVG_COPY + '<span aria-live="polite">Copy</span>';
+    button.innerHTML = idle;
+    var timer;
+    button.addEventListener("click", function () {
+      var text = code.innerText.replace(/\n$/, "");
+      if (kind === "terminal") text = text.replace(/^\$ /gm, "");
+      copyText(text).then(function () {
+        button.classList.add("is-copied");
+        button.innerHTML = SVG_CHECK + '<span aria-live="polite">Copied</span>';
+        button.setAttribute("aria-label", "Copied to clipboard");
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          button.classList.remove("is-copied");
+          button.innerHTML = idle;
+          button.setAttribute("aria-label", "Copy to clipboard");
+        }, 2000);
+      });
+    });
+    return button;
+  }
+
+  function colabButton(url) {
+    var link = document.createElement("a");
+    link.className = "pm-code__btn";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.innerHTML = SVG_COLAB + '<span>Open in Colab<span class="pm-visually-hidden">: ' +
+      "this page's notebook (opens in a new tab)</span></span>";
+    return link;
+  }
+
+  function kindOf(box, reference) {
+    var pre = box.querySelector("pre");
+    var code = box.querySelector("code");
+    if (!code) return null;
+    var classes = [box.className, pre && pre.className, code.className].join(" ");
+    if (/\bpm-signature\b/.test(classes)) return "signature";
+    var python = /\b(python|py)\b/.test(classes);
+    if (python && reference && !box.closest(".pm-examples")) return "signature";
+    if (python) return "python";
+    if (/\b(bash|sh|shell|console|zsh)\b/.test(classes)) return "terminal";
+    var first = (code.textContent || "").trim().split("\n")[0];
+    if (TERMINAL_START.test(first)) return "terminal";
+    return null;
+  }
+
+  function colabTarget(box, reference, notebook) {
+    if (box.closest(".pm-no-colab")) return null;
+    var explicit = box.closest("[data-colab]");
+    if (explicit) return explicit.getAttribute("data-colab");
+    if (reference && !box.closest(".pm-examples")) return null;
+    return notebook;
+  }
+
+  function wrap(box, reference, notebook) {
+    var kind = kindOf(box, reference);
+    var code = box.querySelector("code");
+    if (!kind || !code) return;
+    var target = kind === "python" ? colabTarget(box, reference, notebook) : null;
+    var title = TITLES[kind] || (target ? "python · runs in Colab" : "python");
+    var shell = document.createElement("div");
+    shell.className = "pm-code pm-code--" + kind;
+    var top = document.createElement("div");
+    top.className = "pm-code__bar pm-code__bar--top";
+    top.innerHTML = '<div class="pm-code__label"><div class="pm-code__dots" aria-hidden="true">' +
+      '<span></span><span></span><span></span></div><span class="pm-code__title">' + title +
+      "</span></div>";
+    top.appendChild(copyButton(code, kind));
+    box.parentNode.insertBefore(shell, box);
+    shell.appendChild(top);
+    shell.appendChild(box);
+    if (target) {
+      var bottom = document.createElement("div");
+      bottom.className = "pm-code__bar pm-code__bar--bottom";
+      bottom.appendChild(colabButton(target));
+      shell.appendChild(bottom);
+    }
+  }
+
+  function init() {
+    var reference = isReferencePage();
+    var notebook = pageNotebook();
+    var boxes = document.querySelectorAll("#quarto-document-content div.sourceCode");
+    Array.prototype.forEach.call(boxes, function (box) {
+      if (!box.closest(".pm-code")) wrap(box, reference, notebook);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+// "Start here" is also one of the lessons, so Quarto marks it in the menu on every lesson. Mark "Lessons" instead.
+(function () {
+  var links = document.querySelectorAll(".navbar-nav .nav-link");
+  var start = Array.prototype.find.call(links, function (a) { return /start-here\.html$/.test(a.pathname || ""); });
+  var lessons = Array.prototype.find.call(links, function (a) { return /lessons\/(index\.html)?$/.test(a.pathname || ""); });
+  if (!start || !lessons || !start.classList.contains("active") || start.pathname === location.pathname) return;
+  start.classList.remove("active");
+  start.removeAttribute("aria-current");
+  lessons.classList.add("active");
+})();
+
+// A live graph is a page of its own. It gets the height that its words and sliders need, also on a phone.
+(function () {
+  "use strict";
+  function fit(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart")) return;
+      var set = function () {
+        var high = Math.ceil(page.body.getBoundingClientRect().height) + 4;
+        if (high > 120 && Math.abs(high - frame.clientHeight) > 3) frame.style.height = high + "px";
+      };
+      set();
+      new frame.contentWindow.ResizeObserver(set).observe(page.body);
+    } catch (e) { /* a page from the disk: the height of the library stays */ }
+  }
+  // The dark theme shows the black lines of a graph in white. So the words of the graph say "white" there.
+  function words(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart") || page.pmWords) return;
+      var places = ["story", "source", "tell", "guide", "cards", "moves", "equations"].map(function (id) {
+        return page.getElementById(id);
+      }).filter(Boolean);
+      var set = page.pmWords = function () {
+        var dark = document.body.classList.contains("quarto-dark");
+        places.forEach(function (place) {
+          var walk = page.createTreeWalker(place, 4);  // 4: only the words, so that a bold title stays bold
+          while (walk.nextNode()) {
+            var now = walk.currentNode.nodeValue;
+            var text = dark ? now.replace(/\bblack\b/g, "white") : now.replace(/\bwhite\b/g, "black");
+            if (text !== now) walk.currentNode.nodeValue = text;
+          }
+        });
+      };
+      set();
+      var watch = new frame.contentWindow.MutationObserver(set);
+      places.forEach(function (place) { watch.observe(place, { childList: true, subtree: true }); });
+      new MutationObserver(set).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) { /* a page from the disk: the words of the library stay */ }
+  }
+  function start() {
+    Array.prototype.forEach.call(document.querySelectorAll("iframe.pm-graph"), function (frame) {
+      frame.addEventListener("load", function () { fit(frame); words(frame); });
+      fit(frame);
+      words(frame);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/quarcs-lab\.github\.io\/pymacro102\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/ch04-a-model-of-production.html" class="pagination-link" aria-label="A model of production">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">A model of production</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/ch06-growth-and-ideas.html" class="pagination-link" aria-label="Growth and ideas">
+        <span class="nav-page-text">Growth and ideas</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Carlos Mendez. The code has the <a href="https://github.com/quarcs-lab/pymacro102/blob/main/LICENSE">MIT license</a>. The data keep <a href="../data.html">their own licenses</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://quarcs-lab.org">QuaRCS Lab</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

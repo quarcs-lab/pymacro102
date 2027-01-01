@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A bank fails in Islandia. Follow it through six models, and finish with a project of your own.">
+
+<title>One crisis, from the first day to the last decade – pymacro102</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../lessons/do-good-laws-make-a-country-rich.html" rel="prev">
+<link href="../images/favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-5f1ab0d301078cc402702ba6f8979d86.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-5f08cb8d39070e187aa8ef59d583853c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-bf5cbc96ffe56d8188649ea25fdfe676.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-43340dfbd6554d2d937fac09774f1d2c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="theme-color" content="#0a1628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="alternate" type="text/markdown" href="https://quarcs-lab.github.io/pymacro102/llms.txt" title="llms.txt for LLMs">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="One crisis, from the first day to the last decade – pymacro102">
+<meta property="og:description" content="Models of intermediate macroeconomics, in Python. The companion library of the book Intermediate Macroeconomics: An Interactive Python Approach.">
+<meta property="og:image" content="https://quarcs-lab.github.io/pymacro102/lessons/images/social-card.jpg">
+<meta property="og:site_name" content="pymacro102">
+<meta name="twitter:title" content="One crisis, from the first day to the last decade – pymacro102">
+<meta name="twitter:description" content="Models of intermediate macroeconomics, in Python. The companion library of the book Intermediate Macroeconomics: An Interactive Python Approach.">
+<meta name="twitter:image" content="https://quarcs-lab.github.io/pymacro102/lessons/images/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../images/logo-navbar.svg" alt="pymacro102" class="navbar-logo light-content">
+    <img src="../images/logo-navbar.svg" alt="pymacro102" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">pymacro102</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../lessons/start-here.html" aria-current="page"> 
+<span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../lessons/index.html"> 
+<span class="menu-text">Lessons</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../chapters/index.html"> 
+<span class="menu-text">Chapters</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../models/index.html"> 
+<span class="menu-text">Models</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../reference/index.html"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Data</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-data">    
+        <li>
+    <a class="dropdown-item" href="../facts/gallery.html">
+ <span class="dropdown-text">Gallery of data figures</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../facts/index.html">
+ <span class="dropdown-text">Figures with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../choose-data.html">
+ <span class="dropdown-text">Countries, years, and forms</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="../data.html">
+ <span class="dropdown-text">Real data in the models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models-with-data.html">
+ <span class="dropdown-text">Models with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/country_profile.html">
+ <span class="dropdown-text">A profile of one country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/business_cycle.html">
+ <span class="dropdown-text">The business cycle of a country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../models/relationship.html">
+ <span class="dropdown-text">Two variables and a line</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-more" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">More</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-more">    
+        <li>
+    <a class="dropdown-item" href="../teachers.html">
+ <span class="dropdown-text">For teachers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../graphs-and-tables.html">
+ <span class="dropdown-text">Graphs and tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../equations.html">
+ <span class="dropdown-text">How to write an equation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../use-with-llms.html">
+ <span class="dropdown-text">For AI / LLMs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../changelog.html">
+ <span class="dropdown-text">Changelog</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://quarcs-lab.github.io/macro102-site/">
+ <span class="dropdown-text">The book</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/quarcs-lab/pymacro102"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lessons/do-good-laws-make-a-country-rich.html">Evidence, and the whole economy</a></li><li class="breadcrumb-item"><a href="../lessons/one-crisis-from-start-to-end.html">One crisis, from the first day to the last decade</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">All lessons</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Start here</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/start-here.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Start here: four questions about an economy</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">The long run</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/capital-or-productivity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Capital or productivity: what would make a poor country rich?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/can-investment-keep-growth-going.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Can a country invest its way to lasting growth?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/which-disaster-leaves-a-scar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which disaster leaves a scar?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/do-poor-countries-catch-up.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Two poor countries: why does only one of them catch up?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/machines-or-schools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Machines or schools: where should a country invest?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/why-is-anybody-unemployed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Why is anybody unemployed in good times?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/who-pays-when-money-is-printed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who pays when a government prints money?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">The short run</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/what-does-a-recession-buy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What does a recession cost, and what does it buy?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/you-set-the-interest-rate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">You set the interest rate</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/one-oil-shock-three-central-banks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">One oil shock, three central banks</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/what-can-a-bank-do-at-zero.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">What can a central bank do at a rate of zero?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/which-shock-was-it.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which shock was it?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Decisions and policy</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/would-you-spend-a-tax-rebate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Would you spend a tax rebate?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/how-far-does-an-interest-rate-reach.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How far does an interest rate reach?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/can-a-government-borrow-forever.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Can a government borrow forever?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/who-gains-from-trade.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who gains when a country opens its borders?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/should-a-country-fix-its-exchange-rate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Should a country fix its exchange rate?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Exchange rates and crises</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/where-did-the-dollars-go.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Where did the dollars go?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/how-long-can-a-central-bank-keep-its-promise.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How long can a central bank keep its promise?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/who-pays-for-a-tax-cut-when-money-crosses-borders.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Who pays for a tax cut when money crosses borders?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/can-fear-alone-break-a-currency.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Can fear alone break a currency?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/is-a-weaker-currency-good-news.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Is a weaker currency good news?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/which-crisis-was-it.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Which crisis was it?</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Evidence, and the whole economy</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/do-good-laws-make-a-country-rich.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Do good laws make a country rich?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lessons/one-crisis-from-start-to-end.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">One crisis, from the first day to the last decade</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-first-week-credit" id="toc-the-first-week-credit" class="nav-link active" data-scroll-target="#the-first-week-credit">1. The first week: credit</a></li>
+  <li><a href="#the-first-years-output-and-inflation" id="toc-the-first-years-output-and-inflation" class="nav-link" data-scroll-target="#the-first-years-output-and-inflation">2. The first years: output and inflation</a></li>
+  <li><a href="#the-jobs" id="toc-the-jobs" class="nav-link" data-scroll-target="#the-jobs">3. The jobs</a></li>
+  <li><a href="#the-people" id="toc-the-people" class="nav-link" data-scroll-target="#the-people">4. The people</a></li>
+  <li><a href="#the-public-debt" id="toc-the-public-debt" class="nav-link" data-scroll-target="#the-public-debt">5. The public debt</a></li>
+  <li><a href="#the-decades-after" id="toc-the-decades-after" class="nav-link" data-scroll-target="#the-decades-after">6. The decades after</a></li>
+  <li><a href="#what-would-you-do" id="toc-what-would-you-do" class="nav-link" data-scroll-target="#what-would-you-do">7. What would you do?</a></li>
+  <li><a href="#the-equations-behind-the-graphs" id="toc-the-equations-behind-the-graphs" class="nav-link" data-scroll-target="#the-equations-behind-the-graphs">8. The equations behind the graphs</a></li>
+  <li><a href="#what-you-found" id="toc-what-you-found" class="nav-link" data-scroll-target="#what-you-found">9. What you found</a></li>
+  <li><a href="#explain-a-new-case" id="toc-explain-a-new-case" class="nav-link" data-scroll-target="#explain-a-new-case">10. Explain a new case</a></li>
+  <li><a href="#where-to-go-next" id="toc-where-to-go-next" class="nav-link" data-scroll-target="#where-to-go-next">Where to go next</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lessons/do-good-laws-make-a-country-rich.html">Evidence, and the whole economy</a></li><li class="breadcrumb-item"><a href="../lessons/one-crisis-from-start-to-end.html">One crisis, from the first day to the last decade</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">One crisis, from the first day to the last decade</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="pm-actions">
+<p><a href="https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/lessons/one-crisis-from-start-to-end.ipynb" class="pm-btn pm-btn--colab pm-btn--sm" data-pm-notebook="lessons/one-crisis-from-start-to-end" target="_blank" rel="noopener">Open in Colab</a> <a href="../models/is_mp.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.is_mp()</a> <a href="../models/as_ad.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.as_ad()</a> <a href="../models/okun_law.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.okun_law()</a> <a href="../models/bathtub.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.bathtub()</a> <a href="../models/government_debt.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.government_debt()</a> <a href="../models/solow.html" class="pm-btn pm-btn--ghost pm-btn--sm">pm.solow()</a></p>
+</div>
+<p>On a Monday, the largest bank of Islandia closes its doors. In this last lesson you follow one event through the whole course: the first week, the first year, the jobs, the public debt, and the decades after. Each model sees one part of the story, and none of them sees all of it.</p>
+<div class="pm-note">
+<p><strong>How to use this page.</strong> Read the question, write down your prediction, and then move a slider. After that, open the box <em>What happened?</em>. To change the code, open the notebook in Google Colab. You need nothing on your computer.</p>
+</div>
+<section id="the-first-week-credit" class="level2">
+<h2 class="anchored" data-anchor-id="the-first-week-credit">1. The first week: credit</h2>
+<p>Banks stop trusting each other. The rate of the central bank is still 4 percent, but a firm now has to pay a risk premium of 3 points on top.</p>
+<p><strong>Predict:</strong> the central bank did nothing. Which curve moves?</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.is_mp(i<span class="op">=</span><span class="dv">4</span>, r_bar<span class="op">=</span><span class="dv">2</span>, f<span class="op">=</span><span class="dv">0</span>, b<span class="op">=</span><span class="dv">1</span>).change(f<span class="op">=</span><span class="dv">3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/94c213929a437e.html" title="The IS/MP diagram of Islandia" loading="lazy" style="height:1003px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>The MP curve shifts up, because it shows the rate that firms pay. The real rate rises from 2 to 5 percent, and output falls to −3 percent.</p>
+</details>
+</section>
+<section id="the-first-years-output-and-inflation" class="level2">
+<h2 class="anchored" data-anchor-id="the-first-years-output-and-inflation">2. The first years: output and inflation</h2>
+<p>People see their savings shrink and spend less, so demand falls by 2 percent as well. Both shocks last three years.</p>
+<p><strong>Predict:</strong> in which year is output lowest? In which year is inflation lowest?</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad(b<span class="op">=</span><span class="dv">1</span>, m<span class="op">=</span><span class="dv">1</span>, nu<span class="op">=</span><span class="fl">0.5</span>, years<span class="op">=</span><span class="dv">3</span>).change(a<span class="op">=-</span><span class="dv">2</span>, f<span class="op">=</span><span class="dv">3</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/ed7da2114ea8d6.html" title="Aggregate supply and aggregate demand in Islandia" loading="lazy" style="height:1059px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Output is lowest in year 1, with −3.3 percent. Inflation still falls for two more years, to −1.5 percent in year 3. When the shocks end, output jumps above potential, because the central bank keeps its rate low until inflation is back. This graph lets the bank go below zero. If it cannot, the recession is deeper, as in the lesson about the rate of zero.</p>
+</details>
+</section>
+<section id="the-jobs" class="level2">
+<h2 class="anchored" data-anchor-id="the-jobs">3. The jobs</h2>
+<p>Output is 3.3 percent below potential in year 1.</p>
+<p><strong>Predict:</strong> unemployment was 5 percent. How high is it now?</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.okun_law().change(Y_tilde<span class="op">=-</span><span class="fl">3.3</span>).plot()</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/da7a8c08f476eb.html" title="Okun's law in Islandia" loading="lazy" style="height:757px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>6.7 percent. The law of Okun gives a number for a year. It does not say how long one person has to wait.</p>
+</details>
+</section>
+<section id="the-people" class="level2">
+<h2 class="anchored" data-anchor-id="the-people">4. The people</h2>
+<p>The bathtub model does. In the crisis, only 12 percent of the unemployed find a job each month, and not 20 percent.</p>
+<p><strong>Predict:</strong> how long does an unemployed person look for a job on average, before and during the crisis?</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pm.bathtub(u0<span class="op">=</span><span class="va">None</span>).change(f<span class="op">=</span><span class="fl">0.12</span>).plot(steps<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/c80de0ad1d9b71.html" title="The bathtub model of Islandia" loading="lazy" style="height:879px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>The average time is one divided by the finding rate, so it rises from 5 to about 8 months. Unemployment moves toward 7.7 percent. Behind the same rate, there can be many people who wait a short time, or few people who wait a very long time.</p>
+</details>
+</section>
+<section id="the-public-debt" class="level2">
+<h2 class="anchored" data-anchor-id="the-public-debt">5. The public debt</h2>
+<p>The government saves the bank and pays the unemployed. Its debt jumps from 60 to 80 percent of GDP, and its primary deficit rises from 1 to 3 percent. Growth falls from 4 to 3 percent.</p>
+<p><strong>Predict:</strong> the interest rate is still 3 percent. Is the debt ratio on its way to a steady state?</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pm.government_debt(b0<span class="op">=</span><span class="dv">60</span>, d<span class="op">=</span><span class="dv">1</span>).change(b0<span class="op">=</span><span class="dv">80</span>, d<span class="op">=</span><span class="dv">3</span>, g<span class="op">=</span><span class="fl">0.03</span>).plot()</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/63d768dc5f5483.html" title="Government debt in Islandia" loading="lazy" style="height:845px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>No.&nbsp;The interest rate and the growth rate are now equal, so the old debt stays the same compared with GDP, and each primary deficit is added to the ratio. After 20 years, the ratio is 140 percent. When the crisis is over, the deficit has to fall, or growth has to come back.</p>
+</details>
+</section>
+<section id="the-decades-after" class="level2">
+<h2 class="anchored" data-anchor-id="the-decades-after">6. The decades after</h2>
+<p>For ten years, banks are careful, and the investment rate is lower: 0.3, and not 0.4. After year 10, it is 0.4 again.</p>
+<p><strong>Predict:</strong> is Islandia poorer forever?</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.solow().simulate(years<span class="op">=</span><span class="dv">60</span>, s<span class="op">=</span>{year: <span class="fl">0.3</span> <span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>)} <span class="op">|</span> {year: <span class="fl">0.4</span> <span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>, <span class="dv">61</span>)}).plot(<span class="st">"y"</span>)</span></code></pre></div>
+<div class="pm-sheet"><iframe class="pm-graph" src="../graphs/6718fa4245d609.html" title="Output per person in Islandia" loading="lazy" style="height:687px"></iframe></div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>No.&nbsp;Output per person falls for ten years, and then it returns to 2. It takes some decades, because the machines that nobody bought have to be built later. If the crisis also hurt productivity, for example because young firms never started, the loss would be permanent. Economists still argue about how often this happens.</p>
+</details>
+</section>
+<section id="what-would-you-do" class="level2">
+<h2 class="anchored" data-anchor-id="what-would-you-do">7. What would you do?</h2>
+<p>You can choose one policy in the first year: the government spends 2 percent of GDP more, so <span class="math inline">\(\bar{a}\)</span> is 0 and not −2, or the central bank lends to firms, so that the premium is 1 and not 3 points.</p>
+<p><strong>Predict:</strong> which policy gives more output in year 1?</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>nothing <span class="op">=</span> pm.as_ad(b<span class="op">=</span><span class="dv">1</span>, m<span class="op">=</span><span class="dv">1</span>, nu<span class="op">=</span><span class="fl">0.5</span>, years<span class="op">=</span><span class="dv">3</span>, a<span class="op">=-</span><span class="dv">2</span>, f<span class="op">=</span><span class="dv">3</span>, name<span class="op">=</span><span class="st">"Nothing"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>spend <span class="op">=</span> nothing.change(a<span class="op">=</span><span class="dv">0</span>, name<span class="op">=</span><span class="st">"Spend more"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>lend <span class="op">=</span> nothing.change(f<span class="op">=</span><span class="dv">1</span>, name<span class="op">=</span><span class="st">"Lend to firms"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>nothing.compare(spend, lend).table(<span class="st">"a"</span>, <span class="st">"f"</span>, <span class="st">"Y_tilde"</span>, <span class="st">"π"</span>)</span></code></pre></div>
+<div class="pm-table"><div id="pnbrihyvjj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>
+#pnbrihyvjj table {
+          font-family: var(--gt-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', 'Fira Sans', 'Droid Sans', Arial, sans-serif);
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+#pnbrihyvjj {
+  color-scheme: light;
+  --_gt-background: var(--gt-table-background-color, var(--gt-color-background, #FFFFFF));
+  --_gt-border: var(--gt-color-border, #D3D3D3);
+  --_gt-border-strong: var(--gt-color-border-strong, #A8A8A8);
+  --_gt-stripe: var(--gt-color-stripe, #F4F4F4);
+  --_gt-text-dark: var(--gt-table-font-color, var(--gt-color-foreground, #333333));
+  --_gt-text-light: var(--gt-table-font-color-light, #FFFFFF);
+  --_gt-font-color-table: var(--_gt-text-dark);
+  --_gt-font-color-heading: var(--_gt-text-dark);
+  --_gt-font-color-column-labels: var(--_gt-text-dark);
+  --_gt-font-color-row-group: var(--_gt-text-dark);
+  --_gt-font-color-stub: var(--_gt-text-dark);
+  --_gt-font-color-stub-row-group: var(--_gt-text-dark);
+  --_gt-font-color-summary-row: var(--_gt-text-dark);
+  --_gt-font-color-grand-summary-row: var(--_gt-text-dark);
+  --_gt-font-color-footnotes: var(--_gt-text-dark);
+  --_gt-font-color-source-notes: var(--_gt-text-dark);
+  --_gt-font-color-row-striping: var(--_gt-text-dark);
+  --gt-font-family: Inter, Arial, Helvetica, sans-serif;
+  --gt-table-margin-left: 0;
+  --gt-table-margin-right: auto;
+  --gt-table-background-color: white;
+  --gt-table-font-size: 15px;
+  --gt-table-font-color: #191919;
+  --gt-table-border-top-style: none;
+  --gt-table-border-bottom-style: none;
+  --gt-heading-align: left;
+  --gt-heading-title-font-size: 18px;
+  --gt-heading-title-font-weight: bold;
+  --gt-heading-padding-horizontal: 12px;
+  --gt-heading-border-bottom-style: solid;
+  --gt-heading-border-bottom-width: 2px;
+  --gt-heading-border-bottom-color: #191919;
+  --gt-column-labels-font-weight: bold;
+  --gt-column-labels-padding-horizontal: 12px;
+  --gt-column-labels-border-top-style: solid;
+  --gt-column-labels-border-top-width: 2px;
+  --gt-column-labels-border-top-color: #191919;
+  --gt-column-labels-border-bottom-style: solid;
+  --gt-column-labels-border-bottom-width: 1px;
+  --gt-column-labels-border-bottom-color: #191919;
+  --gt-table-body-hlines-color: #e8e8e8;
+  --gt-table-body-border-top-style: none;
+  --gt-table-body-border-bottom-style: solid;
+  --gt-table-body-border-bottom-width: 2px;
+  --gt-table-body-border-bottom-color: #191919;
+  --gt-data-row-padding: 7px;
+  --gt-data-row-padding-horizontal: 12px;
+  --gt-source-notes-padding: 6px;
+  --gt-source-notes-padding-horizontal: 12px;
+  --gt-source-notes-font-size: 15px;
+}
+
+#pnbrihyvjj thead, #pnbrihyvjj tbody, #pnbrihyvjj tfoot, #pnbrihyvjj tr, #pnbrihyvjj td, #pnbrihyvjj th { border-style: none; }
+#pnbrihyvjj tr { background-color: transparent; }
+#pnbrihyvjj p { margin: 0; padding: 0; }
+ #pnbrihyvjj .gt_table { display: table; border-collapse: collapse; line-height: normal; margin-left: var(--gt-table-margin-left, auto); margin-right: var(--gt-table-margin-right, auto); color: var(--_gt-font-color-table); font-size: var(--gt-table-font-size, var(--gt-font-size, 16px)); font-weight: var(--gt-table-font-weight, normal); font-style: var(--gt-table-font-style, normal); background-color: var(--_gt-background); width: var(--gt-table-width, auto); border-top-style: var(--gt-table-border-top-style, solid); border-top-width: var(--gt-table-border-top-width, 2px); border-top-color: var(--gt-table-border-top-color, var(--_gt-border-strong)); border-right-style: var(--gt-table-border-right-style, none); border-right-width: var(--gt-table-border-right-width, 2px); border-right-color: var(--gt-table-border-right-color, var(--_gt-border)); border-bottom-style: var(--gt-table-border-bottom-style, solid); border-bottom-width: var(--gt-table-border-bottom-width, 2px); border-bottom-color: var(--gt-table-border-bottom-color, var(--_gt-border-strong)); border-left-style: var(--gt-table-border-left-style, none); border-left-width: var(--gt-table-border-left-width, 2px); border-left-color: var(--gt-table-border-left-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_caption { padding-top: 4px; padding-bottom: 4px; }
+ #pnbrihyvjj .gt_title { color: var(--_gt-font-color-heading); font-size: var(--gt-heading-title-font-size, 125%); font-weight: var(--gt-heading-title-font-weight, initial); padding-top: var(--gt-heading-padding, 4px); padding-bottom: var(--gt-heading-padding, 4px); padding-left: var(--gt-heading-padding-horizontal, 5px); padding-right: var(--gt-heading-padding-horizontal, 5px); border-bottom-color: var(--_gt-background); border-bottom-width: 0; }
+ #pnbrihyvjj .gt_subtitle { color: var(--_gt-font-color-heading); font-size: var(--gt-heading-subtitle-font-size, 85%); font-weight: var(--gt-heading-subtitle-font-weight, initial); padding-top: calc(var(--gt-heading-padding, 4px) - 1px); padding-bottom: calc(var(--gt-heading-padding, 4px) + 1px); padding-left: var(--gt-heading-padding-horizontal, 5px); padding-right: var(--gt-heading-padding-horizontal, 5px); border-top-color: var(--_gt-background); border-top-width: 0; }
+ #pnbrihyvjj .gt_heading { background-color: var(--gt-heading-background-color, var(--_gt-background)); text-align: var(--gt-heading-align, center); border-bottom-color: var(--_gt-background); border-left-style: var(--gt-heading-border-lr-style, none); border-left-width: var(--gt-heading-border-lr-width, 1px); border-left-color: var(--gt-heading-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-heading-border-lr-style, none); border-right-width: var(--gt-heading-border-lr-width, 1px); border-right-color: var(--gt-heading-border-lr-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_bottom_border { border-bottom-style: var(--gt-heading-border-bottom-style, solid); border-bottom-width: var(--gt-heading-border-bottom-width, 2px); border-bottom-color: var(--gt-heading-border-bottom-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_col_headings { border-top-style: var(--gt-column-labels-border-top-style, solid); border-top-width: var(--gt-column-labels-border-top-width, 2px); border-top-color: var(--gt-column-labels-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-column-labels-border-bottom-style, solid); border-bottom-width: var(--gt-column-labels-border-bottom-width, 2px); border-bottom-color: var(--gt-column-labels-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-column-labels-border-lr-style, none); border-left-width: var(--gt-column-labels-border-lr-width, 1px); border-left-color: var(--gt-column-labels-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-column-labels-border-lr-style, none); border-right-width: var(--gt-column-labels-border-lr-width, 1px); border-right-color: var(--gt-column-labels-border-lr-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_col_heading { color: var(--_gt-font-color-column-labels); background-color: var(--gt-column-labels-background-color, var(--_gt-background)); font-size: var(--gt-column-labels-font-size, 100%); font-weight: var(--gt-column-labels-font-weight, normal); text-transform: var(--gt-column-labels-text-transform, inherit); border-left-style: var(--gt-column-labels-vlines-style, none); border-left-width: var(--gt-column-labels-vlines-width, 1px); border-left-color: var(--gt-column-labels-vlines-color, var(--_gt-border)); border-right-style: var(--gt-column-labels-vlines-style, none); border-right-width: var(--gt-column-labels-vlines-width, 1px); border-right-color: var(--gt-column-labels-vlines-color, var(--_gt-border)); vertical-align: bottom; padding-top: var(--gt-column-labels-padding, 5px); padding-bottom: calc(var(--gt-column-labels-padding, 5px) + 1px); padding-left: var(--gt-column-labels-padding-horizontal, 5px); padding-right: var(--gt-column-labels-padding-horizontal, 5px); overflow-x: hidden; }
+ #pnbrihyvjj .gt_column_spanner_outer { color: var(--_gt-font-color-column-labels); background-color: var(--gt-column-labels-background-color, var(--_gt-background)); font-size: var(--gt-column-labels-font-size, 100%); font-weight: var(--gt-column-labels-font-weight, normal); text-transform: var(--gt-column-labels-text-transform, inherit); padding-top: 0; padding-bottom: 0; padding-left: 4px; padding-right: 4px; }
+ #pnbrihyvjj .gt_column_spanner_outer:first-child { padding-left: 0; }
+ #pnbrihyvjj .gt_column_spanner_outer:last-child { padding-right: 0; }
+ #pnbrihyvjj .gt_column_spanner { border-bottom-style: var(--gt-column-labels-border-bottom-style, solid); border-bottom-width: var(--gt-column-labels-border-bottom-width, 2px); border-bottom-color: var(--gt-column-labels-border-bottom-color, var(--_gt-border)); vertical-align: bottom; padding-top: var(--gt-column-labels-padding, 5px); padding-bottom: var(--gt-column-labels-padding, 5px); overflow-x: hidden; display: inline-block; width: 100%; }
+ #pnbrihyvjj .gt_spanner_row { border-bottom-style: hidden; }
+ #pnbrihyvjj .gt_group_heading { padding-top: var(--gt-row-group-padding, 8px); padding-bottom: var(--gt-row-group-padding, 8px); padding-left: var(--gt-row-group-padding-horizontal, 5px); padding-right: var(--gt-row-group-padding-horizontal, 5px); color: var(--_gt-font-color-row-group); background-color: var(--gt-row-group-background-color, var(--_gt-background)); font-size: var(--gt-row-group-font-size, 100%); font-weight: var(--gt-row-group-font-weight, initial); text-transform: var(--gt-row-group-text-transform, inherit); border-top-style: var(--gt-row-group-border-top-style, solid); border-top-width: var(--gt-row-group-border-top-width, 2px); border-top-color: var(--gt-row-group-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-row-group-border-bottom-style, solid); border-bottom-width: var(--gt-row-group-border-bottom-width, 2px); border-bottom-color: var(--gt-row-group-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-row-group-border-left-style, none); border-left-width: var(--gt-row-group-border-left-width, 1px); border-left-color: var(--gt-row-group-border-left-color, var(--_gt-border)); border-right-style: var(--gt-row-group-border-right-style, none); border-right-width: var(--gt-row-group-border-right-width, 1px); border-right-color: var(--gt-row-group-border-right-color, var(--_gt-border)); vertical-align: middle; text-align: left; }
+ #pnbrihyvjj .gt_empty_group_heading { padding: 0.5px; color: var(--_gt-font-color-row-group); background-color: var(--gt-row-group-background-color, var(--_gt-background)); font-size: var(--gt-row-group-font-size, 100%); font-weight: var(--gt-row-group-font-weight, initial); border-top-style: var(--gt-row-group-border-top-style, solid); border-top-width: var(--gt-row-group-border-top-width, 2px); border-top-color: var(--gt-row-group-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-row-group-border-bottom-style, solid); border-bottom-width: var(--gt-row-group-border-bottom-width, 2px); border-bottom-color: var(--gt-row-group-border-bottom-color, var(--_gt-border)); vertical-align: middle; }
+ #pnbrihyvjj .gt_from_md> :first-child { margin-top: 0; }
+ #pnbrihyvjj .gt_from_md> :last-child { margin-bottom: 0; }
+ #pnbrihyvjj .gt_row { padding-top: var(--gt-data-row-padding, 8px); padding-bottom: var(--gt-data-row-padding, 8px); padding-left: var(--gt-data-row-padding-horizontal, 5px); padding-right: var(--gt-data-row-padding-horizontal, 5px); margin: 10px; border-top-style: var(--gt-table-body-hlines-style, solid); border-top-width: var(--gt-table-body-hlines-width, 1px); border-top-color: var(--gt-table-body-hlines-color, var(--_gt-border)); border-left-style: var(--gt-table-body-vlines-style, none); border-left-width: var(--gt-table-body-vlines-width, 1px); border-left-color: var(--gt-table-body-vlines-color, var(--_gt-border)); border-right-style: var(--gt-table-body-vlines-style, none); border-right-width: var(--gt-table-body-vlines-width, 1px); border-right-color: var(--gt-table-body-vlines-color, var(--_gt-border)); vertical-align: middle; overflow-x: hidden; }
+ #pnbrihyvjj .gt_stub { color: var(--_gt-font-color-stub); background-color: var(--gt-stub-background-color, var(--_gt-background)); font-size: var(--gt-stub-font-size, 100%); font-weight: var(--gt-stub-font-weight, initial); text-transform: var(--gt-stub-text-transform, inherit); border-right-style: var(--gt-stub-border-style, solid); border-right-width: var(--gt-stub-border-width, 2px); border-right-color: var(--gt-stub-border-color, var(--_gt-border)); padding-left: var(--gt-data-row-padding-horizontal, 5px); padding-right: var(--gt-data-row-padding-horizontal, 5px); }
+ #pnbrihyvjj .gt_indent_1 { text-indent: var(--gt-stub-indent-length, 5px); }
+ #pnbrihyvjj .gt_indent_2 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 2); }
+ #pnbrihyvjj .gt_indent_3 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 3); }
+ #pnbrihyvjj .gt_indent_4 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 4); }
+ #pnbrihyvjj .gt_indent_5 { text-indent: calc(var(--gt-stub-indent-length, 5px) * 5); }
+ #pnbrihyvjj .gt_stub_row_group { color: var(--_gt-font-color-stub-row-group); background-color: var(--gt-stub-row-group-background-color, var(--_gt-background)); font-size: var(--gt-stub-row-group-font-size, 100%); font-weight: var(--gt-stub-row-group-font-weight, initial); text-transform: var(--gt-stub-row-group-text-transform, inherit); border-right-style: var(--gt-stub-row-group-border-style, solid); border-right-width: var(--gt-stub-row-group-border-width, 2px); border-right-color: var(--gt-stub-row-group-border-color, var(--_gt-border)); padding-left: var(--gt-row-group-padding-horizontal, 5px); padding-right: var(--gt-row-group-padding-horizontal, 5px); vertical-align: top; }
+ #pnbrihyvjj .gt_row_group_first td { border-top-width: var(--gt-row-group-border-top-width, 2px); }
+ #pnbrihyvjj .gt_row_group_first th { border-top-width: var(--gt-row-group-border-top-width, 2px); }
+ #pnbrihyvjj .gt_striped { color: var(--_gt-font-color-row-striping); background-color: var(--gt-row-striping-background-color, var(--_gt-stripe)); }
+ #pnbrihyvjj .gt_table_body { border-top-style: var(--gt-table-body-border-top-style, solid); border-top-width: var(--gt-table-body-border-top-width, 2px); border-top-color: var(--gt-table-body-border-top-color, var(--_gt-border)); border-bottom-style: var(--gt-table-body-border-bottom-style, solid); border-bottom-width: var(--gt-table-body-border-bottom-width, 2px); border-bottom-color: var(--gt-table-body-border-bottom-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_summary_row { color: var(--_gt-font-color-summary-row); background-color: var(--gt-summary-row-background-color, var(--_gt-background)); text-transform: var(--gt-summary-row-text-transform, inherit); padding-top: var(--gt-summary-row-padding, 8px); padding-bottom: var(--gt-summary-row-padding, 8px); padding-left: var(--gt-summary-row-padding-horizontal, 5px); padding-right: var(--gt-summary-row-padding-horizontal, 5px); }
+ #pnbrihyvjj .gt_first_summary_row { border-top-style: var(--gt-summary-row-border-style, solid); border-top-width: var(--gt-summary-row-border-width, 2px); border-top-color: var(--gt-summary-row-border-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_last_summary_row_top { border-bottom-style: var(--gt-summary-row-border-style, solid); border-bottom-width: var(--gt-summary-row-border-width, 2px); border-bottom-color: var(--gt-summary-row-border-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_grand_summary_row { color: var(--_gt-font-color-grand-summary-row); background-color: var(--gt-grand-summary-row-background-color, var(--_gt-background)); text-transform: var(--gt-grand-summary-row-text-transform, inherit); padding-top: var(--gt-grand-summary-row-padding, 8px); padding-bottom: var(--gt-grand-summary-row-padding, 8px); padding-left: var(--gt-grand-summary-row-padding-horizontal, 5px); padding-right: var(--gt-grand-summary-row-padding-horizontal, 5px); }
+ #pnbrihyvjj .gt_first_grand_summary_row_bottom { border-top-style: var(--gt-grand-summary-row-border-style, double); border-top-width: var(--gt-grand-summary-row-border-width, 6px); border-top-color: var(--gt-grand-summary-row-border-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_last_grand_summary_row_top { border-bottom-style: var(--gt-grand-summary-row-border-style, double); border-bottom-width: var(--gt-grand-summary-row-border-width, 6px); border-bottom-color: var(--gt-grand-summary-row-border-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_sourcenotes { color: var(--_gt-font-color-source-notes); background-color: var(--gt-source-notes-background-color, var(--_gt-background)); border-bottom-style: var(--gt-source-notes-border-bottom-style, none); border-bottom-width: var(--gt-source-notes-border-bottom-width, 2px); border-bottom-color: var(--gt-source-notes-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-source-notes-border-lr-style, none); border-left-width: var(--gt-source-notes-border-lr-width, 2px); border-left-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-source-notes-border-lr-style, none); border-right-width: var(--gt-source-notes-border-lr-width, 2px); border-right-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_sourcenote { font-size: var(--gt-source-notes-font-size, 90%); padding-top: var(--gt-source-notes-padding, 4px); padding-bottom: var(--gt-source-notes-padding, 4px); padding-left: var(--gt-source-notes-padding-horizontal, 5px); padding-right: var(--gt-source-notes-padding-horizontal, 5px); text-align: left; }
+ #pnbrihyvjj .gt_left { text-align: left; }
+ #pnbrihyvjj .gt_center { text-align: center; }
+ #pnbrihyvjj .gt_right { text-align: right; font-variant-numeric: tabular-nums; }
+ #pnbrihyvjj .gt_font_normal { font-weight: normal; }
+ #pnbrihyvjj .gt_font_bold { font-weight: bold; }
+ #pnbrihyvjj .gt_font_italic { font-style: italic; }
+ #pnbrihyvjj .gt_super { font-size: 65%; }
+ #pnbrihyvjj .gt_footnotes { color: var(--_gt-font-color-footnotes); background-color: var(--gt-footnotes-background-color, var(--_gt-background)); border-bottom-style: none; border-bottom-width: 2px; border-bottom-color: #D3D3D3; border-left-style: none; border-left-width: 2px; border-left-color: #D3D3D3; border-right-style: none; border-right-width: 2px; border-right-color: #D3D3D3; }
+ #pnbrihyvjj .gt_footnote { margin: 0px; font-size: 90%; padding-top: 4px; padding-bottom: 4px; padding-left: 5px; padding-right: 5px; }
+ #pnbrihyvjj .gt_sourcenotes { color: var(--_gt-font-color-source-notes); background-color: var(--gt-source-notes-background-color, var(--_gt-background)); border-bottom-style: var(--gt-source-notes-border-bottom-style, none); border-bottom-width: var(--gt-source-notes-border-bottom-width, 2px); border-bottom-color: var(--gt-source-notes-border-bottom-color, var(--_gt-border)); border-left-style: var(--gt-source-notes-border-lr-style, none); border-left-width: var(--gt-source-notes-border-lr-width, 2px); border-left-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); border-right-style: var(--gt-source-notes-border-lr-style, none); border-right-width: var(--gt-source-notes-border-lr-width, 2px); border-right-color: var(--gt-source-notes-border-lr-color, var(--_gt-border)); }
+ #pnbrihyvjj .gt_sourcenote { font-size: var(--gt-source-notes-font-size, 90%); padding-top: var(--gt-source-notes-padding, 4px); padding-bottom: var(--gt-source-notes-padding, 4px); padding-left: var(--gt-source-notes-padding-horizontal, 5px); padding-right: var(--gt-source-notes-padding-horizontal, 5px); text-align: left; }
+ #pnbrihyvjj .gt_footnote_marks { font-size: 75%; vertical-align: 0.4em; position: initial; }
+ #pnbrihyvjj .gt_asterisk { font-size: 100%; vertical-align: 0; }
+ #pnbrihyvjj .gt_table a { color: inherit; font-weight: inherit; text-decoration: underline; text-underline-position: under; text-underline-offset: auto; }
+
+.gt_table { max-width: 100%; }
+.gt_col_heading { vertical-align: bottom !important; }
+.gt_row { font-variant-numeric: tabular-nums; vertical-align: top !important; }
+.letter { white-space: nowrap; }
+.gt_row:first-child { white-space: nowrap; }
+.small { font-weight: normal; font-size: 12.5px; line-height: 1.25; color: #595959; max-width: 9.5em; }
+th .small { display: inline-block; }
+.gt_title { font-weight: 700 !important; padding-top: 10px !important; }
+.gt_sourcenote { max-width: 34em; line-height: 1.45; }
+
+</style>
+<table class="gt_table" aria-labelledby="title" data-quarto-disable-processing="true" data-quarto-bootstrap="false">
+<thead>
+
+  <tr class="gt_heading">
+    <td colspan="5" class="gt_heading gt_title gt_font_normal" id="title">Nothing and Spend more and Lend to firms</td>
+  </tr>
+<tr class="gt_col_headings">
+  <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" scope="col" id="row"></th>
+  <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" scope="col" id="c0"></th>
+  <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="c1">Nothing</th>
+  <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="c2">Spend more</th>
+  <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" scope="col" id="c3">Lend to firms</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>a</i></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">aggregate demand shock from year 1 (percent)</td>
+    <td headers="c1" class="gt_row gt_right">−2</td>
+    <td headers="c2" class="gt_row gt_right">0</td>
+    <td headers="c3" class="gt_row gt_right">−2</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>f</i></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">risk premium from year 1, the financial friction (percent)</td>
+    <td headers="c1" class="gt_row gt_right">3</td>
+    <td headers="c2" class="gt_row gt_right">3</td>
+    <td headers="c3" class="gt_row gt_right">1</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>Ỹ</i></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">short-run output (percent)</td>
+    <td headers="c1" class="gt_row gt_right">−3.33</td>
+    <td headers="c2" class="gt_row gt_right">−2.00</td>
+    <td headers="c3" class="gt_row gt_right">−2.00</td>
+  </tr>
+  <tr>
+    <td headers="row" class="gt_row gt_left"><span class="letter"><i>π</i></span></td>
+    <td style="color: #595959; color: light-dark(#595959, color-mix(in srgb, #595959 35%, currentcolor));" headers="c0" class="gt_row gt_left">inflation (percent)</td>
+    <td headers="c1" class="gt_row gt_right">0.33</td>
+    <td headers="c2" class="gt_row gt_right">1.00</td>
+    <td headers="c3" class="gt_row gt_right">1.00</td>
+  </tr>
+</tbody>
+
+</table>
+
+</div>
+</div>
+<details class="pm-answer"><summary><b>What happened?</b></summary>
+<p>Both give the same: output is −2 percent. With b = 1, two points of the premium do as much as 2 percent of demand. But they differ in the rest of the story. Spending adds to the debt of Section 5. Loans to firms can bring losses to the central bank, and they reward banks that took too much risk.</p>
+</details>
+</section>
+<section id="the-equations-behind-the-graphs" class="level2">
+<h2 class="anchored" data-anchor-id="the-equations-behind-the-graphs">8. The equations behind the graphs</h2>
+<p>You used six models for one event. Each has its own time: weeks for credit, months for jobs, years for inflation, and decades for debt and capital. Compare the letters that move in each of them.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pm.as_ad().equations()</span></code></pre></div>
+<p><span class="math display">\[
+\begin{aligned}\bar{o} &amp;= 0 &amp;&amp; \text{inflation shock in year 1 (points)} \\[4pt] \bar{a} &amp;= 0 &amp;&amp; \text{aggregate demand shock from year 1 (percent)} \\[4pt] T &amp;= 1 &amp;&amp; \text{years that the demand shock and the risk premium last} \\[4pt] \bar{\pi} &amp;= 2 &amp;&amp; \text{inflation target (percent)} \\[4pt] \bar{m} &amp;= 0.5 &amp;&amp; \text{response of the central bank to inflation} \\[4pt] \bar{\nu} &amp;= 1 &amp;&amp; \text{sensitivity of inflation to short-run output} \\[4pt] \bar{b} &amp;= 2 &amp;&amp; \text{sensitivity of output to the interest rate} \\[4pt] \bar{r} &amp;= 2 &amp;&amp; \text{marginal product of capital (percent)} \\[4pt] \pi_{t-1} &amp;= 2 &amp;&amp; \text{inflation of last year (percent)} \\[4pt] \tilde{Y}_t &amp;= \bar{a} - \bar{b}\, \bar{m}\, \left(\pi_t - \bar{\pi}\right) &amp;&amp; \text{short-run output (percent)} \\[4pt] \pi_t &amp;= \pi_{t-1} + \bar{\nu}\, \tilde{Y}_t + \bar{o} &amp;&amp; \text{inflation (percent)} \\[4pt] R_t &amp;= \bar{r} + \bar{m}\, \left(\pi_t - \bar{\pi}\right) &amp;&amp; \text{real interest rate of the central bank (percent)} \\[4pt] i_t &amp;= R_t + \pi_t &amp;&amp; \text{nominal interest rate of the central bank (percent)} \\[4pt] \lambda &amp;= \frac{1}{1 + \bar{b}\, \bar{m}\, \bar{\nu}} &amp;&amp; \text{share of the inflation gap that is left after a year} \\[4pt] \text{sacrifice ratio} &amp;= \frac{1}{\bar{\nu}} &amp;&amp; \text{sacrifice ratio, output lost for each point by which inflation falls (percent)}\end{aligned}
+\]</span></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pm.government_debt().equations()</span></code></pre></div>
+<p><span class="math display">\[
+\begin{aligned}i &amp;= 0.03 &amp;&amp; \text{nominal interest rate on the debt} \\[4pt] g &amp;= 0.04 &amp;&amp; \text{growth rate of nominal GDP} \\[4pt] d &amp;= 2 &amp;&amp; \text{primary deficit (percent of GDP)} \\[4pt] b_0 &amp;= 99.5 &amp;&amp; \text{debt-GDP ratio (percent) in year 0} \\[4pt] \Delta b_{t+1} &amp;= \frac{i - g}{1 + g} \times b_t + d &amp;&amp; \text{change of the debt-GDP ratio (points)} \\[4pt] b^* &amp;= \frac{\left(1 + g\right)\, d}{g - i} &amp;&amp; \text{debt-GDP ratio in the steady state (percent)} \\[4pt] -d_{\text{stable}} &amp;= \frac{i - g}{1 + g} \times b_t &amp;&amp; \text{primary surplus that keeps the ratio constant (percent of GDP)}\end{aligned}
+\]</span></p>
+</section>
+<section id="what-you-found" class="level2">
+<h2 class="anchored" data-anchor-id="what-you-found">9. What you found</h2>
+<ul>
+<li>One event reaches different parts of the economy at different speeds.</li>
+<li>A model is a map. Choose it by the question, and say what it leaves out.</li>
+<li>A policy that helps in one model can cost something in another one.</li>
+</ul>
+</section>
+<section id="explain-a-new-case" class="level2">
+<h2 class="anchored" data-anchor-id="explain-a-new-case">10. Explain a new case</h2>
+<p><strong>Your final project.</strong> Choose another event: a pandemic, a jump of the oil price, a new technology, or a war in a neighbor country. (1) Write down which parameter moves first. (2) Choose the model for the first year, and predict before you run it. (3) Follow the event into the labor market or into the public debt. (4) Follow it into the long run. (5) Say which policy you would choose, and who pays for it. (6) Name one important thing that your models cannot see.</p>
+<p>Write down your explanation first. Then compare it with this one.</p>
+<details class="pm-answer"><summary><b>One possible answer</b></summary>
+<p>There is no single answer. A good project names the parameter before the graph, keeps the difference between a shift and a movement along a curve, says how long each effect lasts, and is honest about step 6. An example for a new technology: productivity rises, so labor demand shifts up and the steady state of the Solow model rises. In the short run, some workers lose their job, and inflation can fall. The models do not see which workers they are.</p>
+</details>
+</section>
+<section id="where-to-go-next" class="level2">
+<h2 class="anchored" data-anchor-id="where-to-go-next">Where to go next</h2>
+<p>The full models of this lesson are in <a href="../chapters/ch05-the-solow-growth-model.html">Chapter 5</a>, <a href="../chapters/ch07-the-labor-market-wages-and-unemployment.html">Chapter 7</a>, <a href="../chapters/ch09-an-introduction-to-the-short-run.html">Chapter 9</a>, <a href="../chapters/ch12-monetary-policy-and-the-phillips-curve.html">Chapter 12</a>, <a href="../chapters/ch13-stabilization-policy-and-the-as-ad-framework.html">Chapter 13</a>, <a href="../chapters/ch14-financial-crises-and-the-short-run-model.html">Chapter 14</a>, and <a href="../chapters/ch18-the-government-and-the-macroeconomy.html">Chapter 18</a>. There you type them yourself.</p>
+<div class="grid pm-grid">
+<section id="monetary-policy-in-the-ismp-diagram" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="monetary-policy-in-the-ismp-diagram"><a href="../models/is_mp.html">Monetary policy in the IS/MP diagram</a></h3>
+<p>How can one overnight interest rate move the output of a country?</p>
+<p><span class="pm-call"><code>pm.is_mp()</code></span></p>
+</section>
+<section id="the-asad-framework" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="the-asad-framework"><a href="../models/as_ad.html">The AS/AD framework</a></h3>
+<p>How does an economy find its way back after a shock?</p>
+<p><span class="pm-call"><code>pm.as_ad()</code></span></p>
+</section>
+<section id="the-law-of-okun" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="the-law-of-okun"><a href="../models/okun_law.html">The law of Okun</a></h3>
+<p>How many jobs does a recession cost?</p>
+<p><span class="pm-call"><code>pm.okun_law()</code></span></p>
+</section>
+<section id="the-bathtub-model-of-unemployment" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="the-bathtub-model-of-unemployment"><a href="../models/bathtub.html">The bathtub model of unemployment</a></h3>
+<p>Why is there always some unemployment?</p>
+<p><span class="pm-call"><code>pm.bathtub()</code></span></p>
+</section>
+<section id="government-debt" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="government-debt"><a href="../models/government_debt.html">Government debt</a></h3>
+<p>When can a government carry its debt forever?</p>
+<p><span class="pm-call"><code>pm.government_debt()</code></span></p>
+</section>
+<section id="the-solow-growth-model" class="level3 g-col-12 g-col-md-6 pm-card">
+<h3 class="anchored" data-anchor-id="the-solow-growth-model"><a href="../models/solow.html">The Solow growth model</a></h3>
+<p>Can more and more capital make a country rich forever?</p>
+<p><span class="pm-call"><code>pm.solow()</code></span></p>
+</section>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Code boxes: every block of code sits in a box with a title and a Copy button. Python boxes also get "Open in Colab",
+// which opens the notebook of the page. The page names it with its own button, an <a data-pm-notebook>. A box inside
+// .pm-no-colab, or on a page without such a button, has only Copy. The script comes from the geometrics website.
+(function () {
+  "use strict";
+
+  var SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  // Colab's two interlocking arcs, drawn inline (no third-party image request)
+  var SVG_COLAB = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path stroke="#f9ab00" d="M10.5 7.6a5 5 0 1 0 0 8.8"/><path stroke="#e8710a" d="M13.5 7.6a5 5 0 1 1 0 8.8"/></svg>';
+  var TITLES = { signature: "signature", terminal: "terminal" };
+  var TERMINAL_START = /^(\$ |pip |uv |git |quarto |python -m )/;
+
+  function isReferencePage() {
+    return !!document.querySelector("#quarto-document-content .pm-examples");
+  }
+
+  function pageNotebook() {
+    var marker = document.querySelector("a[data-pm-notebook]");
+    return marker ? marker.getAttribute("href") : null;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+      } catch (e) {
+        reject(e);
+      }
+      document.body.removeChild(area);
+    });
+  }
+
+  function copyButton(code, kind) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "pm-code__btn";
+    button.setAttribute("aria-label", "Copy to clipboard");
+    var idle = SVG_COPY + '<span aria-live="polite">Copy</span>';
+    button.innerHTML = idle;
+    var timer;
+    button.addEventListener("click", function () {
+      var text = code.innerText.replace(/\n$/, "");
+      if (kind === "terminal") text = text.replace(/^\$ /gm, "");
+      copyText(text).then(function () {
+        button.classList.add("is-copied");
+        button.innerHTML = SVG_CHECK + '<span aria-live="polite">Copied</span>';
+        button.setAttribute("aria-label", "Copied to clipboard");
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          button.classList.remove("is-copied");
+          button.innerHTML = idle;
+          button.setAttribute("aria-label", "Copy to clipboard");
+        }, 2000);
+      });
+    });
+    return button;
+  }
+
+  function colabButton(url) {
+    var link = document.createElement("a");
+    link.className = "pm-code__btn";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.innerHTML = SVG_COLAB + '<span>Open in Colab<span class="pm-visually-hidden">: ' +
+      "this page's notebook (opens in a new tab)</span></span>";
+    return link;
+  }
+
+  function kindOf(box, reference) {
+    var pre = box.querySelector("pre");
+    var code = box.querySelector("code");
+    if (!code) return null;
+    var classes = [box.className, pre && pre.className, code.className].join(" ");
+    if (/\bpm-signature\b/.test(classes)) return "signature";
+    var python = /\b(python|py)\b/.test(classes);
+    if (python && reference && !box.closest(".pm-examples")) return "signature";
+    if (python) return "python";
+    if (/\b(bash|sh|shell|console|zsh)\b/.test(classes)) return "terminal";
+    var first = (code.textContent || "").trim().split("\n")[0];
+    if (TERMINAL_START.test(first)) return "terminal";
+    return null;
+  }
+
+  function colabTarget(box, reference, notebook) {
+    if (box.closest(".pm-no-colab")) return null;
+    var explicit = box.closest("[data-colab]");
+    if (explicit) return explicit.getAttribute("data-colab");
+    if (reference && !box.closest(".pm-examples")) return null;
+    return notebook;
+  }
+
+  function wrap(box, reference, notebook) {
+    var kind = kindOf(box, reference);
+    var code = box.querySelector("code");
+    if (!kind || !code) return;
+    var target = kind === "python" ? colabTarget(box, reference, notebook) : null;
+    var title = TITLES[kind] || (target ? "python · runs in Colab" : "python");
+    var shell = document.createElement("div");
+    shell.className = "pm-code pm-code--" + kind;
+    var top = document.createElement("div");
+    top.className = "pm-code__bar pm-code__bar--top";
+    top.innerHTML = '<div class="pm-code__label"><div class="pm-code__dots" aria-hidden="true">' +
+      '<span></span><span></span><span></span></div><span class="pm-code__title">' + title +
+      "</span></div>";
+    top.appendChild(copyButton(code, kind));
+    box.parentNode.insertBefore(shell, box);
+    shell.appendChild(top);
+    shell.appendChild(box);
+    if (target) {
+      var bottom = document.createElement("div");
+      bottom.className = "pm-code__bar pm-code__bar--bottom";
+      bottom.appendChild(colabButton(target));
+      shell.appendChild(bottom);
+    }
+  }
+
+  function init() {
+    var reference = isReferencePage();
+    var notebook = pageNotebook();
+    var boxes = document.querySelectorAll("#quarto-document-content div.sourceCode");
+    Array.prototype.forEach.call(boxes, function (box) {
+      if (!box.closest(".pm-code")) wrap(box, reference, notebook);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+// "Start here" is also one of the lessons, so Quarto marks it in the menu on every lesson. Mark "Lessons" instead.
+(function () {
+  var links = document.querySelectorAll(".navbar-nav .nav-link");
+  var start = Array.prototype.find.call(links, function (a) { return /start-here\.html$/.test(a.pathname || ""); });
+  var lessons = Array.prototype.find.call(links, function (a) { return /lessons\/(index\.html)?$/.test(a.pathname || ""); });
+  if (!start || !lessons || !start.classList.contains("active") || start.pathname === location.pathname) return;
+  start.classList.remove("active");
+  start.removeAttribute("aria-current");
+  lessons.classList.add("active");
+})();
+
+// A live graph is a page of its own. It gets the height that its words and sliders need, also on a phone.
+(function () {
+  "use strict";
+  function fit(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart")) return;
+      var set = function () {
+        var high = Math.ceil(page.body.getBoundingClientRect().height) + 4;
+        if (high > 120 && Math.abs(high - frame.clientHeight) > 3) frame.style.height = high + "px";
+      };
+      set();
+      new frame.contentWindow.ResizeObserver(set).observe(page.body);
+    } catch (e) { /* a page from the disk: the height of the library stays */ }
+  }
+  // The dark theme shows the black lines of a graph in white. So the words of the graph say "white" there.
+  function words(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart") || page.pmWords) return;
+      var places = ["story", "source", "tell", "guide", "cards", "moves", "equations"].map(function (id) {
+        return page.getElementById(id);
+      }).filter(Boolean);
+      var set = page.pmWords = function () {
+        var dark = document.body.classList.contains("quarto-dark");
+        places.forEach(function (place) {
+          var walk = page.createTreeWalker(place, 4);  // 4: only the words, so that a bold title stays bold
+          while (walk.nextNode()) {
+            var now = walk.currentNode.nodeValue;
+            var text = dark ? now.replace(/\bblack\b/g, "white") : now.replace(/\bwhite\b/g, "black");
+            if (text !== now) walk.currentNode.nodeValue = text;
+          }
+        });
+      };
+      set();
+      var watch = new frame.contentWindow.MutationObserver(set);
+      places.forEach(function (place) { watch.observe(place, { childList: true, subtree: true }); });
+      new MutationObserver(set).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) { /* a page from the disk: the words of the library stay */ }
+  }
+  function start() {
+    Array.prototype.forEach.call(document.querySelectorAll("iframe.pm-graph"), function (frame) {
+      frame.addEventListener("load", function () { fit(frame); words(frame); });
+      fit(frame);
+      words(frame);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/quarcs-lab\.github\.io\/pymacro102\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../lessons/do-good-laws-make-a-country-rich.html" class="pagination-link" aria-label="Do good laws make a country rich?">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Do good laws make a country rich?</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Carlos Mendez. The code has the <a href="https://github.com/quarcs-lab/pymacro102/blob/main/LICENSE">MIT license</a>. The data keep <a href="../data.html">their own licenses</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://quarcs-lab.org">QuaRCS Lab</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

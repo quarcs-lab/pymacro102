@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Maps of this library for AI assistants:
+# https://quarcs-lab.github.io/pymacro102/llms.txt
+# https://quarcs-lab.github.io/pymacro102/llms-full.txt
+
+Sitemap: https://quarcs-lab.github.io/pymacro102/sitemap.xml

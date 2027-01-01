@@ -1,0 +1,4237 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A guide to .plot() and .table() in pymacro102: all arguments, their values, short examples, and the names of all graphs.">
+
+<title>Graphs and tables – pymacro102</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/favicon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5f1ab0d301078cc402702ba6f8979d86.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-5f08cb8d39070e187aa8ef59d583853c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-bf5cbc96ffe56d8188649ea25fdfe676.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-43340dfbd6554d2d937fac09774f1d2c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="theme-color" content="#0a1628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="alternate" type="text/markdown" href="https://quarcs-lab.github.io/pymacro102/llms.txt" title="llms.txt for LLMs">
+
+
+<meta property="og:title" content="Graphs and tables – pymacro102">
+<meta property="og:description" content="Every argument of .plot() and .table(), and every graph of the library.">
+<meta property="og:image" content="https://quarcs-lab.github.io/pymacro102/images/social-card.jpg">
+<meta property="og:site_name" content="pymacro102">
+<meta name="twitter:title" content="Graphs and tables – pymacro102">
+<meta name="twitter:description" content="Every argument of .plot() and .table(), and every graph of the library.">
+<meta name="twitter:image" content="https://quarcs-lab.github.io/pymacro102/images/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/logo-navbar.svg" alt="pymacro102" class="navbar-logo light-content">
+    <img src="./images/logo-navbar.svg" alt="pymacro102" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">pymacro102</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./lessons/start-here.html"> 
+<span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./lessons/index.html"> 
+<span class="menu-text">Lessons</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./chapters/index.html"> 
+<span class="menu-text">Chapters</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./models/index.html"> 
+<span class="menu-text">Models</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./reference/index.html"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Data</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-data">    
+        <li>
+    <a class="dropdown-item" href="./facts/gallery.html">
+ <span class="dropdown-text">Gallery of data figures</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./facts/index.html">
+ <span class="dropdown-text">Figures with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./choose-data.html">
+ <span class="dropdown-text">Countries, years, and forms</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="./data.html">
+ <span class="dropdown-text">Real data in the models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models-with-data.html">
+ <span class="dropdown-text">Models with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models/country_profile.html">
+ <span class="dropdown-text">A profile of one country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models/business_cycle.html">
+ <span class="dropdown-text">The business cycle of a country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models/relationship.html">
+ <span class="dropdown-text">Two variables and a line</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-more" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">More</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-more">    
+        <li>
+    <a class="dropdown-item" href="./teachers.html">
+ <span class="dropdown-text">For teachers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./graphs-and-tables.html">
+ <span class="dropdown-text">Graphs and tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./equations.html">
+ <span class="dropdown-text">How to write an equation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./use-with-llms.html">
+ <span class="dropdown-text">For AI / LLMs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./changelog.html">
+ <span class="dropdown-text">Changelog</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://quarcs-lab.github.io/macro102-site/">
+ <span class="dropdown-text">The book</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/quarcs-lab/pymacro102"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#plot" id="toc-plot" class="nav-link active" data-scroll-target="#plot">.plot()</a>
+  <ul class="collapse">
+  <li><a href="#what-goes-together" id="toc-what-goes-together" class="nav-link" data-scroll-target="#what-goes-together">What goes together</a></li>
+  <li><a href="#read-and-enter-values" id="toc-read-and-enter-values" class="nav-link" data-scroll-target="#read-and-enter-values">Read and enter values</a></li>
+  <li><a href="#steps" id="toc-steps" class="nav-link" data-scroll-target="#steps">Trace a change: the button and <code>steps=True</code></a></li>
+  <li><a href="#the-graph-of-a-result" id="toc-the-graph-of-a-result" class="nav-link" data-scroll-target="#the-graph-of-a-result">The graph of a result</a></li>
+  <li><a href="#real-data-beside-a-model" id="toc-real-data-beside-a-model" class="nav-link" data-scroll-target="#real-data-beside-a-model">Real data beside a model</a></li>
+  <li><a href="#keep-a-graph" id="toc-keep-a-graph" class="nav-link" data-scroll-target="#keep-a-graph">Keep a graph</a></li>
+  </ul></li>
+  <li><a href="#table" id="toc-table" class="nav-link" data-scroll-target="#table">.table()</a>
+  <ul class="collapse">
+  <li><a href="#the-table-of-a-result" id="toc-the-table-of-a-result" class="nav-link" data-scroll-target="#the-table-of-a-result">The table of a result</a></li>
+  <li><a href="#tables-of-real-data-and-of-your-own-numbers" id="toc-tables-of-real-data-and-of-your-own-numbers" class="nav-link" data-scroll-target="#tables-of-real-data-and-of-your-own-numbers">Tables of real data, and of your own numbers</a></li>
+  <li><a href="#take-a-table-with-you" id="toc-take-a-table-with-you" class="nav-link" data-scroll-target="#take-a-table-with-you">Take a table with you</a></li>
+  </ul></li>
+  <li><a href="#commands" id="toc-commands" class="nav-link" data-scroll-target="#commands">The other commands</a></li>
+  <li><a href="#names" id="toc-names" class="nav-link" data-scroll-target="#names">The names of all graphs</a>
+  <ul class="collapse">
+  <li><a href="#graphs-gdp_expenditure" id="toc-graphs-gdp_expenditure" class="nav-link" data-scroll-target="#graphs-gdp_expenditure"><code>pm.gdp_expenditure()</code></a></li>
+  <li><a href="#graphs-growth" id="toc-graphs-growth" class="nav-link" data-scroll-target="#graphs-growth"><code>pm.growth()</code></a></li>
+  <li><a href="#graphs-production" id="toc-graphs-production" class="nav-link" data-scroll-target="#graphs-production"><code>pm.production()</code></a></li>
+  <li><a href="#graphs-solow" id="toc-graphs-solow" class="nav-link" data-scroll-target="#graphs-solow"><code>pm.solow()</code></a></li>
+  <li><a href="#graphs-romer" id="toc-graphs-romer" class="nav-link" data-scroll-target="#graphs-romer"><code>pm.romer()</code></a></li>
+  <li><a href="#graphs-solow_romer" id="toc-graphs-solow_romer" class="nav-link" data-scroll-target="#graphs-solow_romer"><code>pm.solow_romer()</code></a></li>
+  <li><a href="#graphs-labor_market" id="toc-graphs-labor_market" class="nav-link" data-scroll-target="#graphs-labor_market"><code>pm.labor_market()</code></a></li>
+  <li><a href="#graphs-bathtub" id="toc-graphs-bathtub" class="nav-link" data-scroll-target="#graphs-bathtub"><code>pm.bathtub()</code></a></li>
+  <li><a href="#graphs-quantity_theory" id="toc-graphs-quantity_theory" class="nav-link" data-scroll-target="#graphs-quantity_theory"><code>pm.quantity_theory()</code></a></li>
+  <li><a href="#graphs-seigniorage" id="toc-graphs-seigniorage" class="nav-link" data-scroll-target="#graphs-seigniorage"><code>pm.seigniorage()</code></a></li>
+  <li><a href="#graphs-fisher" id="toc-graphs-fisher" class="nav-link" data-scroll-target="#graphs-fisher"><code>pm.fisher()</code></a></li>
+  <li><a href="#graphs-okun_law" id="toc-graphs-okun_law" class="nav-link" data-scroll-target="#graphs-okun_law"><code>pm.okun_law()</code></a></li>
+  <li><a href="#graphs-phillips_curve" id="toc-graphs-phillips_curve" class="nav-link" data-scroll-target="#graphs-phillips_curve"><code>pm.phillips_curve()</code></a></li>
+  <li><a href="#graphs-is_curve" id="toc-graphs-is_curve" class="nav-link" data-scroll-target="#graphs-is_curve"><code>pm.is_curve()</code></a></li>
+  <li><a href="#graphs-is_mp" id="toc-graphs-is_mp" class="nav-link" data-scroll-target="#graphs-is_mp"><code>pm.is_mp()</code></a></li>
+  <li><a href="#graphs-as_ad" id="toc-graphs-as_ad" class="nav-link" data-scroll-target="#graphs-as_ad"><code>pm.as_ad()</code></a></li>
+  <li><a href="#graphs-taylor_rule" id="toc-graphs-taylor_rule" class="nav-link" data-scroll-target="#graphs-taylor_rule"><code>pm.taylor_rule()</code></a></li>
+  <li><a href="#graphs-deflationary_spiral" id="toc-graphs-deflationary_spiral" class="nav-link" data-scroll-target="#graphs-deflationary_spiral"><code>pm.deflationary_spiral()</code></a></li>
+  <li><a href="#graphs-dsge" id="toc-graphs-dsge" class="nav-link" data-scroll-target="#graphs-dsge"><code>pm.dsge()</code></a></li>
+  <li><a href="#graphs-consumption" id="toc-graphs-consumption" class="nav-link" data-scroll-target="#graphs-consumption"><code>pm.consumption()</code></a></li>
+  <li><a href="#graphs-investment" id="toc-graphs-investment" class="nav-link" data-scroll-target="#graphs-investment"><code>pm.investment()</code></a></li>
+  <li><a href="#graphs-stock_price" id="toc-graphs-stock_price" class="nav-link" data-scroll-target="#graphs-stock_price"><code>pm.stock_price()</code></a></li>
+  <li><a href="#graphs-government_debt" id="toc-graphs-government_debt" class="nav-link" data-scroll-target="#graphs-government_debt"><code>pm.government_debt()</code></a></li>
+  <li><a href="#graphs-trade" id="toc-graphs-trade" class="nav-link" data-scroll-target="#graphs-trade"><code>pm.trade()</code></a></li>
+  <li><a href="#graphs-saving_and_investment" id="toc-graphs-saving_and_investment" class="nav-link" data-scroll-target="#graphs-saving_and_investment"><code>pm.saving_and_investment()</code></a></li>
+  <li><a href="#graphs-foreign_debt" id="toc-graphs-foreign_debt" class="nav-link" data-scroll-target="#graphs-foreign_debt"><code>pm.foreign_debt()</code></a></li>
+  <li><a href="#graphs-exchange_rate" id="toc-graphs-exchange_rate" class="nav-link" data-scroll-target="#graphs-exchange_rate"><code>pm.exchange_rate()</code></a></li>
+  <li><a href="#graphs-purchasing_power" id="toc-graphs-purchasing_power" class="nav-link" data-scroll-target="#graphs-purchasing_power"><code>pm.purchasing_power()</code></a></li>
+  <li><a href="#graphs-currency_peg" id="toc-graphs-currency_peg" class="nav-link" data-scroll-target="#graphs-currency_peg"><code>pm.currency_peg()</code></a></li>
+  <li><a href="#graphs-open_economy" id="toc-graphs-open_economy" class="nav-link" data-scroll-target="#graphs-open_economy"><code>pm.open_economy()</code></a></li>
+  <li><a href="#graphs-growth_accounting" id="toc-graphs-growth_accounting" class="nav-link" data-scroll-target="#graphs-growth_accounting"><code>pm.growth_accounting()</code></a></li>
+  <li><a href="#graphs-development_accounting" id="toc-graphs-development_accounting" class="nav-link" data-scroll-target="#graphs-development_accounting"><code>pm.development_accounting()</code></a></li>
+  <li><a href="#graphs-convergence" id="toc-graphs-convergence" class="nav-link" data-scroll-target="#graphs-convergence"><code>pm.convergence()</code></a></li>
+  <li><a href="#graphs-augmented_solow" id="toc-graphs-augmented_solow" class="nav-link" data-scroll-target="#graphs-augmented_solow"><code>pm.augmented_solow()</code></a></li>
+  <li><a href="#graphs-institutions" id="toc-graphs-institutions" class="nav-link" data-scroll-target="#graphs-institutions"><code>pm.institutions()</code></a></li>
+  <li><a href="#graphs-balance_of_payments" id="toc-graphs-balance_of_payments" class="nav-link" data-scroll-target="#graphs-balance_of_payments"><code>pm.balance_of_payments()</code></a></li>
+  <li><a href="#graphs-current_account" id="toc-graphs-current_account" class="nav-link" data-scroll-target="#graphs-current_account"><code>pm.current_account()</code></a></li>
+  <li><a href="#graphs-debt_run" id="toc-graphs-debt_run" class="nav-link" data-scroll-target="#graphs-debt_run"><code>pm.debt_run()</code></a></li>
+  <li><a href="#graphs-currency_market" id="toc-graphs-currency_market" class="nav-link" data-scroll-target="#graphs-currency_market"><code>pm.currency_market()</code></a></li>
+  <li><a href="#graphs-reserves_and_credit" id="toc-graphs-reserves_and_credit" class="nav-link" data-scroll-target="#graphs-reserves_and_credit"><code>pm.reserves_and_credit()</code></a></li>
+  <li><a href="#graphs-exchange_rate_regime" id="toc-graphs-exchange_rate_regime" class="nav-link" data-scroll-target="#graphs-exchange_rate_regime"><code>pm.exchange_rate_regime()</code></a></li>
+  <li><a href="#graphs-is_lm" id="toc-graphs-is_lm" class="nav-link" data-scroll-target="#graphs-is_lm"><code>pm.is_lm()</code></a></li>
+  <li><a href="#graphs-mundell_fleming" id="toc-graphs-mundell_fleming" class="nav-link" data-scroll-target="#graphs-mundell_fleming"><code>pm.mundell_fleming()</code></a></li>
+  <li><a href="#graphs-overshooting" id="toc-graphs-overshooting" class="nav-link" data-scroll-target="#graphs-overshooting"><code>pm.overshooting()</code></a></li>
+  <li><a href="#graphs-speculative_attack" id="toc-graphs-speculative_attack" class="nav-link" data-scroll-target="#graphs-speculative_attack"><code>pm.speculative_attack()</code></a></li>
+  <li><a href="#graphs-defend_or_quit" id="toc-graphs-defend_or_quit" class="nav-link" data-scroll-target="#graphs-defend_or_quit"><code>pm.defend_or_quit()</code></a></li>
+  <li><a href="#graphs-sudden_stop" id="toc-graphs-sudden_stop" class="nav-link" data-scroll-target="#graphs-sudden_stop"><code>pm.sudden_stop()</code></a></li>
+  <li><a href="#graphs-required_depreciation" id="toc-graphs-required_depreciation" class="nav-link" data-scroll-target="#graphs-required_depreciation"><code>pm.required_depreciation()</code></a></li>
+  <li><a href="#graphs-debt_in_foreign_money" id="toc-graphs-debt_in_foreign_money" class="nav-link" data-scroll-target="#graphs-debt_in_foreign_money"><code>pm.debt_in_foreign_money()</code></a></li>
+  <li><a href="#graphs-country_profile" id="toc-graphs-country_profile" class="nav-link" data-scroll-target="#graphs-country_profile"><code>pm.country_profile()</code></a></li>
+  <li><a href="#graphs-business_cycle" id="toc-graphs-business_cycle" class="nav-link" data-scroll-target="#graphs-business_cycle"><code>pm.business_cycle()</code></a></li>
+  <li><a href="#graphs-relationship" id="toc-graphs-relationship" class="nav-link" data-scroll-target="#graphs-relationship"><code>pm.relationship()</code></a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Graphs and tables</h1>
+<p class="subtitle lead">Every argument of .plot() and .table(), and every graph of the library.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Every model has <code>.plot()</code> and <code>.table()</code>. A graph shows a pattern, and its sliders let you try something. A table shows exact numbers. Begin with the graph.</p>
+<p>The examples on this page use one small economy:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pymacro102 <span class="im">as</span> pm</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>islandia <span class="op">=</span> pm.solow(k0<span class="op">=</span><span class="fl">2.7</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>islandia.plot()     <span class="co"># the graph</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>islandia.table()    <span class="co"># the numbers</span></span></code></pre></div>
+<p>Rates have different units in different models. <code>pm.solow(s=0.4)</code> is an investment rate of 40 percent, and <code>pm.is_curve(R=6)</code> is an interest rate of 6 percent. The <a href="./reference/index.html">reference</a> names the unit of each parameter.</p>
+<section id="plot" class="level2">
+<h2 class="anchored" data-anchor-id="plot">.plot()</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>islandia.plot()                                      <span class="co"># the main graph</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>islandia.plot(<span class="st">"golden rule"</span>)                         <span class="co"># another graph of the same model</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>islandia.plot(x<span class="op">=</span><span class="st">"k"</span>, y<span class="op">=</span><span class="st">"y"</span>)                          <span class="co"># a graph of your own</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>islandia.plot(<span class="st">"output"</span>, sliders<span class="op">=</span>[<span class="st">"s"</span>])               <span class="co"># only one slider</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>islandia.plot(<span class="st">"convergence"</span>, country<span class="op">=</span><span class="st">"Bolivia"</span>)      <span class="co"># one country among many</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>islandia.plot(<span class="st">"investment"</span>, country<span class="op">=</span>[<span class="st">"Japan"</span>, <span class="st">"Bolivia"</span>])    <span class="co"># several countries</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>islandia.change(s<span class="op">=</span><span class="fl">0.6</span>).plot(steps<span class="op">=</span><span class="va">True</span>)              <span class="co"># a change, traced step by step</span></span></code></pre></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Argument</th>
+<th style="text-align: left;">What you can write</th>
+<th style="text-align: left;">Without it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>graph</code></td>
+<td style="text-align: left;">The name of a graph, in quotation marks. It stands first, so <code>.plot("output")</code> is enough. <a href="#names">The names of all graphs</a> are below.</td>
+<td style="text-align: left;">The main graph of the model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>x</code></td>
+<td style="text-align: left;">A letter whose number you can move, such as <code>x="k"</code></td>
+<td style="text-align: left;">The usual letter for <code>y</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>y</code></td>
+<td style="text-align: left;">A letter or a product, such as <code>y="y"</code> or <code>y="s y"</code>. Several of them stand in square brackets: <code>y=["s y", "d k"]</code>.</td>
+<td style="text-align: left;">The usual result for <code>x</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>sliders</code></td>
+<td style="text-align: left;">The letters that keep a slider, such as <code>sliders=["s", "A"]</code>. <code>sliders=[]</code> leaves none.</td>
+<td style="text-align: left;">All sliders</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>country</code></td>
+<td style="text-align: left;">A country, with its English name. Only for the graphs with <strong>country</strong> in the list below. The graph “investment” also takes several countries in square brackets.</td>
+<td style="text-align: left;">The countries of the book</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>steps</code></td>
+<td style="text-align: left;"><code>steps=True</code> opens the graph with the first step of an explanation</td>
+<td style="text-align: left;">The graph opens as usual, with the button <strong>Step by step</strong> below it</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>guide</code></td>
+<td style="text-align: left;"><code>guide=True</code> is for a graph that tells a story, with a question first. No graph of this version has one, so it is refused.</td>
+<td style="text-align: left;">The graph opens as usual</td>
+</tr>
+</tbody>
+</table>
+<section id="what-goes-together" class="level3">
+<h3 class="anchored" data-anchor-id="what-goes-together">What goes together</h3>
+<ul>
+<li><code>sliders</code> works with every other argument.</li>
+<li><code>steps=True</code> works with a name and with <code>x</code> and <code>y</code>, when that graph has steps. It needs a change: write <code>.change(s=0.6)</code> first, or move a slider and press <strong>Next</strong>.</li>
+<li><code>country</code> needs the name of its graph.</li>
+<li>A mistake gives a message that names the right words. Read it, and try again.</li>
+</ul>
+<p>These calls are refused, and this is why:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Refused</th>
+<th style="text-align: left;">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>islandia.plot("output", x="k", y="y")</code></td>
+<td style="text-align: left;">A graph with a name has its own axes. Write the name, or <code>x</code> and <code>y</code>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>islandia.plot(x="y", y="k")</code></td>
+<td style="text-align: left;"><code>x</code> needs a number that you can move. The model calculates <code>y</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>islandia.plot(y="s y")</code></td>
+<td style="text-align: left;">For a product, say also what stands on the horizontal axis.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>islandia.plot("output", country="Bolivia")</code></td>
+<td style="text-align: left;">This graph shows the model and no real countries</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>islandia.plot("convergence", steps=True)</code></td>
+<td style="text-align: left;">Real data have no steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>islandia.plot("diagram", guide=True)</code></td>
+<td style="text-align: left;">Only a story that begins with a question has a guide</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>islandia.plot(sliders=["q"])</code></td>
+<td style="text-align: left;">The model has no letter q</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="read-and-enter-values" class="level3">
+<h3 class="anchored" data-anchor-id="read-and-enter-values">Read and enter values</h3>
+<p><strong>View values</strong> opens the visible points of a graph as a table. It follows your sliders, the country, the year, and the step. You can move between the controls with Tab, and the arrow keys move a slider. The box beside a slider accepts exact numbers. A wrong entry gets an explanation, and the graph keeps its last valid value.</p>
+</section>
+<section id="steps" class="level3">
+<h3 class="anchored" data-anchor-id="steps">Trace a change: the button and <code>steps=True</code></h3>
+<p>A graph explains a change in small steps, from before to after. There are two ways to them, and both show the same steps:</p>
+<ul>
+<li><strong>The button.</strong> Move one slider, and press <strong>Step by step</strong>. Then press <strong>Next</strong>. You need no code.</li>
+<li><strong><code>steps=True</code>.</strong> The graph opens with the steps switched on. This is useful in a notebook or in class, after <code>.change()</code>:</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pm.solow().change(s<span class="op">=</span><span class="fl">0.6</span>).plot(steps<span class="op">=</span><span class="va">True</span>)             <span class="co"># the investment curve shifts</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>pm.solow().change(d<span class="op">=</span><span class="fl">0.15</span>).plot(steps<span class="op">=</span><span class="va">True</span>)            <span class="co"># the depreciation line turns</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>pm.solow().change(k0<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)              <span class="co"># an earthquake: no line shifts</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>pm.solow().change(s<span class="op">=</span><span class="fl">0.6</span>).plot(<span class="st">"output"</span>, steps<span class="op">=</span><span class="va">True</span>)   <span class="co"># the uses of output, before and after</span></span></code></pre></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Word</th>
+<th style="text-align: left;">What it means</th>
+<th style="text-align: left;">Color</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Shift of a curve</strong></td>
+<td style="text-align: left;">Something changed that is not on the axes. The whole curve has a new place.</td>
+<td style="text-align: left;">green</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Turn of a line</strong></td>
+<td style="text-align: left;">The line has a new slope</td>
+<td style="text-align: left;">green</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Net investment is not zero</strong></td>
+<td style="text-align: left;">At the old steady state, investment and depreciation no longer fit together</td>
+<td style="text-align: left;">brown</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Movement along a line</strong></td>
+<td style="text-align: left;">Only the numbers on the axes change. The line stays where it is.</td>
+<td style="text-align: left;">orange</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>The new steady state</strong></td>
+<td style="text-align: left;">The lines cross here now</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p>In this model, capital per person is given in each year. So the shift happens first, and the movement along the lines follows year by year. The steps show the first years one at a time, and then the whole transition. When you move two sliders, the steps tell one change after the other.</p>
+</section>
+<section id="the-graph-of-a-result" class="level3">
+<h3 class="anchored" data-anchor-id="the-graph-of-a-result">The graph of a result</h3>
+<p><code>.simulate()</code> and <code>.compare()</code> give a result. Its <code>.plot()</code> is simpler: it takes one letter of the table, and nothing else.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>islandia.simulate(years<span class="op">=</span><span class="dv">60</span>).plot()               <span class="co"># output per person over the years</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>islandia.simulate(years<span class="op">=</span><span class="dv">60</span>).plot(<span class="st">"k"</span>)            <span class="co"># another letter</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>islandia.simulate(s<span class="op">=</span>[<span class="fl">0.2</span>, <span class="fl">0.4</span>, <span class="fl">0.6</span>]).plot(<span class="st">"y*"</span>)  <span class="co"># several values of one letter</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>mainland <span class="op">=</span> pm.solow(A<span class="op">=</span><span class="dv">2</span>, k0<span class="op">=</span><span class="fl">2.7</span>, name<span class="op">=</span><span class="st">"Mainland"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>islandia.compare(mainland).plot()                <span class="co"># two economies</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>islandia.compare(mainland, pm.solow(s<span class="op">=</span><span class="fl">0.2</span>, name<span class="op">=</span><span class="st">"Third island"</span>)).plot(<span class="st">"y*"</span>)    <span class="co"># three or more: bars of one letter</span></span></code></pre></div>
+<p><code>.change()</code> gives a new model, so everything on this page works after it.</p>
+</section>
+<section id="real-data-beside-a-model" class="level3">
+<h3 class="anchored" data-anchor-id="real-data-beside-a-model">Real data beside a model</h3>
+<p>There are two ways to see real data. In the first one, the data set the numbers of the model:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>bolivia <span class="op">=</span> pm.solow(country<span class="op">=</span><span class="st">"Bolivia"</span>)    <span class="co"># investment and population growth of Bolivia</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>bolivia.plot()                           <span class="co"># the diagram with these numbers</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>bolivia.plot(<span class="st">"data"</span>)                     <span class="co"># the model beside the data</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>bolivia.sources()                        <span class="co"># where each number comes from</span></span></code></pre></div>
+<p>Here, the sliders change the prediction of the model, and the data stay where they are. <a href="./data.html">Real data in the models</a> explains the years, your own table, and the sources. <a href="./models-with-data.html">Models with real data</a> says what the graph “data” shows for each model.</p>
+<p>In the second way, a graph shows real countries, and the model keeps the numbers of the book. These graphs stand in the list below with the word “country” or “year”. Choose a country in the call, or later in the list under the graph:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pm.production().plot(<span class="st">"capital and income"</span>, country<span class="op">=</span><span class="st">"Bolivia"</span>)   <span class="co"># Chapter 4: capital and productivity</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>pm.quantity_theory().plot(<span class="st">"countries"</span>, country<span class="op">=</span><span class="st">"Japan"</span>)          <span class="co"># Chapter 8: money growth and inflation</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>pm.phillips_curve().plot(<span class="st">"united states"</span>)                         <span class="co"># Chapter 9: one point for each year</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>pm.okun_law().plot(<span class="st">"actual and potential"</span>)                        <span class="co"># Chapter 9: GDP since 1929</span></span></code></pre></div>
+<p>Most of these graphs show a figure of the book, and the numbers of your own model do not change them. The last line of a graph names the source and the years of the data.</p>
+<p>A table of real data has a graph too: <code>pm.data("capital output").head(10).plot("investment_rate")</code>. Write the names of its columns. For the data of one country, or for two variables and a line, use the <a href="./models-with-data.html#data-analysis">functions for data analysis</a>.</p>
+</section>
+<section id="keep-a-graph" class="level3">
+<h3 class="anchored" data-anchor-id="keep-a-graph">Keep a graph</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>graph <span class="op">=</span> islandia.plot()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pm.save(graph, <span class="st">"solow.html"</span>)     <span class="co"># a web page that keeps the sliders and the steps</span></span></code></pre></div>
+<p><code>pm.save(graph, "solow.pdf")</code> makes a picture for print, also as .svg or .png. <code>height=</code> is its height in inches. A picture needs Google Chrome and two more packages: <code>pip install "pymacro102[print] @ git+https://github.com/quarcs-lab/pymacro102"</code>.</p>
+</section>
+</section>
+<section id="table" class="level2">
+<h2 class="anchored" data-anchor-id="table">.table()</h2>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>islandia.table()                               <span class="co"># every number, with its letter and its meaning</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>islandia.table(<span class="st">"y"</span>, <span class="st">"k"</span>)                       <span class="co"># only some letters</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>islandia.table(s<span class="op">=</span>[<span class="fl">0.2</span>, <span class="fl">0.4</span>, <span class="fl">0.6</span>])              <span class="co"># three experiments, one in each row</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>islandia.table(years<span class="op">=</span><span class="dv">5</span>)                        <span class="co"># five years</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>islandia.table(<span class="st">"y"</span>, years<span class="op">=</span><span class="dv">60</span>, every<span class="op">=</span><span class="dv">10</span>)        <span class="co"># only output per person, and only every tenth year</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>islandia.table(years<span class="op">=</span><span class="dv">9</span>, s<span class="op">=</span>{<span class="dv">1</span>: <span class="fl">0.6</span>})            <span class="co"># s is 0.6 in year 1, and then it is over</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>islandia.change(s<span class="op">=</span><span class="fl">0.6</span>).table()                 <span class="co"># the start and now, side by side</span></span></code></pre></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Argument</th>
+<th style="text-align: left;">What you can write</th>
+<th style="text-align: left;">Without it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>letters</code></td>
+<td style="text-align: left;">One letter or several, each in quotation marks, such as <code>.table("y", "k")</code>. They stand first.</td>
+<td style="text-align: left;">All letters</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>years</code></td>
+<td style="text-align: left;">A whole number from 1 to 2,000. For a model with time. It counts the periods of the model: months in <code>pm.bathtub()</code>, and quarters in <code>pm.dsge()</code>. There, you can also write <code>months=</code> or <code>quarters=</code>.</td>
+<td style="text-align: left;">One moment, and no years</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>every</code></td>
+<td style="text-align: left;"><code>every=10</code> shows every tenth year, and <code>every=1</code> shows all</td>
+<td style="text-align: left;">A table of more than 12 rows chooses a step by itself, and says it below</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>values</code>: a letter with a list</td>
+<td style="text-align: left;">One letter with several values, such as <code>s=[0.2, 0.4, 0.6]</code></td>
+<td style="text-align: left;">The numbers of the model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>values</code>: a letter with years</td>
+<td style="text-align: left;">Together with <code>years</code>: <code>s={1: 0.6}</code> for year 1, or <code>s=[0.5, 0.6]</code> for the years 1 and 2</td>
+<td style="text-align: left;">No shock</td>
+</tr>
+</tbody>
+</table>
+<p>A shock of one year is over in the next year. The capital that it added depreciates slowly. The year of a shock has to be a year of the table.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Refused</th>
+<th style="text-align: left;">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>islandia.table("q")</code></td>
+<td style="text-align: left;">The table has no letter q. The message lists the letters.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>islandia.table(s=0.6)</code></td>
+<td style="text-align: left;">Several values need square brackets. For one new number, write <code>.change(s=0.6).table()</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>islandia.table(k=[1, 8], s=[0.1, 0.2])</code></td>
+<td style="text-align: left;">One letter at a time</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>islandia.table(years=5, s=0.6)</code></td>
+<td style="text-align: left;">A shock needs its years: <code>s={1: 0.6}</code>. For a change that stays, write <code>.change(s=0.6).table(years=5)</code>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>islandia.table(years=60, every=0)</code></td>
+<td style="text-align: left;"><code>every</code> needs a whole number from 1</td>
+</tr>
+</tbody>
+</table>
+<section id="the-table-of-a-result" class="level3">
+<h3 class="anchored" data-anchor-id="the-table-of-a-result">The table of a result</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>islandia.simulate(years<span class="op">=</span><span class="dv">60</span>).table(<span class="st">"y"</span>, every<span class="op">=</span><span class="dv">10</span>)      <span class="co"># the same as islandia.table("y", years=60, every=10)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>islandia.compare(mainland).table()                    <span class="co"># one column for each economy</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>islandia.compare(mainland).table(<span class="st">"y"</span>, <span class="st">"k*"</span>)</span></code></pre></div>
+<p>Here, <code>.table()</code> takes letters and <code>every</code>.</p>
+</section>
+<section id="tables-of-real-data-and-of-your-own-numbers" class="level3">
+<h3 class="anchored" data-anchor-id="tables-of-real-data-and-of-your-own-numbers">Tables of real data, and of your own numbers</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pm.data(<span class="st">"growth"</span>).table()                    <span class="co"># the first 12 rows</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>pm.data(<span class="st">"growth"</span>).head(<span class="dv">20</span>).table(every<span class="op">=</span><span class="dv">1</span>)    <span class="co"># the first 20 rows</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>pm.table({<span class="st">"Islandia"</span>: <span class="fl">0.4</span>, <span class="st">"Mainland"</span>: <span class="fl">0.2</span>}, title<span class="op">=</span><span class="st">"Investment rate"</span>, decimals<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Argument of <code>pm.table()</code></th>
+<th style="text-align: left;">What you can write</th>
+<th style="text-align: left;">Without it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>numbers</code></td>
+<td style="text-align: left;">Names with a number each, names with a list each, or a table of pandas</td>
+<td style="text-align: left;">It is needed</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>title</code></td>
+<td style="text-align: left;">Words above the table</td>
+<td style="text-align: left;">No title</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>decimals</code></td>
+<td style="text-align: left;">How many places after the decimal point</td>
+<td style="text-align: left;">The table chooses</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="take-a-table-with-you" class="level3">
+<h3 class="anchored" data-anchor-id="take-a-table-with-you">Take a table with you</h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> islandia.table(years<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>table.data                         <span class="co"># the numbers for pandas, with all decimals</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>table.gt                           <span class="co"># the object of Great Tables, for your own colors</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>pm.save(table, <span class="st">"solow.tex"</span>)        <span class="co"># a LaTeX table, also as .html</span></span></code></pre></div>
+</section>
+</section>
+<section id="commands" class="level2">
+<h2 class="anchored" data-anchor-id="commands">The other commands</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>.change()</code></td>
+<td style="text-align: left;">A copy with a new parameter or a new equation. The start stays in the graph.</td>
+<td style="text-align: left;"><code>islandia.change(s=0.6).plot()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>.predict()</code></td>
+<td style="text-align: left;">Say what you expect, and then see the answer. <code>after=</code> is a year or <code>"steady state"</code>. The words <code>"up"</code>, <code>"down"</code>, and <code>"same"</code> compare the economy with the change and without it, in the same year.</td>
+<td style="text-align: left;"><code>islandia.predict(s=0.6, y=3, after="steady state")</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>.simulate()</code></td>
+<td style="text-align: left;">Many years, or several values of one letter</td>
+<td style="text-align: left;"><code>islandia.simulate(years=60)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>.compare()</code></td>
+<td style="text-align: left;">Two economies or more, side by side</td>
+<td style="text-align: left;"><code>islandia.compare(mainland)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>.equations()</code></td>
+<td style="text-align: left;">The equations, as in the book</td>
+<td style="text-align: left;"><code>islandia.equations()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>.steps()</code></td>
+<td style="text-align: left;">Each <strong>equation</strong> with its numbers. This is not the same as <code>.plot(steps=True)</code>, which explains a <strong>graph</strong>.</td>
+<td style="text-align: left;"><code>islandia.steps()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>.check()</code></td>
+<td style="text-align: left;">Compares your own equations with those of the library, line by line: ✓ right, ≠ different, ≈ another known form, such as an approximation for low rates, and · a line that the library does not have</td>
+<td style="text-align: left;"><code>pm.learn.solow("s = 0.4, d = 0.1, A = 1, k0 = 2.7, y = A k^(1/2)").check()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>.python()</code></td>
+<td style="text-align: left;">The same calculation in plain Python. <code>years=</code> is the last period, as in the table.</td>
+<td style="text-align: left;"><code>islandia.python()</code></td>
+</tr>
+</tbody>
+</table>
+<p><a href="./reference/commands.html">The commands of every model</a> shows each one with its result.</p>
+</section>
+<section id="names" class="level2">
+<h2 class="anchored" data-anchor-id="names">The names of all graphs</h2>
+<p>The first graph of each list is the main one: <code>.plot()</code> without a name draws it. <strong>Steps</strong> means that the graph has the button <strong>Step by step</strong> and takes <code>steps=True</code>. <strong>Country</strong> means that it takes <code>country=</code>.</p>
+<p>The models that you type with <code>pm.learn</code> have the same names. The library adds the lines that you leave out, as long as your lines agree with the book. Only <code>pm.learn.solow</code> asks for some of them, and its message says which equation is missing. With an equation that is different from the one of the book, <code>.plot()</code> draws your own equation, and the graphs of the book are not available. A line with a letter of your own, such as <code>gap = u - u*</code>, is not in the graphs of the book. <code>.plot(y="gap")</code> draws it.</p>
+<!-- graphs: written by tools/graph_list.py -->
+<section id="graphs-gdp_expenditure" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-gdp_expenditure"><code>pm.gdp_expenditure()</code></h3>
+<p><code>pm.gdp_expenditure()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"parts"</code></td>
+<td style="text-align: left;">The expenditure on GDP of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The expenditure on GDP of the United States</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-growth" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-growth"><code>pm.growth()</code></h3>
+<p><code>pm.growth()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Constant growth in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"doubling time"</code></td>
+<td style="text-align: left;">The doubling time in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.growth(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Constant growth in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"doubling time"</code></td>
+<td style="text-align: left;">The doubling time in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">GDP per person of Japan, 1990 to 2023</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-production" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-production"><code>pm.production()</code></h3>
+<p><code>pm.production()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"output"</code></td>
+<td style="text-align: left;">The production function of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"per person"</code></td>
+<td style="text-align: left;">GDP per person in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"capital market"</code></td>
+<td style="text-align: left;">The market for capital in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"labor market"</code></td>
+<td style="text-align: left;">The market for labor in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"shares"</code></td>
+<td style="text-align: left;">Who earns the GDP of Islandia?</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Can capital alone explain incomes? 110 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"predicted income"</code></td>
+<td style="text-align: left;">Can capital alone explain incomes? 110 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"capital and income"</code></td>
+<td style="text-align: left;">Capital and productivity of China</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"productivity"</code></td>
+<td style="text-align: left;">Productivity and income in 110 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-solow" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-solow"><code>pm.solow()</code></h3>
+<p><code>pm.solow()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The Solow diagram of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"output"</code></td>
+<td style="text-align: left;">The Solow diagram with output, Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"transition"</code></td>
+<td style="text-align: left;">Output per person in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"growth"</code></td>
+<td style="text-align: left;">Transition dynamics in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"golden rule"</code></td>
+<td style="text-align: left;">The golden rule in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Is the Solow model right about income? 149 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"capital output"</code></td>
+<td style="text-align: left;">Capital and investment in 110 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"convergence"</code></td>
+<td style="text-align: left;">Do poor countries catch up? 110 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"investment"</code></td>
+<td style="text-align: left;">Investment in South Korea, the Philippines, and the United States</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-romer" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-romer"><code>pm.romer()</code></h3>
+<p><code>pm.romer()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Output per person in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"growth"</code></td>
+<td style="text-align: left;">The growth rate of output per person in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"research share"</code></td>
+<td style="text-align: left;">The research share and the level of output in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Does the United States grow at a constant rate?</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-solow_romer" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-solow_romer"><code>pm.solow_romer()</code></h3>
+<p><code>pm.solow_romer()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Output per person in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"growth"</code></td>
+<td style="text-align: left;">The growth rate of output per person in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"capital output"</code></td>
+<td style="text-align: left;">The capital-output ratio of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.solow_romer(country="Bolivia")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Output per person in Bolivia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"growth"</code></td>
+<td style="text-align: left;">The growth rate of output per person in Bolivia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"capital output"</code></td>
+<td style="text-align: left;">The capital-output ratio of Bolivia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">GDP per person of Bolivia beside the model with ideas, 1990 to 2023</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-labor_market" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-labor_market"><code>pm.labor_market()</code></h3>
+<p><code>pm.labor_market()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The labor market of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"tax"</code></td>
+<td style="text-align: left;">Employment and the tax rate in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"tax revenue"</code></td>
+<td style="text-align: left;">Tax revenue and the tax rate in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Employment in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-bathtub" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-bathtub"><code>pm.bathtub()</code></h3>
+<p><code>pm.bathtub()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"flows"</code></td>
+<td style="text-align: left;">The bathtub model of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">The unemployment rate of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"natural rate"</code></td>
+<td style="text-align: left;">The natural rate of unemployment in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.bathtub(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"flows"</code></td>
+<td style="text-align: left;">The bathtub model of Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">The unemployment rate of Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"natural rate"</code></td>
+<td style="text-align: left;">The natural rate of unemployment in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Unemployment in Japan, 1990 to 2025</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-quantity_theory" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-quantity_theory"><code>pm.quantity_theory()</code></h3>
+<p><code>pm.quantity_theory()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"inflation"</code></td>
+<td style="text-align: left;">Money growth and inflation in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"price level"</code></td>
+<td style="text-align: left;">The price level of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"countries"</code></td>
+<td style="text-align: left;">Money growth and inflation in 147 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.quantity_theory(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"inflation"</code></td>
+<td style="text-align: left;">Money growth and inflation in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"price level"</code></td>
+<td style="text-align: left;">The price level of Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"countries"</code></td>
+<td style="text-align: left;">Money growth and inflation in 147 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Money growth and inflation in Japan, 1990 to 2025</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-seigniorage" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-seigniorage"><code>pm.seigniorage()</code></h3>
+<p><code>pm.seigniorage()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Seigniorage in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"inflation"</code></td>
+<td style="text-align: left;">The deficit and inflation in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Deficits and inflation in 124 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.seigniorage(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Seigniorage in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"inflation"</code></td>
+<td style="text-align: left;">The deficit and inflation in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Deficits and inflation in 124 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-fisher" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-fisher"><code>pm.fisher()</code></h3>
+<p><code>pm.fisher()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"real rate"</code></td>
+<td style="text-align: left;">The real interest rate in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"after tax"</code></td>
+<td style="text-align: left;">The tax on interest in Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Interest rates and inflation in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.fisher(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"real rate"</code></td>
+<td style="text-align: left;">The real interest rate in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"after tax"</code></td>
+<td style="text-align: left;">The tax on interest in Japan</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Interest rates and inflation in Japan</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-okun_law" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-okun_law"><code>pm.okun_law()</code></h3>
+<p><code>pm.okun_law()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Okun’s law in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"growth"</code></td>
+<td style="text-align: left;">Growth and unemployment in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"cycle"</code></td>
+<td style="text-align: left;">A business cycle in Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Okun’s law in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"united states"</code></td>
+<td style="text-align: left;">Okun’s law in the United States, 1960 to 2025</td>
+<td style="text-align: left;">year</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"actual and potential"</code></td>
+<td style="text-align: left;">Actual and potential GDP in the United States, 1929 to 2025</td>
+<td style="text-align: left;">year</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.okun_law(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Okun’s law in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"growth"</code></td>
+<td style="text-align: left;">Growth and unemployment in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"cycle"</code></td>
+<td style="text-align: left;">A business cycle in Japan</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Okun’s law in Japan</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"united states"</code></td>
+<td style="text-align: left;">Okun’s law in the United States, 1960 to 2025</td>
+<td style="text-align: left;">year</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"actual and potential"</code></td>
+<td style="text-align: left;">Actual and potential GDP in the United States, 1929 to 2025</td>
+<td style="text-align: left;">year</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-phillips_curve" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-phillips_curve"><code>pm.phillips_curve()</code></h3>
+<p><code>pm.phillips_curve()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The Phillips curve in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Inflation and short-run output in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The Phillips curve in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"united states"</code></td>
+<td style="text-align: left;">The Phillips curve in the United States, 1961 to 2025</td>
+<td style="text-align: left;">year</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.phillips_curve(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The Phillips curve in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Inflation and short-run output in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The Phillips curve in Japan</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"united states"</code></td>
+<td style="text-align: left;">The Phillips curve in the United States, 1961 to 2025</td>
+<td style="text-align: left;">year</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-is_curve" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-is_curve"><code>pm.is_curve()</code></h3>
+<p><code>pm.is_curve()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The IS curve in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"multiplier"</code></td>
+<td style="text-align: left;">The multiplier in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Short-run output and the real interest rate in the United States</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-is_mp" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-is_mp"><code>pm.is_mp()</code></h3>
+<p><code>pm.is_mp()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The IS/MP diagram of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.is_mp(country="United States", year=2007)</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The IS/MP diagram of the United States</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The IS/MP model and short-run output of the United States, 1960 to 2024</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-as_ad" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-as_ad"><code>pm.as_ad()</code></h3>
+<p><code>pm.as_ad()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Aggregate supply and aggregate demand in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Inflation and short-run output in Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"loop"</code></td>
+<td style="text-align: left;">The inflation-output loop of Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"interest rate"</code></td>
+<td style="text-align: left;">The interest rate of the central bank of Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.as_ad(country="United States", start=1979, end=1986)</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Aggregate supply and aggregate demand in the United States</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Inflation and short-run output in the United States</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"loop"</code></td>
+<td style="text-align: left;">The inflation-output loop of the United States</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"interest rate"</code></td>
+<td style="text-align: left;">The interest rate of the central bank of the United States</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Inflation and short-run output of the United States, 1978 to 1986</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-taylor_rule" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-taylor_rule"><code>pm.taylor_rule()</code></h3>
+<p><code>pm.taylor_rule()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"rule"</code></td>
+<td style="text-align: left;">The policy rule of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"parts"</code></td>
+<td style="text-align: left;">The interest rate of the rule in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The interest rate of the United States and the policy rule</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-deflationary_spiral" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-deflationary_spiral"><code>pm.deflationary_spiral()</code></h3>
+<p><code>pm.deflationary_spiral()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">A stuck interest rate in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.deflationary_spiral(country="Japan", start=1998, end=2003)</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">A stuck interest rate in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">A stuck interest rate in Japan, 1998 to 2003: the model and the data</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-dsge" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-dsge"><code>pm.dsge()</code></h3>
+<p><code>pm.dsge()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The labor market of the DSGE model for Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"impulse response"</code></td>
+<td style="text-align: left;">The impulse response of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.dsge(country="United States", year=2009)</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The labor market of the DSGE model for the United States</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"impulse response"</code></td>
+<td style="text-align: left;">The impulse response of the United States</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Productivity and real GDP of the United States, 1970 to 2023</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-consumption" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-consumption"><code>pm.consumption()</code></h3>
+<p><code>pm.consumption()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"budget"</code></td>
+<td style="text-align: left;">The choice of a household in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"consumption function"</code></td>
+<td style="text-align: left;">The consumption function of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Growth of income and saving of households in 28 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-investment" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-investment"><code>pm.investment()</code></h3>
+<p><code>pm.investment()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Desired capital in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"investment rate"</code></td>
+<td style="text-align: left;">The investment rate and the corporate tax in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"tobin q"</code></td>
+<td style="text-align: left;">Tobin’s q in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.investment(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Desired capital in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"investment rate"</code></td>
+<td style="text-align: left;">The investment rate and the corporate tax in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"tobin q"</code></td>
+<td style="text-align: left;">Tobin’s q in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Investment and the user cost of capital in Japan, 2000 to 2024</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-stock_price" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-stock_price"><code>pm.stock_price()</code></h3>
+<p><code>pm.stock_price()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"price"</code></td>
+<td style="text-align: left;">The price of a share in Harbor Boatworks</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"price earnings"</code></td>
+<td style="text-align: left;">The price-earnings ratio in Harbor Boatworks</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.stock_price(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"price"</code></td>
+<td style="text-align: left;">The price of a share in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"price earnings"</code></td>
+<td style="text-align: left;">The price-earnings ratio in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Share prices and GDP in Japan, 1990 to 2025</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-government_debt" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-government_debt"><code>pm.government_debt()</code></h3>
+<p><code>pm.government_debt()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Government debt in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"dynamics"</code></td>
+<td style="text-align: left;">Debt dynamics in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.government_debt(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Government debt in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"dynamics"</code></td>
+<td style="text-align: left;">Debt dynamics in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The government debt of Japan, 2000 to 2024</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-trade" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-trade"><code>pm.trade()</code></h3>
+<p><code>pm.trade()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"consumption"</code></td>
+<td style="text-align: left;">Trade between the North and the South</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"price"</code></td>
+<td style="text-align: left;">The price of a computer with free trade</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"gains"</code></td>
+<td style="text-align: left;">The gains from trade</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The trade of Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-saving_and_investment" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-saving_and_investment"><code>pm.saving_and_investment()</code></h3>
+<p><code>pm.saving_and_investment()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"parts"</code></td>
+<td style="text-align: left;">Saving and investment in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Saving, investment, and the current account of the United States</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-foreign_debt" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-foreign_debt"><code>pm.foreign_debt()</code></h3>
+<p><code>pm.foreign_debt()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Net foreign assets of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"dynamics"</code></td>
+<td style="text-align: left;">The change of net foreign assets of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"required surplus"</code></td>
+<td style="text-align: left;">The trade balance that keeps the foreign debt of Islandia constant</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.foreign_debt(country="United States")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Net foreign assets of the United States</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"dynamics"</code></td>
+<td style="text-align: left;">The change of net foreign assets of the United States</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"required surplus"</code></td>
+<td style="text-align: left;">The trade balance that keeps the foreign debt of the United States constant</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The net foreign assets of the United States, 2000 to 2024</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-exchange_rate" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-exchange_rate"><code>pm.exchange_rate()</code></h3>
+<p><code>pm.exchange_rate()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"interest rate"</code></td>
+<td style="text-align: left;">The exchange rate of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">The exchange rate of Islandia over the years</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"long run"</code></td>
+<td style="text-align: left;">The exchange rate of Islandia in the long run</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.exchange_rate(country="Japan")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"interest rate"</code></td>
+<td style="text-align: left;">The exchange rate of Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">The exchange rate of Japan over the years</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"long run"</code></td>
+<td style="text-align: left;">The exchange rate of Japan in the long run</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The value of the currency of Japan in US dollars, 2000 to 2023</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-purchasing_power" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-purchasing_power"><code>pm.purchasing_power()</code></h3>
+<p><code>pm.purchasing_power()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"prices"</code></td>
+<td style="text-align: left;">Prices at home and abroad: Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"services"</code></td>
+<td style="text-align: left;">Productivity and prices: Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Prices and income in 150 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-currency_peg" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-currency_peg"><code>pm.currency_peg()</code></h3>
+<p><code>pm.currency_peg()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"interest rate"</code></td>
+<td style="text-align: left;">The interest rate that defends the peg of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"price level"</code></td>
+<td style="text-align: left;">Prices with a fixed exchange rate in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.currency_peg(country="Bolivia", start=2012)</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"interest rate"</code></td>
+<td style="text-align: left;">The interest rate that defends the peg of Bolivia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"price level"</code></td>
+<td style="text-align: left;">Prices with a fixed exchange rate in Bolivia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">The interest rate and the exchange rate of Bolivia, 2012 to 2023</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-open_economy" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-open_economy"><code>pm.open_economy()</code></h3>
+<p><code>pm.open_economy()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Aggregate supply and aggregate demand in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Inflation and short-run output in Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"loop"</code></td>
+<td style="text-align: left;">The inflation-output loop of Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"interest rate"</code></td>
+<td style="text-align: left;">The interest rates in Islandia and abroad</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"is curve"</code></td>
+<td style="text-align: left;">The IS curve of the open economy Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"net exports"</code></td>
+<td style="text-align: left;">Net exports of Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.open_economy(country="Japan", start=1981, end=1986)</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Aggregate supply and aggregate demand in Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Inflation and short-run output in Japan</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"loop"</code></td>
+<td style="text-align: left;">The inflation-output loop of Japan</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"interest rate"</code></td>
+<td style="text-align: left;">The interest rates in Japan and abroad</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"is curve"</code></td>
+<td style="text-align: left;">The IS curve of the open economy Japan</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"net exports"</code></td>
+<td style="text-align: left;">Net exports of Japan</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Interest rates and net exports of Japan, 1980 to 1986</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-growth_accounting" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-growth_accounting"><code>pm.growth_accounting()</code></h3>
+<p><code>pm.growth_accounting()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"contributions"</code></td>
+<td style="text-align: left;">Where does growth come from in Islandia?</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Growth accounting in China</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"countries"</code></td>
+<td style="text-align: left;">Growth accounting in China</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-development_accounting" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-development_accounting"><code>pm.development_accounting()</code></h3>
+<p><code>pm.development_accounting()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"parts"</code></td>
+<td style="text-align: left;">Output per worker in Islandia, compared with the United States</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Why are some countries poor? 142 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"countries"</code></td>
+<td style="text-align: left;">Why are some countries poor? 142 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-convergence" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-convergence"><code>pm.convergence()</code></h3>
+<p><code>pm.convergence()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">The way of Islandia to its steady state</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"speed"</code></td>
+<td style="text-align: left;">The speed of convergence in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Do poor countries grow faster? 84 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"countries"</code></td>
+<td style="text-align: left;">Do poor countries grow faster? 84 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"dispersion"</code></td>
+<td style="text-align: left;">Do the average incomes of countries move closer together? 84 countries</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-augmented_solow" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-augmented_solow"><code>pm.augmented_solow()</code></h3>
+<p><code>pm.augmented_solow()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">The transition of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"investment rate"</code></td>
+<td style="text-align: left;">Investment and income in Islandia</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"speed"</code></td>
+<td style="text-align: left;">How fast does Islandia converge?</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Does human capital help to explain incomes? 123 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-institutions" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-institutions"><code>pm.institutions()</code></h3>
+<p><code>pm.institutions()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"islands"</code></td>
+<td style="text-align: left;">Do better institutions make a country richer?</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"instrument"</code></td>
+<td style="text-align: left;">An instrument: old fevers, institutions, and income</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"bias"</code></td>
+<td style="text-align: left;">What the simple regression finds</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-balance_of_payments" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-balance_of_payments"><code>pm.balance_of_payments()</code></h3>
+<p><code>pm.balance_of_payments()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"ledger"</code></td>
+<td style="text-align: left;">The balance of payments of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-current_account" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-current_account"><code>pm.current_account()</code></h3>
+<p><code>pm.current_account()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Saving, investment, and the real exchange rate of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Saving, investment, and the current account of the United States</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.current_account(country="Mexico")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Saving, investment, and the real exchange rate of Mexico</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Saving, investment, and the current account of Mexico</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-debt_run" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-debt_run"><code>pm.debt_run()</code></h3>
+<p><code>pm.debt_run()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"renewal"</code></td>
+<td style="text-align: left;">The debt that lenders must renew in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"run"</code></td>
+<td style="text-align: left;">Can a run start in Islandia?</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.debt_run(country="Bolivia")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"renewal"</code></td>
+<td style="text-align: left;">The debt that lenders must renew in Bolivia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"run"</code></td>
+<td style="text-align: left;">Can a run start in Bolivia?</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-currency_market" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-currency_market"><code>pm.currency_market()</code></h3>
+<p><code>pm.currency_market()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"market"</code></td>
+<td style="text-align: left;">The market for the dollar of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"reserves"</code></td>
+<td style="text-align: left;">How long the reserves of Islandia last</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-reserves_and_credit" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-reserves_and_credit"><code>pm.reserves_and_credit()</code></h3>
+<p><code>pm.reserves_and_credit()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"balance sheet"</code></td>
+<td style="text-align: left;">Credit and reserves of the central bank of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">Reserves of the central bank of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"years left"</code></td>
+<td style="text-align: left;">How long the reserves of Islandia last</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-exchange_rate_regime" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-exchange_rate_regime"><code>pm.exchange_rate_regime()</code></h3>
+<p><code>pm.exchange_rate_regime()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"losses"</code></td>
+<td style="text-align: left;">A fixed or a flexible rate for Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"turning point"</code></td>
+<td style="text-align: left;">Where the two regimes are equal in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-is_lm" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-is_lm"><code>pm.is_lm()</code></h3>
+<p><code>pm.is_lm()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">Output and the interest rate in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"goods market"</code></td>
+<td style="text-align: left;">The goods market of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"money market"</code></td>
+<td style="text-align: left;">The money market of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-mundell_fleming" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-mundell_fleming"><code>pm.mundell_fleming()</code></h3>
+<p><code>pm.mundell_fleming("fixed")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">A fixed exchange rate in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"external balance"</code></td>
+<td style="text-align: left;">External balance in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"mobility"</code></td>
+<td style="text-align: left;">Policy and the mobility of capital in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"rules"</code></td>
+<td style="text-align: left;">Four shocks and three rules in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.mundell_fleming("flexible")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">A flexible exchange rate in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"external balance"</code></td>
+<td style="text-align: left;">External balance in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"mobility"</code></td>
+<td style="text-align: left;">Policy and the mobility of capital in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"rules"</code></td>
+<td style="text-align: left;">Four shocks and three rules in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-overshooting" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-overshooting"><code>pm.overshooting()</code></h3>
+<p><code>pm.overshooting()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"path"</code></td>
+<td style="text-align: left;">The exchange rate of Islandia after a change of money</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"speed of prices"</code></td>
+<td style="text-align: left;">Slow prices and the first day in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-speculative_attack" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-speculative_attack"><code>pm.speculative_attack()</code></h3>
+<p><code>pm.speculative_attack()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"attack"</code></td>
+<td style="text-align: left;">A speculative attack on the currency of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"reserves"</code></td>
+<td style="text-align: left;">The reserves of the central bank of Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"exchange rate"</code></td>
+<td style="text-align: left;">The fixed rate and its shadow in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"date"</code></td>
+<td style="text-align: left;">The date of the attack in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-defend_or_quit" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-defend_or_quit"><code>pm.defend_or_quit()</code></h3>
+<p><code>pm.defend_or_quit()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"zones"</code></td>
+<td style="text-align: left;">Defend or quit: Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-sudden_stop" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-sudden_stop"><code>pm.sudden_stop()</code></h3>
+<p><code>pm.sudden_stop()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"rules"</code></td>
+<td style="text-align: left;">Foreign lending to Islandia stops</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"openness"</code></td>
+<td style="text-align: left;">Openness and the slump after a stop in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Sudden stops in Mexico?</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.sudden_stop(country="Mexico", year=1995)</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"rules"</code></td>
+<td style="text-align: left;">Foreign lending to Mexico stops</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"openness"</code></td>
+<td style="text-align: left;">Openness and the slump after a stop in Mexico</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"data"</code></td>
+<td style="text-align: left;">Sudden stops in Mexico?</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-required_depreciation" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-required_depreciation"><code>pm.required_depreciation()</code></h3>
+<p><code>pm.required_depreciation()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The real depreciation that a stop requires in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.required_depreciation(country="Chile")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"diagram"</code></td>
+<td style="text-align: left;">The real depreciation that a stop requires in Chile</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-debt_in_foreign_money" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-debt_in_foreign_money"><code>pm.debt_in_foreign_money()</code></h3>
+<p><code>pm.debt_in_foreign_money()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"feedback"</code></td>
+<td style="text-align: left;">When fear feeds itself in Islandia</td>
+<td style="text-align: left;">steps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"debt"</code></td>
+<td style="text-align: left;">Does a weaker currency help or hurt Islandia?</td>
+<td style="text-align: left;">steps</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-country_profile" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-country_profile"><code>pm.country_profile()</code></h3>
+<p><code>pm.country_profile()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"income"</code></td>
+<td style="text-align: left;">GDP per person in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"growth"</code></td>
+<td style="text-align: left;">Growth of real GDP in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"inflation"</code></td>
+<td style="text-align: left;">Inflation in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"unemployment"</code></td>
+<td style="text-align: left;">Unemployment in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"spending"</code></td>
+<td style="text-align: left;">The uses of GDP in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"debt"</code></td>
+<td style="text-align: left;">Government debt in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"current account"</code></td>
+<td style="text-align: left;">The current account of Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-business_cycle" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-business_cycle"><code>pm.business_cycle()</code></h3>
+<p><code>pm.business_cycle()</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"output"</code></td>
+<td style="text-align: left;">Real GDP and its trend in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"short run"</code></td>
+<td style="text-align: left;">Short-run output in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"growth"</code></td>
+<td style="text-align: left;">Growth of real GDP in Bolivia</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"smoothness"</code></td>
+<td style="text-align: left;">How smooth is the trend of Bolivia?</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"last years"</code></td>
+<td style="text-align: left;">The ends of a trend are unreliable: Bolivia</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="graphs-relationship" class="level3">
+<h3 class="anchored" data-anchor-id="graphs-relationship"><code>pm.relationship()</code></h3>
+<p><code>pm.relationship("human_capital", "gdp_per_person", log="y")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"points"</code></td>
+<td style="text-align: left;">GDP per person and human capital per worker in 133 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"misses"</code></td>
+<td style="text-align: left;">What the line leaves open: GDP per person and human capital per worker in 133 countries</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+<p><code>pm.relationship("growth", "change of unemployment", country="United States")</code></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 60%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">What it shows</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>"points"</code></td>
+<td style="text-align: left;">Change of the unemployment rate and growth rate of real GDP in the United States</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"over time"</code></td>
+<td style="text-align: left;">Change of the unemployment rate and growth rate of real GDP over the years in the United States</td>
+<td style="text-align: left;">country</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"misses"</code></td>
+<td style="text-align: left;">What the line leaves open in the United States</td>
+<td style="text-align: left;">country</td>
+</tr>
+</tbody>
+</table>
+<!-- end of graphs -->
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script>
+// Code boxes: every block of code sits in a box with a title and a Copy button. Python boxes also get "Open in Colab",
+// which opens the notebook of the page. The page names it with its own button, an <a data-pm-notebook>. A box inside
+// .pm-no-colab, or on a page without such a button, has only Copy. The script comes from the geometrics website.
+(function () {
+  "use strict";
+
+  var SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  // Colab's two interlocking arcs, drawn inline (no third-party image request)
+  var SVG_COLAB = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path stroke="#f9ab00" d="M10.5 7.6a5 5 0 1 0 0 8.8"/><path stroke="#e8710a" d="M13.5 7.6a5 5 0 1 1 0 8.8"/></svg>';
+  var TITLES = { signature: "signature", terminal: "terminal" };
+  var TERMINAL_START = /^(\$ |pip |uv |git |quarto |python -m )/;
+
+  function isReferencePage() {
+    return !!document.querySelector("#quarto-document-content .pm-examples");
+  }
+
+  function pageNotebook() {
+    var marker = document.querySelector("a[data-pm-notebook]");
+    return marker ? marker.getAttribute("href") : null;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+      } catch (e) {
+        reject(e);
+      }
+      document.body.removeChild(area);
+    });
+  }
+
+  function copyButton(code, kind) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "pm-code__btn";
+    button.setAttribute("aria-label", "Copy to clipboard");
+    var idle = SVG_COPY + '<span aria-live="polite">Copy</span>';
+    button.innerHTML = idle;
+    var timer;
+    button.addEventListener("click", function () {
+      var text = code.innerText.replace(/\n$/, "");
+      if (kind === "terminal") text = text.replace(/^\$ /gm, "");
+      copyText(text).then(function () {
+        button.classList.add("is-copied");
+        button.innerHTML = SVG_CHECK + '<span aria-live="polite">Copied</span>';
+        button.setAttribute("aria-label", "Copied to clipboard");
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          button.classList.remove("is-copied");
+          button.innerHTML = idle;
+          button.setAttribute("aria-label", "Copy to clipboard");
+        }, 2000);
+      });
+    });
+    return button;
+  }
+
+  function colabButton(url) {
+    var link = document.createElement("a");
+    link.className = "pm-code__btn";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.innerHTML = SVG_COLAB + '<span>Open in Colab<span class="pm-visually-hidden">: ' +
+      "this page's notebook (opens in a new tab)</span></span>";
+    return link;
+  }
+
+  function kindOf(box, reference) {
+    var pre = box.querySelector("pre");
+    var code = box.querySelector("code");
+    if (!code) return null;
+    var classes = [box.className, pre && pre.className, code.className].join(" ");
+    if (/\bpm-signature\b/.test(classes)) return "signature";
+    var python = /\b(python|py)\b/.test(classes);
+    if (python && reference && !box.closest(".pm-examples")) return "signature";
+    if (python) return "python";
+    if (/\b(bash|sh|shell|console|zsh)\b/.test(classes)) return "terminal";
+    var first = (code.textContent || "").trim().split("\n")[0];
+    if (TERMINAL_START.test(first)) return "terminal";
+    return null;
+  }
+
+  function colabTarget(box, reference, notebook) {
+    if (box.closest(".pm-no-colab")) return null;
+    var explicit = box.closest("[data-colab]");
+    if (explicit) return explicit.getAttribute("data-colab");
+    if (reference && !box.closest(".pm-examples")) return null;
+    return notebook;
+  }
+
+  function wrap(box, reference, notebook) {
+    var kind = kindOf(box, reference);
+    var code = box.querySelector("code");
+    if (!kind || !code) return;
+    var target = kind === "python" ? colabTarget(box, reference, notebook) : null;
+    var title = TITLES[kind] || (target ? "python · runs in Colab" : "python");
+    var shell = document.createElement("div");
+    shell.className = "pm-code pm-code--" + kind;
+    var top = document.createElement("div");
+    top.className = "pm-code__bar pm-code__bar--top";
+    top.innerHTML = '<div class="pm-code__label"><div class="pm-code__dots" aria-hidden="true">' +
+      '<span></span><span></span><span></span></div><span class="pm-code__title">' + title +
+      "</span></div>";
+    top.appendChild(copyButton(code, kind));
+    box.parentNode.insertBefore(shell, box);
+    shell.appendChild(top);
+    shell.appendChild(box);
+    if (target) {
+      var bottom = document.createElement("div");
+      bottom.className = "pm-code__bar pm-code__bar--bottom";
+      bottom.appendChild(colabButton(target));
+      shell.appendChild(bottom);
+    }
+  }
+
+  function init() {
+    var reference = isReferencePage();
+    var notebook = pageNotebook();
+    var boxes = document.querySelectorAll("#quarto-document-content div.sourceCode");
+    Array.prototype.forEach.call(boxes, function (box) {
+      if (!box.closest(".pm-code")) wrap(box, reference, notebook);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+// "Start here" is also one of the lessons, so Quarto marks it in the menu on every lesson. Mark "Lessons" instead.
+(function () {
+  var links = document.querySelectorAll(".navbar-nav .nav-link");
+  var start = Array.prototype.find.call(links, function (a) { return /start-here\.html$/.test(a.pathname || ""); });
+  var lessons = Array.prototype.find.call(links, function (a) { return /lessons\/(index\.html)?$/.test(a.pathname || ""); });
+  if (!start || !lessons || !start.classList.contains("active") || start.pathname === location.pathname) return;
+  start.classList.remove("active");
+  start.removeAttribute("aria-current");
+  lessons.classList.add("active");
+})();
+
+// A live graph is a page of its own. It gets the height that its words and sliders need, also on a phone.
+(function () {
+  "use strict";
+  function fit(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart")) return;
+      var set = function () {
+        var high = Math.ceil(page.body.getBoundingClientRect().height) + 4;
+        if (high > 120 && Math.abs(high - frame.clientHeight) > 3) frame.style.height = high + "px";
+      };
+      set();
+      new frame.contentWindow.ResizeObserver(set).observe(page.body);
+    } catch (e) { /* a page from the disk: the height of the library stays */ }
+  }
+  // The dark theme shows the black lines of a graph in white. So the words of the graph say "white" there.
+  function words(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart") || page.pmWords) return;
+      var places = ["story", "source", "tell", "guide", "cards", "moves", "equations"].map(function (id) {
+        return page.getElementById(id);
+      }).filter(Boolean);
+      var set = page.pmWords = function () {
+        var dark = document.body.classList.contains("quarto-dark");
+        places.forEach(function (place) {
+          var walk = page.createTreeWalker(place, 4);  // 4: only the words, so that a bold title stays bold
+          while (walk.nextNode()) {
+            var now = walk.currentNode.nodeValue;
+            var text = dark ? now.replace(/\bblack\b/g, "white") : now.replace(/\bwhite\b/g, "black");
+            if (text !== now) walk.currentNode.nodeValue = text;
+          }
+        });
+      };
+      set();
+      var watch = new frame.contentWindow.MutationObserver(set);
+      places.forEach(function (place) { watch.observe(place, { childList: true, subtree: true }); });
+      new MutationObserver(set).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) { /* a page from the disk: the words of the library stay */ }
+  }
+  function start() {
+    Array.prototype.forEach.call(document.querySelectorAll("iframe.pm-graph"), function (frame) {
+      frame.addEventListener("load", function () { fit(frame); words(frame); });
+      fit(frame);
+      words(frame);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/quarcs-lab\.github\.io\/pymacro102\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Carlos Mendez. The code has the <a href="https://github.com/quarcs-lab/pymacro102/blob/main/LICENSE">MIT license</a>. The data keep <a href="./data.html">their own licenses</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://quarcs-lab.org">QuaRCS Lab</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

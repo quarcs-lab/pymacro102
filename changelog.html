@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Changelog – pymacro102</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/favicon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5f1ab0d301078cc402702ba6f8979d86.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-5f08cb8d39070e187aa8ef59d583853c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-bf5cbc96ffe56d8188649ea25fdfe676.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-43340dfbd6554d2d937fac09774f1d2c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta name="theme-color" content="#0a1628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="alternate" type="text/markdown" href="https://quarcs-lab.github.io/pymacro102/llms.txt" title="llms.txt for LLMs">
+
+
+<meta property="og:title" content="Changelog – pymacro102">
+<meta property="og:description" content="What is new in each version.">
+<meta property="og:image" content="https://quarcs-lab.github.io/pymacro102/images/social-card.jpg">
+<meta property="og:site_name" content="pymacro102">
+<meta name="twitter:title" content="Changelog – pymacro102">
+<meta name="twitter:description" content="What is new in each version.">
+<meta name="twitter:image" content="https://quarcs-lab.github.io/pymacro102/images/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/logo-navbar.svg" alt="pymacro102" class="navbar-logo light-content">
+    <img src="./images/logo-navbar.svg" alt="pymacro102" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">pymacro102</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./lessons/start-here.html"> 
+<span class="menu-text">Start here</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./lessons/index.html"> 
+<span class="menu-text">Lessons</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./chapters/index.html"> 
+<span class="menu-text">Chapters</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./models/index.html"> 
+<span class="menu-text">Models</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./reference/index.html"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Data</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-data">    
+        <li>
+    <a class="dropdown-item" href="./facts/gallery.html">
+ <span class="dropdown-text">Gallery of data figures</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./facts/index.html">
+ <span class="dropdown-text">Figures with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./choose-data.html">
+ <span class="dropdown-text">Countries, years, and forms</span></a>
+  </li>  
+        <li><hr class="dropdown-divider"></li>
+        <li>
+    <a class="dropdown-item" href="./data.html">
+ <span class="dropdown-text">Real data in the models</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models-with-data.html">
+ <span class="dropdown-text">Models with real data</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models/country_profile.html">
+ <span class="dropdown-text">A profile of one country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models/business_cycle.html">
+ <span class="dropdown-text">The business cycle of a country</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./models/relationship.html">
+ <span class="dropdown-text">Two variables and a line</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-more" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">More</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-more">    
+        <li>
+    <a class="dropdown-item" href="./teachers.html">
+ <span class="dropdown-text">For teachers</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./graphs-and-tables.html">
+ <span class="dropdown-text">Graphs and tables</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./equations.html">
+ <span class="dropdown-text">How to write an equation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./use-with-llms.html">
+ <span class="dropdown-text">For AI / LLMs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="./changelog.html">
+ <span class="dropdown-text">Changelog</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://quarcs-lab.github.io/macro102-site/">
+ <span class="dropdown-text">The book</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/quarcs-lab/pymacro102"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#section" id="toc-section" class="nav-link active" data-scroll-target="#section">0.9.1</a></li>
+  <li><a href="#section-1" id="toc-section-1" class="nav-link" data-scroll-target="#section-1">0.9.0</a></li>
+  <li><a href="#section-2" id="toc-section-2" class="nav-link" data-scroll-target="#section-2">0.8.0</a></li>
+  <li><a href="#section-3" id="toc-section-3" class="nav-link" data-scroll-target="#section-3">0.7.0</a></li>
+  <li><a href="#section-4" id="toc-section-4" class="nav-link" data-scroll-target="#section-4">0.6.0</a></li>
+  <li><a href="#section-5" id="toc-section-5" class="nav-link" data-scroll-target="#section-5">0.5.0</a></li>
+  <li><a href="#lessons-and-website-december-29-2026" id="toc-lessons-and-website-december-29-2026" class="nav-link" data-scroll-target="#lessons-and-website-december-29-2026">Lessons and website, December 29, 2026</a></li>
+  <li><a href="#section-6" id="toc-section-6" class="nav-link" data-scroll-target="#section-6">0.4.0</a></li>
+  <li><a href="#section-7" id="toc-section-7" class="nav-link" data-scroll-target="#section-7">0.3.1</a></li>
+  <li><a href="#section-8" id="toc-section-8" class="nav-link" data-scroll-target="#section-8">0.3.0</a></li>
+  <li><a href="#section-9" id="toc-section-9" class="nav-link" data-scroll-target="#section-9">0.2.0</a></li>
+  <li><a href="#section-10" id="toc-section-10" class="nav-link" data-scroll-target="#section-10">0.1.0</a></li>
+  </ul>
+<div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Changelog</h1>
+<p class="subtitle lead">What is new in each version.</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="section" class="level2">
+<h2 class="anchored" data-anchor-id="section">0.9.1</h2>
+<p>The graph of the extra interest that companies pay, <code>pm.facts.interest_rate_spreads()</code>, now names the right source. In January 2027, the book changed the data of Figure 14.1, and the library reads the file of the book.</p>
+<ul>
+<li><strong>The source:</strong> the U.S. Department of the Treasury, High Quality Market corporate bond yield curve, and the Federal Reserve. Before, the library still named the old source.</li>
+<li><strong>The companies:</strong> they have a high credit rating, A or better. So the extra interest is smaller than before: 1.1 points on average from 1996 to 2007, and at most 4.8 points, in October 2008.</li>
+<li><strong>The explanations:</strong> the page, the help text, and the question under the graph do not speak of risky borrowers any more.</li>
+</ul>
+<p>The text above some graphs is also corrected:</p>
+<ul>
+<li><strong>Graphs without names on their axes:</strong> the small graphs of a crisis, such as <code>pm.facts.currency_crises("Mexico", year=1994)</code>, said “horizontal value on the horizontal axis”. Now this text names only an axis that has a name.</li>
+</ul>
+<p>No number and no model changed.</p>
+</section>
+<section id="section-1" class="level2">
+<h2 class="anchored" data-anchor-id="section-1">0.9.0</h2>
+<p>Two new appendices of the book are in the library: Appendix J, “Balance of Payments and Exchange Rates”, and Appendix K, “The Mundell-Fleming Model and Exchange Rate Crises”.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pm.mundell_fleming(<span class="st">"flexible"</span>).change(a<span class="op">=</span><span class="dv">4</span>).plot(steps<span class="op">=</span><span class="va">True</span>)        <span class="co"># a tax cut that only moves the exchange rate</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>pm.speculative_attack().plot()                                     <span class="co"># the day on which the reserves disappear</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>pm.facts.currency_crises(<span class="st">"Mexico"</span>, year<span class="op">=</span><span class="dv">1994</span>).plot()               <span class="co"># the numbers around a real crisis</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pm.facts.international_reserves(<span class="st">"Bolivia"</span>, start<span class="op">=</span><span class="dv">2005</span>).plot()      <span class="co"># reserves with gold and without it</span></span></code></pre></div>
+<p><strong>14 new models</strong></p>
+<ul>
+<li><strong>Appendix J:</strong> <code>balance_of_payments()</code>, <code>current_account()</code>, <code>debt_run()</code>, <code>currency_market()</code>, <code>reserves_and_credit()</code>, and <code>exchange_rate_regime()</code>.</li>
+<li><strong>Appendix K:</strong> <code>is_lm()</code>, <code>mundell_fleming()</code>, <code>overshooting()</code>, <code>speculative_attack()</code>, <code>defend_or_quit()</code>, <code>sudden_stop()</code>, <code>required_depreciation()</code>, and <code>debt_in_foreign_money()</code>.</li>
+<li><strong>The exchange rate is the one of the book:</strong> E is the price of the own currency, so a depreciation is a fall in E.</li>
+<li><strong>Real countries:</strong> <code>current_account()</code>, <code>debt_run()</code>, <code>sudden_stop()</code>, and <code>required_depreciation()</code> accept <code>country=</code>. No data measure the numbers of the other ten models, and their pages say which function shows real countries.</li>
+<li><strong>Equations:</strong> each model has a typed form, such as <code>pm.learn.mundell_fleming()</code>.</li>
+</ul>
+<p><strong>4 new functions with real data</strong></p>
+<ul>
+<li><strong><code>pm.facts.international_reserves()</code>:</strong> with gold and without it. <code>trend=</code> shows when the reserves would end.</li>
+<li><strong><code>pm.facts.balance_of_payments()</code>:</strong> every item of one year, or the accounts over the years.</li>
+<li><strong><code>pm.facts.short_term_debt_and_reserves()</code>:</strong> the debt that is due within a year, in percent of reserves.</li>
+<li><strong><code>pm.facts.currency_crises()</code>:</strong> the numbers around a crisis, a table of the ten crises of the book, and any other country and year.</li>
+</ul>
+<p><strong>More</strong></p>
+<ul>
+<li><strong>Six lessons</strong> in a new group, “Exchange rates and crises”, and a notebook for each of the two appendices.</li>
+<li><strong><code>pm.foreign_debt()</code></strong> has a new graph, <code>"required surplus"</code>: the trade surplus that a foreign debt requires.</li>
+<li><strong><code>pm.facts.currency_value()</code></strong> accepts <code>scale="ratio"</code>.</li>
+</ul>
+<p><strong>Corrected</strong></p>
+<ul>
+<li><strong>A country that gave up its own currency:</strong> the exchange rates of Ecuador since 2000, El Salvador since 2001, and San Marino since 1999 were the ones of the new money, so the value of the old currency seemed to jump. Now the old currency keeps its last rate.</li>
+</ul>
+</section>
+<section id="section-2" class="level2">
+<h2 class="anchored" data-anchor-id="section-2">0.8.0</h2>
+<p>The library now draws the data figures of the book. <code>pm.facts</code> has 73 functions, one for each topic. Without an argument, almost every function draws a figure of the book. With arguments, it draws your countries and your years.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pm.facts.inflation().plot()                                         <span class="co"># the figure of the book</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>pm.facts.inflation([<span class="st">"Bolivia"</span>, <span class="st">"Peru"</span>, <span class="st">"Japan"</span>], start<span class="op">=</span><span class="dv">1992</span>).plot()  <span class="co"># other countries and years</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pm.facts.investment_rate(<span class="st">"all"</span>, by<span class="op">=</span><span class="st">"region"</span>, start<span class="op">=</span><span class="dv">1980</span>).plot()      <span class="co"># the median country of each region</span></span></code></pre></div>
+<p><strong>The functions</strong></p>
+<ul>
+<li><strong>The names are the topics:</strong> <code>income_per_person()</code>, <code>unemployment_rate()</code>, <code>government_debt_ratio()</code>, <code>trade_balance()</code>, and many more. When a figure of the book gets another number, the code stays the same. <a href="https://quarcs-lab.github.io/pymacro102/facts/">The list</a> has all of them.</li>
+<li><strong>Countries:</strong> one name, a list, a group such as <code>"OECD"</code>, <code>"South Asia"</code>, or <code>"low income"</code>, or <code>"all"</code>. <code>country=</code> marks one country in a group.</li>
+<li><strong>Years:</strong> <code>start=</code>, <code>end=</code>, and <code>year=</code>. <code>year=(2003, 2007)</code> is the average of a period, and <code>year=[2000, 2020]</code> compares two years.</li>
+<li><strong>Forms:</strong> <code>form="growth"</code>, <code>"log"</code>, <code>"index"</code>, <code>"relative"</code>, or <code>"change"</code>, where they make sense.</li>
+<li><strong>Groups and decades:</strong> <code>by="region"</code>, <code>by="income"</code>, or <code>by="decade"</code>.</li>
+<li><strong>The same commands for all of them:</strong> <code>.plot()</code>, <code>.table()</code>, <code>.change()</code>, <code>.compare()</code>, <code>.sources()</code>, <code>.python()</code>, <code>.data</code>, and <code>.text</code>.</li>
+<li><strong><code>data=</code>:</strong> your own table.</li>
+<li><strong><code>pm.facts.big_mac_index()</code>:</strong> the price of a Big Mac in 55 countries and the euro area since 2000, compared with the United States. It also has the index that takes GDP per person into account, and other base currencies.</li>
+</ul>
+<p><strong>The website</strong></p>
+<ul>
+<li><a href="https://quarcs-lab.github.io/pymacro102/facts/gallery.html">A gallery</a> of the data figures of the book, chapter by chapter, with the line of code for each one.</li>
+<li><a href="https://quarcs-lab.github.io/pymacro102/choose-data.html">Countries, years, and forms</a>, a guide to the arguments that all functions share.</li>
+<li>A page and a notebook for each function, and a notebook with the data figures of each chapter.</li>
+</ul>
+<p><strong>Good to know</strong></p>
+<ul>
+<li><strong>Two topics have a model with a real country already,</strong> so they have no second function: <code>pm.gdp_expenditure()</code> and <code>pm.taylor_rule()</code>.</li>
+<li><strong>Three figures of the book are not here,</strong> or only in part, because they show results of regressions: Figures F.9 and G.5, and two of the three pictures of Figure F.6.</li>
+<li><strong>Some data are read from the internet.</strong> Their owners do not allow a copy, or do not say so. The function then reads the public data folder of the book. It says so when there is no connection.</li>
+<li><strong>Money growth of the United Kingdom in 1992, Switzerland in 2000, and Japan in 2001 is left out now,</strong> also in the models. The statistics changed their definition of money in these years. The average growth of money in Japan since 1990 is 2.7 percent, and it was 2.1 percent in version 0.7.0.</li>
+<li><strong><code>pm.data("groups")</code></strong> has the region and the income level of each country, and the clubs that it belongs to.</li>
+</ul>
+</section>
+<section id="section-3" class="level2">
+<h2 class="anchored" data-anchor-id="section-3">0.7.0</h2>
+<p>Real data can now set the numbers of a model. Name a country, and look at the model beside the data. The website explains it in <a href="https://quarcs-lab.github.io/pymacro102/data.html">Real data in the models</a>, and <a href="https://quarcs-lab.github.io/pymacro102/models-with-data.html">Models with real data</a> lists what the data do in each model.</p>
+<p><strong>Real data in the models</strong></p>
+<ul>
+<li><strong><code>country=</code>:</strong> 30 models accept a real country, such as <code>pm.solow(country="Bolivia")</code>. The data set some numbers, and all others keep the value of the book.</li>
+<li><strong><code>start=</code>, <code>end=</code>, and <code>year=</code></strong> choose the years. In <code>pm.convergence()</code>, the years have the name <code>period=</code>, because <code>start</code> means something else there.</li>
+<li><strong><code>data=</code>:</strong> your own table, as a dictionary, a table of pandas, or the name of a CSV file. The library checks the names of the columns and their units.</li>
+<li><strong>The graph “data”:</strong> 34 models show the model beside the data, with sliders. Four of them, <code>pm.romer()</code>, <code>pm.labor_market()</code>, <code>pm.is_curve()</code>, and <code>pm.trade()</code>, have this graph without <code>country=</code> in the function, because no data measure their numbers.</li>
+<li><strong><code>.sources()</code>:</strong> a table that says which numbers come from the data, which ones from the book, and which ones follow from the others.</li>
+<li><strong>When you move a slider,</strong> the title and the texts say which number is yours and no longer the one of the data.</li>
+</ul>
+<p><strong>Four new models</strong></p>
+<ul>
+<li><strong><code>pm.gdp_expenditure()</code></strong>, Chapter 2: consumption, investment, government consumption, and net exports.</li>
+<li><strong><code>pm.taylor_rule()</code></strong>, Chapter 13: the policy rule beside the interest rate of a real central bank.</li>
+<li><strong><code>pm.saving_and_investment()</code></strong>, Chapter 19: saving, investment, and the trade balance.</li>
+<li><strong><code>pm.purchasing_power()</code></strong>, Chapter 20: the price of the same basket in two countries.</li>
+</ul>
+<p><strong>Three functions for data analysis</strong></p>
+<ul>
+<li><strong><code>pm.country_profile()</code>:</strong> the key numbers of one country beside another one.</li>
+<li><strong><code>pm.business_cycle()</code>:</strong> real GDP, its trend, and short-run output, also for countries without an official estimate.</li>
+<li><strong><code>pm.relationship()</code>:</strong> two variables, a line, and how sure we can be about its slope.</li>
+</ul>
+<p><strong>Data</strong></p>
+<ul>
+<li><strong><code>pm.data("countries")</code>:</strong> 43 variables for 217 countries, from the Penn World Table 11.0, the World Development Indicators, the World Economic Outlook of October 2026, the OECD, and the Bank for International Settlements. <code>latest=True</code> reads the newest files of the book.</li>
+<li><strong><code>pm.data("variables")</code></strong> has the unit and the source of each variable, <code>pm.data("country list")</code> has the names of the countries and their years, and <code>pm.data("schooling")</code> has the data of Appendix F.</li>
+<li>The notes on the data name the license of each file. The data of the International Monetary Fund need its permission for commercial reuse.</li>
+</ul>
+<p><strong>Lessons and notebooks</strong></p>
+<ul>
+<li>Almost every chapter notebook has a part with real data and a task about your own country.</li>
+</ul>
+</section>
+<section id="section-4" class="level2">
+<h2 class="anchored" data-anchor-id="section-4">0.6.0</h2>
+<p>Eleven choices after the audit. Six of them make the library go further than the book, and each page, graph, or table says so where a student meets it. Each choice has a test in <code>tests/test_choices.py</code>. Issue 26 has the reasons.</p>
+<p><strong>Models</strong></p>
+<ul>
+<li><strong><code>pm.dsge()</code>:</strong> a sticky wage now catches up. In each quarter, the share <code>xi</code> of the nominal wages stays the same, and the others change to the level that clears the market. The default of 0.74 is the estimate of Smets and Wouters in Appendix I of the book. Quarter 0 is the same as before, and later quarters are different. <code>xi=1</code> gives the wage that never changes. The graph “impulse response” measures every variable from its steady state.</li>
+<li><strong><code>pm.investment()</code>:</strong> Tobin’s q takes the tax into account, q = ((1 − τ) MPK − d) / R. So q is one at the desired capital, with a tax too. Without a tax, nothing changes.</li>
+<li><strong><code>pm.labor_market()</code>:</strong> a tax shows how much of it firms pay (<code>by_firms</code>), how much workers pay (<code>by_workers</code>), and the tax revenue (<code>revenue</code>), also as an area in the diagram. The new graph “tax revenue” shows the revenue for every tax rate.</li>
+<li><strong><code>pm.development_accounting()</code>:</strong> shares of the gap in logs (<code>log_TFP</code>, <code>log_K</code>, <code>log_h</code>) stand beside the shares of the book.</li>
+</ul>
+<p><strong>Statistics</strong></p>
+<ul>
+<li><strong><code>pm.convergence().plot("dispersion")</code>:</strong> a paired test (Pitman and Morgan) compares the two years, because both hold the same countries. The fall of the spread since 2006 is clear in this test (p = 0.035), and the fall since 2000 is not (p = 0.21).</li>
+<li><strong><code>pm.data("money growth")</code> and <code>pm.quantity_theory().plot("countries")</code>:</strong> both averages of a country now use the same years. The table has 147 countries, and before it had 128. It has the columns <code>years</code>, <code>first_year</code>, and <code>last_year</code>, and no longer <code>years_of_money</code> and <code>years_of_inflation</code>.</li>
+</ul>
+<p><strong>Words</strong></p>
+<ul>
+<li>The omitted factor of the page about institutions is fertile soil, and no longer a healthy climate, because fewer fevers are almost the same as a healthy climate.</li>
+<li><code>r*</code> is the marginal product of capital, before depreciation. The yearly equation for capital per person is a close approximation. The OECD countries were not chosen by chance. The nominal rate of <code>pm.as_ad()</code> uses the inflation of the same year.</li>
+</ul>
+</section>
+<section id="section-5" class="level2">
+<h2 class="anchored" data-anchor-id="section-5">0.5.0</h2>
+<p>An audit of all functions: economics, code, statistics, and explanations. Nine separate readings compared each model with the book and with own calculations. The equations and the simulated numbers were correct. Most errors were sentences that became false when a slider moved. Each correction has a test in <code>tests/test_audit_*.py</code>.</p>
+<p><strong>Economics</strong></p>
+<ul>
+<li><strong><code>pm.solow()</code>:</strong> with population growth, net investment at the steady state is not zero. It equips the new people. The graph of the capital-output ratio no longer explains the scatter of countries with depreciation, because these data use 5 percent for all countries.</li>
+<li><strong><code>pm.convergence()</code>:</strong> the half of the gap is measured in logs, and the graph says so.</li>
+<li><strong><code>pm.as_ad()</code> with a risk premium:</strong> <code>R</code> is now the rate that firms pay, and the new <code>R_ff</code> is the rate of the central bank, as in <code>pm.is_mp()</code>.</li>
+<li><strong><code>pm.consumption()</code>:</strong> saving is income minus consumption. The wealth that goes into the future has its own name, <code>f_future</code>.</li>
+<li><strong><code>pm.labor_market()</code>:</strong> a wage that falls to its floor no longer “stays”, and a rigid wage is not a move along labor supply.</li>
+<li><strong><code>pm.government_debt()</code> and <code>pm.foreign_debt()</code>:</strong> there is no steady state when the interest rate is not below the growth rate, so none is shown.</li>
+<li><strong><code>pm.trade()</code>:</strong> the gains follow the ratio of the prices, and the graph says when the comparative advantage is reversed.</li>
+<li><strong><code>pm.exchange_rate()</code>, <code>pm.currency_peg()</code>, <code>pm.open_economy()</code>, <code>pm.is_mp()</code>, <code>pm.investment()</code>, <code>pm.stock_price()</code>, <code>pm.dsge()</code>:</strong> the sentences now fit each direction and each size of a change.</li>
+</ul>
+<p><strong>Statistics</strong></p>
+<ul>
+<li>A slope that is not significant is no longer read as “poorer countries did not grow faster”.</li>
+<li>Averages of several periods use the number of years as weights.</li>
+<li>The change of the spread of incomes stands beside its 95 percent interval. Growth accounting for countries uses 112 countries.</li>
+<li><code>pm.institutions()</code> no longer says that old fevers lowered incomes when the effect is zero.</li>
+</ul>
+<p><strong>Code</strong></p>
+<ul>
+<li>The programs of <code>.python()</code> for <code>pm.as_ad()</code> run for every combination of shocks.</li>
+<li>Four commands of <code>pm.seigniorage()</code> no longer stop, and a graph no longer changes the model.</li>
+<li><code>.predict()</code> separates slower growth from a fall.</li>
+<li><code>.compare()</code> shows the names of the economies, and <code>.check()</code> marks a result as equal, approximate, or different.</li>
+<li>Sliders reach the values that the lessons ask for, and points and names stay inside the picture.</li>
+</ul>
+<p><strong>Texts:</strong> the chapters, lessons, notebooks, pages of the website, and the file for AI assistants show the corrected numbers and sentences.</p>
+</section>
+<section id="lessons-and-website-december-29-2026" class="level2">
+<h2 class="anchored" data-anchor-id="lessons-and-website-december-29-2026">Lessons and website, December 29, 2026</h2>
+<p>The library itself did not change, so the version is still 0.4.0.</p>
+<ul>
+<li><strong>20 lessons</strong> that begin with a question, each with its own notebook. Together they use all 31 models.</li>
+<li><strong>Home page:</strong> a picture with the Solow model, and an entrance by question.</li>
+<li><strong>Phones:</strong> tables, cards, and the list of functions fit a small screen.</li>
+<li><strong>Website:</strong> a page for teachers, chapters and models in the order of the parts of the book, and lessons on the page of each model and each chapter.</li>
+</ul>
+</section>
+<section id="section-6" class="level2">
+<h2 class="anchored" data-anchor-id="section-6">0.4.0</h2>
+<p>Real data for Chapters 4, 8, and 9. Each graph names its source and its last year.</p>
+<ul>
+<li><strong><code>pm.production().plot("predicted income")</code></strong>, <strong><code>"capital and income"</code></strong>, and <strong><code>"productivity"</code></strong> (Chapter 4): 110 countries from 1980 to 2023. Capital alone predicts incomes that are too high, and total factor productivity explains the rest.</li>
+<li><strong><code>pm.quantity_theory().plot("countries")</code></strong> (Chapter 8): average money growth and inflation in 128 countries since 1990, beside the quantity theory.</li>
+<li><strong><code>pm.phillips_curve().plot("united states")</code></strong> and <strong><code>pm.okun_law().plot("united states")</code></strong> (Chapter 9): one point for each year since 1960, and a line that you fit yourself.</li>
+<li><strong><code>pm.okun_law().plot("actual and potential")</code></strong> (Chapter 9): GDP of the United States since 1929, and its short-run output.</li>
+<li>New tables: <code>pm.data("production")</code>, <code>pm.data("money growth")</code>, and <code>pm.data("united states")</code>.</li>
+<li>New sections with these graphs in the notebooks of Chapters 4, 8, and 9.</li>
+</ul>
+</section>
+<section id="section-7" class="level2">
+<h2 class="anchored" data-anchor-id="section-7">0.3.1</h2>
+<p>Better sentences: all notebooks and all texts of the graphs were read once more against the book.</p>
+<ul>
+<li>A reason now fits the direction and the place of each change. For example, a fall of research productivity has its own words, a household that cannot borrow no longer “spreads” its income, and a line that falls and then rises is not called steeper.</li>
+<li>When one parameter does nothing, the graph says why, for example the interest rate abroad with <code>b_nx=0</code>.</li>
+<li><code>.change(pi_start=...)</code> works, as the graphs say.</li>
+<li><code>pm.open_economy().change(...).plot("is curve")</code> shows the curve before and after the change.</li>
+<li>Several hidden answers in the notebooks are more exact.</li>
+</ul>
+</section>
+<section id="section-8" class="level2">
+<h2 class="anchored" data-anchor-id="section-8">0.3.0</h2>
+<p>The last graphs of the plan.</p>
+<ul>
+<li><strong><code>pm.seigniorage()</code></strong> (Chapter 8): how much inflation a government needs to pay for a deficit with new money, and why this revenue has a ceiling.</li>
+<li><strong><code>pm.currency_peg()</code></strong> (Chapter 20): the interest rate and the price level that a fixed exchange rate allows, also when investors do not trust it.</li>
+<li><strong><code>pm.okun_law().plot("cycle")</code></strong> (Chapter 9): actual and potential output, and unemployment, over a business cycle.</li>
+<li><strong><code>pm.convergence().plot("dispersion")</code></strong> (Appendix E): the spread of incomes across 84 countries since 1960, and what catching up alone would do.</li>
+</ul>
+</section>
+<section id="section-9" class="level2">
+<h2 class="anchored" data-anchor-id="section-9">0.2.0</h2>
+<p>All chapters of the book with a model, from Chapter 3 to Chapter 20, and Appendices D to G.</p>
+<ul>
+<li><strong>Growth in the long run:</strong> <code>growth()</code>, <code>production()</code>, <code>romer()</code>, and <code>solow_romer()</code>.</li>
+<li><strong>Labor and money:</strong> <code>labor_market()</code>, <code>bathtub()</code>, <code>quantity_theory()</code>, and <code>fisher()</code>.</li>
+<li><strong>The short run:</strong> <code>okun_law()</code>, <code>phillips_curve()</code>, <code>is_curve()</code>, <code>is_mp()</code>, <code>as_ad()</code>, and <code>deflationary_spiral()</code>. In a dynamic model, each shock is traced year by year.</li>
+<li><strong>Households, firms, and the government:</strong> <code>dsge()</code>, <code>consumption()</code>, <code>investment()</code>, <code>stock_price()</code>, and <code>government_debt()</code>.</li>
+<li><strong>The open economy:</strong> <code>trade()</code>, <code>foreign_debt()</code>, <code>exchange_rate()</code>, and <code>open_economy()</code>.</li>
+<li><strong>The appendices:</strong> <code>growth_accounting()</code> and <code>development_accounting()</code> with the data of real countries, <code>convergence()</code>, <code>augmented_solow()</code>, and <code>institutions()</code>.</li>
+<li>Every new model has both forms, a page on the website, and its own notebooks. Each chapter has a notebook too.</li>
+<li>New data: <code>pm.data("accounting")</code> for growth and development accounting, and <code>pm.data("catching up")</code> for 84 countries since 1960.</li>
+<li><code>.check()</code> finds more mistakes with a letter that stands at zero.</li>
+</ul>
+</section>
+<section id="section-10" class="level2">
+<h2 class="anchored" data-anchor-id="section-10">0.1.0</h2>
+<p>The first version, with the Solow growth model of Chapter 5.</p>
+<ul>
+<li><code>pm.solow()</code> opens the model in one line, and <code>pm.learn.solow()</code> reads the equations that a student types.</li>
+<li>Eight graphs: the Solow diagram, the diagram with output, the transition of output per person, transition dynamics, the golden rule, and three graphs with real data (the capital-output ratio, convergence, and investment).</li>
+<li>Population growth is part of the same function: <code>pm.solow(d=0.08, n=0.02)</code>.</li>
+<li><code>pm.learn.model()</code> reads a model with any letters.</li>
+<li>Displayed equations use the notation of the book: a bar marks a parameter, a star marks a steady state, and t is the year. In the code, the names stay short: <code>s</code>, <code>d</code>, <code>A</code>, <code>n</code>, <code>k0</code>.</li>
+<li><code>pm.data()</code> holds the data of Figures 5.3, 5.8, 5.9, and 5.10.</li>
+<li>The engine comes from pymacro101. ENGINE.md says which version, and what is different here.</li>
+<li>All checks run on our own computer before every push. The workflows on GitHub start only by hand.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// Code boxes: every block of code sits in a box with a title and a Copy button. Python boxes also get "Open in Colab",
+// which opens the notebook of the page. The page names it with its own button, an <a data-pm-notebook>. A box inside
+// .pm-no-colab, or on a page without such a button, has only Copy. The script comes from the geometrics website.
+(function () {
+  "use strict";
+
+  var SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  // Colab's two interlocking arcs, drawn inline (no third-party image request)
+  var SVG_COLAB = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path stroke="#f9ab00" d="M10.5 7.6a5 5 0 1 0 0 8.8"/><path stroke="#e8710a" d="M13.5 7.6a5 5 0 1 1 0 8.8"/></svg>';
+  var TITLES = { signature: "signature", terminal: "terminal" };
+  var TERMINAL_START = /^(\$ |pip |uv |git |quarto |python -m )/;
+
+  function isReferencePage() {
+    return !!document.querySelector("#quarto-document-content .pm-examples");
+  }
+
+  function pageNotebook() {
+    var marker = document.querySelector("a[data-pm-notebook]");
+    return marker ? marker.getAttribute("href") : null;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy") ? resolve() : reject(new Error("copy failed"));
+      } catch (e) {
+        reject(e);
+      }
+      document.body.removeChild(area);
+    });
+  }
+
+  function copyButton(code, kind) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "pm-code__btn";
+    button.setAttribute("aria-label", "Copy to clipboard");
+    var idle = SVG_COPY + '<span aria-live="polite">Copy</span>';
+    button.innerHTML = idle;
+    var timer;
+    button.addEventListener("click", function () {
+      var text = code.innerText.replace(/\n$/, "");
+      if (kind === "terminal") text = text.replace(/^\$ /gm, "");
+      copyText(text).then(function () {
+        button.classList.add("is-copied");
+        button.innerHTML = SVG_CHECK + '<span aria-live="polite">Copied</span>';
+        button.setAttribute("aria-label", "Copied to clipboard");
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          button.classList.remove("is-copied");
+          button.innerHTML = idle;
+          button.setAttribute("aria-label", "Copy to clipboard");
+        }, 2000);
+      });
+    });
+    return button;
+  }
+
+  function colabButton(url) {
+    var link = document.createElement("a");
+    link.className = "pm-code__btn";
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.innerHTML = SVG_COLAB + '<span>Open in Colab<span class="pm-visually-hidden">: ' +
+      "this page's notebook (opens in a new tab)</span></span>";
+    return link;
+  }
+
+  function kindOf(box, reference) {
+    var pre = box.querySelector("pre");
+    var code = box.querySelector("code");
+    if (!code) return null;
+    var classes = [box.className, pre && pre.className, code.className].join(" ");
+    if (/\bpm-signature\b/.test(classes)) return "signature";
+    var python = /\b(python|py)\b/.test(classes);
+    if (python && reference && !box.closest(".pm-examples")) return "signature";
+    if (python) return "python";
+    if (/\b(bash|sh|shell|console|zsh)\b/.test(classes)) return "terminal";
+    var first = (code.textContent || "").trim().split("\n")[0];
+    if (TERMINAL_START.test(first)) return "terminal";
+    return null;
+  }
+
+  function colabTarget(box, reference, notebook) {
+    if (box.closest(".pm-no-colab")) return null;
+    var explicit = box.closest("[data-colab]");
+    if (explicit) return explicit.getAttribute("data-colab");
+    if (reference && !box.closest(".pm-examples")) return null;
+    return notebook;
+  }
+
+  function wrap(box, reference, notebook) {
+    var kind = kindOf(box, reference);
+    var code = box.querySelector("code");
+    if (!kind || !code) return;
+    var target = kind === "python" ? colabTarget(box, reference, notebook) : null;
+    var title = TITLES[kind] || (target ? "python · runs in Colab" : "python");
+    var shell = document.createElement("div");
+    shell.className = "pm-code pm-code--" + kind;
+    var top = document.createElement("div");
+    top.className = "pm-code__bar pm-code__bar--top";
+    top.innerHTML = '<div class="pm-code__label"><div class="pm-code__dots" aria-hidden="true">' +
+      '<span></span><span></span><span></span></div><span class="pm-code__title">' + title +
+      "</span></div>";
+    top.appendChild(copyButton(code, kind));
+    box.parentNode.insertBefore(shell, box);
+    shell.appendChild(top);
+    shell.appendChild(box);
+    if (target) {
+      var bottom = document.createElement("div");
+      bottom.className = "pm-code__bar pm-code__bar--bottom";
+      bottom.appendChild(colabButton(target));
+      shell.appendChild(bottom);
+    }
+  }
+
+  function init() {
+    var reference = isReferencePage();
+    var notebook = pageNotebook();
+    var boxes = document.querySelectorAll("#quarto-document-content div.sourceCode");
+    Array.prototype.forEach.call(boxes, function (box) {
+      if (!box.closest(".pm-code")) wrap(box, reference, notebook);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+// "Start here" is also one of the lessons, so Quarto marks it in the menu on every lesson. Mark "Lessons" instead.
+(function () {
+  var links = document.querySelectorAll(".navbar-nav .nav-link");
+  var start = Array.prototype.find.call(links, function (a) { return /start-here\.html$/.test(a.pathname || ""); });
+  var lessons = Array.prototype.find.call(links, function (a) { return /lessons\/(index\.html)?$/.test(a.pathname || ""); });
+  if (!start || !lessons || !start.classList.contains("active") || start.pathname === location.pathname) return;
+  start.classList.remove("active");
+  start.removeAttribute("aria-current");
+  lessons.classList.add("active");
+})();
+
+// A live graph is a page of its own. It gets the height that its words and sliders need, also on a phone.
+(function () {
+  "use strict";
+  function fit(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart")) return;
+      var set = function () {
+        var high = Math.ceil(page.body.getBoundingClientRect().height) + 4;
+        if (high > 120 && Math.abs(high - frame.clientHeight) > 3) frame.style.height = high + "px";
+      };
+      set();
+      new frame.contentWindow.ResizeObserver(set).observe(page.body);
+    } catch (e) { /* a page from the disk: the height of the library stays */ }
+  }
+  // The dark theme shows the black lines of a graph in white. So the words of the graph say "white" there.
+  function words(frame) {
+    try {
+      var page = frame.contentDocument;
+      if (!page || !page.getElementById("chart") || page.pmWords) return;
+      var places = ["story", "source", "tell", "guide", "cards", "moves", "equations"].map(function (id) {
+        return page.getElementById(id);
+      }).filter(Boolean);
+      var set = page.pmWords = function () {
+        var dark = document.body.classList.contains("quarto-dark");
+        places.forEach(function (place) {
+          var walk = page.createTreeWalker(place, 4);  // 4: only the words, so that a bold title stays bold
+          while (walk.nextNode()) {
+            var now = walk.currentNode.nodeValue;
+            var text = dark ? now.replace(/\bblack\b/g, "white") : now.replace(/\bwhite\b/g, "black");
+            if (text !== now) walk.currentNode.nodeValue = text;
+          }
+        });
+      };
+      set();
+      var watch = new frame.contentWindow.MutationObserver(set);
+      places.forEach(function (place) { watch.observe(place, { childList: true, subtree: true }); });
+      new MutationObserver(set).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) { /* a page from the disk: the words of the library stay */ }
+  }
+  function start() {
+    Array.prototype.forEach.call(document.querySelectorAll("iframe.pm-graph"), function (frame) {
+      frame.addEventListener("load", function () { fit(frame); words(frame); });
+      fit(frame);
+      words(frame);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/quarcs-lab\.github\.io\/pymacro102\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Carlos Mendez. The code has the <a href="https://github.com/quarcs-lab/pymacro102/blob/main/LICENSE">MIT license</a>. The data keep <a href="./data.html">their own licenses</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/quarcs-lab/pymacro102/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://quarcs-lab.org">QuaRCS Lab</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

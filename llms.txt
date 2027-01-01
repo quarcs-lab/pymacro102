@@ -1,0 +1,266 @@
+# pymacro102
+
+> Models of intermediate macroeconomics, in Python: the companion of the book Intermediate Macroeconomics: An Interactive Python Approach
+> (Macro 102). Every graph has a slider for each parameter. Library version 0.9.1.
+
+Install: pip install git+https://github.com/quarcs-lab/pymacro102
+The library is not on PyPI. Import: import pymacro102 as pm. It needs Python 3.11 or newer.
+
+Every model has two forms with the same numbers and the same graphs:
+
+- Simulate, in one line: pm.solow(k0=2.7).plot()
+- Learn, with equations in normal mathematics: pm.learn.solow("""s = 0.4, d = 0.1, A = 1, k0 = 2.7
+  y = A k^(1/3)
+  Δk = s y - d k""").plot()
+
+Rules:
+
+- Begin with .plot(), a graph with sliders. .table() shows numbers, and .data holds them for pandas.
+- Named graphs are words, such as pm.solow().plot("golden rule"). Use only the names in the help of a model.
+- .plot() takes graph, x, y, sliders, country, steps, and guide. A name, or x and y, but not both.
+- .table() takes letters, years, every, and one letter with several values: .table("y", years=60, every=10).
+- Comparative statics are a copy: pm.solow().change(s=0.6).plot() keeps the start in the graph.
+- pm.solow().change(s=0.6).plot(steps=True) traces the change in small steps. .steps() is another command: it shows each
+  equation with its numbers.
+- A Solow economy without k0 starts in its steady state. Other models have a usual start: read their help.
+- pm.solow().predict(s=0.6, y=3, after="steady state") shows a prediction beside the answer. "up" and "down"
+  compare the economy with the change and without it, in the same year.
+- Units differ between models, so read the help first. In most models, rates are fractions: s=0.4 is 40 percent, and n=0.02
+  is 2 percent a year. In the short-run models (is_curve, is_mp, phillips_curve, okun_law, as_ad, deflationary_spiral,
+  open_economy) and in quantity_theory, seigniorage, fisher, taylor_rule, and growth_accounting, rates are in percent: i=4
+  is 4 percent. In government_debt, i and g are fractions, and d and b0 are percent of GDP. Tax rates are always fractions.
+  Other shares are fractions too, with three exceptions in percent of GDP: sigma in seigniorage, and d and b0 in
+  government_debt. gdp_expenditure and saving_and_investment take amounts in any unit, and with country= percent of GDP.
+- Most parameters have no bar in the code: s is s-bar of the book. Seven names keep it, because the short letter means
+  something else: r_bar, pi_bar, u_bar, i_bar, g_bar, w_bar, and W_bar. Displayed equations show the bars.
+- years= counts the periods of a model: months in bathtub, and quarters in dsge.
+- In equations, a space means "times", and AK is one name. Powers need parentheses: k^(1/3).
+- A wrong name gives a message that lists the right ones. Read it, and do not guess again.
+- country= puts real data into most models: pm.solow(country="Bolivia"). The data set some letters, and the others keep the value of
+  the book. .sources() says where each number comes from, and .plot("data") draws the model beside the data.
+- Years: start= and end=, or year= in a model of one moment. pm.convergence has period=. A letter that comes from the data cannot
+  stand in the same call: write pm.solow(country="Bolivia").change(s=0.3).
+- data= takes the table of a user: a dictionary, a DataFrame, or a CSV file, with the names and units of pm.data("variables").
+  pm.data("country list") has the names of the countries. pm.data("countries", latest=True) reads newer data from the internet.
+- pm.facts has a function for each topic with data, and no model: pm.facts.inflation(["Bolivia", "Japan"], start=1990).plot(). Without
+  arguments, it draws the figure of the book. The first argument is a country, a list, a group such as "OECD", "South Asia", or
+  "low income", or "all". country= marks one country in a group. start=, end=, and year= choose the years: year=(2003, 2007) is an average, and
+  year=[2000, 2020] has two bars. form= is "level", "growth", "log", "index", "relative" (United States = 100), or "change". by= is "region",
+  "income", or "decade". Not every function has every argument, so read its help.
+- Do not invent data for a country. Name the source that the graph names. A correlation is not a cause.
+- For students: ask for a prediction before you show a result.
+
+
+## Models
+
+- [pm.gdp_expenditure](https://quarcs-lab.github.io/pymacro102/models/gdp_expenditure.html): The expenditure on GDP, Chapter 2. Who buys what a country produces?
+- [pm.growth](https://quarcs-lab.github.io/pymacro102/models/growth.html): Constant growth, Chapter 3. How does a small growth rate turn into a large difference in income?
+- [pm.production](https://quarcs-lab.github.io/pymacro102/models/production.html): The production model, Chapter 4. Why does a worker in a rich country produce so much more than a worker in a poor one?
+- [pm.solow](https://quarcs-lab.github.io/pymacro102/models/solow.html): The Solow growth model, Chapter 5. Can more and more capital make a country rich forever?
+- [pm.romer](https://quarcs-lab.github.io/pymacro102/models/romer.html): The Romer model, Chapter 6. What can keep income per person rising, decade after decade?
+- [pm.solow_romer](https://quarcs-lab.github.io/pymacro102/models/solow_romer.html): The Solow and Romer model, Chapter 6. What do capital and ideas do together?
+- [pm.labor_market](https://quarcs-lab.github.io/pymacro102/models/labor_market.html): The labor market, Chapter 7. What decides how many people work, and what they earn?
+- [pm.bathtub](https://quarcs-lab.github.io/pymacro102/models/bathtub.html): The bathtub model of unemployment, Chapter 7. Why is there always some unemployment?
+- [pm.quantity_theory](https://quarcs-lab.github.io/pymacro102/models/quantity_theory.html): The quantity theory of money, Chapter 8. What makes prices rise year after year?
+- [pm.seigniorage](https://quarcs-lab.github.io/pymacro102/models/seigniorage.html): Seigniorage, Chapter 8. How much inflation does a government need to pay for a deficit with new money?
+- [pm.fisher](https://quarcs-lab.github.io/pymacro102/models/fisher.html): The Fisher equation, Chapter 8. Who gains and who loses when inflation rises?
+- [pm.okun_law](https://quarcs-lab.github.io/pymacro102/models/okun_law.html): The law of Okun, Chapter 9. How many jobs does a recession cost?
+- [pm.phillips_curve](https://quarcs-lab.github.io/pymacro102/models/phillips_curve.html): The Phillips curve, Chapter 9. What does a boom do to inflation?
+- [pm.is_curve](https://quarcs-lab.github.io/pymacro102/models/is_curve.html): The IS curve, Chapter 11. When the real interest rate rises, how far does output fall?
+- [pm.is_mp](https://quarcs-lab.github.io/pymacro102/models/is_mp.html): Monetary policy in the IS/MP diagram, Chapter 12. How can one overnight interest rate move the output of a country?
+- [pm.as_ad](https://quarcs-lab.github.io/pymacro102/models/as_ad.html): The AS/AD framework, Chapter 13. How does an economy find its way back after a shock?
+- [pm.taylor_rule](https://quarcs-lab.github.io/pymacro102/models/taylor_rule.html): The policy rule, Chapter 13. Which interest rate should a central bank set?
+- [pm.deflationary_spiral](https://quarcs-lab.github.io/pymacro102/models/deflationary_spiral.html): The deflationary spiral, Chapter 14. Why can falling prices make a crisis worse and worse?
+- [pm.dsge](https://quarcs-lab.github.io/pymacro102/models/dsge.html): A simple DSGE model, Chapter 15. What moves employment and wages from one quarter to the next?
+- [pm.consumption](https://quarcs-lab.github.io/pymacro102/models/consumption.html): The model of consumption, Chapter 16. Why does a household not simply spend what it earns today?
+- [pm.investment](https://quarcs-lab.github.io/pymacro102/models/investment.html): The model of investment, Chapter 17. How much capital does a firm want to own?
+- [pm.stock_price](https://quarcs-lab.github.io/pymacro102/models/stock_price.html): The price of a share, Chapter 17. What is a share of a firm worth?
+- [pm.government_debt](https://quarcs-lab.github.io/pymacro102/models/government_debt.html): Government debt, Chapter 18. When can a government carry its debt forever?
+- [pm.trade](https://quarcs-lab.github.io/pymacro102/models/trade.html): The model of trade, Chapter 19. Why do countries trade, even when one of them is better at everything?
+- [pm.saving_and_investment](https://quarcs-lab.github.io/pymacro102/models/saving_and_investment.html): Saving, investment, and the trade balance, Chapter 19. Where does the money for a trade deficit come from?
+- [pm.foreign_debt](https://quarcs-lab.github.io/pymacro102/models/foreign_debt.html): Trade deficits and foreign debt, Chapter 19. What does it mean when a country buys more than it sells?
+- [pm.exchange_rate](https://quarcs-lab.github.io/pymacro102/models/exchange_rate.html): The exchange rate, Chapter 20. What sets the price of one currency in terms of another one?
+- [pm.purchasing_power](https://quarcs-lab.github.io/pymacro102/models/purchasing_power.html): Prices in two countries, Chapter 20. Why does the same basket cost less in some countries?
+- [pm.currency_peg](https://quarcs-lab.github.io/pymacro102/models/currency_peg.html): A fixed exchange rate, Chapter 20. What does a central bank give up when it fixes the exchange rate?
+- [pm.open_economy](https://quarcs-lab.github.io/pymacro102/models/open_economy.html): The open economy in the short run, Chapter 20. What does a higher interest rate abroad do to output at home?
+- [pm.growth_accounting](https://quarcs-lab.github.io/pymacro102/models/growth_accounting.html): Growth accounting, Appendix D. How much growth comes from inputs, and how much from productivity?
+- [pm.development_accounting](https://quarcs-lab.github.io/pymacro102/models/development_accounting.html): Development accounting, Appendix D. Why are some countries so much poorer than the United States?
+- [pm.convergence](https://quarcs-lab.github.io/pymacro102/models/convergence.html): The speed of convergence, Appendix E. How fast does an economy close the gap to its steady state?
+- [pm.augmented_solow](https://quarcs-lab.github.io/pymacro102/models/augmented_solow.html): The Solow model with human capital, Appendix F. Does human capital explain the income gap between countries?
+- [pm.institutions](https://quarcs-lab.github.io/pymacro102/models/institutions.html): Institutions and income, Appendix G. Do better institutions make a country richer, and by how much?
+- [pm.balance_of_payments](https://quarcs-lab.github.io/pymacro102/models/balance_of_payments.html): The balance of payments, Appendix J. Where does the foreign money of a country come from, and where does it go?
+- [pm.current_account](https://quarcs-lab.github.io/pymacro102/models/current_account.html): The current account and the real exchange rate, Appendix J. Why does a country with a budget deficit borrow abroad?
+- [pm.debt_run](https://quarcs-lab.github.io/pymacro102/models/debt_run.html): A run on short-term debt, Appendix J. When can the fear of lenders alone stop a country from paying?
+- [pm.currency_market](https://quarcs-lab.github.io/pymacro102/models/currency_market.html): The market for a currency, Appendix J. What does a central bank do when nobody wants its currency?
+- [pm.reserves_and_credit](https://quarcs-lab.github.io/pymacro102/models/reserves_and_credit.html): Reserves and domestic credit, Appendix J. Why do reserves disappear when a central bank lends to its government?
+- [pm.exchange_rate_regime](https://quarcs-lab.github.io/pymacro102/models/exchange_rate_regime.html): A fixed or a flexible exchange rate?, Appendix J. When is it better to give up the own monetary policy?
+- [pm.is_lm](https://quarcs-lab.github.io/pymacro102/models/is_lm.html): Output and the interest rate: the IS-LM model, Appendix K. What stops a boom when the central bank does nothing?
+- [pm.mundell_fleming](https://quarcs-lab.github.io/pymacro102/models/mundell_fleming.html): The Mundell-Fleming model, Appendix K. Why does the same policy work in one country and fail in another?
+- [pm.overshooting](https://quarcs-lab.github.io/pymacro102/models/overshooting.html): Why exchange rates overshoot, Appendix K. Why does a currency fall by more than prices ever rise?
+- [pm.speculative_attack](https://quarcs-lab.github.io/pymacro102/models/speculative_attack.html): Crisis 1: a speculative attack, Appendix K. Why do reserves disappear in one day, before they are gone?
+- [pm.defend_or_quit](https://quarcs-lab.github.io/pymacro102/models/defend_or_quit.html): Crisis 2: defend or quit, Appendix K. Can fear alone end a fixed exchange rate?
+- [pm.sudden_stop](https://quarcs-lab.github.io/pymacro102/models/sudden_stop.html): Crisis 3: a sudden stop, Appendix K. What happens when foreign lenders leave from one day to the next?
+- [pm.required_depreciation](https://quarcs-lab.github.io/pymacro102/models/required_depreciation.html): How far does a currency have to fall?, Appendix K. Why would the same stop hurt Argentina more than Chile?
+- [pm.debt_in_foreign_money](https://quarcs-lab.github.io/pymacro102/models/debt_in_foreign_money.html): Crisis 4: debts in foreign money, Appendix K. When does a weaker currency hurt a country?
+
+## Data analysis
+
+These functions have no equations. They have .plot(), .table(), .sources(), .data, and .text, and no .change(), .predict(), or .steps().
+
+- [pm.country_profile](https://quarcs-lab.github.io/pymacro102/models/country_profile.html): A country in numbers. How rich is a country, how fast does it grow, and what is it worried about?
+- [pm.business_cycle](https://quarcs-lab.github.io/pymacro102/models/business_cycle.html): The business cycle of a country. Is an economy above or below its usual level, and how sure can we be?
+- [pm.relationship](https://quarcs-lab.github.io/pymacro102/models/relationship.html): Two variables and a line. Do two variables go together, and how sure can we be?
+
+## Facts: figures with real data
+
+They have .plot(), .table(), .change(), .compare(), .sources(), .python(), .data, and .text.
+
+- [pm.facts.income_per_person](https://quarcs-lab.github.io/pymacro102/facts/income_per_person.html): Income per person. How much richer are people today than long ago, and do poor countries catch up?
+- [pm.facts.growth_and_income](https://quarcs-lab.github.io/pymacro102/facts/growth_and_income.html): Growth and income. Did the countries that are rich today grow fast, and do poor countries grow faster than rich ones?
+- [pm.facts.speed_of_convergence](https://quarcs-lab.github.io/pymacro102/facts/speed_of_convergence.html): The speed of convergence. How fast do poor countries come closer to rich ones, and does it depend on the years?
+- [pm.facts.income_dispersion](https://quarcs-lab.github.io/pymacro102/facts/income_dispersion.html): The spread of incomes between countries. Do the average incomes of countries become more alike?
+- [pm.facts.population_by_income](https://quarcs-lab.github.io/pymacro102/facts/population_by_income.html): People and the income of their country. How many people live in poor countries, and how did this change?
+- [pm.facts.output_and_population](https://quarcs-lab.github.io/pymacro102/facts/output_and_population.html): GDP, population, and GDP per person. Does an economy grow because it has more people, or because each person produces more?
+- [pm.facts.output_per_worker](https://quarcs-lab.github.io/pymacro102/facts/output_per_worker.html): Output per worker. How much does one worker produce, and do countries differ less or more than in income per person?
+- [pm.facts.predicted_and_actual_income](https://quarcs-lab.github.io/pymacro102/facts/predicted_and_actual_income.html): Predicted and actual income. Can differences in capital explain why some countries are rich and others are poor?
+- [pm.facts.productivity_and_income](https://quarcs-lab.github.io/pymacro102/facts/productivity_and_income.html): Productivity and income across countries. Are rich countries rich because they use their resources better?
+- [pm.facts.productivity](https://quarcs-lab.github.io/pymacro102/facts/productivity.html): Total factor productivity over the years. How fast do economies learn to produce more with the same resources?
+- [pm.facts.investment_rate](https://quarcs-lab.github.io/pymacro102/facts/investment_rate.html): Investment rate. Which part of its output does a country use to build machines, houses, and roads?
+- [pm.facts.investment_and_capital](https://quarcs-lab.github.io/pymacro102/facts/investment_and_capital.html): Investment and the capital-output ratio. Do countries with a high investment rate have more capital for each unit of output?
+- [pm.facts.investment_and_income](https://quarcs-lab.github.io/pymacro102/facts/investment_and_income.html): Investment and income. Are countries that invest more also richer?
+- [pm.facts.sources_of_growth](https://quarcs-lab.github.io/pymacro102/facts/sources_of_growth.html): Sources of growth. Does a country grow because it has more machines, because more people work, or because it uses them better?
+- [pm.facts.sources_of_income_gaps](https://quarcs-lab.github.io/pymacro102/facts/sources_of_income_gaps.html): Sources of income gaps. Why does a worker in a poor country produce so much less than a worker in the United States?
+- [pm.facts.commodity_prices](https://quarcs-lab.github.io/pymacro102/facts/commodity_prices.html): Real prices of commodities. Do the prices of metals, fuels, and food rise, because the world needs more and more of them?
+- [pm.facts.institutions_and_income](https://quarcs-lab.github.io/pymacro102/facts/institutions_and_income.html): Institutions and income. Are countries richer when the government protects property?
+- [pm.facts.settler_mortality_and_institutions](https://quarcs-lab.github.io/pymacro102/facts/settler_mortality_and_institutions.html): Settler mortality and institutions. Do the diseases of colonial times still show in the institutions of a country?
+- [pm.facts.settler_mortality_and_income](https://quarcs-lab.github.io/pymacro102/facts/settler_mortality_and_income.html): Settler mortality and income. Are countries poorer today when diseases kept settlers away in the past?
+- [pm.facts.data_coverage](https://quarcs-lab.github.io/pymacro102/facts/data_coverage.html): Countries with data. How many countries can we compare, and since when?
+- [pm.facts.employment_rate](https://quarcs-lab.github.io/pymacro102/facts/employment_rate.html): The employment rate. How many adults have a job, and does this number fall in every recession?
+- [pm.facts.unemployment_rate](https://quarcs-lab.github.io/pymacro102/facts/unemployment_rate.html): The unemployment rate. How many people look for a job and do not find one?
+- [pm.facts.unemployment_forecasts](https://quarcs-lab.github.io/pymacro102/facts/unemployment_forecasts.html): Forecasts of unemployment in the Great Recession. How well did experts know in 2009 what would happen to unemployment?
+- [pm.facts.number_of_jobs](https://quarcs-lab.github.io/pymacro102/facts/number_of_jobs.html): The number of jobs. How many jobs does an economy have, and where are they?
+- [pm.facts.job_forecasts](https://quarcs-lab.github.io/pymacro102/facts/job_forecasts.html): Forecasts of the number of jobs. Did professional forecasters see the Great Recession coming?
+- [pm.facts.labor_share](https://quarcs-lab.github.io/pymacro102/facts/labor_share.html): The labor share. Which part of the income of a country goes to its workers?
+- [pm.facts.wages_and_education](https://quarcs-lab.github.io/pymacro102/facts/wages_and_education.html): Wages and education. How much more do people with a college degree earn, and is it because few people have one?
+- [pm.facts.top_income_share](https://quarcs-lab.github.io/pymacro102/facts/top_income_share.html): The income of the richest people. How much of all income goes to the richest 0.1 percent of the people?
+- [pm.facts.growth_by_income_group](https://quarcs-lab.github.io/pymacro102/facts/growth_by_income_group.html): Growth for poor, middle, and rich people. When a country grows, does the income of everybody grow?
+- [pm.facts.unit_labor_costs](https://quarcs-lab.github.io/pymacro102/facts/unit_labor_costs.html): Unit labor costs. Do wages grow faster than productivity?
+- [pm.facts.inflation](https://quarcs-lab.github.io/pymacro102/facts/inflation.html): Inflation. How fast do prices rise, and is it the same everywhere?
+- [pm.facts.inflation_over_centuries](https://quarcs-lab.github.io/pymacro102/facts/inflation_over_centuries.html): Inflation over centuries. Is it normal that prices rise every year?
+- [pm.facts.countries_with_high_inflation](https://quarcs-lab.github.io/pymacro102/facts/countries_with_high_inflation.html): How common is high inflation?. Is high inflation the problem of a few countries, or of many?
+- [pm.facts.price_level](https://quarcs-lab.github.io/pymacro102/facts/price_level.html): The price level. How much more expensive did everything become?
+- [pm.facts.money_growth_and_inflation](https://quarcs-lab.github.io/pymacro102/facts/money_growth_and_inflation.html): Money growth and inflation. Do countries with fast money growth have high inflation?
+- [pm.facts.money_growth](https://quarcs-lab.github.io/pymacro102/facts/money_growth.html): Money growth. How fast does the quantity of money grow, and what is money?
+- [pm.facts.policy_interest_rate](https://quarcs-lab.github.io/pymacro102/facts/policy_interest_rate.html): The policy interest rate. When does a central bank raise its interest rate, and when does it cut it?
+- [pm.facts.policy_interest_rate_forecasts](https://quarcs-lab.github.io/pymacro102/facts/policy_interest_rate_forecasts.html): Forecasts of the policy interest rate. Does the bond market know what the central bank will do?
+- [pm.facts.nominal_and_real_interest_rates](https://quarcs-lab.github.io/pymacro102/facts/nominal_and_real_interest_rates.html): Nominal and real interest rates. What does a loan really cost after inflation?
+- [pm.facts.interest_rates_by_maturity](https://quarcs-lab.github.io/pymacro102/facts/interest_rates_by_maturity.html): Interest rates of short and long loans. Is a loan for thirty years more expensive than a loan for three months?
+- [pm.facts.interest_rate_spreads](https://quarcs-lab.github.io/pymacro102/facts/interest_rate_spreads.html): The extra interest that companies and banks pay. How afraid are lenders?
+- [pm.facts.government_bond_rates](https://quarcs-lab.github.io/pymacro102/facts/government_bond_rates.html): Interest rates of government bonds. Why does one government pay more for its debt than another?
+- [pm.facts.central_bank_assets](https://quarcs-lab.github.io/pymacro102/facts/central_bank_assets.html): What a central bank owns. What did the central bank buy when its interest rate was already at zero?
+- [pm.facts.bank_lending](https://quarcs-lab.github.io/pymacro102/facts/bank_lending.html): Bank loans. How large was the credit boom before the crisis of the euro area?
+- [pm.facts.share_prices](https://quarcs-lab.github.io/pymacro102/facts/share_prices.html): Share prices. How much did the shares of companies grow after inflation?
+- [pm.facts.share_prices_and_earnings](https://quarcs-lab.github.io/pymacro102/facts/share_prices_and_earnings.html): Share prices and profits. Are shares expensive, compared with the profits of the companies?
+- [pm.facts.house_prices](https://quarcs-lab.github.io/pymacro102/facts/house_prices.html): House prices. Do houses become more expensive than other goods?
+- [pm.facts.real_output](https://quarcs-lab.github.io/pymacro102/facts/real_output.html): Real GDP. How large is the economy, and in which years did it shrink?
+- [pm.facts.actual_and_potential_output](https://quarcs-lab.github.io/pymacro102/facts/actual_and_potential_output.html): Actual and potential output. Does an economy produce as much as it could?
+- [pm.facts.short_run_output](https://quarcs-lab.github.io/pymacro102/facts/short_run_output.html): Short-run output. How far is an economy above or below its potential?
+- [pm.facts.short_run_output_and_inflation](https://quarcs-lab.github.io/pymacro102/facts/short_run_output_and_inflation.html): Short-run output and inflation. Does inflation rise when an economy produces more than its potential?
+- [pm.facts.short_run_output_and_unemployment](https://quarcs-lab.github.io/pymacro102/facts/short_run_output_and_unemployment.html): Short-run output and unemployment. How much does unemployment rise when output falls below its potential?
+- [pm.facts.pandemic_deaths_and_lost_output](https://quarcs-lab.github.io/pymacro102/facts/pandemic_deaths_and_lost_output.html): Deaths and lost output in the pandemic. Did countries with fewer deaths lose more output, or less?
+- [pm.facts.household_income_and_consumption](https://quarcs-lab.github.io/pymacro102/facts/household_income_and_consumption.html): Income and consumption of households. When income jumps, does consumption jump too?
+- [pm.facts.household_saving_rate](https://quarcs-lab.github.io/pymacro102/facts/household_saving_rate.html): Saving of households. Which part of their income do households save?
+- [pm.facts.household_debt](https://quarcs-lab.github.io/pymacro102/facts/household_debt.html): Debt of households. How much do families owe, compared with the size of the economy?
+- [pm.facts.household_wealth](https://quarcs-lab.github.io/pymacro102/facts/household_wealth.html): Wealth of households. How many years of income are families worth?
+- [pm.facts.investment_by_type](https://quarcs-lab.github.io/pymacro102/facts/investment_by_type.html): Private investment by type. Which kind of investment moves most in a recession?
+- [pm.facts.government_spending](https://quarcs-lab.github.io/pymacro102/facts/government_spending.html): Government spending. How large is the government, compared with the economy?
+- [pm.facts.government_spending_by_type](https://quarcs-lab.github.io/pymacro102/facts/government_spending_by_type.html): What the government spends its money on. Which part of federal spending grows, and which one shrinks?
+- [pm.facts.government_revenue_and_spending](https://quarcs-lab.github.io/pymacro102/facts/government_revenue_and_spending.html): Revenue and spending of the government. Does the government spend more than it receives?
+- [pm.facts.government_debt_ratio](https://quarcs-lab.github.io/pymacro102/facts/government_debt_ratio.html): Government debt. How much does a government owe, and is the debt growing faster than the economy?
+- [pm.facts.debt_and_budget_balance](https://quarcs-lab.github.io/pymacro102/facts/debt_and_budget_balance.html): Debt and budget balance. How do the deficits of many years become a debt?
+- [pm.facts.investment_and_budget_balance](https://quarcs-lab.github.io/pymacro102/facts/investment_and_budget_balance.html): Investment and the budget balance. When the government borrows more, do firms invest less?
+- [pm.facts.health_spending](https://quarcs-lab.github.io/pymacro102/facts/health_spending.html): Health spending. Why does the United States spend so much more on health than other rich countries?
+- [pm.facts.exports_and_imports](https://quarcs-lab.github.io/pymacro102/facts/exports_and_imports.html): Exports and imports. How much does a country trade with the rest of the world?
+- [pm.facts.trade_balance](https://quarcs-lab.github.io/pymacro102/facts/trade_balance.html): The trade balance. Does a country sell more to the world than it buys?
+- [pm.facts.budget_and_trade_deficits](https://quarcs-lab.github.io/pymacro102/facts/budget_and_trade_deficits.html): Two deficits. When the government borrows more, does the country borrow more from abroad?
+- [pm.facts.current_account](https://quarcs-lab.github.io/pymacro102/facts/current_account.html): The current account. Which countries borrow from the rest of the world, and which ones lend?
+- [pm.facts.net_foreign_assets](https://quarcs-lab.github.io/pymacro102/facts/net_foreign_assets.html): What a country owns abroad. Does a country own more in the world than it owes?
+- [pm.facts.currency_value](https://quarcs-lab.github.io/pymacro102/facts/currency_value.html): Exchange rates. How many yen, euros, or bolivianos does one dollar cost?
+- [pm.facts.real_exchange_rate](https://quarcs-lab.github.io/pymacro102/facts/real_exchange_rate.html): The real exchange rate. Is a country cheap or expensive, compared with the United States?
+- [pm.facts.big_mac_index](https://quarcs-lab.github.io/pymacro102/facts/big_mac_index.html): The Big Mac index. Which currencies look too expensive, and which ones too cheap?
+- [pm.facts.balance_of_payments](https://quarcs-lab.github.io/pymacro102/facts/balance_of_payments.html): The balance of payments. Where did the foreign money of a country come from, and where did it go?
+- [pm.facts.currency_crises](https://quarcs-lab.github.io/pymacro102/facts/currency_crises.html): Currency crises. Which numbers were bad before a currency crisis, and which ones only after it?
+- [pm.facts.international_reserves](https://quarcs-lab.github.io/pymacro102/facts/international_reserves.html): International reserves. How much foreign money does a central bank have, and for how long is it enough?
+- [pm.facts.short_term_debt_and_reserves](https://quarcs-lab.github.io/pymacro102/facts/short_term_debt_and_reserves.html): Short-term debt and reserves. Could a country pay its short-term debts if no lender stayed?
+
+## Lessons
+
+Each one begins with a question. The graphs come first, and the equations second.
+
+- [Start here: four questions about an economy](https://quarcs-lab.github.io/pymacro102/lessons/start-here.html): The first lesson, for students who have not used Python before: growth, recessions, prices, and five commands.
+- [Capital or productivity: what would make a poor country rich?](https://quarcs-lab.github.io/pymacro102/lessons/capital-or-productivity.html): A gift of machines, a gift of productivity, and the question why investors do not send all their capital to poor countries.
+- [Can a country invest its way to lasting growth?](https://quarcs-lab.github.io/pymacro102/lessons/can-investment-keep-growth-going.html): Raise the investment rate again and again, and see what happens. Then let some people look for ideas.
+- [Which disaster leaves a scar?](https://quarcs-lab.github.io/pymacro102/lessons/which-disaster-leaves-a-scar.html): An earthquake, a civil war, and an epidemic hit the same island. One of them makes it poorer forever, and one makes the survivors richer for some time.
+- [Two poor countries: why does only one of them catch up?](https://quarcs-lab.github.io/pymacro102/lessons/do-poor-countries-catch-up.html): Two economies start with the same capital, and one of them hardly grows. Then ask the same question to 110 real countries.
+- [Machines or schools: where should a country invest?](https://quarcs-lab.github.io/pymacro102/lessons/machines-or-schools.html): The same five points of output for machines or for education. Which one pays more, and how long does it take?
+- [Why is anybody unemployed in good times?](https://quarcs-lab.github.io/pymacro102/lessons/why-is-anybody-unemployed.html): Start with a job for everybody, and watch unemployment come back. Then find out which kind of unemployment a policy can reach.
+- [Who pays when a government prints money?](https://quarcs-lab.github.io/pymacro102/lessons/who-pays-when-money-is-printed.html): A deficit without taxes and without loans. Follow the bill until you find the people who pay it.
+- [What does a recession cost, and what does it buy?](https://quarcs-lab.github.io/pymacro102/lessons/what-does-a-recession-buy.html): Lost jobs on one side, lower inflation on the other. Calculate the price of a disinflation, and compare it with the United States of 1980.
+- [You set the interest rate](https://quarcs-lab.github.io/pymacro102/lessons/you-set-the-interest-rate.html): You are the central bank of Islandia. Bad news arrives, inflation moves, and your information is wrong.
+- [One oil shock, three central banks](https://quarcs-lab.github.io/pymacro102/lessons/one-oil-shock-three-central-banks.html): The same bad news and three answers: patient, normal, and strict. Which one is the best?
+- [What can a central bank do at a rate of zero?](https://quarcs-lab.github.io/pymacro102/lessons/what-can-a-bank-do-at-zero.html): The interest rate is at its limit, and output is still too low. Look for other ways out before prices begin to fall.
+- [Which shock was it?](https://quarcs-lab.github.io/pymacro102/lessons/which-shock-was-it.html): Three recessions and three different reasons. Be the detective, and then open the files of 1974, 1982, and 2009.
+- [Would you spend a tax rebate?](https://quarcs-lab.github.io/pymacro102/lessons/would-you-spend-a-tax-rebate.html): The government sends money to everybody. Some people spend all of it, others spend nothing, and both are right.
+- [How far does an interest rate reach?](https://quarcs-lab.github.io/pymacro102/lessons/how-far-does-an-interest-rate-reach.html): One decision of the central bank travels to a factory, to the stock market, and to a family. Who feels it most?
+- [Can a government borrow forever?](https://quarcs-lab.github.io/pymacro102/lessons/can-a-government-borrow-forever.html): One government has deficits every year and is safe. Another one owes less and is in danger. Find the difference.
+- [Who gains when a country opens its borders?](https://quarcs-lab.github.io/pymacro102/lessons/who-gains-from-trade.html): The North is better at everything and still trades. Both countries gain, and some people in them lose.
+- [Should a country fix its exchange rate?](https://quarcs-lab.github.io/pymacro102/lessons/should-a-country-fix-its-exchange-rate.html): Three wishes and only two of them come true: a stable currency, open capital markets, and an interest rate of your own.
+- [Where did the dollars go?](https://quarcs-lab.github.io/pymacro102/lessons/where-did-the-dollars-go.html): A country sells more than it buys, and its foreign money still disappears. Follow each dollar through the accounts.
+- [How long can a central bank keep its promise?](https://quarcs-lab.github.io/pymacro102/lessons/how-long-can-a-central-bank-keep-its-promise.html): A fixed exchange rate is a promise. Calculate the day on which it breaks, and find out why it breaks earlier.
+- [Who pays for a tax cut when money crosses borders?](https://quarcs-lab.github.io/pymacro102/lessons/who-pays-for-a-tax-cut-when-money-crosses-borders.html): One tax cut in three countries: it works, it works very well, or it does nothing at all.
+- [Can fear alone break a currency?](https://quarcs-lab.github.io/pymacro102/lessons/can-fear-alone-break-a-currency.html): Two countries with the same numbers. One has a crisis, and the other one does not. The difference is what people believe.
+- [Is a weaker currency good news?](https://quarcs-lab.github.io/pymacro102/lessons/is-a-weaker-currency-good-news.html): Exporters say yes, and firms with debts in dollars say no. Who is right depends on one number.
+- [Which crisis was it?](https://quarcs-lab.github.io/pymacro102/lessons/which-crisis-was-it.html): Four models and real numbers. Play the doctor: read the numbers of a country, and find the disease.
+- [Do good laws make a country rich?](https://quarcs-lab.github.io/pymacro102/lessons/do-good-laws-make-a-country-rich.html): Everybody can see that the two go together. Learn how to find out whether one causes the other, on islands where you know the truth.
+- [One crisis, from the first day to the last decade](https://quarcs-lab.github.io/pymacro102/lessons/one-crisis-from-start-to-end.html): A bank fails in Islandia. Follow it through six models, and finish with a project of your own.
+
+## Chapters
+
+- [Chapter 2, Measuring the macroeconomy](https://quarcs-lab.github.io/pymacro102/chapters/ch02-measuring-the-macroeconomy.html): GDP as the sum of consumption, investment, government purchases, and net exports, with the data of 186 countries.
+- [Chapter 3, An overview of long-run economic growth](https://quarcs-lab.github.io/pymacro102/chapters/ch03-an-overview-of-long-run-economic-growth.html): Constant growth, the ratio scale, and the Rule of 70.
+- [Chapter 4, A model of production](https://quarcs-lab.github.io/pymacro102/chapters/ch04-a-model-of-production.html): The Cobb-Douglas production function, the markets for capital and labor, and total factor productivity.
+- [Chapter 5, The Solow growth model](https://quarcs-lab.github.io/pymacro102/chapters/ch05-the-solow-growth-model.html): The Solow diagram, the steady state, comparative statics, transition dynamics, and the data of 110 countries.
+- [Chapter 6, Growth and ideas](https://quarcs-lab.github.io/pymacro102/chapters/ch06-growth-and-ideas.html): The Romer model, balanced growth paths, and the Solow and Romer model together.
+- [Chapter 7, The labor market, wages, and unemployment](https://quarcs-lab.github.io/pymacro102/chapters/ch07-the-labor-market-wages-and-unemployment.html): Labor supply and demand, a tax, a rigid wage, and the bathtub model of unemployment.
+- [Chapter 8, Inflation](https://quarcs-lab.github.io/pymacro102/chapters/ch08-inflation.html): The quantity theory of money, seigniorage, the Fisher equation, and the costs of a surprise.
+- [Chapter 9, An introduction to the short run](https://quarcs-lab.github.io/pymacro102/chapters/ch09-an-introduction-to-the-short-run.html): Short-run output, the Phillips curve, and the law of Okun.
+- [Chapter 11, The IS curve](https://quarcs-lab.github.io/pymacro102/chapters/ch11-the-is-curve.html): The IS curve, demand shocks, and the multiplier.
+- [Chapter 12, Monetary policy and the Phillips curve](https://quarcs-lab.github.io/pymacro102/chapters/ch12-monetary-policy-and-the-phillips-curve.html): The IS/MP diagram, stabilization policy, oil shocks, and the cost of a disinflation.
+- [Chapter 13, Stabilization policy and the AS/AD framework](https://quarcs-lab.github.io/pymacro102/chapters/ch13-stabilization-policy-and-the-as-ad-framework.html): The policy rule, the AD and AS curves, and three shocks traced year by year.
+- [Chapter 14, Financial crises and the short-run model](https://quarcs-lab.github.io/pymacro102/chapters/ch14-financial-crises-and-the-short-run-model.html): Financial frictions, the zero lower bound, and the deflationary spiral.
+- [Chapter 15, DSGE models: the frontier of business cycle research](https://quarcs-lab.github.io/pymacro102/chapters/ch15-dsge-models-the-frontier-of-business-cycle-research.html): The labor market of a DSGE model, a productivity shock, a tax, and a sticky wage.
+- [Chapter 16, Consumption](https://quarcs-lab.github.io/pymacro102/chapters/ch16-consumption.html): The budget constraint, the Euler equation, consumption smoothing, and borrowing constraints.
+- [Chapter 17, Investment](https://quarcs-lab.github.io/pymacro102/chapters/ch17-investment.html): The arbitrage equation, the user cost of capital, taxes, Tobin's q, and the price of a share.
+- [Chapter 18, The government and the macroeconomy](https://quarcs-lab.github.io/pymacro102/chapters/ch18-the-government-and-the-macroeconomy.html): The debt-GDP ratio, primary deficits, and the race between interest and growth.
+- [Chapter 19, International trade](https://quarcs-lab.github.io/pymacro102/chapters/ch19-international-trade.html): Comparative advantage in a world with two countries, and the foreign debt behind a trade deficit.
+- [Chapter 20, Exchange rates and international finance](https://quarcs-lab.github.io/pymacro102/chapters/ch20-exchange-rates-and-international-finance.html): The exchange rate in the long run and in the short run, a fixed exchange rate, and the short-run model of an open economy.
+- [Appendix D, Growth and development accounting](https://quarcs-lab.github.io/pymacro102/chapters/appD-growth-and-development-accounting.html): The Solow residual, the growth of real countries since 1970, and the gap to the United States.
+- [Appendix E, Growth and convergence across countries](https://quarcs-lab.github.io/pymacro102/chapters/appE-growth-and-convergence-across-countries.html): The speed of convergence, the half-life, and the growth of 84 countries since 1960.
+- [Appendix F, The augmented Solow growth model](https://quarcs-lab.github.io/pymacro102/chapters/appF-augmented-solow-growth-model.html): The model of Mankiw, Romer, and Weil: machines and people in one Solow model.
+- [Appendix G, Growth and institutions](https://quarcs-lab.github.io/pymacro102/chapters/appG-growth-and-institutions.html): A simple regression, its two mistakes, and an instrument that finds the true effect.
+- [Appendix J, Balance of payments and exchange rates](https://quarcs-lab.github.io/pymacro102/chapters/appJ-balance-of-payments-and-exchange-rates.html): The accounts of a country with the world, its foreign debt, its reserves, and the choice between a fixed and a flexible exchange rate.
+- [Appendix K, The Mundell-Fleming model and exchange rate crises](https://quarcs-lab.github.io/pymacro102/chapters/appK-the-mundell-fleming-model-and-exchange-rate-crises.html): Output, interest, and the exchange rate in one model. Then four ways into a currency crisis, and the numbers of ten real ones.
+
+## Other pages
+
+- [Reference](https://quarcs-lab.github.io/pymacro102/reference/index.html): every function
+- [Commands](https://quarcs-lab.github.io/pymacro102/reference/commands.html): .plot(), .table(), .predict(), .change(), and the others
+- [Graphs and tables](https://quarcs-lab.github.io/pymacro102/graphs-and-tables.html): every argument of .plot() and .table(), and all graphs
+- [How to write an equation](https://quarcs-lab.github.io/pymacro102/equations.html)
+- [Real data in the models](https://quarcs-lab.github.io/pymacro102/data.html): countries, years, variables, your own table, sources, and licenses
+- [Models with real data](https://quarcs-lab.github.io/pymacro102/models-with-data.html): what the data set in each model, and what the graph "data" shows
+- [Gallery of data figures](https://quarcs-lab.github.io/pymacro102/facts/gallery.html): every data figure of the book, by chapter, with the code
+- [Countries, years, and forms](https://quarcs-lab.github.io/pymacro102/choose-data.html): how to choose the data in pm.facts
+- [Changelog](https://quarcs-lab.github.io/pymacro102/changelog.html)
+- [The help of every function in one file](https://quarcs-lab.github.io/pymacro102/llms-full.txt)
+- [Source code](https://github.com/quarcs-lab/pymacro102)
