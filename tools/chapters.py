@@ -529,8 +529,8 @@ LESSONS.append(Lesson(
     "Chapter 11",
     "The IS curve",
     "When the real interest rate rises, how far does output fall?",
-    "The IS curve, demand shocks, and the multiplier.",
-    ["is_curve"],
+    "The IS curve, demand shocks, the multiplier, and consumption over a life.",
+    ["is_curve", "life_cycle"],
     "The IS curve is the first piece of the short-run model. In this notebook you type it, move the interest rate, and trace demand shocks. The most important skill is to tell a **movement along the curve** from a **shift of the curve**.",
     [
         ("The curve", r"""A firm compares two returns: the **marginal product of capital** $\bar{r}$ from a new machine, and the **real interest rate** $R_t$ from the bank. When the bank pays more, the firm invests less, and output falls:
@@ -558,6 +558,11 @@ $$\tilde{Y}_t = \frac{1}{1-\bar{x}}\,\big(\bar{a} - \bar{b}\,(R_t - \bar{r})\big
 **Predict:** $\bar{x}$ is one third. Without the multiplier, a rise of the interest rate to 6 percent takes away 2 percent of output. How large is the loss with it?""",
          'pm.is_curve(x=1/3).change(R=6).plot("multiplier")',
          "The loss is ⟦-pm.is_curve(x=1/3, R=6)['Y_tilde']⟧ percent. The first round takes 2 percent, the second one a third of it, and each later round is again a third of the one before."),
+        ("Consumption over a life", """In the IS curve, consumption depends on potential output, and not on the output of this year. The reason is the **life-cycle model**: a household looks at the income of its whole life. This household earns 1 unit a year when it is young and old, and up to 7.5 units in the middle of its life.
+
+**Predict:** how does its consumption change over its life?""",
+         "pm.life_cycle().plot()",
+         "It does not change. The household consumes ⟦pm.life_cycle()['C'] : 2⟧ units in every year, its average income. It borrows when it is young, saves from about age 30 to 63, and uses its savings in old age. So a short recession changes its income, and hardly its consumption."),
         ("Can we see the IS curve in the data?", """Each point of the next graph is one year in the United States. The horizontal axis shows short-run output, and the vertical axis shows the real interest rate.
 
 **Predict:** the IS curve falls. Do the points also fall from the left to the right?""",
@@ -581,7 +586,7 @@ LESSONS.append(Lesson(
     "Monetary policy and the Phillips curve",
     "How can one overnight interest rate move output this year and inflation in the years after?",
     "The IS/MP diagram, stabilization policy, oil shocks, and the cost of a disinflation.",
-    ["is_mp"],
+    ["is_mp", "money_market", "mistaken_recession"],
     "The Bank of Islandia sets one interest rate, for one night. In this notebook you follow its effect: from the nominal to the real interest rate, from the real rate to output, and from output to inflation, year by year.",
     [
         ("The MP curve", r"""The central bank sets the nominal rate $i_t$. Inflation is **sticky**: it does not move at once. So the central bank also decides the real rate:
@@ -615,6 +620,23 @@ An oil shock raises $\bar{o}$ by 2 points for one year.
 **Predict:** does inflation fall at once, or year by year? What is the total cost in output?""",
          'pm.phillips_curve(pi_start=10).change(Y_tilde=-2).plot("path")',
          "It falls by one point each year: 9, 8, 7, 6, and then ⟦after(pm.phillips_curve(pi_start=10, Y_tilde=-2), 'π', 5)⟧ percent. The economy loses 2 percent of output in each of five years, so the total is 10 percent of the output of one year."),
+        ("A mistake about potential output", """Potential output grew by 3.5 percent a year. From year 0 on, it grows by only 2.5 percent, and the central bank does not know it. It sees output below the old path, and it fights one half of this "recession" with low interest rates.
+
+**Predict:** is output above or below its true potential? What happens to inflation?""",
+         "pm.mistaken_recession().plot()",
+         "Output is above its true potential, by ⟦after(pm.mistaken_recession(), 'Y_tilde', 7) : 1⟧ percent in year 7, while the central bank sees it ⟦-after(pm.mistaken_recession(), 'Y_seen', 7) : 1⟧ percent below. So inflation rises every year, from 2 to ⟦after(pm.mistaken_recession(), 'π', 7) : 0⟧ percent. This is one reason for the high inflation of the 1970s. The oil shocks are another one."),
+        ("Where the interest rate comes from", r"""People hold less money when the nominal interest rate is higher, because money pays no interest: $M^d = m_0 - i$. With a fixed supply of money $M^s$, the market gives the interest rate:
+
+$$i = m_0 - M^s$$
+
+**Predict:** the central bank wants a higher interest rate. Does it need more money, or less?""",
+         "pm.money_market().change(M_s=4).plot(steps=True)",
+         "Less. With a supply of 4 and not 5, the interest rate rises from 5 to ⟦pm.money_market(M_s=4)['i'] : 0⟧ percent. This is what the words **tight money** mean."),
+        ("", """Most central banks choose the interest rate, and not the supply of money. Now people want to hold one more unit of money at every interest rate.
+
+**Predict:** what does the central bank have to do so that its rate stays at 5 percent?""",
+         "pm.money_market(i=5).change(m_0=11).plot(steps=True)",
+         "It supplies more money, ⟦pm.money_market(i=5, m_0=11)['M_s'] : 0⟧ units and not 5. With a fixed supply, the interest rate would have risen to ⟦pm.money_market(m_0=11)['i'] : 0⟧ percent, although nothing was wrong with the economy. This is why the MP curve is flat."),
         ("The model and real years", """The next graph takes the nominal interest rate and the inflation rate of each year in the United States. The black line is the short-run output of the model with these numbers, and the blue line is short-run output in the data.
 
 **Predict:** the model has no demand shocks here. In which years is the distance between the two lines large?""",
@@ -669,6 +691,11 @@ $$\text{AD: } \tilde{Y}_t = \bar{a} - \bar{b}\,\bar{m}\,(\pi_t - \bar{\pi}) \qqu
 **Predict:** which curve shifts first? Is there a recession, though nobody wanted one?""",
          "pm.as_ad(pi_bar=4).change(pi_bar=2).plot(steps=True)",
          "The AD curve shifts down in year 1, because the central bank raises the real interest rate. Output is ⟦after(pm.as_ad(pi_bar=4).change(pi_bar=2), 'Y_tilde', 1) : 0⟧ percent, and inflation is ⟦after(pm.as_ad(pi_bar=4).change(pi_bar=2), 'π', 1) : 0⟧ percent. Then the AS curve shifts down year by year, because people expect less inflation. In the new steady state, inflation is 2 percent, and output is at potential."),
+        ("A target that people trust", """In the last graph, people looked only at the inflation of last year. Now they trust the central bank: when it says 2 percent, they expect 2 percent.
+
+**Predict:** how deep is the recession this time?""",
+         "pm.as_ad(pi_bar=4, credibility=1).change(pi_bar=2).plot(steps=True)",
+         "There is none. Both curves shift in year 1, and inflation falls to ⟦after(pm.as_ad(pi_bar=4, credibility=1).change(pi_bar=2), 'π', 1) : 0⟧ percent at once. Move **credibility** to 0.5: now the recession in year 1 is half as deep as without any trust. So a central bank with a good reputation pays less for low inflation."),
         ("A demand shock that lasts nine years", """The rest of the world buys more from Islandia, for nine years.
 
 **Predict:** is output above potential in all nine years? What happens in year 10, when the shock ends?""",
@@ -764,7 +791,7 @@ LESSONS.append(Lesson(
     "Chapter 15",
     "DSGE models: the frontier of business cycle research",
     "What moves employment and wages from one quarter to the next?",
-    "The labor market of a DSGE model, a productivity shock, a tax, and a sticky wage.",
+    "The labor market of a DSGE model, a productivity shock, a tax, a sticky wage, and sticky prices.",
     ["dsge"],
     "Modern models of the business cycle have households and firms that plan over time, and random shocks that hit them. In this notebook you work with the heart of such a model, the labor market. The full model of the chapter also has capital accumulation and the plans of households, and this simple version leaves them out: consumption is given.",
     [
@@ -802,6 +829,15 @@ $$\Delta \bar{W}_{t+1} = (1 - \xi_w)\,(P\,w^*_{t+1} - \bar{W}_t)$$
 **Predict:** how long does the monetary expansion raise employment?""",
          'pm.dsge(W_bar=0.75).change(P=1.05).plot("impulse response")',
          "Compare the solid lines with the dashed ones, the same economy without the expansion. In quarter 0, employment is higher by ⟦pm.dsge(W_bar=0.75, P=1.05)['L'] - pm.dsge(W_bar=0.75)['L'] : 2⟧. After two years, most of the difference is gone, and in the long run money is neutral again. The solid and the dashed lines both rise, because a wage of 0.75 was too high from the beginning."),
+        ("Sticky prices", r"""Now the wage is flexible, and firms do not change their prices. They produce what their customers want to buy, $Y^d$, and the production function says how many workers this needs:
+
+$$L = \Big(\frac{Y^d}{A\,K^{1/3}}\Big)^{3/2}$$
+
+The wage is not in this equation, so labor demand is an upright line.
+
+**Predict:** a monetary expansion raises the output demanded by 15 percent. What happens to employment, and what happens to the real wage?""",
+         "pm.dsge(Y_d=1).change(Y_d=1.15).plot(steps=True)",
+         "Both rise: employment from 1 to ⟦pm.dsge(Y_d=1.15)['L'] : 2⟧, and the real wage from ⟦pm.dsge(Y_d=1)['w'] : 2⟧ to ⟦pm.dsge(Y_d=1.15)['w'] : 2⟧, because firms have to pay more to get more workers. With a sticky wage, the real wage fell. In real booms, employment and real wages often rise together."),
         ("Productivity and output in the data", """The idea of the model is that shocks to productivity move output. The next graph shows both for the United States, as distances from their trends.
 
 **Predict:** which of the two lines moves more? Do they move together?""",

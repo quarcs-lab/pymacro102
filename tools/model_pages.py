@@ -474,7 +474,7 @@ With a short-run output of zero, inflation stays where it is. To bring it down, 
     [
         ("The Phillips curve in the United States", "One point for each year since 1961. Move **nu** until the line fits best. The years far from the line had shocks, such as the price of oil in 1974.", 'pm.phillips_curve().plot("united states")'),
     ],
-    [("Figures 9.6 and 12.7", "the Phillips curve", "pm.phillips_curve().plot()"), ("Figure 12.8", "an oil price increase", "pm.phillips_curve().change(o=2).plot()"), ("Figures 12.11 and 12.12", "a recession and falling inflation", 'pm.phillips_curve(pi_start=10).change(Y_tilde=-2).plot("path")'), ("Figure 9.7", "measuring the Phillips curve", 'pm.phillips_curve().plot("united states")')],
+    [("Figures 9.6 and 12.7", "the Phillips curve", "pm.phillips_curve().plot()"), ("Figure 12.8", "an oil price increase", "pm.phillips_curve().change(o=2).plot()"), ("Figures 12.11 and 12.12", "a recession and falling inflation", 'pm.phillips_curve(pi_start=10).change(Y_tilde=-2).plot("path")'), ("Figure 9.7", "measuring the Phillips curve", 'pm.phillips_curve().plot("united states")'), ("Figure 13.4", "the aggregate supply curve, which is the Phillips curve", "pm.phillips_curve(nu=1).plot()")],
 )
 TRIED["phillips_curve"] = Try(
     "Y_tilde=0, nu=0.5, o=0, years=5, pi_start=2",
@@ -533,6 +533,42 @@ Y_tilde = a - b (R - r_bar)   # short-run output (percent)""",
 
 # Chapter 12 -----------------------------------------------------------------------------------------
 
+PAGES["life_cycle"] = Page(
+    "The life-cycle model of consumption",
+    "Why does consumption change so little when income changes so much?",
+    """Most people earn little when they are young, much more in the middle of their life, and little again when they are old. But they eat every day. The **life-cycle model** says that a household looks at the income of its whole life, and consumes its average income in every year.
+
+So the household borrows, or gets help from its family, when it is young. It saves in the years with a high income, and it uses these savings in old age. There is no interest in this model, so all saving of the middle years is exactly as large as all borrowing and all use of savings together.
+
+This is the reason why consumption in the IS curve depends on potential output, and not on the output of the present year: in a short recession, households use their savings and go on as before.""",
+    [
+        ("Income and consumption", "Income rises and falls, and consumption is flat. The green area is saving, and the brown areas are borrowing and the use of savings.", "pm.life_cycle().plot()"),
+        ("A longer work", "The household works until age 70. It has more income in only five years, and it consumes more in every year of its life.", "pm.life_cycle().change(retire=70).plot(steps=True)"),
+        ("A longer life", "The same income has to pay for ten more years, so consumption falls, and the household saves more.", "pm.life_cycle().change(T=90).plot(steps=True)"),
+    ],
+    [],
+    [("Figure 11.5", "the life-cycle model of consumption", "pm.life_cycle().plot()")],
+)
+TRIED["life_cycle"] = Try(
+    "y_low=1, y_high=7.5, retire=65, T=80",
+    "retire=70",
+    "The household works for five more years. Does it consume more only in these five years, or in every year? And by how much?",
+    "In every year, from age 0 to age 80: consumption rises from ⟦old['C'] : 2⟧ to ⟦new['C'] : 2⟧. The five additional years bring an income of ⟦new['Y_life'] - old['Y_life'] : 1⟧, and the household spreads it over all 80 years.",
+)
+LEARNED["life_cycle"] = Learn(
+    """y_low = 1                  # income of one year when young and when old
+y_high = 7.5               # highest income of one year
+retire = 65                # age of retirement
+T = 80                     # length of life (years)
+Y_life = y_low T + (y_high - y_low) (retire - 37.5)   # income of the whole life
+C = Y_life / T             # consumption of each year""",
+    "T = 90",
+    "The household lives ten years longer, and it works as long as before. What happens to its consumption?",
+    "It falls from ⟦old['C'] : 2⟧ to ⟦new['C'] : 2⟧ in every year. The ten additional years bring only the low income of old age, so the average income is lower.",
+    "C = Y_life / retire",
+    "The income of a life has to pay for all years, and not only for the years until retirement. With retire in the place of T, nothing would be left for old age.",
+)
+
 PAGES["is_mp"] = Page(
     "Monetary policy in the IS/MP diagram",
     "How can one overnight interest rate move the output of a country?",
@@ -570,6 +606,84 @@ Y_tilde = a - b (R - r_bar)   # short-run output: the IS curve""",
     "Firms look at the real interest rate, so inflation has to be taken away: R = i - pi.",
 )
 
+PAGES["money_market"] = Page(
+    "The money market",
+    "How does a central bank set an interest rate?",
+    """Cash pays no interest. So the **nominal interest rate** is the price of holding money: when it is higher, people keep less money in their pockets and more on their savings accounts. This is the **demand for money**, a falling line.
+
+The central bank can choose the **supply of money**. Then the supply is an upright line, and the market gives the interest rate at which people want to hold exactly this amount. Less money means a higher rate.
+
+But the demand for money changes all the time, for example before a holiday, and with a fixed supply each of these changes would move the interest rate. So central banks of today choose the **interest rate**, and supply as much money as people want to hold at this rate. Then the supply is a flat line. A central bank can choose one of the two numbers, and never both.
+
+In the model, one more point of the interest rate lowers the demand for money by one unit.""",
+    [
+        ("Demand and supply", "People want to hold exactly the supply of money when the interest rate is 5 percent.", "pm.money_market().plot()"),
+        ("Less money", "The central bank takes money out of the economy. Money is scarce now, so the interest rate rises.", "pm.money_market().change(M_s=4).plot(steps=True)"),
+        ("People want more money, and the supply is fixed", "The interest rate rises, although nothing happened to inflation or to the plans of firms.", "pm.money_market().change(m_0=11).plot()"),
+        ("People want more money, and the interest rate is the target", "The supply line is flat. The central bank supplies more money, and the interest rate stays.", "pm.money_market(i=5).change(m_0=11).plot(steps=True)"),
+    ],
+    [],
+    [("Figure 12.18", "how the central bank sets the nominal interest rate", "pm.money_market().plot()"), ("Figure 12.19", "a higher nominal interest rate", "pm.money_market().change(M_s=4).plot()"), ("Figure 12.20", "a target for the nominal interest rate", "pm.money_market(i=5).change(m_0=11).plot()")],
+)
+TRIED["money_market"] = Try(
+    "M_s=5, m_0=10",
+    "M_s=5.5",
+    "The central bank wants an interest rate of 4.5 percent, and it is 5 percent now. Does it need more money, or less?",
+    "More: with a supply of ⟦new['M_s'] : 1⟧, the interest rate is ⟦new['i'] : 1⟧ percent. People hold more money only when it is cheaper to hold.",
+)
+LEARNED["money_market"] = Learn(
+    """M_s = 5                    # supply of money
+m_0 = 10                   # money that people want to hold at an interest rate of zero
+i = m_0 - M_s              # nominal interest rate (percent)""",
+    "m_0 = 12",
+    "People want to hold more money, and the central bank does not react. What happens to the interest rate?",
+    "It rises from ⟦old['i'] : 0⟧ to ⟦new['i'] : 0⟧ percent. The supply is fixed, so nobody can hold more money. The interest rate has to rise until people are content with the money that exists.",
+    "i = M_s - m_0",
+    "More money means a lower interest rate, so M_s needs the minus.",
+)
+
+PAGES["mistaken_recession"] = Page(
+    "A slowdown mistaken for a recession",
+    "How can a central bank cause high inflation by mistake?",
+    """Nobody can see **potential output**. A central bank can only estimate it, often from the growth of the past. Now potential output begins to grow more slowly, and the central bank does not know it. It sees output fall below the old path, calls this a recession, and fights it with low interest rates.
+
+But there is no recession. Output is **above** its true potential, so inflation rises. And each year, the distance between the belief and the truth becomes larger, so inflation rises every year.
+
+Many economists think that this happened in the United States in the 1970s, after the growth of productivity had slowed down. When year 0 of the graph is 1973, year 7 is 1980. Two oil shocks also raised inflation in these years, and this model leaves them out.""",
+    [
+        ("The belief and the truth", "On the left, output lies between its true potential and the potential in which the central bank believes. On the right, perceived short-run output is below zero, true short-run output is above zero, and inflation rises.", "pm.mistaken_recession().plot()"),
+        ("Without a slowdown", "Potential output grows as before. The central bank is right, and inflation stays.", "pm.mistaken_recession().change(g_new=3.5).plot(steps=True)"),
+        ("A central bank that waits", "It sees a deeper and deeper recession, and it does nothing about it. This keeps inflation where it is.", "pm.mistaken_recession().change(answer=0).plot()"),
+        ("The same mistake in the other direction", "Potential output begins to grow faster, as in the United States in the late 1990s. A central bank that does not see this fights a boom that is none, and inflation falls.", "pm.mistaken_recession(g_old=2.5, g_new=3.5).plot()"),
+        ("The numbers of seven years", "Inflation rises by more every year, because the mistake grows.", "pm.mistaken_recession().table(years=7)"),
+    ],
+    [],
+    [("Figure 12.13", "a slowdown of potential output that looks like a recession", "pm.mistaken_recession().plot()")],
+)
+TRIED["mistaken_recession"] = Try(
+    "g_old=3.5, g_new=2.5, answer=0.5, nu=0.5, pi_start=2",
+    "answer=1",
+    "The central bank fights the whole recession that it sees, and not only one half. Is this better for the economy?",
+    "No. Inflation in year 7 is ⟦after(new, 'π', 7) : 0⟧ percent, and not ⟦after(old, 'π', 7) : 0⟧. The central bank sees no recession any more, so it believes that its policy works. In truth, it has twice the boom.",
+)
+LEARNED["mistaken_recession"] = Learn(
+    """g_old = 3.5                # growth of potential output in the belief of the central bank (percent)
+g_new = 2.5                # true growth of potential output (percent)
+answer = 0.5               # share of the perceived recession that the central bank closes
+nu = 0.5                   # sensitivity of inflation to short-run output
+past pi = 2                # inflation of last year (percent)
+mistake = 0                # distance between believed and true potential output in year 0 (percent)
+Δmistake = g_old - g_new   # the mistake grows
+Y_tilde = answer mistake   # true short-run output (percent)
+Y_seen = Y_tilde - mistake # short-run output in the belief of the central bank (percent)
+pi = past pi + nu Y_tilde  # the Phillips curve""",
+    "g_new = 3",
+    "The slowdown is only half as large. Does inflation in year 7 rise by half as much?",
+    "Yes: to ⟦after(new, 'π', 7) : 1⟧ percent, and not to ⟦after(old, 'π', 7) : 0⟧. From 2 percent on, this is a rise of ⟦after(new, 'π', 7) - 2 : 1⟧ points, and not of ⟦after(old, 'π', 7) - 2 : 0⟧. Every number of this model is in proportion to the slowdown.",
+    "pi = past pi + nu Y_seen",
+    "Prices react to the true short-run output, and not to the one in which the central bank believes. With Y_seen, inflation would fall, and the central bank would be right.",
+)
+
 # Chapter 13 -----------------------------------------------------------------------------------------
 
 PAGES["as_ad"] = Page(
@@ -586,9 +700,11 @@ The two curves cross in every year. People expect the inflation of last year, so
         ("Inflation and output over the years", "The same inflation shock as a path over time.", 'pm.as_ad().change(o=2).plot("path")'),
         ("The loop", "One point for each year. After an inflation shock, the economy moves up and to the left, and then back along the AD curve.", 'pm.as_ad().change(o=2).plot("loop")'),
         ("The interest rate", "What the central bank does each year. The nominal rate cannot go below zero.", 'pm.as_ad().change(a=-4).plot("interest rate")'),
+        ("The AD curve alone", "Higher inflation is a movement along the curve: the central bank raises the real interest rate, and output falls. Here inflation is a number that you move. The AS curve alone is the [Phillips curve](phillips_curve.qmd).", 'pm.as_ad().change(o=2).plot("aggregate demand")'),
+        ("A target that people trust", "With `credibility=1`, people expect the new target, and not the inflation of last year. Then both curves shift at once, and the disinflation costs no output. Move **credibility** down to zero.", "pm.as_ad(pi_bar=4, credibility=1).change(pi_bar=2).plot(steps=True)"),
     ],
     [],
-    [("Figures 13.1 and 13.4", "the AD curve and the AS curve", "pm.as_ad().plot()"), ("Figure 13.3", "an aggressive monetary policy rule", "pm.as_ad().change(m=1).plot()"), ("Figures 13.6 to 13.9", "an inflation shock, year by year", "pm.as_ad().change(o=2).plot(steps=True)"), ("Figures 13.10 and 13.11", "a disinflation", "pm.as_ad(pi_bar=4).change(pi_bar=2).plot(steps=True)"), ("Figures 13.12 to 13.15", "a positive aggregate demand shock", "pm.as_ad(years=9).change(a=2).plot(steps=True)"), ("Figure 14.3", "a financial crisis", "pm.as_ad(b=1, m=1, nu=0.5, years=8).change(a=-2, f=4).plot(steps=True)")],
+    [("Figures 13.1 and 13.2", "the AD curve, and a movement along it", 'pm.as_ad().change(o=2).plot("aggregate demand")'), ("Figure 13.5", "the AD curve and the AS curve", "pm.as_ad().plot()"), ("Figure 13.3", "an aggressive monetary policy rule", "pm.as_ad().change(m=1).plot()"), ("Figures 13.6 to 13.9", "an inflation shock, year by year", "pm.as_ad().change(o=2).plot(steps=True)"), ("Figures 13.10 and 13.11", "a disinflation", "pm.as_ad(pi_bar=4).change(pi_bar=2).plot(steps=True)"), ("Figures 13.12 to 13.15", "a positive aggregate demand shock", "pm.as_ad(years=9).change(a=2).plot(steps=True)"), ("Figure 13.20", "a disinflation without a recession", "pm.as_ad(pi_bar=4, credibility=1).change(pi_bar=2).plot()"), ("Figure 14.3", "a financial crisis", "pm.as_ad(b=1, m=1, nu=0.5, years=8).change(a=-2, f=4).plot(steps=True)")],
 )
 TRIED["as_ad"] = Try(
     "o=0, a=0, years=1, pi_bar=2, m=0.5, nu=1, b=2, r_bar=2",
@@ -701,17 +817,20 @@ PAGES["dsge"] = Page(
 
 A shock to total factor productivity shifts labor demand. Then the shock fades quarter by quarter, and the economy returns to its steady state. With a **sticky wage**, the wage cannot adjust at once, so a fall of productivity costs more jobs. The model takes consumption as given, so it leaves out capital accumulation and the plans of households over time.
 
-A sticky wage does not stay the same forever. The book says that it catches up in time, and its pictures show only the first moment. This function also shows the way back. In each quarter, the share **ξ** of the nominal wages stays the same, and the others change to the level that clears the market. The usual value is 0.74, the estimate of Smets and Wouters in Appendix I of the book, so a wage lasts about four quarters. This is a simple form of the model of Calvo: a worker who gets a new wage does not look ahead. With `xi=1`, the wage never changes.""",
+A sticky wage does not stay the same forever. The book says that it catches up in time, and its pictures show only the first moment. This function also shows the way back. In each quarter, the share **ξ** of the nominal wages stays the same, and the others change to the level that clears the market. The usual value is 0.74, the estimate of Smets and Wouters in Appendix I of the book, so a wage lasts about four quarters. This is a simple form of the model of Calvo: a worker who gets a new wage does not look ahead. With `xi=1`, the wage never changes.
+
+With **sticky prices**, demand decides output. Give the output demanded as `Y_d`, and firms employ the workers that this output needs. Then good news about the future raises employment, and with flexible prices it lowers it. Sticky prices are a picture of one quarter here.""",
     [
         ("The labor market", "Labor demand comes from firms, and labor supply comes from households.", "pm.dsge().plot()"),
         ("A negative productivity shock", "Workers produce less, so labor demand shifts down. Employment and the wage fall.", "pm.dsge().change(A=0.9).plot(steps=True)"),
         ("A sales tax", "The tax puts a wedge between the marginal product of labor and the wage.", "pm.dsge().change(tau=0.1).plot(steps=True)"),
         ("A sticky wage and a higher price level", "The nominal wage stays, so a higher price level lowers the real wage, and firms hire more people.", "pm.dsge(W_bar=0.75).change(P=1.05).plot(steps=True)"),
+        ("Sticky prices and more demand", "Firms do not raise their prices, so they produce what their customers want to buy. Labor demand is upright: firms need the workers for this output at any wage. More demand raises employment and the real wage.", "pm.dsge(Y_d=1).change(Y_d=1.15).plot(steps=True)"),
         ("The impulse response", "The productivity shock fades quarter by quarter. Output and employment follow it.", 'pm.dsge(A=0.97).plot("impulse response")'),
         ("A sticky wage catches up", "The price level rises by 5 percent, and employment rises too. The nominal wage follows quarter by quarter, so the effect disappears. The dashed lines show the same economy without the change. Move **xi** to make the wage more sticky.", 'pm.dsge(W_bar=0.75).change(P=1.05).plot("impulse response")'),
     ],
     [],
-    [("Figure 15.2", "the labor market in the DSGE model", "pm.dsge().plot()"), ("Figure 15.3", "a negative TFP shock", "pm.dsge().change(A=0.8).plot()"), ("Figure 15.4", "a sales tax", "pm.dsge().change(tau=0.2).plot()"), ("Figure 15.6", "sticky wages", "pm.dsge(W_bar=0.75).plot()"), ("Figure 15.7", "a monetary expansion with sticky wages", "pm.dsge(W_bar=0.75).change(P=1.05).plot()")],
+    [("Figure 15.2", "the labor market in the DSGE model", "pm.dsge().plot()"), ("Figure 15.3", "a negative TFP shock", "pm.dsge().change(A=0.8).plot()"), ("Figure 15.4", "a sales tax", "pm.dsge().change(tau=0.2).plot()"), ("Figure 15.6", "sticky wages", "pm.dsge(W_bar=0.75).plot()"), ("Figure 15.7", "a monetary expansion with sticky wages", "pm.dsge(W_bar=0.75).change(P=1.05).plot()"), ("Figure 15.8", "a monetary expansion with sticky prices", "pm.dsge(Y_d=1).change(Y_d=1.15).plot()"), ("Figure 15.10", "good news with sticky prices", "pm.dsge(Y_d=1).change(Y_d=1.1, c=0.7).plot()")],
 )
 TRIED["dsge"] = Try(
     "A=1, rho=0.958, K=1, l=0.9, c=0.6",

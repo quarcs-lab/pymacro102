@@ -38,18 +38,21 @@ from pymacro102.models import ideas as _ideas
 from pymacro102.models import identities as _identities
 from pymacro102.models import institutions as _institutions
 from pymacro102.models import labor as _labor
+from pymacro102.models import lifecycle as _lifecycle
 from pymacro102.models import micro as _micro
 from pymacro102.models import money as _money
+from pymacro102.models import moneymarket as _moneymarket
 from pymacro102.models import mundell as _mundell
 from pymacro102.models import prices as _prices
 from pymacro102.models import production as _production
 from pymacro102.models import shortrun as _shortrun
+from pymacro102.models import slowdown as _slowdown
 from pymacro102.models import solow as _solow
 from pymacro102.models import taylor as _taylor
 from pymacro102.models import trade as _trade
 from pymacro102.models._make import own_letters
 
-__all__ = ["as_ad", "augmented_solow", "balance_of_payments", "bathtub", "consumption", "convergence", "currency_market", "currency_peg", "current_account", "debt_in_foreign_money", "debt_run", "defend_or_quit", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "exchange_rate_regime", "fisher", "fixed_cost", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_lm", "is_mp", "labor_market", "model", "mundell_fleming", "okun_law", "open_economy", "overshooting", "phillips_curve", "production", "purchasing_power", "quantity_theory", "required_depreciation", "reserves_and_credit", "romer", "saving_and_investment", "seigniorage", "solow", "solow_romer", "speculative_attack", "stock_price", "sudden_stop", "taylor_rule", "trade"]
+__all__ = ["as_ad", "augmented_solow", "balance_of_payments", "bathtub", "consumption", "convergence", "currency_market", "currency_peg", "current_account", "debt_in_foreign_money", "debt_run", "defend_or_quit", "deflationary_spiral", "development_accounting", "dsge", "exchange_rate", "exchange_rate_regime", "fisher", "fixed_cost", "foreign_debt", "gdp_expenditure", "government_debt", "growth", "growth_accounting", "institutions", "investment", "is_curve", "is_lm", "is_mp", "labor_market", "life_cycle", "mistaken_recession", "model", "money_market", "mundell_fleming", "okun_law", "open_economy", "overshooting", "phillips_curve", "production", "purchasing_power", "quantity_theory", "required_depreciation", "reserves_and_credit", "romer", "saving_and_investment", "seigniorage", "solow", "solow_romer", "speculative_attack", "stock_price", "sudden_stop", "taylor_rule", "trade"]
 
 
 def __dir__() -> list[str]:
@@ -373,6 +376,58 @@ def okun_law(text: str, name: str = "Islandia", country: str | None = None, star
     return _typed(_shortrun.OkunLaw, text, name, _shortrun.okun_law, country=country, start=start, end=end, data=data)
 
 
+def life_cycle(text: str, name: str = "a household") -> Model:
+    """The life-cycle model of consumption, typed by you.
+
+    pm.learn.life_cycle('''
+        y_low = 1, y_high = 7.5, retire = 65, T = 80
+        Y_life = y_low T + (y_high - y_low) (retire - 37.5)
+        C = Y_life / T
+    ''').plot()
+
+    `.check()` compares each line with pm.life_cycle. Income rises from age 20 to 50, which is as good as the highest income from age 35 on, and it
+    falls in the last five years of work, which costs 2.5 years. 35 + 2.5 is 37.5.
+    """
+    return _typed(_lifecycle.LifeCycle, text, name, _lifecycle.life_cycle)
+
+
+def money_market(text: str, name: str = "Islandia") -> Model:
+    """The money market, typed by you.
+
+    pm.learn.money_market('''
+        M_s = 5, m_0 = 10
+        i = m_0 - M_s
+    ''').plot()
+
+    With a target for the interest rate, i is a number, and the supply of money is the result: M_s = m_0 - i. `.check()` compares your line with
+    pm.money_market.
+    """
+    made = _typed(_moneymarket.MoneyMarket, text, name, _moneymarket.money_market)
+    given = ("i" if "i" in made._numbers else "M_s", "m_0")  # the number that the student typed, and not the result
+    made._fast = lambda numbers: _moneymarket.money_market(name=name, **{i: numbers[i] for i in given if i in numbers})
+    return made
+
+
+def mistaken_recession(text: str, name: str = "Islandia") -> Model:
+    """A slowdown of potential output that the central bank mistakes for a recession, typed by you.
+
+    pm.learn.mistaken_recession('''
+        g_old = 3.5, g_new = 2.5, answer = 0.5, nu = 0.5, past pi = 2, mistake0 = 0
+        Δmistake = g_old - g_new
+        Y_tilde = answer mistake
+        Y_seen = Y_tilde - mistake
+        pi = past pi + nu Y_tilde
+    ''').plot()
+
+    `.check()` compares each line with pm.mistaken_recession. Δmistake is the change of the mistake from one year to the next, and mistake0 is the
+    mistake in year 0.
+    """
+    kind = _slowdown.MistakenRecession
+    made, usual = _typed(kind, text, name, _slowdown.mistaken_recession), _slowdown.mistaken_recession()._numbers
+    made._fast = lambda numbers: kind.make(name, **{i: numbers.get(i, v) for i, v in usual.items()})  # the short form begins without a mistake
+    return made
+
+
 def as_ad(text: str, name: str = "Islandia", country: str | None = None, start: int | None = None, end: int | None = None, data: object = None) -> Model:
     """The AS/AD framework, typed by you.
 
@@ -384,6 +439,7 @@ def as_ad(text: str, name: str = "Islandia", country: str | None = None, start: 
     ''').plot()
 
     `.check()` compares each line with pm.as_ad. `past pi` is the inflation of last year. The first equation is the AD curve, and the second one is the AS curve.
+    When people trust the target, the AS curve has two lines: pi_e = credibility pi_bar + (1 - credibility) past pi, and pi = pi_e + nu Y_tilde + o.
 
     With country="Japan" and start=1998, the data replace your number for past pi: the inflation of 1997. `.plot("data")` compares
     the loop of the model with the one of the data, and `.sources()` says where each number comes from. start, end, and data work
@@ -581,7 +637,8 @@ def dsge(text: str, name: str = "Islandia", country: str | None = None, year: in
         ΔA = (rho - 1) (A - 1)
     ''').plot()
 
-    `.check()` compares each line with pm.dsge.
+    `.check()` compares each line with pm.dsge. With sticky prices, leave out rho and the last line, and add a number Y_d, the output demanded, and the
+    lines L = (Y_d / (A K^(1/3)))^(3/2) and w = c L / l.
 
     With country="Japan", the data replace your numbers for A and rho. `.plot("data")` shows productivity and real GDP over the years,
     and `.sources()` says where each number comes from. year and data work as in pm.dsge.

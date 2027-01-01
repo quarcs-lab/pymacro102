@@ -4,6 +4,9 @@ A shock to productivity fades over the quarters. With flexible prices and wages,
 every quarter. With a sticky wage, the real wage is W_bar / P, and the short side of the market sets employment. In each
 quarter, the share 1 − ξ of the nominal wages changes to the level that clears the market, so the wage catches up in time.
 The book says this in words, and Appendix I gives the share: 0.74 of the wages stay the same in one quarter.
+
+With sticky prices, firms produce the output that their customers demand, Y_d. Then the production function gives employment,
+so labor demand is upright, and the real wage is read off labor supply. This is a picture of one quarter.
 """
 
 from __future__ import annotations
@@ -12,6 +15,7 @@ from pymacro102._draw import Drawing
 from pymacro102._facts import Real, Usual, refuse
 from pymacro102._live import THE_NAME, Graph, calc, if_positive, level, when, words
 from pymacro102._look import BLUE, GAP, INK, axis
+from pymacro102._model import Model
 from pymacro102._say import first_of, hundredth, tenth
 from pymacro102._steps import Steps, both, change, differ, goes, moves, neither, size, together
 from pymacro102._words import show
@@ -21,6 +25,8 @@ from pymacro102.models.micro import rounded
 from pymacro102.models.shortrundata import dsge_beside_data, productivity_shock
 
 STAYS = 0.74  # the share of the wages that stay the same in one quarter: ξ_w of the model of Smets and Wouters in Appendix I of the book
+ONE_FRICTION = "Choose one friction: a sticky wage (W_bar, P, and xi) or sticky prices (Y_d). For example pm.dsge(W_bar=0.75) or pm.dsge(Y_d=1)."
+NO_COUNTRY = "No data measure the output demanded (Y_d) in this model, so give it without a country."
 CALM = {"A": 1}  # productivity without a shock. After 400 quarters, a persistent shock is not gone yet.
 
 
@@ -37,12 +43,12 @@ class DSGE(Book):
     """The labor market of a small DSGE model."""
 
     function = "dsge"
-    keywords = ("A", "ρ", "K", "τ", "ℓ", "c", "W_bar", "P", "ξ")
+    keywords = ("A", "ρ", "K", "τ", "ℓ", "c", "W_bar", "P", "ξ", "Y_d")
     arguments = {"ρ": "rho", "τ": "tau", "ℓ": "l", "ξ": "xi"}
     also = {"l": "ℓ", "l_bar": "ℓ", "xi_w": "ξ"}
-    optional = {"τ": 0.0, "W_bar": lambda m: m["w*"], "P": 1.0, "ξ": lambda m: 1.0 if "W_bar" in m._numbers else STAYS}  # a typed model without ξ has a wage that never changes
+    optional = {"τ": 0.0, "W_bar": lambda m: m["w*"], "P": 1.0, "ξ": lambda m: 1.0 if "W_bar" in m._numbers else STAYS, "Y_d": lambda m: m["Y*"]}  # a typed model without ξ has a wage that never changes
     example = "L* = ((1 − τ) × 2/3 × A K^(1/3) ℓ / c)^(3/4)"
-    positive = ("A", "K", "ℓ", "c", "W_bar", "P")
+    positive = ("A", "K", "ℓ", "c", "W_bar", "P", "Y_d")
     limits = {
         "ρ": (0, 0.999, "It is the share of the shock that is left after one quarter, so it is between zero and one."),
         "τ": (0, 0.9, "It is a share, so 10 percent is tau=0.1."),
@@ -59,6 +65,7 @@ class DSGE(Book):
         "W_bar": "sticky nominal wage",
         "P": "price level",
         "ξ": "share of nominal wages that stay the same in one quarter",
+        "Y_d": "output demanded, when prices are sticky",
         "L*": "employment that clears the market",
         "w*": "real wage that clears the market",
         "Y*": "output that clears the market",
@@ -73,12 +80,12 @@ class DSGE(Book):
         "ΔW_bar": "change of the nominal wage",
     }
     shown = {
-        "A": dated("A"), "ρ": (r"\rho", "ρ"), "τ": (r"\tau", "τ"), "ℓ": (r"\bar{\ell}", "ℓ\u0304"), "W_bar": (r"\bar{W}_t", "W\u0304<sub>t</sub>"), "ξ": (r"\xi_w", "ξ<sub>w</sub>"), "L_d": ("L^d", "L<sup>d</sup>"), "L_s": ("L^s", "L<sup>s</sup>"),
+        "A": dated("A"), "ρ": (r"\rho", "ρ"), "τ": (r"\tau", "τ"), "ℓ": (r"\bar{\ell}", "ℓ\u0304"), "W_bar": (r"\bar{W}_t", "W\u0304<sub>t</sub>"), "ξ": (r"\xi_w", "ξ<sub>w</sub>"), "Y_d": ("Y^d", "Y<sup>d</sup>"), "L_d": ("L^d", "L<sup>d</sup>"), "L_s": ("L^s", "L<sup>s</sup>"),
         "w_next": ("w^*_{t+1}", "w*<sub>t+1</sub>"), "ΔA": (r"\Delta A_{t+1}", "ΔA<sub>t+1</sub>"), "ΔW_bar": (r"\Delta \bar{W}_{t+1}", "ΔW\u0304<sub>t+1</sub>"),
     }  # fmt: skip
     starts = {"A": ("A_0", "A<sub>0</sub>"), "W_bar": (r"\bar{W}_0", "W\u0304<sub>0</sub>")}
-    axes = (("A", "L*"), ("A", "Y*"), ("τ", "L*"), ("c", "L*"), ("P", "L"), ("P", "U"), ("K", "L*"))
-    reach = {"A": (0.7, 1.3), "ρ": (0.5, 0.99), "K": 3.0, "τ": (0.0, 0.5), "ℓ": (0.4, 1.8), "c": (0.3, 1.2), "W_bar": (0.4, 1.2), "P": (0.7, 1.4), "ξ": (0.0, 1.0)}
+    axes = (("A", "L*"), ("A", "Y*"), ("τ", "L*"), ("c", "L*"), ("P", "L"), ("P", "U"), ("K", "L*"), ("Y_d", "L"), ("Y_d", "w"))
+    reach = {"A": (0.7, 1.3), "ρ": (0.5, 0.99), "K": 3.0, "τ": (0.0, 0.5), "ℓ": (0.4, 1.8), "c": (0.3, 1.2), "W_bar": (0.4, 1.2), "P": (0.7, 1.4), "ξ": (0.0, 1.0), "Y_d": (0.7, 1.4)}
     graphs = {"diagram": "_draw_diagram", "impulse response": "_draw_response"}
     called = "dsge"
     real_letters = ("A", "ρ")
@@ -92,11 +99,23 @@ class DSGE(Book):
     def rows_of(cls, letters: set[str]) -> list[str]:
         after = "(1 − τ) × 2/3 × A K^(1/3)" if "τ" in letters else "2/3 × A K^(1/3)"
         rows = [f"L* = ({after} ℓ / c)^(3/4)", "w* = c L* / ℓ", "Y* = A K^(1/3) L*^(2/3)"]
+        if "Y_d" in letters:  # one quarter: with time, firms change their prices
+            return [*rows, "L = (Y_d / (A K^(1/3)))^(3/2)", "w = c L / ℓ", "Y = A K^(1/3) L^(2/3)"]
         if "W_bar" in letters:
             rows += ["w = W_bar / P", f"L_d = ({after} / w)^3", "L_s = ℓ w / c", "L = min(L_d, L_s)", "U = max(0, L_s − L_d)", "Y = A K^(1/3) L^(2/3)"]
         if "ξ" in letters:
             rows += ["w_next = w* × ((1 + ρ (A − 1)) / A)^(3/4)", "ΔW_bar = (1 − ξ) (P w_next − W_bar)"]  # a new wage clears the market of its own quarter
         return [*rows, "ΔA = (ρ − 1) (A − 1)"]
+
+    def _solve(self) -> None:
+        super()._solve()
+        if "Y_d" in self._numbers:
+            self.graphs = {"diagram": "_draw_diagram"}
+
+    def _plot(self, graph, x, y) -> Graph:
+        if "Y_d" in self._numbers and isinstance(graph, str) and graph not in self.graphs:
+            raise ValueError("With sticky prices (Y_d), the model is about one quarter, so it has only the graph \"diagram\". Leave out Y_d for the other graphs.")
+        return super()._plot(graph, x, y)
 
     def _draw_data(self) -> Graph:
         return dsge_beside_data(self)
@@ -104,10 +123,40 @@ class DSGE(Book):
     def _with(self, letters: set[str]):
         """A sticky wage needs a price level and the share of the wages that stay, and the other way round."""
         sticky = {"W_bar", "P", "ξ"}
+        if "Y_d" in (letters | set(self._numbers)) and (letters | set(self._numbers)) & sticky:
+            raise ValueError(ONE_FRICTION)
+        if "Y_d" in letters and "Y_d" not in self._numbers and self._as_taught():
+            return self._with_sticky_prices()
         made = super()._with(letters | (sticky if "W_bar" not in self._numbers else set()) if letters & sticky else letters)
         if made is not self:
             made._flexible = "W_bar" in made._numbers and "W_bar" not in self._numbers
         return made
+
+    def _with_sticky_prices(self):
+        """The same economy when firms do not change their prices. Before a change, they sell what they would sell with flexible prices."""
+        if self.true is not None:
+            raise ValueError(NO_COUNTRY)
+        numbers = {i: v for i, v in self._numbers.items() if i != "ρ"} | {"Y_d": self["Y*"]}
+        made = type(self).make(self.name, **numbers)
+        made.place, made.years, made._flexible = self.place, self.years, True
+        if self._before is not None:
+            made._before = self._before._with({"Y_d"})
+        return made
+
+    def compare(self, *others):
+        """A sticky wage and sticky prices have no letter that could make them one model, so each economy keeps its own equations."""
+        models = [m for m in (self, *others) if isinstance(m, DSGE)]
+        if all(any(i in m._numbers for m in models) for i in ("W_bar", "Y_d")):
+            made = Model.compare(self, *others)
+            made._draw = self._no_picture
+            return made
+        return super().compare(*others)
+
+    compare.__doc__ = Book.compare.__doc__
+
+    @staticmethod
+    def _no_picture(y: str | None = None) -> Graph:
+        raise ValueError("These economies have different equations, so no graph shows both of them. Use .table() to see their numbers.")
 
     _flexible = False  # True when W_bar only repeats the wage of quarter 0, so that this economy can stand beside a sticky one
 
@@ -129,7 +178,9 @@ class DSGE(Book):
         rows, note = super()._shown(models)
         free = [m.name for m in models if m._flexible]
         if free and len(free) < len(models):
-            note = f"{note} The wage is flexible in {' and '.join(free)}: W_bar shows there only the wage that clears the market in quarter 0.".strip()
+            where = " and ".join(free)
+            told = f"Prices are flexible in {where}: Y_d shows there only the output that clears the market." if "Y_d" in models[0]._numbers else f"The wage is flexible in {where}: W_bar shows there only the wage that clears the market in quarter 0."
+            note = f"{note} {told}".strip()
         return rows, note
 
     CAUSES = {
@@ -151,7 +202,9 @@ class DSGE(Book):
         return f" In the data, A was {fact:.4f} in {fact.years[0]}, so this shock of productivity {'is very small' if abs(fact - 1) < 0.005 else f'is {show(round(100 * abs(fact - 1), 1))} percent of its trend'}."
 
     def _draw_diagram(self) -> Graph:
-        """Labor demand and labor supply: Figures 15.2 to 15.8."""
+        """Labor demand and labor supply: Figures 15.2 to 15.10."""
+        if "Y_d" in self._numbers:
+            return self._draw_sticky_prices()
         d = Drawing(self)
         sticky = "W_bar" in d.now_numbers
         lines = self._both_lines()
@@ -184,6 +237,34 @@ class DSGE(Book):
         still = if_positive(calc("-", d.start("A"), 0.795), f"Lower A by 0.1, a negative productivity shock. {asks}", f"Raise A by 0.1, a positive productivity shock. {asks}") if not sticky else "Raise the price level P by 5 percent. What happens to the real wage and to employment?"
         rows = [*d.equation("w"), *d.equation("L")] if sticky else [*d.equation("L*"), *d.equation("w*"), *d.equation("Y*")]
         return d.finish(words("The labor market of the DSGE model for ", d.place()), d.story([], letters, still, [], told), d.sliders(letters), rows, f"labor demand: w = {'(1 − τ) ' if 'τ' in self._numbers else ''}2/3 A K<sup>1/3</sup> / L<sup>1/3</sup> &nbsp; labor supply: w = c L / ℓ̄")  # fmt: skip
+
+    def _draw_sticky_prices(self) -> Graph:
+        """An upright labor demand curve: firms need the workers who produce the output demanded. Figures 15.8 and 15.10."""
+        d = Drawing(self)
+        needs = Line(
+            "labor demand", "(Y_d / (A K^(1/3)))^(3/2)", BLUE, {
+                "Y_d": ("Customers want to buy more, and firms do not raise their prices, so they need more workers", "Customers want to buy less, and firms do not cut their prices, so they need fewer workers"),
+                "A": ("Each worker produces more, so firms need fewer workers for the same output", "Each worker produces less, so firms need more workers for the same output"),
+                "K": ("Each worker has more capital, so firms need fewer workers for the same output", "Each worker has less capital, so firms need more workers for the same output"),
+            },
+            ("Firms need the same number of workers at every real wage. Households want to work less than before, so firms have to pay a higher real wage.", "Firms need the same number of workers at every real wage. Households want to work more than before, so firms pay a lower real wage."),
+            falls=False, turned=True,
+        )  # fmt: skip
+        supply = self._both_lines()[1]
+        supply.along = ("Firms need more workers, so they have to pay a higher real wage.", "Firms need fewer workers, so they pay a lower real wage.")
+        right = level(2 * d.number("L*"), calc("*", d.now("L"), 1.25))
+        top = level(1.9 * d.number("w*"), calc("*", d.now("w"), 1.3))
+        cross(d, "L", "w", [needs, supply], ((calc("*", right, 0.04), right), (0, top)), ("employment", "the real wage"), titles=("Employment, L", "Real wage, w"), on=("L", "w"))
+        letters = [i for i in ("Y_d", "A", "K", "ℓ", "c") if i in d.now_numbers]
+        more = calc("-", d.now("L"), d.now("L*"))
+        told = words(
+            before_and_after(("employment", hundredth(d.start("L")), hundredth(d.now("L")), ""), ("the real wage", hundredth(d.start("w")), hundredth(d.now("w")), "")),
+            if_positive(when("any", -1, 1), words("Employment is ", hundredth(d.now("L")), ", and the real wage is ", hundredth(d.now("w")), ". "), ""),
+            "Prices are sticky, so firms produce exactly what their customers demand, ", d.now("Y_d"), ", and they pay the real wage that brings them the workers for it. ",
+            if_positive(calc("-", size(more), 5e-3), words("With flexible prices, employment would be ", if_positive(more, "only ", ""), hundredth(d.now("L*")), "."), "With flexible prices, employment would be the same."),
+        )  # fmt: skip
+        still = "Workers become more productive: raise A by 0.1, and the output demanded stays. What happens to employment?"
+        return d.finish(words("The labor market of the DSGE model with sticky prices for ", d.place()), d.story([], letters, still, [], told), d.sliders(letters), [*d.equation("L"), *d.equation("w")], "labor demand: L = (Y<sup>d</sup> / (A K<sup>1/3</sup>))<sup>3/2</sup> &nbsp; labor supply: w = c L / ℓ̄")  # fmt: skip
 
     def _draw_response(self) -> Graph:
         """A productivity shock over the quarters: how much is left of it, and what output and employment do."""
@@ -373,15 +454,17 @@ ROOT = (
 
 
 def dsge(
-    A: float = Usual(1), rho: float = Usual(0.958), K: float = 1, tau: float | None = None, l: float = 0.9, c: float = 0.6, W_bar: float | None = None, P: float | None = None, xi: float | None = None,  # noqa: E741
+    A: float = Usual(1), rho: float = Usual(0.958), K: float = 1, tau: float | None = None, l: float = 0.9, c: float = 0.6, W_bar: float | None = None, P: float | None = None, xi: float | None = None, Y_d: float | None = None,  # noqa: E741
     name: str | None = None, country: str | None = None, year: int | None = None, data: object = None,
 ) -> DSGE:  # fmt: skip
-    """A simple DSGE model, Chapter 15: the labor market, a productivity shock that fades, and a sticky wage.
+    """A simple DSGE model, Chapter 15: the labor market, a productivity shock that fades, and a sticky wage or sticky prices.
 
     pm.dsge().plot()                                 labor demand, labor supply, and the equilibrium
     pm.dsge().change(A=0.9).plot()                   a negative productivity shock
     pm.dsge().change(tau=0.1).plot()                 a sales tax
     pm.dsge(W_bar=0.75).change(P=1.05).plot()        a higher price level with a sticky wage
+    pm.dsge(Y_d=1).change(Y_d=1.15).plot()           more demand with sticky prices: labor demand is upright
+    pm.dsge(Y_d=1).change(Y_d=1.1, c=0.7).plot()     good news about the future with sticky prices
     pm.dsge(A=0.97).plot("impulse response")         the shock over 40 quarters
     pm.dsge(W_bar=0.75).change(P=1.05).plot("impulse response")    a higher price level, and a wage that catches up
 
@@ -404,6 +487,9 @@ def dsge(
         so the wage catches up in time. Without it, a sticky wage has xi=0.74, the estimate of Smets and Wouters in
         Appendix I of the book: a wage then lasts about 4 quarters. With xi=1, the wage never changes, as in the
         pictures of Chapter 15.
+    Y_d: output demanded, when prices are sticky. Without it, prices are flexible. Firms then produce exactly this output, so it gives
+        employment: L = (Y_d / (A K^(1/3)))^(3/2). Demand does not follow consumption by itself: good news that raises c from 0.6 to 0.7
+        also raises Y_d by 0.1. This is one quarter, so rho plays no role. Not together with W_bar, and not with a country.
     name: the name of the economy
     country: a real country, such as "Japan" or "JPN". Then the data set A, the productivity of one year compared with its own
         trend, and rho. The data are yearly, so rho is the fourth root of the share of a distance from the trend that is left
@@ -414,12 +500,16 @@ def dsge(
 
     The graphs are "diagram" and "impulse response", and with a country also "data".
     """
+    if Y_d is not None and any(i is not None for i in (W_bar, P, xi)):
+        raise ValueError(ONE_FRICTION)
+    if Y_d is not None and any(i is not None for i in (country, data, year)):
+        raise ValueError(NO_COUNTRY)
     if country is not None or data is not None or year is not None:
         refuse(country, data, A=A, rho=rho)
         real = Real(country, data=data)
         found, facts = productivity_shock(real, year)
         real.year, real.chosen = found, year
-        made = dsge(facts["A"], facts["ρ"], K, tau, l, c, W_bar, P, xi, name or real.country)
+        made = dsge(facts["A"], facts["ρ"], K, tau, l, c, W_bar, P, xi, name=name or real.country)
         made.meaning = made.meaning | {"A": f"total factor productivity ({1 + (facts['A'] - 1):.4f} in {found})"}
         return real.tell(made, facts, ROOT)
     name = name or "Islandia"
@@ -431,7 +521,7 @@ def dsge(
         xi = STAYS
     if P is not None and W_bar is None:
         raise ValueError("The price level matters only with a sticky nominal wage, so give both, for example pm.dsge(W_bar=0.75, P=1.05).")
-    return DSGE.make(name, **{"A": A, "ρ": rho, "K": K, "τ": tau, "ℓ": l, "c": c, "W_bar": W_bar, "P": P, "ξ": xi})
+    return DSGE.make(name, **{"A": A, "ρ": rho if Y_d is None else None, "K": K, "τ": tau, "ℓ": l, "c": c, "W_bar": W_bar, "P": P, "ξ": xi, "Y_d": Y_d})
 
 
 __all__ = ["DSGE", "dsge"]
