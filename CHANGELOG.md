@@ -8,7 +8,11 @@ The graph of the extra interest that companies pay, `pm.facts.interest_rate_spre
 - **The companies:** they have a high credit rating, A or better. So the extra interest is smaller than before: 1.1 points on average from 1996 to 2007, and at most 4.8 points, in October 2008.
 - **The explanations:** the page, the help text, and the question under the graph do not speak of risky borrowers any more.
 
-No other function and no model changed.
+The text above some graphs is also corrected:
+
+- **Graphs without names on their axes:** the small graphs of a crisis, such as `pm.facts.currency_crises("Mexico", year=1994)`, said "horizontal value on the horizontal axis". Now this text names only an axis that has a name.
+
+No number and no model changed.
 
 ## 0.9.0
 
