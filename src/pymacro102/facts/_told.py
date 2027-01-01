@@ -10,6 +10,7 @@ import pandas as pd
 
 from pymacro102._facts import listed
 from pymacro102._groups import INCOMES, members
+from pymacro102._look import two_lines
 from pymacro102._words import the
 from pymacro102.facts._ask import What, years_of
 from pymacro102.facts._core import once
@@ -145,7 +146,7 @@ class Cloud(Points):
         for one in ("xaxis", "yaxis"):
             title = layout[one]["title"]
             text = title["text"].replace("percent of the United States", "United States = 100")
-            title["text"] = text.replace(", ratio scale", "") if one == "yaxis" and len(text) > LONGEST else text
+            title["text"] = two_lines(text.replace("<br>(", " ("), LONGEST) if one == "yaxis" else text
 
     def _pair(self, a: float, b: float) -> str:
         """Both numbers with their whole unit: 13.2 percent of the United States."""

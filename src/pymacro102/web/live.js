@@ -482,19 +482,41 @@
     return legend.filter((l) => (l.traces || []).some(there) || l.show);
   }
 
-  // A ratio scale: equal steps up are equal percentages.
-  function ratio(layout, data) {
+  // A ratio scale: equal steps up are equal percentages. Python draws the same one in `ratio_scale`.
+  // `all` holds more lines that must fit, so that the axis is the same in all steps of a change.
+  function ratio(layout, data, all = []) {
     const log = (y) => (y > 0 ? Math.log10(y) : -3);
+    const title = (layout.yaxis.title || {}).text;
     layout.yaxis = { ...layout.yaxis, type: "log", autorange: true, dtick: undefined };
     delete layout.yaxis.range;
-    const all = data.filter((t) => t.visible !== false && (t.yaxis || "y") === "y").flatMap((t) => t.y).filter((y) => y > 0);
-    if (Math.max(...all) > 5 * Math.min(...all)) {  // 1, 2, 5, 10, 20, 50 and so on, with their full names
+    if (title) layout.yaxis.title = { ...layout.yaxis.title, text: ratioTitle(title) };
+    let low = Infinity, high = 0;
+    for (const t of [...data, ...all]) if (t.visible !== false && (t.yaxis || "y") === "y") for (const y of t.y || []) if (y > 0) { low = Math.min(low, y); high = Math.max(high, y); }
+    const marks = high ? ratioMarks(low, high) : null;
+    if (marks) {                                   // 1, 2, 5, 10, 20, 50 and so on, with their full names
       layout.yaxis.tickmode = "array";
-      layout.yaxis.tickvals = [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6].flatMap((p) => [1, 2, 5].map((f) => Number(f + "e" + p)));
+      layout.yaxis.tickvals = marks;
       layout.yaxis.tickformat = ",.4~r";
     }
-    for (const a of layout.annotations || []) if (a.yref === "y") a.y = log(a.y);
+    if (all.length && high) {
+      const a = Math.log10(low), b = Math.log10(high), room = 0.05 * (b - a) || 0.05;
+      layout.yaxis.autorange = false; layout.yaxis.range = [a - room, b + room];
+    }
+    layout.annotations = (layout.annotations || []).map((a) => (a.yref === "y" ? { ...a, y: log(a.y) } : a));
     return layout;
+  }
+  function ratioTitle(text) {
+    if (text.includes("ratio scale")) return text;
+    const unit = /\)$/.test(text), whole = unit ? text.slice(0, -1) + ", ratio scale)" : text + " (ratio scale)";
+    return whole.length > 44 && unit ? whole.replace(/ \((?=[^(]*$)/, "<br>(") : whole;   // a long name gets two lines
+  }
+  // The marks of a ratio axis. Few numbers fit between 5 and 30, so a short axis also gets 3, 4, 6, and 8.
+  // Between 12 and 14 there is no such number, and the drawing library chooses.
+  function ratioMarks(low, high) {
+    const room = (high / low) ** 0.05, inside = (v) => v >= low / room && v <= high * room;
+    const marks = (of) => { const found = []; for (let p = -6; p < 13; p++) for (const k of of) { const v = Number(k + "e" + p); if (inside(v)) found.push(v); } return found; };
+    const usual = marks([1, 2, 5]), more = usual.length < 4 ? marks([1, 2, 3, 4, 5, 6, 8]) : usual;
+    return more.length < 3 ? null : more;
   }
 
   // Four pictures, one after the other ---------------------------------------------------------
@@ -647,7 +669,8 @@
       const small = document.body.clientWidth < 560;
       const drawn = one ? stepped(page, one) : null;
       const data = drawn ? drawn.data : scene.resolve(page.data);
-      const layout = drawn ? drawn.layout : scales && scales.checked ? ratio(scene.resolve(page.layout), data) : scene.resolve(page.layout);
+      const layout = drawn ? drawn.layout : scene.resolve(page.layout);
+      if (scales && scales.checked) ratio(layout, data, drawn ? one.scene.also.flatMap((x) => x.resolve(page.data)) : []);
       if (guide && guide.later && step !== null && step < 5) {      // the story does not tell its end before Play: the lines grow with the years
         for (const i of guide.later.lines) for (const k of ["x", "y"]) data[i][k] = data[i][k].slice(0, state.year + 1);
         layout.annotations = layout.annotations.filter((_, i) => !guide.later.notes.includes(i));
@@ -1040,7 +1063,7 @@
     }));
   }
 
-  const parts = { show, clean, value, numberProblem, waits, ratio, finish, walk, stepped, Engine, Scene, start, load };
+  const parts = { show, clean, value, numberProblem, waits, ratio, ratioMarks, finish, walk, stepped, Engine, Scene, start, load };
   if (typeof module === "object" && module.exports) module.exports = parts;
   else { window.pymacro102 = parts; load(JSON.parse(document.getElementById("page").textContent)); }
 })();

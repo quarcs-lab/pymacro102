@@ -13,7 +13,7 @@ from pymacro102._say import first_of, hundredth, is_at, percent, tenth
 from pymacro102._say import goes as told_change
 from pymacro102._steps import Steps, change, differ, instead, moves, points, size
 from pymacro102._steps import goes as from_to
-from pymacro102._words import show, the
+from pymacro102._words import capital, show, the
 from pymacro102.models._make import Book, bar, dated
 from pymacro102.models.diagram import Line, before_and_after, cross, path_steps
 from pymacro102.models.growthdata import growth_beside_data, growth_numbers
@@ -112,6 +112,20 @@ class Growth(Book):
         made._picture.story["outcomes"] = []
         made._picture.legend = [*made._picture.legend, {"mark": "dots", "text": "without compounding", "color": GAP, "show": True}]
         made._picture.equations = [*d.equation("Δy"), *d.equation("t_double")]
+        return self._named(made)
+
+    def _named(self, made: Graph) -> Graph:
+        """The sentences speak of income. With what="world population (billions)", they speak of world population."""
+        if self.meaning["y"] == type(self).meaning["y"]:
+            return made
+        name = self.meaning["y"].partition(" (")[0]
+
+        def told(x: object) -> object:
+            if isinstance(x, str):
+                return x.replace("income per person", name).replace("Income per person", capital(name)).replace("Income", capital(name)).replace("income", name)
+            return {k: told(v) for k, v in x.items()} if isinstance(x, dict) else [told(v) for v in x] if isinstance(x, (list, tuple)) else x
+
+        made._picture.story, made._picture.steps = told(made._picture.story), told(made._picture.steps)
         return made
 
     def _draw_data(self) -> Graph:
@@ -175,12 +189,12 @@ class Growth(Book):
             own = {self._numbers["g"], (self._before or self)._numbers["g"]}
             one["values"] = [v for v in one["values"] if v >= low or v in own] if one["letter"] == "g" else one["values"]
         made._picture.legend = [*made._picture.legend, {"mark": "dots", "text": "Rule of 70", "color": GAP, "show": True}]
-        return made
+        return self._named(made)
 
 
 def growth(
     g: float = Usual(0.02), y0: float = Usual(6), name: str | None = None,
-    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+    country: str | None = None, start: int | None = None, end: int | None = None, data: object = None, what: str | None = None,
 ) -> Growth:  # fmt: skip
     """The constant growth rule of Chapter 3: y grows by the same percentage every year.
 
@@ -188,6 +202,7 @@ def growth(
     pm.growth().change(g=0.03).plot()        one more point of growth
     pm.growth().plot("doubling time")        the Rule of 70
     pm.growth().table(years=100, every=10)
+    pm.growth(y0=6, g=0.02, what="world population (billions)").plot()
 
     With true data:
 
@@ -203,15 +218,24 @@ def growth(
     start, end: the first and the last year of the data. Without them, all years since 1990. The data begin in 1970.
     data: your own table, with the columns year, real_gdp (millions, without inflation), and population (millions of people), or
         with the columns year and gdp_per_person
+    what: the name of the number that grows, such as "world population (billions)", for the axis and the sentences.
+        Without it, y is income per person.
 
     The graphs are "path", "doubling time", and with a country also "data".
     """
+    if what is not None and (not isinstance(what, str) or not what.strip()):
+        raise ValueError('what= is the name of the number that grows, such as what="world population (billions)".')
     if country is not None or data is not None or start is not None or end is not None:
         refuse(country, data, g=g, y0=y0)
+        if what is not None:
+            raise ValueError("The data have GDP per person, so what= works only without country= and data=.")
         real = Real(country, start, end, data)
         facts = growth_numbers(real)
         return real.tell(Growth.make(name or real.country, **facts), facts)
-    return Growth.make(name or "Islandia", g=g, y=y0)
+    made = Growth.make(name or "Islandia", g=g, y=y0)
+    if what is not None:
+        made.meaning = made.meaning | {"y": what.strip()}
+    return made
 
 
 # The quantity theory -------------------------------------------------------------------------------
@@ -320,7 +344,7 @@ class QuantityTheory(Book):
         why, (exact, close) = growth_of_money(d), self._exact(d)
         path_steps(d, "P*", n, "the price level", [(i, *(why[i][:2] if i in why else MONEY[i]), slope if i[0] == "g" else shift + neutral * (i == "M")) for i in self.keywords], begin=words("Inflation is ", if_positive(close, "", "about "), d.now("π*"), " percent a year."))
         first = words("Inflation is ", if_positive(close, "", "about "), d.now("g_M"), " + ", signed(d.now("g_V")), " − ", signed(d.now("g_Y")), " = ", d.now("π*"), " percent a year", if_positive(close, "", words(" (exactly ", exact, " percent, because the rule for growth rates is an approximation)")), ". After ", n, " years, the price level is ", hundredth(d.now("P*", year=n)), ".")
-        made = d.path("P*", n, ratio="on", first=first, title=words("The price level of ", d.place()), label="Price level, P* (ratio scale)", tell=[instead(f"the price level after {n} years", hundredth(d.start("P*", year=n)), hundredth(d.now("P*", year=n)))],
+        made = d.path("P*", n, ratio="on", first=first, title=words("The price level of ", d.place()), label="Price level, P*", tell=[instead(f"the price level after {n} years", hundredth(d.start("P*", year=n)), hundredth(d.now("P*", year=n)))],
                       still="Move g_M, and then M0. Which one changes inflation, and which one only the level of prices?")  # fmt: skip
         made._picture.story["outcomes"] = []
         made._picture.equations = [*d.equation("P*"), *d.equation("π*")]

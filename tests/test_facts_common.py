@@ -533,7 +533,7 @@ def test_names_of_points_do_not_overlap():
 
 def test_an_axis_fits_beside_the_graph():
     for f in (F.predicted_and_actual_income(), F.growth_and_income(), F.pandemic_deaths_and_lost_output(), F.short_run_output_and_unemployment()):
-        assert len(f.x.axis) <= 52 and len(f.y.axis) <= 52
+        assert len(f.x.axis) <= 84 and max(map(len, f.plot()._picture.layout["yaxis"]["title"]["text"].split("<br>"))) <= 52
     assert F.predicted_and_actual_income().y.axis.count("(") == F.predicted_and_actual_income().y.axis.count(")")
 
 

@@ -140,7 +140,7 @@ In the usual numbers, spending is in billions of dollars and output in millions 
         ("Output for each spending", "The dotted lines start at zero, and their slope is the average product. Compare the slope at half of the spending with the slope at all of it. Then move **F** to zero.", "pm.fixed_cost().plot()"),
         ("No fixed cost", "The whole curve becomes a straight line through zero. Now both dotted lines have the same slope, and twice the spending gives exactly twice the output.", "pm.fixed_cost().change(F=0).plot()"),
         ("How much does the firm have to sell?", "The black line shows all costs. It starts at the fixed cost, and its slope is the marginal cost. The firm breaks even where the two lines cross.", 'pm.fixed_cost().plot("break even")'),
-        ("A price equal to the marginal cost", "The two lines are parallel, so they never cross. The firm never earns back its research.", 'pm.fixed_cost().change(p=0.01).plot("break even", steps=True)'),
+        ("A price equal to the marginal cost", "The two lines are parallel, so they never cross. The firm never earns back its research.", 'pm.fixed_cost().change(p=0.01).plot("break even")'),
         ("A computer program", "A program costs 100 million dollars to write, and each copy costs 1 dollar. Output is in millions of copies here. At a price of 20 dollars, the firm needs to sell only a few million copies. Move **p** down to 2.", 'pm.fixed_cost(F=100, b=1, p=20).plot("break even")'),
     ],
     [],
@@ -1317,7 +1317,7 @@ An **instrument** helps. It is something that changed institutions in the past, 
 
 The book uses a healthy climate as its example of an omitted factor. This page uses fertile soil, because a healthy climate and the absence of fevers are almost the same thing, and then the fevers would not be a good instrument.
 
-The islands are invented. The famous data on this question, by Acemoglu, Johnson, and Robinson, have no licence that allows a copy in this library, so there is no graph with true data here.""",
+The islands are invented. For real countries, `pm.facts.institutions_and_income()` and `pm.facts.settler_mortality_and_income()` draw the famous data of Acemoglu, Johnson, and Robinson.""",
     [
         ("The simple regression and the truth", "The slopes are different. Set **noise** to zero, and then **confound** to zero.", "pm.institutions().plot()"),
         ("Institutions without an error of measurement", "Now only the omitted factor is left, and the slope is too large.", "pm.institutions().change(noise=0).plot(steps=True)"),

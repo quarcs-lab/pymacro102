@@ -109,7 +109,7 @@ def capital_output_graph(country: str) -> Graph:
     above = calc("sum", calc("above", ys, calc("/", calc("*", xs, 0.01), d.now("d"))))
     first = words(
         "Since 1990, ", THE_NAME, " invested ", tenth(x), " percent of its GDP, and in 2023 its capital was worth ", tenth(y), " years of GDP. With d = ", d.now("d"),
-        ", the model predicts ", tenth(said), ". ", above, f" of the {len(names)} countries lie above the line.",
+        ", the model predicts ", tenth(said), f" years of GDP. Of the {len(names)} countries, ", above, if_positive(calc("-", 1.5, above), " lies", " lie"), " above the line.",
     )  # fmt: skip
     task = "Move d until the line runs through the middle of the points. Is this d equal to 0.05, the depreciation rate with which this capital was calculated?"
     lesson = (

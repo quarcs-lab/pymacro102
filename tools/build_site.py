@@ -147,6 +147,7 @@ def find(name: str):
 def help_of(name: str) -> dict:
     """The help of a function in parts: the first sentence, examples, numbers, and other words."""
     first, _, rest = inspect.getdoc(find(name)).partition("\n")
+    known = set(inspect.signature(find(name)).parameters)  # a sentence such as "Rates are fractions: 0.05 is 5 percent." is no parameter
     examples: list[tuple[str, str]] = []
     if ": pm." in first:
         first, _, start = first.partition(": pm.")
@@ -168,14 +169,16 @@ def help_of(name: str) -> dict:
             before, more = numbers[-1][1], line.strip()
             stop = "." if before[-1] not in ".,;:?!" and (more[0].isupper() or more[0] == ".") else ""
             numbers[-1][1] = f"{before}{stop} {more}"
-        elif found := re.match(r"([\w, ]+?): (.+)", line):
+        elif (found := re.match(r"([\w, ]+?): (.+)", line)) and {i.strip() for i in found[1].split(",")} <= known:
             numbers.append([found[1], found[2]])
         else:
             other.append(line)
         i += 1
     if first[-1] not in ".?!":
         first += "."
-    return {"first": first, "examples": examples, "numbers": numbers, "other": "\n".join(other).strip()}
+    text = "\n".join(other).strip()
+    notes = [p for p in re.split(r"\n\s*\n", text) if any(re.match(r"[\w, ]+?: .", line) for line in p.splitlines())]  # Rates are fractions: 0.05 is 5 percent.
+    return {"first": first, "examples": examples, "numbers": numbers, "other": text, "notes": "".join(p + "\n\n" for p in notes)}
 
 
 def signature(name: str) -> str:
@@ -384,7 +387,7 @@ def model_page(name: str) -> str:
     if page.real:
         out.append("## More real data\n\n" if name in TRUE_DATA else "## Data\n\n")
         out += [f"### {head}\n\n{words}\n\n" + cell(source, names, "../") for head, words, source in page.real]
-    out.append("## The parameters\n\n" + numbers_table(told["numbers"]))
+    out.append("## The parameters\n\n" + numbers_table(told["numbers"]) + told["notes"])
     out.append(f"`help(pm.{name})` shows the same list in a notebook.\n\n")
     if hasattr(pm.learn, name):
         learn = help_of("learn." + name)
@@ -418,7 +421,7 @@ def study_page(name: str) -> str:
     out.append("::: {.callout-note}\n## What the data cannot say\n\n" + "".join(f"- {one}\n" for one in page.care) + ":::\n\n")
     if page.from_library:
         out.append("[All about true data in the library](../data.qmd): the tables, their sources, and their licenses.\n\n")
-    out.append("## What it takes\n\n" + numbers_table(told["numbers"]) + f"`help(pm.{name})` shows the same list in a notebook. [The names of all its graphs](../graphs-and-tables.qmd#graphs-{name}).\n\n")
+    out.append("## What it takes\n\n" + numbers_table(told["numbers"]) + told["notes"] + f"`help(pm.{name})` shows the same list in a notebook. [The names of all its graphs](../graphs-and-tables.qmd#graphs-{name}).\n\n")
     out.append(f"## Your turn\n\n{page.yours}\n\n")
     out.append("## More data analysis\n\n" + grid([study_card(x, "../") for x in STUDIES if x != name]))
     return "".join(out)

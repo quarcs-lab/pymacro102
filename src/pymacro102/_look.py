@@ -30,6 +30,11 @@ def axis(title: str, **more) -> dict:
     }
 
 
+def two_lines(title: str, most: int = 46) -> str:
+    """A long name beside a vertical axis: its unit gets a line of its own."""
+    return "<br>(".join(title.rsplit(" (", 1)) if len(title) > most else title
+
+
 def look(**more) -> dict:
     """The part of a graph that is always the same."""
     return {

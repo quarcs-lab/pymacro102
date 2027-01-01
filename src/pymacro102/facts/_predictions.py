@@ -7,7 +7,7 @@ import pandas as pd
 
 from pymacro102._facts import find, listed
 from pymacro102._live import NAME, THE_NAME, Graph, pick, words
-from pymacro102._look import BLUE, GRAY, axis
+from pymacro102._look import BLUE, GRAY, axis, two_lines
 from pymacro102._study import said
 from pymacro102._table import Table
 from pymacro102._words import capital, clean, the
@@ -134,7 +134,7 @@ class Predictions(Cloud):
             shapes = [self._axis(c, np.array(e) if self.over_time else p[n]) for e, p in zip(ends, at, strict=True)]
             more = {k: row(f"{one} {k}", [s[1][k] for s in shapes]) for k in ("tickvals", "ticktext") if k in shapes[0][1]}
             more |= {k: v for k, v in shapes[0][1].items() if k not in more}
-            d.layout[one] = axis(c.axis, range=[row(f"{one} {k}", [clean(float(f"{s[0][k]:.6g}")) for s in shapes]) for k in (0, 1)], **more)
+            d.layout[one] = axis(two_lines(c.axis, 52) if one == "yaxis" else c.axis, range=[row(f"{one} {k}", [clean(float(f"{s[0][k]:.6g}")) for s in shapes]) for k in (0, 1)], **more)
         self._short_axes(d.layout)
         d.layout["margin"] |= {"r": 24}
         d.legend = [{"mark": "dash", "text": self.equal, "color": GRAY, "traces": [0]}]

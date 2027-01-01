@@ -11,6 +11,7 @@ import html
 import inspect
 import random
 import re
+import textwrap
 from collections.abc import Callable
 from fractions import Fraction
 
@@ -115,7 +116,11 @@ def no_such_command(kind: str, word: str, commands: list[str], letters: list[str
 
 
 class Maths:
-    """Equations that a notebook shows as in a book. `print()` shows them as you type them."""
+    """Equations that a notebook shows as in a book. `print()` shows them as you type them.
+
+    The name of a letter stands beside its number, and below its equation, because the column of a book and a phone have
+    no room for a long equation and its name side by side. A long chain of numbers gets a new line at each equal sign.
+    """
 
     def __init__(self, rows: list[tuple[str, str, str]]):
         self.rows = rows  # as text, as LaTeX, and the meaning
@@ -125,11 +130,31 @@ class Maths:
         return "\n".join(f"{row:<{wide}}   # {meaning}" if meaning else row for row, _, meaning in self.rows)
 
     def _repr_latex_(self) -> str:
-        rows = [
-            latex.replace("=", "&=", 1) + (rf" && \text{{{_safe(meaning)}}}" if meaning else "")
-            for _, latex, meaning in self.rows
-        ]
-        return r"$\displaystyle \begin{aligned}" + r" \\[4pt] ".join(rows) + r"\end{aligned}$"
+        rows = []
+        for _, latex, meaning in self.rows:
+            lines = [line.replace("=", "&=", 1) for line in _short_lines(latex)]
+            if meaning and re.fullmatch(r"[^=]+= [-−\d.,]+", latex) and len(latex) + len(meaning) < WIDE + 12:  # a number has room for its name
+                rows.append(rf"{lines[0]} \quad {{\small \text{{{_safe(meaning)}}}}}")
+                continue
+            lines += [rf"&\;{{\small \text{{{_safe(line)}}}}}" for line in textwrap.wrap(meaning, WIDE + 4)]
+            rows.append(r" \\ ".join(lines))
+        return r"$\displaystyle \begin{aligned}" + r" \\[10pt] ".join(rows) + r"\end{aligned}$"
+
+
+WIDE = 42  # letters and signs in one line of an equation, so that it fits on a phone
+
+
+def _short_lines(latex: str) -> list[str]:
+    """An equation in one line, or with a new line at each further equal sign when it is long: Y = A K = 2 × 3 = 6."""
+    seen = re.sub(r"\\(frac|left|right|bar|text|mathit|mathrm|tilde|hat)\b|\\[,;!]|[{}^_ ]", "", latex)
+    seen = re.sub(r"\\times|[=+-]", "xx", seen)  # a sign has some room on both sides
+    if len(re.sub(r"\\[A-Za-z]+", "x", seen)) <= WIDE:
+        return [latex]
+    found = []
+    for part in latex.split(":  "):  # an equation that gives no letter: first with letters, and then with numbers
+        first, *more = part.split(" = ")
+        found += [" = ".join([first, *more[:1]]), *(f"= {i}" for i in more[1:])]
+    return found
 
 
 def _safe(meaning: str) -> str:

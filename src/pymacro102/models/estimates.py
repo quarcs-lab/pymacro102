@@ -135,7 +135,12 @@ class Estimates(Study):
 
     graphs = {"estimates": "_draw_estimates"}
 
-    def __init__(self, models: object, letter: str | None = None):
+    def __init__(self, models: object, letter: str | None = None, title: str | None = None, names: dict[str, str] | None = None):
+        if title is not None and (not isinstance(title, str) or not title.strip()):
+            raise ValueError('title= is a text, such as title="Institutions and income".')
+        if names is not None and not (isinstance(names, dict) and all(isinstance(i, str) for pair in names.items() for i in pair)):
+            raise ValueError('names= is a dictionary with the words for some variables, such as names={"avexpr": "protection of property"}.')
+        self._words = names or {}
         groups = self._groups(models)
         self.fitted = {(g, n): read(m) for g, one in groups.items() for n, m in one.items() if is_fitted(m)}
         every = [(g, n, m) for g, one in groups.items() for n, m in one.items()]
@@ -161,11 +166,27 @@ class Estimates(Study):
             raise ValueError(f"Some of these are numbers and some are models with several coefficients, so say which coefficient to compare: {', '.join(known)}.")
         both = {"regressions": "_regressions", "estimates": "_estimates_table"}
         self.tables = {i: both[i] for i in (both if letter is None else reversed(both)) if self.fitted or i == "estimates"}
-        self.title = f"Estimates of {self._drawn}" if self._drawn else f"{len(every)} {'regression' if len(every) == 1 else 'regressions'}" if self.fitted else "Estimates"
         explains = {f.explains for f in self.fitted.values()}
-        self.explains = explains.pop() if len(explains) == 1 else ""
+        self.explains = self._word(explains.pop()) if len(explains) == 1 else ""
+        self._counted = f"{len(self.fitted)} {'regression' if len(self.fitted) == 1 else 'regressions'}" + (f" of {self.explains}" if self.explains else "")
+        self.title = title or (f"Estimates of {self._word(self._drawn)}" if self._drawn else self._counted if self.fitted else "Estimates")
+        self._own_title = title
         self.data = self._data()
         self.text = self._said() if self.every and (letter is not None or not self.fitted) else ""
+
+    def _word(self, name: str) -> str:
+        """The words of the student for a variable: protection of property, and not avexpr."""
+        return self._words.get(name, name)
+
+    def _order(self) -> list[str]:
+        """The names of the rows from the top to the bottom. A name that only a later group has stands before the next one of this group, and not at the end."""
+        found: list[str] = []
+        for g in dict.fromkeys(o.group for o in self.every):
+            mine = [o.name for o in self.every if o.group == g]
+            for k, name in enumerate(mine):
+                if name not in found:
+                    found.insert(next((found.index(i) for i in mine[k + 1 :] if i in found), len(found)), name)
+        return found
 
     @staticmethod
     def _groups(models: object) -> dict[str, dict[str, object]]:
@@ -219,7 +240,7 @@ class Estimates(Study):
             else:
                 told.append("The 95 percent interval does not include zero." if len(sure) == 1 else "No 95 percent interval includes zero.")
         if self.without:
-            told.append(f"There is no coefficient {self._drawn} in {listed(self.without)}.")
+            told.append(f"There is no coefficient {self._word(self._drawn)} in {listed(self.without)}.")
         return " ".join(told)
 
     def _show(self, v: float) -> str:
@@ -248,22 +269,22 @@ class Estimates(Study):
             name = f"{g}: {n}" if g else n
             for i, v in f.values.items():
                 error = f.errors.get(i, float("nan"))
-                rows.setdefault("constant" if i in CONSTANT else i, {})[name] = _decimals(v) + (f" ({_decimals(error)})" if error == error else "")
-            below["explained variable"][name] = "" if self.explains else f.explains
+                rows.setdefault("constant" if i in CONSTANT else self._word(i), {})[name] = _decimals(v) + (f" ({_decimals(error)})" if error == error else "")
+            below["explained variable"][name] = "" if self.explains else self._word(f.explains)
             below["observations"][name] = f"{int(f.count):,}" if f.count == f.count else ""
             below["R²"][name], below["adjusted R²"][name] = (show(v, 2) if v == v else "" for v in (f.r2, f.adjusted))
         names = [f"{g}: {n}" if g else n for g, n in self.fitted]
         t = pd.DataFrame({n: {i: row.get(n, "") for i, row in (rows | {i: row for i, row in below.items() if any(row.values())}).items()} for n in names})
         one = any(e == e for f in self.fitted.values() for e in f.errors.values())
         note = f"The explained variable is {self.explains}. " if self.explains else ""
-        return Table(self.title if not self._drawn else f"{len(names)} {'regression' if len(names) == 1 else 'regressions'}", t, note=(note + ("The standard errors stand in parentheses." if one else "")).strip())
+        return Table(self._own_title or self._counted, t, note=(note + ("The standard errors stand in parentheses." if one else "")).strip())
 
     def sources(self) -> Table:
         """Where each estimate comes from: a fitted model and its package, or a number that you typed."""
         return Table("The sources of the estimates", pd.DataFrame(self._sources()).set_index("variable"))
 
     def _sources(self) -> list[dict]:
-        rows = [{"variable": o.whole, "what it is": f"the estimate of {self._drawn}" if self._drawn else "an estimate", "source": o.source} for o in self.every]
+        rows = [{"variable": o.whole, "what it is": f"the estimate of {self._word(self._drawn)}" if self._drawn else "an estimate", "source": o.source} for o in self.every]
         return rows or [{"variable": f"{g}: {n}" if g else n, "what it is": f"a regression{f' of {f.explains}' if f.explains else ''}", "source": f"a model of {f.package}"} for (g, n), f in self.fitted.items()]
 
     # The graph ---------------------------------------------------------------------------------------------
@@ -276,7 +297,7 @@ class Estimates(Study):
         """Each estimate as a point, and its 95 percent interval as a line."""
         self._need()
         paper = Drawing(Model("one = 1\nsame = one", "the estimates"))
-        names = list(dict.fromkeys(o.name for o in self.every))
+        names = self._order()
         groups = list(dict.fromkeys(o.group for o in self.every))
         apart = 0.28 if len(groups) < 3 else 0.72 / len(groups)
         colors = dict(zip(groups, [BLUE] if len(groups) == 1 else [COLORS[k % len(COLORS)] for k in range(len(groups))], strict=True))
@@ -300,7 +321,7 @@ class Estimates(Study):
         elif -2 * (high - low) < high < 0 or len(set(every)) == 1 and low < 0:
             high = 0.0
         room = (high - low) or 1.0
-        paper.layout["xaxis"] = axis(f"Estimate of {self._drawn}" if self._drawn else "Estimate", range=[low if low == 0 else low - 0.06 * room, high + 0.14 * room])
+        paper.layout["xaxis"] = axis(f"Estimate of {self._word(self._drawn)}" if self._drawn else "Estimate", range=[low if low == 0 else low - 0.06 * room, high + 0.14 * room])
         paper.layout["yaxis"] = axis("", range=[-len(names) + 0.4, 0.6], tickvals=[-k for k in range(len(names))], ticktext=names, zeroline=False, showgrid=False)
         paper.layout["margin"] |= {"r": 24}
         if len(groups) > 1:
@@ -317,25 +338,27 @@ def _decimals(v: float) -> str:
     return (show(v, 3) if v == 0 or abs(v) >= 0.001 else f"{v:.2g}").replace("-", "−")
 
 
-def estimates(models: dict, letter: str | None = None) -> Estimates:
+def estimates(models: dict, letter: str | None = None, title: str | None = None, names: dict[str, str] | None = None) -> Estimates:
     """Estimates of several regressions, side by side: a graph with their 95 percent intervals, and the usual table.
 
     pm.estimates({"OLS": (0.52, 0.42, 0.62), "IV": (0.94, 0.60, 1.29)}).plot()       an estimate, and the two ends of its interval
     pm.estimates({"1960 to 1985": 0.31, "1990 to 2023": 0.47}, "alpha").table()      numbers alone, with a name for them
     pm.estimates({"OLS": {"no controls": (0.52, 0.42, 0.62), "latitude": (0.47, 0.34, 0.59)}, "IV": {"no controls": (0.94, 0.60, 1.29), "latitude": (1.00, 0.52, 1.47)}}).plot()
 
-    The library does not estimate these regressions. Fit them with statsmodels, linearmodels, or pyfixest, and give the fitted models to this
-    function: estimates({"poor": a, "rich": b}, "investment").plot() compares one coefficient, and estimates({"poor": a, "rich": b}) is the table of all of them.
+    The library does not estimate these regressions. Fit them with statsmodels, linearmodels, or pyfixest, and use the fitted models here.
+    So estimates({"poor": a, "rich": b}, "investment").plot() compares one coefficient, and estimates({"poor": a, "rich": b}) is the table of all of them.
 
     models: a dictionary with a name for each fitted model. In the place of a model, a number or three numbers work too: the estimate, and the lower
         and the upper end of its interval. For two or more groups, each group has a dictionary of its own.
     letter: the coefficient to compare, with the name that it has in the regression, such as "investment". Without it, the table shows all coefficients
         with their standard errors in parentheses, the number of observations, and R².
+    title: your own title for the graph and the tables
+    names: words for the names of the variables, such as names={"avexpr": "protection of property"}. You still choose letter="avexpr".
 
     Its graph is .plot("estimates").
     Its tables are .table("estimates") and, for fitted models, .table("regressions").
     """
-    return Estimates(models, letter)
+    return Estimates(models, letter, title, names)
 
 
 __all__ = ["Estimates", "estimates"]

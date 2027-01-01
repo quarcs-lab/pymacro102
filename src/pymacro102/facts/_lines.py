@@ -560,7 +560,8 @@ class Lines(Facts):
         points = self.what.unit.startswith("percentage points")
         percent = self.what.unit.startswith("percent") and not points
         size = " points" if points else self.what.after or (f" {self._size[0]}" if self._size else "")
-        return {"growth": " percent", "change": " points" if percent else size, "index": "", "relative": " percent"}.get(self.form, " percent" if percent else size)
+        growth = " percent a year" if getattr(self, "years", None) and all(a < b for a, b in self.years) else " percent"  # the average rate of a period
+        return {"growth": growth, "change": " points" if percent else size, "index": "", "relative": " percent"}.get(self.form, " percent" if percent else size)
 
     @property
     def _size(self) -> tuple[str, str] | None:
@@ -1097,7 +1098,7 @@ class Lines(Facts):
 
     def _x_of_bars(self, d, names: list[str], crowd: bool) -> None:
         order = "from the largest number to the smallest" if self.path.shape[1] == 1 else f"in the order of {small_start(str(self.path.columns[0 if self.lines_of == 'both' else -1]))}"
-        name = f"{len(names)} countries, {order}" if crowd else "Type" if self.lines_of == "variables" else "Group" if self.by else "Country"
+        name = f"{len(names)} countries, {order}" if crowd else ("Type" if self.function.endswith("_by_type") else "Variable") if self.lines_of == "variables" else "Group" if self.by else "Country"
         more = {"showgrid": False} if crowd else {"tickmode": "linear", "dtick": 1}  # every name, also on a phone
         d.layout["xaxis"] = axis(name, zeroline=False, type="category", categoryorder="array", categoryarray=names, showticklabels=not crowd, tickangle=-90 if len(names) > 14 else slope(names), **more)
         d.layout["margin"] |= {"r": 24}

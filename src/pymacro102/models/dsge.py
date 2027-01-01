@@ -15,7 +15,7 @@ from pymacro102._look import BLUE, GAP, INK, axis
 from pymacro102._say import first_of, hundredth, tenth
 from pymacro102._steps import Steps, both, change, differ, goes, moves, neither, size, together
 from pymacro102._words import show
-from pymacro102.models._make import Book, dated
+from pymacro102.models._make import ELL_BAR, Book, dated
 from pymacro102.models.diagram import AGAIN, HELD, ORDER, Line, before_and_after, cross, path_steps
 from pymacro102.models.micro import rounded
 from pymacro102.models.shortrundata import dsge_beside_data, productivity_shock
@@ -73,7 +73,7 @@ class DSGE(Book):
         "ΔW_bar": "change of the nominal wage",
     }
     shown = {
-        "A": dated("A"), "ρ": (r"\rho", "ρ"), "τ": (r"\tau", "τ"), "ℓ": (r"\bar{\ell}", "ℓ\u0304"), "W_bar": (r"\bar{W}_t", "W\u0304<sub>t</sub>"), "ξ": (r"\xi_w", "ξ<sub>w</sub>"), "L_d": ("L^d", "L<sup>d</sup>"), "L_s": ("L^s", "L<sup>s</sup>"),
+        "A": dated("A"), "ρ": (r"\rho", "ρ"), "τ": (r"\tau", "τ"), "ℓ": ELL_BAR, "W_bar": (r"\bar{W}_t", "W\u0304<sub>t</sub>"), "ξ": (r"\xi_w", "ξ<sub>w</sub>"), "L_d": ("L^d", "L<sup>d</sup>"), "L_s": ("L^s", "L<sup>s</sup>"),
         "w_next": ("w^*_{t+1}", "w*<sub>t+1</sub>"), "ΔA": (r"\Delta A_{t+1}", "ΔA<sub>t+1</sub>"), "ΔW_bar": (r"\Delta \bar{W}_{t+1}", "ΔW\u0304<sub>t+1</sub>"),
     }  # fmt: skip
     starts = {"A": ("A_0", "A<sub>0</sub>"), "W_bar": (r"\bar{W}_0", "W\u0304<sub>0</sub>")}

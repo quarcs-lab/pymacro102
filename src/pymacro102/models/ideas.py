@@ -9,7 +9,7 @@ from pymacro102._look import GAP
 from pymacro102._say import hundredth, minus, percent
 from pymacro102._steps import instead, moves
 from pymacro102._words import show, the
-from pymacro102.models._make import Book, bar, dated
+from pymacro102.models._make import ELL_BAR, Book, bar, dated
 from pymacro102.models.diagram import path_steps
 from pymacro102.models.growthdata import constant_growth_graph, ideas_beside_data
 
@@ -79,7 +79,7 @@ class Growing(Book):
         first = calc("-", calc("/", d.now("y", year=1), d.now("y")), 1)
         said = words(grows("From year 0 to year 1, output per person", hundredth(percent(first))), ". On the balanced growth path, it grows by ", self._long_run(d), ".")
         tell = [instead(f"output per person after {n} years", d.start("y", year=n), d.now("y", year=n))]
-        made = d.path("y", n, ratio="on", still=still, first=said, tell=tell, title=words("Output per person in ", d.place()), also=[calc("last", bgp)], label="Output per person, y (ratio scale)", more=tuple(letters))
+        made = d.path("y", n, ratio="on", still=still, first=said, tell=tell, title=words("Output per person in ", d.place()), also=[calc("last", bgp)], label="Output per person, y", more=tuple(letters))
         made._picture.story["outcomes"] = []
         made._picture.legend = [*made._picture.legend, {"mark": "dots", "text": "balanced growth path", "color": GAP, "show": True}]
         made._picture.equations = [row for i in ("ΔA", "ΔK", "y*", "g_y*") for row in d.equation(i)]
@@ -140,7 +140,7 @@ class Romer(Growing):
         "g_y*": "growth rate on the balanced growth path",
     }
     shown = {
-        "z": bar("z"), "l": (r"\bar{\ell}", "ℓ\u0304"), "γ": (r"\gamma", "γ"), "n": bar("n"), "N": dated("N"), "A": dated("A"), "L_a": ("L_{a,t}", "L<sub>a,t</sub>"),
+        "z": bar("z"), "l": ELL_BAR, "γ": (r"\gamma", "γ"), "n": bar("n"), "N": dated("N"), "A": dated("A"), "L_a": ("L_{a,t}", "L<sub>a,t</sub>"),
         "L_y": ("L_{y,t}", "L<sub>y,t</sub>"), "Y": dated("Y"), "y": dated("y"), "ΔA": (r"\Delta A_{t+1}", "ΔA<sub>t+1</sub>"), "ΔN": (r"\Delta N_{t+1}", "ΔN<sub>t+1</sub>"),
         "g_A": ("g_{A,t}", "g<sub>A,t</sub>"), "g_y": ("g_{y,t}", "g<sub>y,t</sub>"), "A*": ("A_t^*", "A<sub>t</sub>*"), "y*": ("y_t^*", "y<sub>t</sub>*"), "g_y*": ("g_y^*", "g<sub>y</sub>*"),
     }  # fmt: skip

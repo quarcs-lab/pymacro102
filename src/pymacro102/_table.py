@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import re
 import textwrap
@@ -102,7 +103,7 @@ class Table:
         heads |= {f"c{n}": raw("" if c == "meaning" else self._head(c)) for n, c in enumerate(t)}
         numbers = [f"c{n}" for n, c in enumerate(t) if c in letters and not _is_text(self._rows[c])]
         made = (
-            GT(rows)
+            GT(rows, id=self._id())
             .fmt(lambda x: x, columns=list(rows))
             .cols_label(cases=heads)
             .cols_align("left")
@@ -129,6 +130,10 @@ class Table:
                 style.text(weight="700", color=BLUE), loc.body(columns=f"c{list(t).index('now')}", rows=which)
             )
         return made
+
+    def _id(self) -> str:
+        """The name of the table in a web page. It comes from the numbers, so each table has its own one, and a notebook that runs again keeps it."""
+        return "table-" + hashlib.sha256(f"{type(self).__name__}{self!r}{self._meaning}".encode()).hexdigest()[:10]
 
     def _head(self, name: str) -> str:
         """The name of a column, and below it what the letter means."""
@@ -173,6 +178,28 @@ class Data(pd.DataFrame):
     @property
     def _constructor(self):
         return Data
+
+    # Some rows or columns of a table keep its title and its units. New numbers do not: a growth rate is no number of people.
+
+    def _computed(self, made):
+        """New numbers, calculated from this table. They keep only their source."""
+        if isinstance(made, Data):
+            made.attrs = {k: v for k, v in made.attrs.items() if k not in ("title", "columns")}
+        return made
+
+    def _construct_result(self, *args, **more):  # pandas calls it at the end of +, *, >, .mul() and so on
+        return self._computed(super()._construct_result(*args, **more))
+
+    def __array_ufunc__(self, *args, **more):  # np.log(data)
+        return self._computed(super().__array_ufunc__(*args, **more))
+
+    def pct_change(self, *args, **more):
+        return self._computed(super().pct_change(*args, **more))
+
+    def apply(self, *args, **more):
+        return self._computed(super().apply(*args, **more))
+
+    pct_change.__doc__, apply.__doc__ = pd.DataFrame.pct_change.__doc__, pd.DataFrame.apply.__doc__
 
     def table(self, every: int | None = None) -> Table:
         """The rows as a table for people. A long table shows only its first 12 rows.
@@ -478,10 +505,10 @@ CSS = """
 .gt_table { max-width: 100%; }
 .gt_col_heading { vertical-align: bottom !important; }
 .gt_row { font-variant-numeric: tabular-nums; vertical-align: top !important; }
-.letter { white-space: nowrap; }
+.gt_table .letter { white-space: nowrap; }
 .gt_row:first-child { white-space: nowrap; }
-.small { font-weight: normal; font-size: 12.5px; line-height: 1.25; color: #595959; max-width: 9.5em; }
-th .small { display: inline-block; }
+.gt_table .small { font-weight: normal; font-size: 12.5px; line-height: 1.25; color: #595959; max-width: 9.5em; }
+.gt_table th .small { display: inline-block; }
 .gt_title { font-weight: 700 !important; padding-top: 10px !important; }
 .gt_sourcenote { max-width: 34em; line-height: 1.45; }
 """

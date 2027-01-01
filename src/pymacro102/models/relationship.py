@@ -14,7 +14,7 @@ from pymacro102._data import LEFT_OUT, VARIABLES, source_of
 from pymacro102._facts import LARGE, OWN, find, fits, listed, match, span, world
 from pymacro102._groups import group_names, members
 from pymacro102._live import NAME, THE_NAME, Graph, calc, if_positive, pick, words
-from pymacro102._look import ALONG, BLUE, GRAY, INK, axis
+from pymacro102._look import ALONG, BLUE, GRAY, INK, axis, two_lines
 from pymacro102._regression import Fit, follows_time, least_squares
 from pymacro102._study import Study, rounded, said, small_numbers
 from pymacro102._table import Table
@@ -176,6 +176,7 @@ class Relationship(Study):
 
     graphs = {"points": "_draw_points", "over time": "_draw_time", "misses": "_draw_misses"}
     tables = {"line": "_line_table", "outliers": "_outliers", "points": "_points_table"}
+    own_title: str | None = None  # the one that the student typed
 
     def __init__(self, x: str, y: str, country, countries, year, start, end, log, data):
         self._world = data if isinstance(data, pd.DataFrame) and fits(data) else world()
@@ -514,6 +515,8 @@ class Relationship(Study):
 
     @property
     def title(self) -> str:
+        if self.own_title:
+            return self.own_title
         where = f"in {the(self.country)}" if self.over_time else f"in {self._count()}" if hasattr(self, "fit") else ""
         return f"{capital(self.y.what.removeprefix('the '))} and {self.x.what.removeprefix('the ')} {where}"
 
@@ -571,7 +574,7 @@ class Relationship(Study):
         t.index.name = self.points.index.name
         usual = f"In a sample of this size, about {max(1, round(0.0124 * self.fit.count))} would lie that far by chance."
         note = f"More than {FAR} standard errors from the line, with this point left out of the line. {usual}" if far else f"No point is more than {FAR} standard errors from the line. These five are the farthest."
-        return Table(f"Far from the line: {self.title[:1].lower() + self.title[1:] if not self.title.startswith('GDP') else self.title}", t, meaning=self._heads(), note=note)
+        return Table(f"Far from the line: {self.title if self.own_title or self.title.startswith('GDP') else self.title[:1].lower() + self.title[1:]}", t, meaning=self._heads(), note=note)
 
     def _points_table(self, every: int | None = None) -> Table:
         t = self._rounded(self.data)
@@ -641,7 +644,7 @@ class Relationship(Study):
         named_points(d, xs, ys, names, told, "%{customdata}", words("<b>", NAME, "</b><br>", pick(me, d.table("told", told))))
         for one, c, at in (("xaxis", self.x, px), ("yaxis", self.y, np.concatenate([py, line]))):
             ends_, more = self._axis(c, at)
-            d.layout[one] = axis(c.axis, range=[clean(float(f"{v:.6g}")) for v in ends_], **more)
+            d.layout[one] = axis(two_lines(c.axis, 52) if one == "yaxis" else c.axis, range=[clean(float(f"{v:.6g}")) for v in ends_], **more)
         d.layout["margin"] |= {"r": 24}
         line_ = self.data.line
         each = [f"{capital(the(i))}: {self._pair(t.x[i], t.y[i])}, and the line says {self.y.number(line_[i])}." for i in names]
@@ -675,7 +678,7 @@ class Relationship(Study):
         d.legend = [{"mark": "point", "text": f"more than {FAR} standard errors away", "color": ALONG, "show": True}] if ALONG in colors else []
         each = [f"{capital(the(i))} lies {self._distance(abs(v))} {'above' if v >= 0 else 'below'} the line." for i, v in zip(names, miss, strict=True)]
         d.source = f"Data: {self._source()}"
-        return d.finish(f"What the line leaves open: {self.title[:1].lower() + self.title[1:] if not self.title.startswith('GDP') else self.title}",
+        return d.finish(f"What the line leaves open: {self.title if self.own_title or self.title.startswith('GDP') else self.title[:1].lower() + self.title[1:]}",
                         d.story([], [], "Are the distances larger on one side of the picture? Then simple standard errors are wrong, and robust ones are right. What else differs between these countries?", [], words(pick(me, d.table("each", each)))),
                         [], [], "", places=places, height=440)  # fmt: skip
 
@@ -716,7 +719,7 @@ class Relationship(Study):
                 if key in shapes[0][1]:
                     more[key] = row(f"{one} {key}", [s[1][key] for s in shapes])
             more |= {k: v for k, v in max((s[1] for s in shapes), key=len).items() if k not in more}
-            d.layout[one] = axis(c.axis, range=[row(f"{one} {k}", [clean(float(f"{s[0][k]:.6g}")) for s in shapes]) for k in (0, 1)], **more)
+            d.layout[one] = axis(two_lines(c.axis, 52) if one == "yaxis" else c.axis, range=[row(f"{one} {k}", [clean(float(f"{s[0][k]:.6g}")) for s in shapes]) for k in (0, 1)], **more)
         d.layout["margin"] |= {"r": 24}
         each = []
         for i in names:
@@ -784,7 +787,7 @@ def fits_any(table: object) -> bool:
 
 def relationship(
     x: str, y: str, country: str | None = None, countries: list[str] | str | None = None, year: int | None = None, start: int | None = None, end: int | None = None,
-    log: str | bool | None = None, data: object = None,
+    log: str | bool | None = None, data: object = None, title: str | None = None,
 ) -> Relationship:  # fmt: skip
     """How two variables go together, across countries or over the years of one country: the points, a line, and how sure we can be about its slope.
 
@@ -811,11 +814,16 @@ def relationship(
     log: "x", "y", or "both" for a logarithm. Good for GDP per person and for population, which differ by large factors.
     data: your own table with a column country, a column year, or both. A variable that it does not have comes from the library.
         No country of your table is left out because it is small.
+    title: your own title for the graph and the tables. Two graphs of the same variables need different ones.
 
     Its graphs are .plot("points"), .plot("misses"), and with country= also .plot("over time").
     Its tables are .table("line"), .table("outliers"), .table("points").
     """
-    return Relationship(x, y, country, countries, year, start, end, log, data)
+    made = Relationship(x, y, country, countries, year, start, end, log, data)
+    if title is not None and (not isinstance(title, str) or not title.strip()):
+        raise ValueError('title= is a text, such as title="Without controls".')
+    made.own_title = title
+    return made
 
 
 __all__ = ["Relationship", "relationship"]

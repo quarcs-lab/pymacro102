@@ -679,10 +679,7 @@ class Graph:
         scene, p = self._scene, self._picture
         layout = scene.resolve(p.layout)
         if p.ratio == "on":
-            layout["yaxis"] |= {"type": "log", "range": None, "autorange": True}
-            for note in layout["annotations"]:
-                if note.get("yref") == "y":
-                    note["y"] = math.log10(note["y"]) if note["y"] > 0 else -3
+            ratio_scale(layout, scene.resolve(p.data))
         data = scene.resolve(p.data)
         legend = fit(data, layout, scene.resolve(p.legend))
         fig = go.Figure(data=data, layout=layout)
@@ -783,6 +780,42 @@ class Graph:
 
     def __repr__(self) -> str:
         return f"{self.title}\n{self.text}\n(A graph with sliders. Run it in a notebook, or add .show())"
+
+
+def ratio_scale(layout: dict, data: list[dict]) -> None:
+    """The vertical axis becomes a ratio scale: equal steps up are equal percentages. live.js draws the same one."""
+    layout["yaxis"] |= {"type": "log", "range": None, "autorange": True}
+    title = layout["yaxis"].get("title")
+    if title and title.get("text"):
+        layout["yaxis"]["title"] = title | {"text": _ratio_title(title["text"])}
+    seen = [y for t in data if t.get("visible") is not False and t.get("yaxis", "y") == "y" for y in t.get("y") or () if y is not None and y > 0]
+    if seen and (marks := ratio_marks(min(seen), max(seen))):
+        layout["yaxis"] |= {"tickmode": "array", "tickvals": marks, "tickformat": ",.4~r"}
+    for note in layout["annotations"]:
+        if note.get("yref") == "y":
+            note["y"] = math.log10(note["y"]) if note["y"] > 0 else -3
+
+
+def _ratio_title(text: str) -> str:
+    """GDP per person (dollars) becomes GDP per person (dollars, ratio scale). A long name gets two lines."""
+    if "ratio scale" in text:
+        return text
+    unit = text.endswith(")")
+    whole = f"{text[:-1]}, ratio scale)" if unit else f"{text} (ratio scale)"
+    return "<br>(".join(whole.rsplit(" (", 1)) if unit and len(whole) > 44 else whole
+
+
+def ratio_marks(low: float, high: float) -> list[float]:
+    """1, 2, 5, 10, 20, 50 and so on. Few of them fit between 5 and 30, so a short axis also gets 3, 4, 6, and 8.
+    Between 12 and 14 there is no such number, and the drawing library chooses."""
+    room = (high / low) ** 0.05
+
+    def marks(of: tuple[int, ...]) -> list[float]:
+        return [v for p in range(-6, 13) for k in of if low / room <= (v := float(f"{k}e{p}")) <= high * room]
+
+    usual = marks((1, 2, 5))
+    more = usual if len(usual) > 3 else marks((1, 2, 3, 4, 5, 6, 8))
+    return more if len(more) > 2 else []
 
 
 def _shared(x: object) -> dict:

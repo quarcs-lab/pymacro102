@@ -244,6 +244,10 @@ def bar(letter: str, below: str = "") -> tuple[str, str]:
     return rf"\bar{{{tex}}}{sub[0]}", f"{letter}\u0304{sub[1]}"
 
 
+# An italic ℓ has no room for the sign of a bar above it, so it has a line above it, in the equations and in the graphs.
+ELL_BAR = (r"\bar{\ell}", '<span style="text-decoration:overline">ℓ</span>')
+
+
 def dated(letter: str, tex: str = "", when: str = "t") -> tuple[str, str]:
     """A variable of one period: y with a small t."""
     return f"{tex or letter}_{{{when}}}" if len(when) > 1 else f"{tex or letter}_{when}", f"{letter}<sub>{when}</sub>"

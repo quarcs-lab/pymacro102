@@ -246,9 +246,9 @@ class Institutions(Book):
         beta = d.now("β")
         last = max(2, d.start_numbers["noise"])
         end = level(last, d.now("noise"))
-        d.line([0, end], [beta, beta], BLUE, "", width=2)
+        d.line([0, end], [beta, beta], INK, "", width=2)
         d.data[-1]["hovertemplate"] = words("true effect, and the estimate with the instrument: ", hundredth(beta), "<extra></extra>")
-        d.note(end, beta, "true effect", BLUE, xanchor="right", yanchor="bottom", yshift=3)
+        d.note(end, beta, "true effect", INK, xanchor="right", yanchor="bottom", yshift=3)
         none = calc("-", 1e-9, d.now("confound"))  # positive without an omitted factor
         still = first_of(
             (both(none, calc("-", 1e-9, calc("size", beta))), "Raise confound. Does the simple regression still find the true effect?"),

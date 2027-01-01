@@ -78,7 +78,7 @@ class FixedCost(Book):
         x, y, half, y_half = d.now("X"), d.now("Y"), d.now("X / 2"), d.now("Y_half")
         for name, across, up, slope in (("half of the input", half, y_half, d.now("AP_half")), ("the whole input", x, y, d.now("AP"))):
             d.line([0, across], [0, up], GAP, words(f"{name}<br>average product: ", slope), width=1.8, dash="dot")
-        d.dot(half, y_half, words("Y = ", y_half), "bottom right", GAP, words("<b>half of the input</b><br>X = ", half, "<br>Y = ", y_half))
+        d.dot(half, y_half, words("Y = ", y_half), if_positive(calc("-", y_half, TINY), "bottom right", "top right"), GAP, words("<b>half of the input</b><br>X = ", half, "<br>Y = ", y_half))
         made = d.curve(
             "X", "Y", ends=(0, level(1.4 * d.number("X"), calc("*", x, 1.06))), title="Output with a fixed cost", first=self._returns_said(d),
             still=if_positive(calc("-", d.now("F"), TINY), "Move F to zero. How many times as large is output then, with twice the input?", "Raise F. Does twice the input still give twice the output?"),

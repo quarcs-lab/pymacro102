@@ -300,7 +300,7 @@ def facts_rows(name: str) -> list:
         out.append("## The figures of the book with this function\n\n" + "\n".join(f"- {first_letter(f.shows)} (Figure {f.number} of the current edition): `{f.call}`" for f in found))
     out += [
         "## What the data cannot say\n\n" + "\n".join(f"- {one}" for one in page.care),
-        f"## What stands between the parentheses\n\n{listed(told['numbers'])}\n\n{SHARED}",
+        f"## What stands between the parentheses\n\n{listed(told['numbers'])}\n\n{told['notes']}{SHARED}",
         f"## Your turn\n\n{page.yours}",
         python("# Write your line here, and run the cell.\n"),
         f"## Where to go next\n\n[The page of the function]({SITE}/facts/{plain}.html) shows the same with live graphs, and [the gallery]({SITE}/facts/gallery.html) has all data figures of the book.\n\nThe help of the library:",

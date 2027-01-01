@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
 
 from pymacro102._facts import OWN, find, world
 from pymacro102._groups import groups, members
-from pymacro102._look import BLUE, GRAY
+from pymacro102._look import BLUE, GRAY, two_lines
 from pymacro102._regression import Fit
 from pymacro102._table import Table
 from pymacro102._words import capital, named, suggest, the
@@ -37,7 +37,7 @@ from pymacro102.facts._own import own_table, small
 from pymacro102.models.relationship import NO_CAUSE, Column, Relationship
 from pymacro102.models.truedata import numbers
 
-LONGEST_HERE = 52  # letters that fit beside the vertical axis of a graph with points
+LONGEST_HERE, LONGEST_BELOW = 52, 84  # letters that fit beside the vertical axis of a graph with points, and below the horizontal one
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,7 @@ class Named(Column):
     """A variable with the words of its topic."""
 
     spec: What | None = None
+    below: bool = False  # on the horizontal axis, where a longer name fits
 
     @property
     def known(self):
@@ -56,14 +57,15 @@ class Named(Column):
 
     @property
     def axis(self) -> str:
-        """Short, because a vertical axis has room for few letters."""
+        """Short, because a vertical axis has room for few letters. A horizontal one has more."""
         name = self.spec.short.removeprefix("the ")
         name = capital(f"{f'{self.form} of ' if self.form else ''}{name}")
         unit = short_unit(self.unit).split(" for each")[0]
         scale = "ratio scale" if self.log else ""
         tries = [(unit, scale), (unit.replace("United States", "U.S."), scale), (scale,) if unit in ("", "deaths") else (unit.replace("United States", "U.S."),), ()]
         made = [name + (f" ({', '.join(i for i in t if i)})" if any(t) else "") for t in tries]
-        return next((i for i in made if len(i) <= LONGEST_HERE), name)
+        fits = (lambda i: len(i) <= LONGEST_BELOW) if self.below else (lambda i: max(map(len, two_lines(i, LONGEST_HERE).split("<br>"))) <= LONGEST_HERE)
+        return next((i for i in made if fits(i)), name)
 
     @property
     def money(self) -> bool:
@@ -157,6 +159,7 @@ class Points(Relationship, Facts):
         self.can_log = "log" in good
         before = f"{form} of " if form in ("growth", "change") else ""
         Relationship.__init__(self, before + x.column, before + y.column, country, chosen, one, first, last, logs if form == "log" else log, None)
+        self.x = replace(self.x, below=True)
         if across:
             self.group = w.words if countries is not None and w.words and w.words != "countries" else "countries"
             self.added = bool(w.words) and w.added and countries is not None
