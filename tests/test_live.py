@@ -1,6 +1,7 @@
 """The graph in the browser and the graph in Python are the same picture, wherever the sliders stand."""
 
 import base64
+import html
 import json
 import re
 import shutil
@@ -108,6 +109,16 @@ def test_the_browser_opens_what_python_packs():
     done = subprocess.run(["node", "-e", code], input=json.dumps(packed), capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout) == whole
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
+@pytest.mark.parametrize("graph", [pm.solow().plot(), pm.as_ad().change(o=2).plot(), pm.romer().plot("data"), pm.facts.inflation(["Japan", "Peru"]).plot()], ids=lambda g: g.title)
+def test_the_page_of_a_notebook_opens_and_draws(graph):
+    """The whole way: the frame of the notebook, its page, its packed text, and the first picture."""
+    page = html.unescape(re.search(r'srcdoc="(.*?)"', graph._repr_html_(), re.S)[1])
+    done = subprocess.run(["node", HERE / "opens.js"], input=page, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == {"title": graph.title, "story": graph.text, "lines": len(graph._picture.data)}
 
 
 @pytest.mark.parametrize("name", GRAPHS)
