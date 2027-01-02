@@ -58,6 +58,7 @@ def test_two_measures_need_the_euro_area_as_one_economy():
 
 
 def test_a_number_that_changes_nothing_still_has_a_table():
+    assert "Change R first" in repr(pm.is_curve().simulate(b=[1, 2, 3])) and "Change R first" in pm.is_curve().simulate(b=[1, 2, 3]).plot()._picture.source
     made = pm.is_curve().table(b=[0.5, 1, 2])
     assert list(made.data["Y_tilde"]) == [0, 0, 0] and "Change R first" in made._repr_html_()
 

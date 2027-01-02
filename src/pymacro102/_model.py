@@ -940,7 +940,7 @@ class Model:
             before = copy.copy(self)
             before._before = None
             made = before._drawing(letter, y).curve(letter, y, values=chosen, flip=(letter, y) in self.flipped)
-            made._picture.source = f"{made._picture.source} {self._same_stocks(y)}".strip()
+            made._picture.source = " ".join(i for i in (idle, made._picture.source, self._same_stocks(y)) if i)
             return made
 
         return Result(

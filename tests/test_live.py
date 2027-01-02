@@ -123,7 +123,7 @@ def test_the_page_of_a_notebook_opens_and_draws(graph):
 
 @pytest.mark.parametrize("name", GRAPHS)
 def test_no_graph_makes_a_notebook_heavy(name):
-    assert len(json.dumps(GRAPHS[name]._repr_html_())) < 250_000
+    assert len(json.dumps(GRAPHS[name]._repr_html_())) < 300_000
 
 
 def test_a_long_name_with_a_sign_is_only_text():

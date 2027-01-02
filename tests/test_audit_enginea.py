@@ -282,7 +282,6 @@ def test_equations_put_parentheses_and_bars_into_powers():
     (lambda: pm.solow().table(years=5, s={20: 0.6}), "after the last year"),
     (lambda: pm.solow().table(years=5, s={1.5: 0.6}), "whole number"),
     (lambda: pm.deflationary_spiral().table(years=5, a={0: 1}), "first year of this table is 1"),
-    (lambda: pm.is_curve().simulate(b=[1, 2, 3]), "Change R first"),
     (lambda: pm.solow().plot(sliders=["q"]), "s, d, A, k0"),
     (lambda: pm.solow().plot(x="k", y=[]), "each axis"),
     (lambda: pm.solow(name=5), "quotation marks"),
