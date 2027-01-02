@@ -54,9 +54,9 @@ class Forecasts(Lines):
         where = f" in {the(self.lines_country)}"
         if len(self.whats) > 1:
             name = {"growth": "Growth of ", "change": "Change of "}.get(self.form, "")
-            return (f"{name}{small_start(self.topic)}" if name else self.topic) + where
+            return (f"{name}{small_start(self.topic)}" if name else self.topic) + where + self._years_asked
         name = {"growth": f"Growth of {named(self.what.name)}", "change": f"Change of {named(self.what.name)}"}.get(self.form, capital(self.what.name.removeprefix("the ")))
-        return f"{name}{where}: {self.what.short}"
+        return f"{name}{where}: {self.what.short}{self._years_asked}"
 
     @property
     def misses(self) -> pd.DataFrame:

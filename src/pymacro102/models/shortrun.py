@@ -565,7 +565,7 @@ class PhillipsCurve(Lasting):
 
     def _draw_us(self) -> Graph:
         """The Phillips curve and the data of the United States, one point for each year."""
-        return phillips_graph()
+        return with_note(phillips_graph(self._numbers.get("ν", 0.5)), not_used(self, "ν"))
 
     def _draw_data(self, country: str | None = None) -> Graph:
         """The Phillips curve and the data of a real country, one point for each year."""
@@ -758,7 +758,7 @@ class OkunLaw(Book):
 
     def _draw_us(self) -> Graph:
         """Okun's law and the data of the United States, one point for each year."""
-        return okun_graph()
+        return with_note(okun_graph(self._numbers.get("slope", 0.5)), not_used(self, "slope"))
 
     def _draw_output(self) -> Graph:
         """Actual and potential GDP of the United States since 1929."""

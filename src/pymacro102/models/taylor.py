@@ -279,7 +279,7 @@ def rule_beside_data(model: TaylorRule, country: str, real: Real | None = None) 
         ". The usual distance between the two lines is ", tenth(far), " points. The rule uses ", text(said), ". ", text(output), text(bank),
     )  # fmt: skip
     d.source = SOURCES
-    still = words(if_positive(calc("-", d.now("x"), 1e-9), "Move x to zero: this is the rule of equation (10). ", "With x = 0, this is the rule of equation (10). "), "Which numbers bring the two lines close to each other, and in which years does no number help?")
+    still = words(if_positive(calc("-", d.now("x"), 1e-9), "Move x to zero: this is the simple rule of Chapter 13, which looks only at inflation. ", "With x = 0, this is the simple rule of Chapter 13, which looks only at inflation. "), "Which numbers bring the two lines close to each other, and in which years does no number help?")
     return d.finish(words("The interest rate of ", THE_NAME, " and the policy rule"), d.story([], [], still, [], told), d.sliders(letters), [], "i = r̄ + π + m̄ (π − π̄) + x̄ Ỹ", places=places, height=460)
 
 
@@ -295,7 +295,7 @@ def taylor_rule(
     pm.taylor_rule().plot()                              the interest rate for each rate of inflation
     pm.taylor_rule().change(pi=6).plot(steps=True)       more inflation: a movement along the rule
     pm.taylor_rule().change(Y_tilde=-4).plot("parts")    a recession, and the parts of the interest rate
-    pm.taylor_rule(x=0).plot()                           the rule of equation (10), without short-run output
+    pm.taylor_rule(x=0).plot()                           the simple rule of Chapter 13, without short-run output
 
     With true data:
 

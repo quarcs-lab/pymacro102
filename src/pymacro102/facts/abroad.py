@@ -281,12 +281,12 @@ class Currency(Careful):
     def title(self) -> str:
         if self.own and self.levels_of == ["My data"]:
             what = f"{'value of the currency' if self.for_value else f'price of one {self._other_word}'} in your data"
-            return f"Growth of the {what}" if self.form == "growth" else f"The {what}"
+            return (f"Growth of the {what}" if self.form == "growth" else f"The {what}") + self._years_asked
         currency = "currency" if len(self.levels_of) == 1 else "currencies"
         name = f"The value of the {currency}" if self.for_value else f"The price of one {self._other_word} in the {currency}"
         t = {"growth": f"Growth of {name[:1].lower() + name[1:]}"}.get(self.form, name)
         places = f" of {listed([the(i) for i in self.levels_of])}" if len(self.levels_of) <= 3 else f" of {len(self.levels_of)} countries"
-        return t + places + (f" in {self._other_word}s" if self.for_value else "") + {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")
+        return t + places + (f" in {self._other_word}s" if self.for_value else "") + {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "") + self._years_asked
 
     @property
     def _axis_name(self) -> str:

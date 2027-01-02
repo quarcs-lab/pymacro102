@@ -120,6 +120,9 @@ class Lines(Facts):
         self.function, self.typed, self.model, self.story, self.topic = function, typed, model, story, topic
         self.by, self.average = by_of(typed.get("by")), typed.get("average")
         country, countries, own = typed.get("country"), typed.get("countries"), typed.get("data")
+        if isinstance(countries, str) and " ".join(countries.lower().split()) == "euro area" and isinstance(typed.get("measure"), (list, tuple)) and len(typed["measure"]) > 1 and country is None and own is None and typed.get("year") is None and not self.by:
+            countries = [countries]  # two measures need one economy, and the area as a whole is one
+            self.typed = typed = typed | {"countries": countries}
         if self.by in ("region", "income") and country is None and countries is None and own is None:
             countries = "all"
         self.whats = self._measures(what, typed.get("measure"), several, typed)
@@ -541,7 +544,7 @@ class Lines(Facts):
         where = "" if not self.lines_country else " in your data" if self.lines_country == "My data" else f" in {the(self.lines_country)}"
         by = {"region": " by region", "income": " by income group", "decade": " by decade"}.get(self.by or "", "")
         front, colon, measures = t.partition(": ")  # Money growth in Japan: M1 and M2
-        return front + where + by + colon + measures
+        return front + where + by + colon + measures + self._years_asked
 
     def _topic_of_measures(self) -> str:
         """The name of the topic, or for chosen measures their names, with the topic in front when they do not say it."""

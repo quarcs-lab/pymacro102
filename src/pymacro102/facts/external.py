@@ -116,7 +116,7 @@ def _both_measures(make, typed: dict, function: str, *, title: str, unit: str, w
     parts: dict[str, Lines] = {k: make(typed | {"measure": k}) for k in MEASURES}
     text = once(*(f"{capital(what)} {k}. {' '.join(p._lines_said())}" for k, p in parts.items()), notes)
     text = " ".join(dict.fromkeys([text]))
-    made = Panels(function, typed, {k: p.path for k, p in parts.items()}, title=title, unit=unit or next(iter(parts.values())).unit, text=text, story=story, source=next(iter(parts.values())).source, model=model, what=what, level=level)
+    made = Panels(function, typed, {k: p.path for k, p in parts.items()}, title=title + next(iter(parts.values()))._years_asked, unit=unit or next(iter(parts.values())).unit, text=text, story=story, source=next(iter(parts.values())).source, model=model, what=what, level=level)
     made.parts = parts
     return made
 

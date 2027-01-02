@@ -707,11 +707,13 @@ class Graph:
             )  # fmt: skip
             left += wide
         more = 72 if four else max(0, top + 17 * row + 20 - 26) if legend else 0
+        title = textwrap.wrap(self.title, 72)  # a long title gets a second line
+        more += 24 * (len(title) - 1)
         fig.update_layout(
             width=720,
-            height=p.height + 80 + (40 if four else more) + 14 * max(0, len(source) - 1),
+            height=p.height + 80 + (40 + 24 * (len(title) - 1) if four else more) + 14 * max(0, len(source) - 1),
             margin_t=90 + more,
-            title=dict(text=self.title, subtitle=dict(text=p.subtitle, font=dict(size=14)), x=0, xref="paper", y=0.95),
+            title=dict(text="<br>".join(title), subtitle=dict(text=p.subtitle, font=dict(size=14)), x=0, xref="paper", y=0.95 if len(title) == 1 else 0.97),
         )
         return fig
 

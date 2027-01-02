@@ -283,7 +283,7 @@ class HighInflation(Careful):
 
     @property
     def title(self) -> str:
-        return capital(self.what.name) + {"region": " by region", "income": " by income group"}.get(self.by or "", "")
+        return capital(self.what.name) + {"region": " by region", "income": " by income group"}.get(self.by or "", "") + self._years_asked
 
     @property
     def _axis_name(self) -> str:

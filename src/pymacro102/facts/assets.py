@@ -129,7 +129,7 @@ class Forecasts(Careful):
 
     @property
     def title(self) -> str:
-        return super().title if self.own else "Policy interest rate in the United States: forecasts, and what happened"
+        return super().title if self.own else f"Policy interest rate in the United States: forecasts, and what happened{self._years_asked}"
 
     @property
     def _crowd(self) -> bool:

@@ -176,47 +176,46 @@ def cross_steps(d, x, y, lines, pairs, box, names, unit, start="", end=None, pan
     s.start("Start: the equilibrium", words(start or words("The two lines cross at the equilibrium: ", names[0], " is ", x0, unit[0], ", and ", names[1], " is ", y0, unit[1], "."), ORDER))  # fmt: skip
     moved = calc("most", differ(x1, x0), differ(y1, y0))
     arrives = end or words("The two lines cross at a new equilibrium. From the old equilibrium to the new one, ", goes(names[0], x0, x1, unit[0]), ", and ", goes(names[1], y0, y1, unit[1]), ".")  # fmt: skip
-    letters = []
-    for k, (line, pair) in enumerate(zip(lines, pairs, strict=True)):
-        other, stays = lines[1 - k], pairs[1 - k]
-        for letter, why in line.causes.items():
-            if letter not in d.now_numbers:
-                continue
-            letters.append(letter)
-            s.round([letter])
-            up, down = why[0], why[1]
-            reason = words(moves(d, letter, words(up, ": ", change(d, letter), ". "), words(down, ": ", change(d, letter), ". ")))
-            did = pair.did(y0 if line.turned else x0, calc("-", pair.ends[1], pair.ends[0]) if not line.turned else calc("-", right, left))  # fmt: skip
-            goes_ = did["goes"]
-            if line.way == "side" and not line.turned:
-                goes_ = if_positive(did["jump"], *(("to the right", "to the left") if line.falls else ("to the left", "to the right")))
-            own = d.model.arguments.get(letter, letter)
-            off = f"{own} is not on the axes, so the whole {line.word} "
-            if line.of == letter:  # the letter is the place of the whole line
-                off = f"The supply is fixed at {own}, so the whole {line.word} " if line.turned else f"The height of this line is {own}, so the whole {line.word} "
-            keeps = f" The {other.word} stays."
-            s.step("shift", f"Shift of the {line.word}", words(reason, off, "shifts ", goes_, ".", keeps), both(did["moves"], neither(did["forms"])) if not line.straight else both(did["shifts"], neither(did["turns"])), again=AGAIN, **HELD)  # fmt: skip
-            if not line.straight:
-                here = if_positive(did["shifts"], words(" At the old equilibrium, it is ", if_positive(did["jump"], "higher", "lower"), " than before."), "")
-                s.step("form", f"Another form of the {line.word}", words(reason, f"{own} is not on the axes, and the {line.word} gets another form: it is higher than before in one part of the picture, and lower in another part.", here, keeps), did["forms"], again=AGAIN, **HELD)  # fmt: skip
-            if line.straight:
-                s.step("turn", f"Turn of the {line.word}", words(reason, off, "turns and ", did["tilts"], ".", keeps), did["turns"], again=AGAIN, **HELD)  # fmt: skip
-            if line.gap:
-                here = calc("most", left, calc("least", right, place_at(pair, line, d, y0)))
-                seen = both(moved, differ(here, x0), -1 if line.turned and other.turned else 1)
-                with s.drawn():
-                    if line.falls or line.turned or line.way == "side":
-                        d.line([x0, here], [y0, y0], GAP, "", panel, width=6)
-                s.step("gap", "The old point is no equilibrium", line.gap(place_at(pair, line, d, y0)), seen, hide=("was", "point", "guides"))  # fmt: skip
-            n = 20
-            free = {"$": "sweep", "x": stays.free, "from": y0 if other.turned else x0, "to": y1 if other.turned else x1, "n": n, "even": True}
-            across, up_ = {**free, **stays.trees["now"], "of": stays.free}, {**free, **stays.trees["now"]}
+    causes = [(k, letter, why) for k, line in enumerate(lines) for letter, why in line.causes.items() if letter in d.now_numbers]
+    order = list(d.model.asked)  # .change(i=5, a=-3) tells i first
+    causes.sort(key=lambda c: order.index(c[1]) if c[1] in order else len(order))
+    letters = [letter for _, letter, _ in causes]
+    for k, letter, why in causes:
+        line, pair, other, stays = lines[k], pairs[k], lines[1 - k], pairs[1 - k]
+        s.round([letter])
+        up, down = why[0], why[1]
+        reason = words(moves(d, letter, words(up, ": ", change(d, letter), ". "), words(down, ": ", change(d, letter), ". ")))
+        did = pair.did(y0 if line.turned else x0, calc("-", pair.ends[1], pair.ends[0]) if not line.turned else calc("-", right, left))  # fmt: skip
+        goes_ = did["goes"]
+        if line.way == "side" and not line.turned:
+            goes_ = if_positive(did["jump"], *(("to the right", "to the left") if line.falls else ("to the left", "to the right")))
+        own = d.model.arguments.get(letter, letter)
+        off = f"{own} is not on the axes, so the whole {line.word} "
+        if line.of == letter:  # the letter is the place of the whole line
+            off = f"The supply is fixed at {own}, so the whole {line.word} " if line.turned else f"The height of this line is {own}, so the whole {line.word} "
+        keeps = f" The {other.word} stays."
+        s.step("shift", f"Shift of the {line.word}", words(reason, off, "shifts ", goes_, ".", keeps), both(did["moves"], neither(did["forms"])) if not line.straight else both(did["shifts"], neither(did["turns"])), again=AGAIN, **HELD)  # fmt: skip
+        if not line.straight:
+            here = if_positive(did["shifts"], words(" At the old equilibrium, it is ", if_positive(did["jump"], "higher", "lower"), " than before."), "")
+            s.step("form", f"Another form of the {line.word}", words(reason, f"{own} is not on the axes, and the {line.word} gets another form: it is higher than before in one part of the picture, and lower in another part.", here, keeps), did["forms"], again=AGAIN, **HELD)  # fmt: skip
+        if line.straight:
+            s.step("turn", f"Turn of the {line.word}", words(reason, off, "turns and ", did["tilts"], ".", keeps), did["turns"], again=AGAIN, **HELD)  # fmt: skip
+        if line.gap:
+            here = calc("most", left, calc("least", right, place_at(pair, line, d, y0)))
+            seen = both(moved, differ(here, x0), -1 if line.turned and other.turned else 1)
             with s.drawn():
-                s.arrow(*((up_, across) if other.turned else (across, up_)), "along", n, 5)
-            far = calc("-", y1, y0) if other.by == "y" else calc("-", x1, x0)
-            s.step("along", f"Movement along the {other.word}", if_positive(far, *other.along), moved, **HELD)
-            s.step("end", "New equilibrium", arrives, moved)
-            s.step("plain", "The equilibrium stays", words(reason, f"But the {line.word} still goes through the old equilibrium, so nothing else changes."), neither(moved), again=if_positive(did["moves"], "", AGAIN))  # fmt: skip
+                if line.falls or line.turned or line.way == "side":
+                    d.line([x0, here], [y0, y0], GAP, "", panel, width=6)
+            s.step("gap", "The old point is no equilibrium", line.gap(place_at(pair, line, d, y0)), seen, hide=("was", "point", "guides"))  # fmt: skip
+        n = 20
+        free = {"$": "sweep", "x": stays.free, "from": y0 if other.turned else x0, "to": y1 if other.turned else x1, "n": n, "even": True}
+        across, up_ = {**free, **stays.trees["now"], "of": stays.free}, {**free, **stays.trees["now"]}
+        with s.drawn():
+            s.arrow(*((up_, across) if other.turned else (across, up_)), "along", n, 5)
+        far = calc("-", y1, y0) if other.by == "y" else calc("-", x1, x0)
+        s.step("along", f"Movement along the {other.word}", if_positive(far, *other.along), moved, **HELD)
+        s.step("end", "New equilibrium", arrives, moved)
+        s.step("plain", "The equilibrium stays", words(reason, f"But the {line.word} still goes through the old equilibrium, so nothing else changes."), neither(moved), again=if_positive(did["moves"], "", AGAIN))  # fmt: skip
     if len(letters) > 1:
         together(s, d, letters, whole or words(goes(names[0], x0, x1, unit[0]), ", and ", goes(names[1], y0, y1, unit[1])))
     s.finish()

@@ -187,7 +187,7 @@ def test_the_note_of_the_rule_holds_for_every_number():
     graph = pm.taylor_rule(country="Japan", r_bar=0, m=1.5, x=0).plot("data")
     assert "The four numbers of the rule are the ones" not in source(graph)
     assert "John Taylor suggested r_bar = 2, pi_bar = 2, m = 0.5, and x = 0.5." in source(graph)
-    assert "Move x to zero" not in graph.text and "With x = 0, this is the rule of equation (10)" in graph.text
+    assert "Move x to zero" not in graph.text and "With x = 0, this is the simple rule of Chapter 13" in graph.text
     assert "Move x to zero" in pm.taylor_rule(country="Japan").plot("data").text
     assert "Move x to zero" not in pm.taylor_rule(country="United States", x=0).plot("data").text  # the example of the page
 

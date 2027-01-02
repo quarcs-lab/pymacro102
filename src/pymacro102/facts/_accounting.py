@@ -138,7 +138,7 @@ class Contributions(Facts):
     @property
     def title(self) -> str:
         where = f"in {the(self.one)}" if self.one else f"in {len(self.each)} {self.people.words or 'countries'}"
-        return f"Sources of growth {where}{' by decade' if self.by else ''}"
+        return f"Sources of growth {where}{' by decade' if self.by else ''}{self._years_asked}"
 
     @property
     def source(self) -> str:
@@ -612,7 +612,7 @@ class Coverage(Facts):
 
     @property
     def title(self) -> str:
-        return "Countries with data in each year" + (f": {self.words}" if self.words != "countries" else "")
+        return "Countries with data in each year" + (f": {self.words}" if self.words != "countries" else "") + self._years_asked
 
     def _said(self) -> str:
         parts = [f"{self.total} {self.words} are in the data, {self.start} to {self.end}."]

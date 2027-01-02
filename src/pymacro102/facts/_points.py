@@ -208,7 +208,7 @@ class Points(Relationship, Facts):
 
     def _column(self, typed: str, log: bool) -> Column:
         form, _, column = typed.rpartition(" of ")
-        return Named(typed, column, form, log, True, self.specs[column])  # own: the warnings about columns of the library do not belong here
+        return Named(typed, column, form, log, True, spec=self.specs[column])  # own: the warnings about columns of the library do not belong here
 
     def _enough(self, n: int, what: str) -> None:
         if n == 0 and self.over_time:
@@ -226,15 +226,18 @@ class Points(Relationship, Facts):
     def _one(self, name: str) -> str:
         return name if name in set(self.table_.country) else super()._one(name)
 
+    _years_asked = Facts._years_asked
+
     @property
     def title(self) -> str:
         if not self.topic:
             return super().title
         if self.over_time and self.country == "My data":
-            return f"{self.topic} in your data"
+            return f"{self.topic} in your data{self._years_asked}"
         where = the(self.country) if self.over_time else self._count() if hasattr(self, "fit") else ""
         form = {"growth": ", growth from year to year,", "change": ", changes from year to year,"}.get(self.x.form, "")
-        return f"{self.topic}{form} in {where}"
+        t = f"{self.topic}{form} in {where}"
+        return t if re.search(r"\d{4}", self.topic) else t + self._years_asked  # Growth from 1995 to 2023 in 110 countries
 
     def _positive(self, t: pd.DataFrame, what: str) -> pd.DataFrame:
         try:

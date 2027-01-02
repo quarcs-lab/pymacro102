@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import difflib
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,7 +19,7 @@ from pymacro102._look import ALONG, BLUE, GRAY, INK, axis, two_lines
 from pymacro102._regression import Fit, follows_time, least_squares
 from pymacro102._study import Study, rounded, said, small_numbers
 from pymacro102._table import Table
-from pymacro102._words import capital, clean, many, show, suggest, the, with_article
+from pymacro102._words import capital, clean, many, show, small_start, suggest, the, with_article
 from pymacro102.models.realdata import named_points
 from pymacro102.models.truedata import numbers
 from pymacro102.models.yearlines import Line, lines_over_years, paper, ratio_ticks
@@ -57,6 +58,7 @@ class Column:
     form: str = ""  # "growth" or "change"
     log: bool = False
     own: bool = False
+    written: str = ""  # a column of a table, with the capital letters of the student: TFP
 
     @property
     def known(self):
@@ -73,7 +75,7 @@ class Column:
     @property
     def what(self) -> str:
         """The name inside a sentence: the investment rate, or growth of GDP per person."""
-        name = (NAMES.get(self.column) or with_article(self.known.what)) if self.known else self.column.replace("_", " ")
+        name = (NAMES.get(self.column) or with_article(self.known.what)) if self.known else (self.written or self.column).replace("_", " ")
         return f"the {self.form} of {name}" if self.form else name
 
     @property
@@ -85,7 +87,7 @@ class Column:
 
     @property
     def axis(self) -> str:
-        name = self.known.what if self.known else self.column.replace("_", " ")
+        name = self.known.what if self.known else (self.written or self.column).replace("_", " ")
         inside = ", ".join(i for i in (self.unit, "ratio scale" if self.log else "") if i)
         return capital(f"{f'{self.form} of ' if self.form else ''}{name}") + (f" ({inside})" if inside else "")
 
@@ -136,6 +138,7 @@ def _own(table: object, country: str | None) -> pd.DataFrame:
         raise ValueError('data= needs a table, such as data={"country": ["Bolivia", "Peru"], "trust": [12, 10]}.') from None
     if t.index.name:
         t = t.reset_index()
+    written = {_plain(c): str(c).replace("_", " ") for c in t.columns}
     t.columns = [_plain(c) for c in t.columns]
     if not {"country", "year"} & set(t.columns):
         raise ValueError(f"Your table needs a column country, or a column year. It has: {', '.join(t.columns)}.")
@@ -164,6 +167,7 @@ def _own(table: object, country: str | None) -> pd.DataFrame:
         known = VARIABLES.get(c)
         if known and known.never_small and pd.api.types.is_numeric_dtype(t[c]) and len(v := t[c].dropna()) and v.abs().max() <= 1:
             raise ValueError(f"The column {c} is in {known.unit.split(',')[0]}, so write 25 for a quarter, and not 0.25.")
+    t.attrs["written"] = written
     return t
 
 
@@ -177,10 +181,12 @@ class Relationship(Study):
     graphs = {"points": "_draw_points", "over time": "_draw_time", "misses": "_draw_misses"}
     tables = {"line": "_line_table", "outliers": "_outliers", "points": "_points_table"}
     own_title: str | None = None  # the one that the student typed
+    chosen_years = False  # True when the student typed start= or end=
 
     def __init__(self, x: str, y: str, country, countries, year, start, end, log, data):
         self._world = data if isinstance(data, pd.DataFrame) and fits(data) else world()
         self.own = None if data is None or fits_any(data) else _own(data, country)
+        self.written = {} if self.own is None else self.own.attrs["written"]
         self.own_source = (getattr(data, "attrs", {}) or {}).get("source") or OWN
         logs = self._logs(log)
         self.x, self.y = self._column(x, "x" in logs), self._column(y, "y" in logs)
@@ -243,7 +249,8 @@ class Relationship(Study):
             raise ValueError(f"{capital(form)} can be below zero, so it has no logarithm. Leave out log= for {typed!r}.")
         if form and own and "year" not in self.own:
             raise ValueError(f"The {form} of {name} needs a column year in your table.")
-        return Column(typed, name, form, log, own)
+        mine = [" ".join(i.split()) for i in (str(typed).replace("_", " ").strip()[len(form) + 4 if form else 0 :], self.written.get(name, ""))]  # "growth of TFP" is about TFP
+        return Column(typed, name, form, log, own, next((i for i in mine if i.lower() != i), "") if own else "")
 
     def _wide(self, c: Column) -> pd.DataFrame | pd.Series:
         """The years below each other, and the countries beside each other. A column of a table without years is one row."""
@@ -518,7 +525,21 @@ class Relationship(Study):
         if self.own_title:
             return self.own_title
         where = f"in {the(self.country)}" if self.over_time else f"in {self._count()}" if hasattr(self, "fit") else ""
-        return f"{capital(self.y.what.removeprefix('the '))} and {self.x.what.removeprefix('the ')} {where}"
+        t = f"{self._both} {where}"
+        return t if re.search(r"\d{4}", self._both) else t + self._years_asked
+
+    @property
+    def _both(self) -> str:
+        return f"{capital(self.y.what.removeprefix('the '))} and {self.x.what.removeprefix('the ')}"
+
+    @property
+    def _years_asked(self) -> str:
+        """The years at the end of a title, when the reader chose them. So two graphs of the same variables have two titles."""
+        return f", {self.start} to {self.end}" if self.chosen_years and self.start is not None else ""
+
+    def _title_of_years(self, front: str) -> object:
+        """The list of countries changes the name in this title."""
+        return self.own_title or words(f"{front} in ", THE_NAME, self._years_asked)
 
     def _source(self, country: str | None = None) -> str:
         found = []
@@ -574,7 +595,7 @@ class Relationship(Study):
         t.index.name = self.points.index.name
         usual = f"In a sample of this size, about {max(1, round(0.0124 * self.fit.count))} would lie that far by chance."
         note = f"More than {FAR} standard errors from the line, with this point left out of the line. {usual}" if far else f"No point is more than {FAR} standard errors from the line. These five are the farthest."
-        return Table(f"Far from the line: {self.title if self.own_title or self.title.startswith('GDP') else self.title[:1].lower() + self.title[1:]}", t, meaning=self._heads(), note=note)
+        return Table(f"Far from the line: {self.title if self.own_title or self.y.written and not self.y.form else small_start(self.title)}", t, meaning=self._heads(), note=note)
 
     def _points_table(self, every: int | None = None) -> Table:
         t = self._rounded(self.data)
@@ -678,7 +699,7 @@ class Relationship(Study):
         d.legend = [{"mark": "point", "text": f"more than {FAR} standard errors away", "color": ALONG, "show": True}] if ALONG in colors else []
         each = [f"{capital(the(i))} lies {self._distance(abs(v))} {'above' if v >= 0 else 'below'} the line." for i, v in zip(names, miss, strict=True)]
         d.source = f"Data: {self._source()}"
-        return d.finish(f"What the line leaves open: {self.title if self.own_title or self.title.startswith('GDP') else self.title[:1].lower() + self.title[1:]}",
+        return d.finish(f"What the line leaves open: {self.title if self.own_title or self.y.written and not self.y.form else small_start(self.title)}",
                         d.story([], [], "Are the distances larger on one side of the picture? Then simple standard errors are wrong, and robust ones are right. What else differs between these countries?", [], words(pick(me, d.table("each", each)))),
                         [], [], "", places=places, height=440)  # fmt: skip
 
@@ -726,7 +747,7 @@ class Relationship(Study):
             t, fit = self.every[i], self.fits[i]
             each.append(" ".join([f"{capital(the(i))}, {span((int(t.index[0]), int(t.index[-1])))}, {len(t)} years.", self._slope_said(fit, t.x), _r2(fit), *self._warnings(t, fit)]))
         d.source = f"Each point is one year. {self._subtitle()[0].upper() + self._subtitle()[1:]}. Data: {self._source(self.country)}"
-        return d.finish(words(f"{capital(self.y.what.removeprefix('the '))} and {self.x.what.removeprefix('the ')} in ", THE_NAME),
+        return d.finish(self._title_of_years(self._both),
                         d.story([], [], "Which years lie far from the line? The line is no proof of a cause.", [], words(row("each", each))), [], [], "", **({"places": places} if len(names) > 1 else {}), height=480)  # fmt: skip
 
     def _draw_time(self, country: str | None = None) -> Graph:
@@ -741,7 +762,7 @@ class Relationship(Study):
             v = [follows_time(np.log(t[k]) if c.log else t[k], t.index) for k, c in (("x", self.x), ("y", self.y))]
             told[i] = f"In {the(i)}, a straight line over the years alone describes {said(100 * v[0], 0)} percent of the variation of {self.x.what}, and {said(100 * v[1], 0)} percent of the one of {self.y.what}." + (
                 " Both variables follow time, so their relationship can be an accident." if min(v) > 0.5 else "")  # fmt: skip
-        return lines_over_years(me, names, lines, told, title=words(f"{capital(self.y.what.removeprefix('the '))} and {self.x.what.removeprefix('the ')} over the years in ", THE_NAME), axis_title="Distance from the average (standard deviations)", unit="",
+        return lines_over_years(me, names, lines, told, title=self._title_of_years(f"{self._both} over the years"), axis_title="Distance from the average (standard deviations)", unit="",
                                 still="Do the two lines turn in the same years, or do they only drift in one direction?", least=2, narrow=True, source=f"Each variable is measured from its own average, in its own standard deviations, so both fit in one picture. Data: {self._source(self.country)}")  # fmt: skip
 
     def _misses_of_years(self, country: str | None) -> Graph:
@@ -750,7 +771,7 @@ class Relationship(Study):
         away = {i: self._data_of(self.every[i], self.fits[i]).distance for i in names}
         unit = " percent" if self.y.log else " points" if self.y.percent else ""
         told = {i: f"In {the(i)}, the distance from the line has a correlation of {said(self.fits[i].memory, 2)} with the one of the year before." + (" The years are not independent of each other." if self.fits[i].memory > 0.3 else "") for i in names}
-        return lines_over_years(me, names, [Line("distance from the line", away, BLUE, "bar")], told, title=words("What the line leaves open in ", THE_NAME), axis_title=f"Distance from the line ({unit.strip() or self.y.unit or 'units of y'})", unit=unit, narrow=True,
+        return lines_over_years(me, names, [Line("distance from the line", away, BLUE, "bar")], told, title=f"What the line leaves open: {self.own_title}" if self.own_title else self._title_of_years("What the line leaves open"), axis_title=f"Distance from the line ({unit.strip() or self.y.unit or 'units of y'})", unit=unit, narrow=True,
                                 still="Do years above the line follow each other? Then simple standard errors are too small, and the ones of Newey and West allow for it.", source=f"Data: {self._source(self.country)}")  # fmt: skip
 
 
@@ -822,7 +843,7 @@ def relationship(
     made = Relationship(x, y, country, countries, year, start, end, log, data)
     if title is not None and (not isinstance(title, str) or not title.strip()):
         raise ValueError('title= is a text, such as title="Without controls".')
-    made.own_title = title
+    made.own_title, made.chosen_years = title, start is not None or end is not None
     return made
 
 

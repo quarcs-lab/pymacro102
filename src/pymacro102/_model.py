@@ -246,6 +246,7 @@ class Model:
     real_letters: tuple[str, ...] = ()  # the letters that country= can set
     quiet: tuple[str, ...] = ()  # helpers that are not numbers of the economy, so the list of sources leaves them out
     _before: Model | None = None
+    asked: tuple[str, ...] = ()  # the letters of .change(), in the order in which the reader wrote them
     _note = ""
     _two = False  # True when two different economies stand in one graph
     _fast: Callable | None = None
@@ -507,7 +508,7 @@ class Model:
         if not lines and not new and name is None:
             raise ValueError(f"Say what changes, for example .change({next(iter(self.inputs), 'A')}=3).")
         other = copy.copy(self)
-        other._before, other._note = self, ""
+        other._before, other._note, other.asked = self, "", ()
         changed = []
         if lines:
             rows = self._text().splitlines()
@@ -516,6 +517,7 @@ class Model:
                 changed += [part.strip() for part in line.partition("#")[0].split(",")]
             other._read("\n".join(rows))
         new = self._own_names(new)
+        other.asked = tuple(new)
         for letter in new:
             if letter not in other._numbers:
                 raise ValueError(
@@ -926,8 +928,10 @@ class Model:
         rows = [m._values for m in models]  # the points of the curve below
         differ = len(set(chosen)) > 1  # with one value, the table shows every result
         letters = [i for i in self._letters() if i != letter and (len({row[i] for row in rows}) > 1 if differ else i not in self._numbers)]
-        if not letters:
-            raise ValueError(f"{letter} changes nothing here: every result is the same for all of these values." + self._idle(letter))
+        idle = ""
+        if not letters:  # the IS curve at R = r_bar: b does nothing there, and this is a result too
+            letters = [i for i in self._letters() if i != letter and i not in self._numbers]
+            idle = f"{letter} changes nothing here: every result is the same for all of these values.{self._idle(letter)}"
         table = pd.DataFrame({i: [row[i] for row in rows] for i in letters}, index=pd.Index(chosen, name=letter))
 
         def draw(y: str | None = None) -> Graph:
@@ -941,7 +945,7 @@ class Model:
 
         return Result(
             f"{self.place}, with several values of {letter}", table, draw, "", self.meaning, self._usual(table),
-            note=self._same_stocks(*letters),
+            note=" ".join(i for i in (idle, self._same_stocks(*letters)) if i),
         )  # fmt: skip
 
     def _idle(self, letter: str) -> str:

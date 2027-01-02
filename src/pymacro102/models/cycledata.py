@@ -47,9 +47,9 @@ def _labels(d: Drawing, t: pd.DataFrame, xs: list[float], ys: list[float], years
             d.note(x, y, str(year), "#6f6f6f", xanchor="left", yanchor="middle", xshift=7, font={"size": 11, "color": "#6f6f6f"})
 
 
-def phillips_graph() -> Graph:
+def phillips_graph(nu: float = 0.5) -> Graph:
     """Short-run output and the change of inflation, one point for each year since 1961: Figure 9.7."""
-    d, places, t, names = _years(["change_of_inflation"], 2009, {"ν": 0.5})
+    d, places, t, names = _years(["change_of_inflation"], 2009, {"ν": nu})
     out, change = [round(float(v), 3) for v in t.short_run_output], [round(float(v), 3) for v in t.change_of_inflation]
     xs, ys = d.table("output", out), d.table("change", change)
     ends, _, misses = _fit(xs, ys, "ν", 1, d)
@@ -75,9 +75,9 @@ def _moved(by: object, up: str = "rose", down: str = "fell", same: str = "stayed
     return if_positive(calc("-", size, 0.04), words(if_positive(by, up, down), " by ", size, if_positive(one, " point", " points")), same)
 
 
-def okun_graph() -> Graph:
+def okun_graph(slope: float = 0.5) -> Graph:
     """Short-run output and cyclical unemployment, one point for each year since 1960: Figure 9.8."""
-    d, places, t, names = _years(["unemployment"], 2009, {"slope": 0.5})
+    d, places, t, names = _years(["unemployment"], 2009, {"slope": slope})
     out, extra = [round(float(v), 3) for v in t.short_run_output], [round(float(v), 3) for v in t.unemployment - t.natural_unemployment]
     xs, ys = d.table("output", out), d.table("extra", extra)
     ends, _, misses = _fit(xs, ys, "slope", -1, d)

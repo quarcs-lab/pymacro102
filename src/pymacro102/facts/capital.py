@@ -231,7 +231,7 @@ class Prices(Told):
         if len(names) < 2:
             return super().title
         told = f"real prices of {listed(names)}"
-        return (f"Growth of {told}" if self.form == "growth" else capital(told)) + f" in {WORLD}" + (" by decade" if self.by else "")
+        return (f"Growth of {told}" if self.form == "growth" else capital(told)) + f" in {WORLD}" + (" by decade" if self.by else "") + self._years_asked
 
 
 def _commodity(typed: object) -> object:

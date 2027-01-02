@@ -71,6 +71,27 @@ class Facts(Study):
             old["year"] = None
         return call(**(old | new))
 
+    @property
+    def _years_asked(self) -> str:
+        """", 1960 to 1985" for the end of a title, when the reader chose the years. So two graphs of one topic have two titles."""
+        asked = [self.typed.get(i) for i in ("start", "end")]
+        ends = [getattr(self, i, None) for i in ("start", "end")]
+        if asked == [None, None]:
+            return ""
+        if None in ends:  # the two variables have different years: 1995 to 2005, and 2005
+            found = re.findall(r"\b\d{4}\b", str(getattr(self, "period", "")))
+            if not found:
+                return ""
+            ends = [min(found), max(found)]
+
+        def said(asked: object, t: object) -> str:
+            if not hasattr(t, "year"):
+                return str(t)
+            return str(t.year) if asked is None or re.fullmatch(r"\d{4}", str(asked)) else self._time(t)  # a month stands there only when the reader wrote one
+
+        a, b = (said(*i) + ("s" if getattr(self, "by", None) == "decade" else "") for i in zip(asked, ends, strict=True))
+        return f", {a}" if a == b else f", {a} to {b}"
+
     def python(self):
         """The same call, and how to go on with the numbers in pandas."""
         from pymacro102._model import Code

@@ -326,7 +326,7 @@ class Speed(_Sample):
         return t.assign(**{i: t[i].map(digits) for i in ("speed", "lower end", "upper end", "slope")}, **{"half-life in years": [float("nan") if pd.isna(v) else float(round(v)) for v in t["half-life in years"]]})
 
     def _periods_table(self) -> Table:
-        return Table(self.title, self._made(self.data).drop(columns="last year"), self.text, note=self._note())
+        return Table(self.title + self._years_asked, self._made(self.data).drop(columns="last year"), self.text, note=self._note())
 
     def _first_years_table(self, every: int | None = None) -> Table:
         t = self._made(self._by_first_year)
@@ -357,7 +357,7 @@ class Speed(_Sample):
         d.layout["yaxis"] = axis("Speed of convergence (percent a year)", range=[digits(low), digits(high)], zerolinewidth=1.6)
         legend = [{"mark": "bar", "text": text, "color": c, "show": True} for text, c in (("clear convergence", BLUE), ("clear divergence", ALONG), ("no clear direction", "#b8b8b8")) if c in colors]
         legend.append({"mark": "dash", "text": "2 percent a year", "color": GRAY, "traces": [1]})
-        return self._finish(d, self.title, self.front + " The dashed line is the usual result for countries that are alike in saving, schooling, and population growth.", "In which periods did poor countries grow faster?", 440, legend)
+        return self._finish(d, self.title + self._years_asked, self.front + " The dashed line is the usual result for countries that are alike in saving, schooling, and population growth.", "In which periods did poor countries grow faster?", 440, legend)
 
     def _draw_first_years(self) -> Graph:
         d, _ = paper("one", ["one"])
@@ -521,7 +521,7 @@ class Dispersion(_Sample):
     @property
     def title(self) -> str:
         name = {"variance": "The spread of incomes between countries", "standard deviation": "The spread of incomes between countries", "ratio": "Rich and poor countries"}[self.measure]
-        return name + {"region": " in each region", "income": " in each income group"}.get(self.by or "", "")
+        return name + {"region": " in each region", "income": " in each income group"}.get(self.by or "", "") + self._years_asked
 
     @property
     def _column(self) -> str:

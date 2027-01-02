@@ -22,6 +22,35 @@ pm.dsge(Y_d=1).change(Y_d=1.15).plot()                      # more demand with s
 
 The three new models also have a typed form: `pm.learn.money_market()`, `pm.learn.life_cycle()`, and `pm.learn.mistaken_recession()`.
 
+**Your own words in graphs and tables:**
+
+```python
+pm.growth(y0=6, g=0.02, what="world population (billions)").plot()
+pm.relationship("investment_rate", "gdp_per_person", title="Investment and income").plot()
+pm.estimates({"OLS": a, "IV": b}, "avexpr", title="Institutions and income", names={"avexpr": "protection of property"}).plot()
+```
+
+- **`pm.growth(what=)`** names the number that grows, on the axis and in the sentences.
+- **`pm.relationship(title=)`** is your own title for the graph and the tables. The columns of your own table keep their capital letters, so TFP does not become tfp.
+- **`pm.estimates(title=, names=)`** has your own title, and words in place of the names of the variables. The rows keep your order, and a table of regressions names the explained variable.
+
+**Smaller graphs:** a graph in a notebook takes much less room. One graph of `pm.as_ad()` had 1.1 MB, and now it has 0.13 MB. What you see and what the sliders do is the same.
+
+**How graphs, tables, and equations look:**
+
+- **Titles:** with `start=` or `end=`, the years stand in the title, for the functions of `pm.facts` and for `pm.relationship()`. So two graphs with other years have two titles. In print, a long title gets a second line.
+- **Ratio scales:** the axis says that it has a ratio scale only while the scale is on. It has enough numbers, also in "Step by step".
+- **Equations:** the name of a letter stands below its equation, and a long chain of numbers gets several lines.
+- **Tables:** each table has its own name in a web page, and its style does not change other tables. Numbers that you calculate from a table lose the old title and the old units.
+
+**Small corrections:**
+
+- **The order of a change:** "Step by step" follows the order in which you write the numbers. `pm.is_mp().change(i=5, a=-3, pi=-3)` tells first the interest rate, then demand, and then inflation. This works in every graph in which two lines cross.
+- **`pm.phillips_curve(nu=)` and `pm.okun_law(slope=)`:** the graph `"united states"` opens with your number, and not always with 0.5.
+- **`pm.facts.inflation("Euro area", measure=[...])`:** with two measures, the euro area is one economy, and not its 21 members.
+- **Tables with several values:** `pm.is_curve().table(b=[0.5, 1])` was an error at R = r_bar. Now it shows that b changes nothing there, and says why.
+- **`pm.taylor_rule()`:** the sentence above the graph speaks of the simple rule of Chapter 13, and not of equation (10).
+
 ## 0.10.0
 
 Three additions for the chapters of the book about ideas and about regressions.
