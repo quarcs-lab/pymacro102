@@ -1,6 +1,6 @@
 ---
 title: "For teachers"
-subtitle: "26 lessons, 50 models, and one notebook for each chapter."
+subtitle: "26 lessons, 53 models, and one notebook for each chapter."
 description-meta: "An order for the lessons, their chapters in the book, and ideas for using the graphs of pymacro102 in class."
 ---
 

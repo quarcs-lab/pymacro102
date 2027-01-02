@@ -530,7 +530,7 @@ STORIES.append(Story(
     "you-set-the-interest-rate",
     "You set the interest rate",
     "You are the central bank of Islandia. Bad news arrives, inflation moves, and your information is wrong.",
-    ["is_curve", "is_mp", "phillips_curve", "as_ad", "taylor_rule"],
+    ["is_curve", "is_mp", "phillips_curve", "mistaken_recession", "as_ad", "taylor_rule", "money_market"],
     ["9", "11", "12", "13"],
     "Tomorrow at ten, you announce the interest rate of Islandia. You have one number, and millions of people react to it. In this lesson you begin with an easy decision. Then somebody takes away your best information, one piece after another.",
     [
@@ -557,6 +557,11 @@ STORIES.append(Story(
 **Predict:** what happens to inflation in these four years?""",
          'boom = pm.is_mp(i=5.5)["Y_tilde"]\npm.phillips_curve(years=4).change(Y_tilde=boom).plot("path")',
          "Output is ⟦pm.is_mp(i=5.5)['Y_tilde'] : 0⟧ percent above potential in each year, so inflation climbs from 2 to ⟦after(pm.phillips_curve(Y_tilde=3), 'π', 4) : 0⟧ percent. If you kept the nominal rate at 5.5 percent, the real rate would fall each year, as in Section 3, and inflation would rise even faster. A central bank never sees short-run output today. It sees old numbers, and it corrects them later."),
+        ("A mistake that grows", """Short-run output is the distance from **potential** output, and nobody can see potential output. It grew by 3.5 percent a year for a long time. Now it grows by 2.5 percent, and nobody tells you. Output falls below the old path, so you see a recession, and you close one half of it with a lower rate.
+
+**Predict:** is output really below potential? What happens to inflation?""",
+         "pm.mistaken_recession().plot()",
+         "No, it is above potential, and a little more every year. You fight a recession that does not exist. Inflation climbs from 2 to ⟦after(pm.mistaken_recession(), 'π', 7) : 0⟧ percent in seven years. Many economists think that this mistake is one reason for the high inflation of the 1970s. Inflation that rises while you see a recession is the warning."),
         ("Give the button to a rule", """A rule can react to something that you do see: inflation. The rule raises the real rate when inflation is above its target of 2 percent. In the next graph, the orders fall by 3 percent, for three years.
 
 **Predict:** the rule knows nothing about the orders. Does it still help?""",
@@ -567,6 +572,11 @@ STORIES.append(Story(
 **Predict:** was the central bank faster or slower than the rule?""",
          'pm.taylor_rule(country="United States", year=2022).plot("parts")',
          "Slower. The rule asks for ⟦pm.taylor_rule(country='United States', year=2022)['i'] : 1⟧ percent, and the average rate was 1.7 percent. In 2023, the rate was ⟦float(pm.taylor_rule(country='United States', year=2023).actual) : 1⟧ percent, closer to the rule. Was this a mistake? You see the corrected data of today, and the central bank saw the first numbers. Many people also expected that inflation would go away by itself."),
+        ("Behind the button", """How does your button work? You cannot order the banks of Islandia to lend at 5 percent. But you are the only one who can create money, and people hold more money when the interest rate is low. Today, before a long holiday, everybody wants more cash.
+
+**Predict:** what do you have to do so that the interest rate stays at 5 percent?""",
+         "pm.money_market(i=5).change(m_0=12).plot(steps=True)",
+         "You supply the money that people want: ⟦pm.money_market(i=5, m_0=12)['M_s'] : 0⟧ units, and not 5. If you did nothing, the interest rate would rise to ⟦pm.money_market(m_0=12)['i'] : 0⟧ percent, because of a holiday. So you choose the interest rate, and the people of Islandia choose the amount of money."),
     ],
     ("Your decision goes through three equations: from the nominal to the real rate, from the real rate to output, and from output to inflation. The rule closes the circle, from inflation back to the interest rate.", ["pm.is_mp()", "pm.phillips_curve()"]),
     [
@@ -735,7 +745,7 @@ STORIES.append(Story(
     "would-you-spend-a-tax-rebate",
     "Would you spend a tax rebate?",
     "The government sends money to everybody. Some people spend all of it, others spend nothing, and both are right.",
-    ["consumption", "is_curve", "gdp_expenditure"],
+    ["consumption", "life_cycle", "is_curve", "gdp_expenditure"],
     ["2", "11", "16"],
     "Islandia is in a recession. The government sends every household one coin and hopes that people run to the shops. The minister expects a boom, and the central bank expects nothing. In this lesson you visit three households before you decide who is right.",
     [
@@ -764,6 +774,11 @@ STORIES.append(Story(
 **Predict:** does the first household spend more today? And the second one?""",
          'free = pm.consumption().change(y_future=6, name="Can borrow")\ntight = pm.consumption(b_max=0).change(y_future=6, name="Cannot borrow")\npm.consumption(name="No rumor").compare(free, tight).table("c_today", "c_future")',
          "The first household spends ⟦pm.consumption(y_future=6)['c_today'] - pm.consumption()['c_today'] : 2⟧ more today, before it has the money. The second one still consumes 1, its income of today, and has to wait. News about the future moves the spending of people who can borrow, and money in the hand moves the spending of people who cannot."),
+        ("A whole life", """The first household looked at two periods. Now look at a whole life. This household earns 1 a year when it is young and old, and up to 7.5 in the middle of its life. It can borrow.
+
+**Predict:** in which years does it save? How does its consumption change from age 20 to age 50?""",
+         "pm.life_cycle().plot()",
+         "It saves from about age 30 to 63, and its consumption does not change at all: it is ⟦pm.life_cycle()['C'] : 2⟧ in every year, the average income of its life. One coin more would be spread over 80 years, so the household would spend only a small part of it this year."),
         ("How much do households count?", """The minister hopes for the shops, because households buy so much. How large is their part in a real country?
 
 **Predict:** which share of the GDP of the United States is consumption: one third, one half, or two thirds?""",

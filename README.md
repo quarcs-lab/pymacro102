@@ -17,7 +17,7 @@ Every model comes in two forms that give the same numbers and the same graphs:
 - **Learn:** type the equations in normal mathematics, and see each step.
 - **Simulate:** get the results in one line, with just a few arguments.
 
-The library has 50 models, from Chapter 2 to Chapter 20 and from Appendices D to G, J, and K of the book, and four functions for data analysis and for estimates. Most models accept a real country, with data for 217 countries. Names can still change.
+The library has 53 models, from Chapter 2 to Chapter 20 and from Appendices D to G, J, and K of the book, and four functions for data analysis and for estimates. Most models accept a real country, with data for 217 countries. Names can still change.
 
 The website is [quarcs-lab.github.io/pymacro102](https://quarcs-lab.github.io/pymacro102/), with a live graph for every model.
 
@@ -155,10 +155,13 @@ Each name opens the notebook of the function in Google Colab. The [website](http
 **Chapter 11: The IS curve**
 
 - [`pm.is_curve()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/is_curve.ipynb): the IS curve
+- [`pm.life_cycle()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/life_cycle.ipynb): the life-cycle model of consumption
 
 **Chapter 12: Monetary policy and the Phillips curve**
 
 - [`pm.is_mp()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/is_mp.ipynb): monetary policy in the IS/MP diagram
+- [`pm.money_market()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/money_market.ipynb): the money market, and a target for the interest rate
+- [`pm.mistaken_recession()`](https://colab.research.google.com/github/quarcs-lab/pymacro102/blob/main/notebooks/reference/mistaken_recession.ipynb): a slowdown of potential output that looks like a recession
 
 **Chapter 13: Stabilization policy and the AS/AD framework**
 

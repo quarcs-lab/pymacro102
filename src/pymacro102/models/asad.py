@@ -21,7 +21,10 @@ from pymacro102.models.shortrun import (
     TOO_FAR,
     ZERO,
     Lasting,
+    at_ends,
+    ends_of,
     far_away,
+    room,
     standing,
     two_rates,
 )
@@ -57,10 +60,10 @@ class ASAD(Lasting):
 
     function = "as_ad"
     lasts = "years of a"
-    keywords = ("o", "a", "f", "years of a", "π_bar", "m", "ν", "b", "r_bar", "past π")
+    keywords = ("o", "a", "f", "years of a", "π_bar", "credibility", "m", "ν", "b", "r_bar", "past π")
     arguments = {"π_bar": "pi_bar", "ν": "nu", "past π": "pi_start", "years of a": "years"}
     also = {"nu": "ν", "pi_bar": "π_bar", "past pi": "past π"}
-    optional = {"f": 0.0}
+    optional = {"f": 0.0, "credibility": 0.0}
     example = "Y_tilde = a − b m (π − π_bar)"
     positive = ("b", "ν")
     waits = {"years of a": "a"}
@@ -68,6 +71,7 @@ class ASAD(Lasting):
     limits = {
         "years of a": (1, 20, "It is a number of years from 1 to 20."),
         "f": (0, 20, "It is the premium for risk that banks add to the rate of the central bank, so it is zero or more."),
+        "credibility": (0, 1, "It is the weight of the inflation target in the inflation that people expect, so it is between zero and one."),
     }
     meaning = {
         "o": "inflation shock in year 1 (points)",
@@ -75,12 +79,14 @@ class ASAD(Lasting):
         "f": "risk premium from year 1, the financial friction (percent)",
         "years of a": "years that the demand shock and the risk premium last",
         "π_bar": "inflation target (percent)",
+        "credibility": "weight of the inflation target in expected inflation",
         "m": "response of the central bank to inflation",
         "ν": "sensitivity of inflation to short-run output",
         "b": "sensitivity of output to the interest rate",
         "r_bar": "marginal product of capital (percent)",
         "past π": "inflation of last year (percent)",
         "Y_tilde": "short-run output (percent)",
+        "π_e": "expected inflation (percent)",
         "π": "inflation (percent)",
         "R": "real interest rate of the central bank (percent)",
         "R_ff": "real interest rate of the central bank (percent)",
@@ -90,12 +96,12 @@ class ASAD(Lasting):
     }
     shown = {
         "o": bar("o"), "a": bar("a"), "f": bar("f"), "years of a": ("T", "T"), "π_bar": bar("π"), "m": bar("m"), "ν": bar("ν"), "b": bar("b"), "r_bar": bar("r"),
-        "past π": (r"\pi_{t-1}", "π<sub>t−1</sub>"), "π": (r"\pi_t", "π<sub>t</sub>"), "Y_tilde": GAP_NAME, "R": dated("R"), "R_ff": ("R^{ff}_t", "R<sub>t</sub><sup>ff</sup>"), "i": dated("i"), "share": (r"\lambda", "λ"),
+        "past π": (r"\pi_{t-1}", "π<sub>t−1</sub>"), "π": (r"\pi_t", "π<sub>t</sub>"), "π_e": (r"\pi^e_t", "π<sub>t</sub><sup>e</sup>"), "credibility": (r"\text{credibility}", "credibility"), "Y_tilde": GAP_NAME, "R": dated("R"), "R_ff": ("R^{ff}_t", "R<sub>t</sub><sup>ff</sup>"), "i": dated("i"), "share": (r"\lambda", "λ"),
         "sacrifice": (r"\text{sacrifice ratio}", "sacrifice ratio"),
     }  # fmt: skip
     axes = (("o", "π"), ("a", "Y_tilde"), ("f", "Y_tilde"), ("m", "Y_tilde"), ("m", "share"))
-    reach = {"o": (-4.0, 4.0), "a": (-6.0, 6.0), "f": (0.0, 8.0), "years of a": (1.0, 12.0), "π_bar": (0.0, 8.0), "m": (0.0, 2.5), "ν": (0.1, 1.5), "b": (0.5, 4.0), "r_bar": (0.0, 6.0), "past π": (0.0, 10.0)}
-    graphs = {"diagram": "_draw_diagram", "path": "_draw_path", "loop": "_draw_loop", "interest rate": "_draw_rate"}
+    reach = {"o": (-4.0, 4.0), "a": (-6.0, 6.0), "f": (0.0, 8.0), "years of a": (1.0, 12.0), "π_bar": (0.0, 8.0), "credibility": (0.0, 1.0), "m": (0.0, 2.5), "ν": (0.1, 1.5), "b": (0.5, 4.0), "r_bar": (0.0, 6.0), "past π": (0.0, 10.0)}
+    graphs = {"diagram": "_draw_diagram", "path": "_draw_path", "loop": "_draw_loop", "interest rate": "_draw_rate", "aggregate demand": "_draw_demand"}
     called = "as_ad"
     real_letters = ("past π",)
     path_graph = "path"
@@ -117,6 +123,8 @@ class ASAD(Lasting):
         demand, rates = "Y_tilde = a − b m (π − π_bar)", ["R = r_bar + m (π − π_bar)", "i = R + π"]
         if "f" in letters:  # R is the rate that firms pay, as in the IS/MP diagram and in the book
             demand, rates = "Y_tilde = a − b f − b m (π − π_bar)", ["R_ff = r_bar + m (π − π_bar)", "R = R_ff + f", "i = R_ff + π"]
+        if "credibility" in letters:  # people also believe the target, and not only the inflation of last year
+            return [demand, "π_e = credibility × π_bar + (1 − credibility) × past π", "π = π_e + ν Y_tilde + o", *rates, "share = (1 − credibility) / (1 + b m ν)"]
         return [demand, "π = past π + ν Y_tilde + o", *rates, "share = 1 / (1 + b m ν)", "sacrifice = 1 / ν"]  # fmt: skip
 
     def _read(self, text: str) -> None:
@@ -167,7 +175,10 @@ class ASAD(Lasting):
     def _total(self, d: Drawing | Other) -> object:
         """Short-run output of all years together: the cost of a disinflation, or of a shock."""
         # each point of output moves inflation by ν, and in the end inflation is on target. Without an answer, output is away from potential only during the shock.
-        total = if_positive(calc("-", d.now("m"), 1e-9), calc("/", calc("-", calc("-", d.now("π_bar"), d.now("past π")), d.now("o")), d.now("ν")), calc("sum", d.years(LONG, "Y_tilde", first=1)))
+        added = calc("sum", d.years(LONG, "Y_tilde", first=1))
+        total = if_positive(calc("-", d.now("m"), 1e-9), calc("/", calc("-", calc("-", d.now("π_bar"), d.now("past π")), d.now("o")), d.now("ν")), added)
+        if "credibility" in self._numbers:  # expectations bring inflation to the target too, without any loss of output
+            total = added
         size, under = calc("size", total), below_zero(d, self.years)[0]
         most = calc("max", calc("size", d.years(self.years, "Y_tilde")))
         much = if_positive(calc("-", size, 0.05), tenth(size), size)
@@ -186,6 +197,8 @@ class ASAD(Lasting):
     def _never(self, d: Drawing | Other) -> object:
         """A central bank that does not react leaves inflation where the shock has put it."""
         away = calc("-", -1e-9, d.now("m"))
+        if "credibility" in self._numbers:  # with enough trust in the target, inflation comes back also then
+            away = both(away, calc("-", d.now("share"), 1 + 1e-9))
         last = d.now("π", year=self.years)
         far = calc("size", calc("-", last, d.now("π_bar")))
         ever = calc("max", calc("size", calc("-", d.years(self.years, "π", first=1), d.now("π_bar"))))  # the last years can be too large for a number
@@ -391,6 +404,64 @@ class ASAD(Lasting):
         return d.finish(self._rates_name(d)[0], d.story([], letters, still, notes, first), d.sliders(letters), [*(d.equation("R_ff") if friction else []), *d.equation("R"), *d.equation("i")])  # fmt: skip
 
 
+    def _draw_demand(self) -> Graph:
+        """The AD curve alone, with inflation as a number that moves the economy along it: Figures 13.1 and 13.2."""
+        def one(m: ASAD) -> DemandCurve:
+            return DemandCurve.make(self.name, **{i: m._values[i] for i in DemandCurve.keywords if i in m._values})
+
+        made = one(self)
+        made.place, made._before = self.place, self._before and one(self._before)
+        return made._draw_curve()
+
+
+class DemandCurve(Book):
+    """The AD curve of one year. Inflation is given here, and the AS curve decides it in the whole model."""
+
+    keywords = ("π", "a", "f", "π_bar", "m", "b", "r_bar")
+    arguments = {"π": "pi", "π_bar": "pi_bar"}
+    optional = {"f": 0.0}
+    positive = ("b",)
+    limits = {"f": ASAD.limits["f"]}
+    meaning = {i: ASAD.meaning[i] for i in ("π", "π_bar", "m", "b", "r_bar", "Y_tilde", "R")} | {"a": "aggregate demand shock (percent)", "f": "risk premium, the financial friction (percent)", "answer": "rise of the real interest rate (points)"}
+    shown = ASAD.shown
+    axes = (("π", "Y_tilde"),)
+    reach = {"π": (0.0, 6.0)} | {i: ASAD.reach[i] for i in ("a", "f", "π_bar", "m", "b")}
+    main = "Y_tilde"
+
+    @classmethod
+    def rows_of(cls, letters: set[str]) -> list[str]:
+        return [f"Y_tilde = a{' − b f' if 'f' in letters else ''} − b m (π − π_bar)", "answer = m (π − π_bar)", "R = r_bar + answer"]
+
+    def _draw_curve(self) -> Graph:
+        d = Drawing(self)
+        ends = ends_of(d, "π", -1, 6)
+        rate = d.now("answer")
+        chain = words(
+            "Inflation is ", d.now("π"), " percent, and the target is ", d.now("π_bar"), " percent. So the central bank sets the real interest rate ",
+            if_positive(calc("-", calc("size", rate), 5e-4), words(calc("size", rate), if_positive(rate, " points above", " points below"), " the marginal product of capital of "), "at the marginal product of capital, "), d.now("r_bar"), " percent, and ", _small(standing(d.now("Y_tilde"))), ".",
+        )  # fmt: skip
+        deaf = calc("-", 1e-9, d.now("m"))
+        made = d.curve(
+            "π", "Y_tilde", flip=True, ends=ends, height=room(at_ends(d, "Y_tilde", "π", ends), -4, 4), title=words("The aggregate demand curve of ", d.place()),
+            still="Inflation rises: move pi up by 1 point. Does the curve move, or only the point?",
+            reasons={
+                "π": ("Inflation is higher", "Inflation is lower", if_positive(deaf, "The central bank does not react to inflation (m = 0), so output stays.", "The central bank answers with a higher real interest rate, so firms invest less."), if_positive(deaf, "The central bank does not react to inflation (m = 0), so output stays.", "The central bank answers with a lower real interest rate, so firms invest more.")),
+                "a": (*DEMAND_MOVES, "At the same inflation, output is higher.", "At the same inflation, output is lower."),
+                "f": ("Banks add a larger risk premium to every loan", "Banks add a smaller risk premium to every loan", "Firms pay more for their loans and invest less at every inflation.", "Firms pay less for their loans and invest more at every inflation."),
+                "π_bar": ("The central bank accepts a higher inflation", "The central bank wants a lower inflation", "At the same inflation, it now sets a lower interest rate.", "At the same inflation, it now sets a higher interest rate."),
+                "m": ("The central bank reacts more strongly to inflation", "The central bank reacts less strongly to inflation", "The curve turns around the point where inflation is on its target."),
+                "b": ("Investment reacts more strongly to the interest rate", "Investment reacts less strongly to the interest rate", "The curve turns around the point where inflation is on its target."),
+            },
+        )  # fmt: skip
+        picture = made._picture
+        picture.story["first"] = when("any", "", chain)
+        picture.story["notes"] = [*picture.story["notes"], {"moved": [i for i in self.keywords if i in d.now_numbers], "text": chain}]
+        return made
+
+
+DEMAND_MOVES = "Households, firms, the government, or foreigners want to buy more", "Households, firms, the government, or foreigners want to buy less"
+
+
 def _small(text: dict) -> dict:
     from pymacro102.models.shortrun import _lower
 
@@ -399,7 +470,7 @@ def _small(text: dict) -> dict:
 
 def as_ad(
     o: float = 0, a: float = 0, years: int = 1, f: float | None = None, pi_bar: float = 2, m: float = 0.5, nu: float = 1, b: float = 2, r_bar: float = 2,
-    pi_start: float | None = None, name: str | None = None, country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
+    pi_start: float | None = None, credibility: float | None = None, name: str | None = None, country: str | None = None, start: int | None = None, end: int | None = None, data: object = None,
 ) -> ASAD:  # fmt: skip
     """The AS/AD framework of Chapter 13: short-run output and inflation, year by year.
 
@@ -410,6 +481,9 @@ def as_ad(
     pm.as_ad(b=1, m=1, nu=0.5, years=8).change(a=-2, f=4).plot()    a financial crisis (Chapter 14)
     pm.as_ad().change(o=2).plot("loop")                      one point for each year
     pm.as_ad().change(a=-4).plot("interest rate")            the policy rule and the zero lower bound
+    pm.as_ad(pi_bar=4, credibility=1).change(pi_bar=2).plot()    a disinflation without a recession, because people believe the new target
+    pm.as_ad().change(o=2).plot("aggregate demand")          the AD curve alone: higher inflation is a movement along it
+    pm.phillips_curve(nu=1).plot()                           the AS curve alone is the Phillips curve
 
     With true data:
 
@@ -431,6 +505,8 @@ def as_ad(
     b: sensitivity of output to the interest rate
     r_bar: marginal product of capital, which is also the real interest rate in the steady state
     pi_start: inflation in year 0. Without it, inflation starts at the target.
+    credibility: how much people trust the inflation target, from 0 to 1. They expect an inflation of credibility × pi_bar +
+        (1 − credibility) × the inflation of last year. Without it, they expect the inflation of last year.
     name: the name of the economy
     country: a real country, such as "Japan" or "JPN". Then the data set pi_start, the inflation of the year before `start`. All
         other numbers stay the ones of the book, or yours.
@@ -439,7 +515,7 @@ def as_ad(
     data: your own table, with the columns year and inflation (percent). With output_gap (percent of potential output), your
         economy also has the graph "data".
 
-    The graphs are "diagram", "path", "loop", and "interest rate", and with a country also "data".
+    The graphs are "diagram", "path", "loop", "interest rate", and "aggregate demand", and with a country also "data".
     """
     if country is not None or data is not None or start is not None or end is not None:
         refuse(country, data, pi_start=pi_start)
@@ -447,10 +523,10 @@ def as_ad(
         real.need("inflation")
         real.first = first_of_years(real, "inflation", 2021)
         before = inflation_before(real, record(real), real.first)
-        made = as_ad(o, a, years, f, pi_bar, m, nu, b, r_bar, before, name or real.country)
+        made = as_ad(o, a, years, f, pi_bar, m, nu, b, r_bar, before, credibility, name or real.country)
         return real.tell(made, {"past π": before})
     name = name or "Islandia"
-    numbers = {"o": 0.0, "a": 0.0, "f": f and 0.0, "years of a": years, "π_bar": pi_bar, "m": m, "ν": nu, "b": b, "r_bar": r_bar, "past π": pi_bar if pi_start is None else pi_start}
+    numbers = {"o": 0.0, "a": 0.0, "f": f and 0.0, "years of a": years, "π_bar": pi_bar, "credibility": credibility, "m": m, "ν": nu, "b": b, "r_bar": r_bar, "past π": pi_bar if pi_start is None else pi_start}
     made = ASAD.make(name, **numbers)
     # the graph starts with the calm economy, so that a student sees what a shock changes
     shocks = {i: v for i, v in {"o": o, "a": a, "f": f or 0}.items() if v}

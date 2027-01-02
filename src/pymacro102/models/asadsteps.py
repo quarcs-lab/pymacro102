@@ -2,6 +2,7 @@
 
 On the axes: short-run output Ỹ and inflation π. What moves a curve:
   AS  π = past π + ν Ỹ + o                o and past π shift it up or down, and ν turns it around Ỹ = 0
+      With a credible central bank, past π becomes π_e, a mix of past π and the target, so π_bar shifts both curves.
   AD  Ỹ = a − b f − b m (π − π_bar)       a, f, and π_bar shift it to the side, and m and b turn it around π = π_bar
 Both curves are straight, so they have one crossing when m, ν, and b are not negative. The slopes are told first and the
 shifts after them, so each round is a pure turn or a pure shift.
@@ -24,6 +25,11 @@ DUST = 1e-6
 def DEMAND(d) -> str:  # noqa: N802
     """The shift of the AD curve: the demand shock, and the risk premium of a financial crisis, or what comes from abroad."""
     return d.model.demand or ("a − b f" if "f" in d.now_numbers else "a")
+
+
+def EXPECTED(d) -> str:  # noqa: N802
+    """The inflation that firms expect: the one of last year, or a mix of it and the target when people trust the central bank."""
+    return "π_e" if "credibility" in d.now_numbers else "past π"
 
 
 def wants_of(model) -> tuple[str, str]:
@@ -76,7 +82,8 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
 
     # The next years: which line moves in year 2, and why
     a_ends, e_ends = differ(d.now(DEMAND(d)), d.now(DEMAND(d), year=2)), calc("-", size(d.now("o")), DUST)
-    supply_goes = differ(p1, calc("+", d.now("past π"), d.now("o")), 1e-2)  # a smaller move cannot be seen
+    trust = "credibility" in d.now_numbers
+    supply_goes = differ(d.now("π_e", year=2), d.now("π_e + o", **at), 1e-2) if trust else differ(p1, calc("+", d.now("past π"), d.now("o")), 1e-2)  # a smaller move cannot be seen
     goes_on = calc("most", a_ends, supply_goes)
     lasts = both(calc("-", size(d.now(DEMAND(d))), DUST), calc("-", d.now("years of a"), 1.5)) if "years of a" in d.now_numbers else -1
     after = if_positive(
@@ -202,6 +209,23 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
         s.step("along", "Movement along the AS curve", along, far, **old)
         end()
 
+    def new_target(letters: list[str]) -> None:
+        """A target that people believe moves both lines: the central bank answers, and firms expect another inflation."""
+        s.round(letters)
+        both_move = both(supply["moves"], demand["moves"])
+        told = words(
+            moves(d, "π_bar", words("The central bank accepts a higher inflation: ", change(d, "π_bar"), ". "), words("The central bank wants a lower inflation: ", change(d, "π_bar"), ". ")),
+            if_positive(demand["moves"], words("It sets another interest rate at every inflation, so the AD curve shifts ", demand["goes"], ". "), "It does not answer to inflation, so the AD curve stays. "),
+            if_positive(supply["moves"], words("People trust the new target, and the inflation that they expect goes from ", d.start("π_e", **at), " to ", d.now("π_e", **at), " percent, so the AS curve shifts ", supply["goes"], " too. "), "Nobody trusts the new target, so people expect the inflation of last year, and the AS curve stays. "),
+            if_positive(both_move, "Both lines move, so this is no movement along one line.", ""),
+        )  # fmt: skip
+        with s.drawn():
+            s.shifts(buys, wide)
+            s.shifts(sells, tall)
+            here()
+        s.step("shift", if_positive(both_move, "Both lines shift", if_positive(demand["moves"], "Shift of the AD curve", "Shift of the AS curve")), told, calc("most", demand["moves"], supply["moves"]), again=again, **old)
+        end()
+
     if "years of a" in d.now_numbers:
         _length(s, d, here)
 
@@ -221,15 +245,19 @@ def shock_steps(d, buys, sells, spans: tuple, years: int) -> None:
         if_positive(pure, several(d, ["m", "b", *d.model.turning], "A", "a"), ""), swing,
     ), deaf, demand)  # fmt: skip
 
-    supply_round(["o", "past π"], "shift", words(
+    believed = moves(d, "credibility", words("People trust the target of the central bank more: ", change(d, "credibility"), ". "), words("People trust the target of the central bank less: ", change(d, "credibility"), ". "))
+    supply_round(["o", "past π", "credibility"], "shift", words(
+        believed,
         moves(d, "o", words("Firms face higher costs, for example for fuel: ", change(d, "o"), ". "), words("Firms face lower costs, for example for fuel: ", change(d, "o"), ". ")),
         moves(d, "past π", words("Firms expect a higher inflation, because it was higher last year: ", change(d, "past π"), ". "), words("Firms expect a lower inflation, because it was lower last year: ", change(d, "past π"), ". ")),
-        if_positive(supply["shifts"], one_or_more(d, ["o", "past π"], if_positive(supply["jump"], "Firms raise their prices more at every short-run output. ", "Firms raise their prices less at every short-run output. "), ""), ""),
-    ), cancel, supply)  # fmt: skip
+        if_positive(supply["shifts"], one_or_more(d, ["o", "past π", "credibility"], if_positive(supply["jump"], "Firms raise their prices more at every short-run output. ", "Firms raise their prices less at every short-run output. "), ""), ""),
+    ), cancel if not trust else if_positive(differ(d.now("credibility"), d.start("credibility"), 1e-9), "But the inflation of last year was the same as the target, and people expect the same as before", if_positive(differ(d.now("past π"), d.start("past π"), 1e-9), "But people trust the target, and not the inflation of last year", cancel)), supply)  # fmt: skip
 
     # a new target does nothing when nobody answers to inflation, and then only a moves the line
     idle = moves(d, "a", *[if_positive(calc("-", 1e-9, d.now("m")), "But it does not react to inflation (m = 0), so the new target changes nothing here. ", "But spending does not react to the interest rate (b = 0), so the new target changes nothing here. ")] * 2)
-    demand_round(["a", "f", "π_bar", *d.model.shifting], "shift", words(
+    if trust:
+        new_target(["π_bar"])
+    demand_round(["a", "f", *([] if trust else ["π_bar"]), *d.model.shifting], "shift", words(
         *(moves(d, i, words(if_positive(quiet, "The interest rate abroad is higher", up), ": ", change(d, i), ". "), words(if_positive(quiet, "The interest rate abroad is lower", down), ": ", change(d, i), ". ")) for i, (up, down) in d.model.shifting.items()),
         moves(d, "f", words("Banks are afraid of losses and add a larger risk premium to every loan: ", change(d, "f"), ". "), words("Banks are less afraid and add a smaller risk premium: ", change(d, "f"), ". ")),
         moves(d, "a", *(words(i, ": ", change(d, "a"), ". ") for i in wants_of(d.model))),
@@ -265,7 +293,7 @@ def _next_years(s: Steps, d, buys, sells, wide: tuple, tall: tuple, answers: obj
     (x0, p0), (x1, p1) = ((d.now("Y_tilde", **t), d.now("π", **t)) for t in (was, at))
     demand, supply = (type(i)({"now": i.trees["now"], "old": {**i.trees["now"], **was}}, i.free, i.ends, span, i.name, i.color, i.panel, i.turned) for i, span in ((buys, calc("-", wide[1], wide[0])), (sells, calc("-", tall[1], tall[0]))))  # fmt: skip
     did_d, did_s = demand.did(d.now("π_bar"), calc("-", wide[1], wide[0])), supply.did(0, calc("-", tall[1], tall[0]))
-    d_moves, s_moves = did_d["shifts"], differ(d.now("past π + o", **at), d.now("past π + o", **was), 1e-2)
+    d_moves, s_moves = did_d["shifts"], differ(d.now(f"{EXPECTED(d)} + o", **at), d.now(f"{EXPECTED(d)} + o", **was), 1e-2)
     two = both(d_moves, s_moves)
 
     def place(ends: tuple, share: float) -> object:
@@ -280,11 +308,11 @@ def _next_years(s: Steps, d, buys, sells, wide: tuple, tall: tuple, answers: obj
                 d.line(*((up, across) if one.turned else (across, up)), PALE[one.color] if key == "old" else one.color, **style)
             s.names(one, place(one.ends, high), place(one.ends, low), inside, side, now=words(", year ", CLOCK), old=words("year ", before))
 
-    old = {"past π": d.now("past π", **was), "o": d.now("o", **was), "a": d.now("a", **was)} | ({"f": d.now("f", **was)} if "f" in d.now_numbers else {})
+    old = {"past π": d.now(EXPECTED(d), **was), "o": d.now("o", **was), "a": d.now("a", **was)} | ({"f": d.now("f", **was)} if "f" in d.now_numbers else {})
     over = lambda letter, name: if_positive(both(differ(d.now(letter, **at), old[letter], DUST), calc("-", DUST, size(d.now(letter, **at)))), f"The {name} shock is over: {letter} is 0 again. ", "")  # noqa: E731  # fmt: skip
-    past, e_gone = d.now("past π", **at), calc("-", d.now("o", **at), old["o"])
+    past, e_gone = d.now(EXPECTED(d), **at), calc("-", d.now("o", **at), old["o"])
     more = calc("-", past, old["past π"])
-    learnt = words("irms now start from the inflation of last year, ", past, " percent and not ", old["past π"])
+    learnt = words("irms now expect an inflation of " if "credibility" in d.now_numbers else "irms now start from the inflation of last year, ", past, " percent and not ", old["past π"])
     up = lambda x: if_positive(x, "up", "down")  # noqa: E731
     supply_told = if_positive(
         s_moves,
@@ -328,7 +356,9 @@ def _next_years(s: Steps, d, buys, sells, wide: tuple, tall: tuple, answers: obj
         one["first"] = 1
     still = calc("-", size(d.now(DEMAND(d), **at)), DUST)  # the demand shock has no end in this picture
     calm = calc("-", DUST, size(calc("-", d.now(DEMAND(d), year=1), d.now(DEMAND(d), **at))))  # demand never moved after year 1
-    ended = d.now("π", year=if_positive(size(d.now(DEMAND(d), year=1)), d.now("years of a"), 1) if "years of a" in d.now_numbers else 1)  # in the last year with a shock
+    last_year = if_positive(size(d.now(DEMAND(d), year=1)), d.now("years of a"), 1) if "years of a" in d.now_numbers else 1  # the last year with a shock
+    ended = d.now("π", year=last_year)
+    at_once = calc("-", DUST, size(calc("-", d.now("π", year=calc("+", last_year, 1)), d.now("π_bar")))) if "credibility" in d.now_numbers else -1  # everybody believes the target
     flat = calc("-", 1e-9, d.now("ν"))
     with s.drawn():
         for one in (supply, demand):
@@ -347,10 +377,10 @@ def _next_years(s: Steps, d, buys, sells, wide: tuple, tall: tuple, answers: obj
         if_positive(
             still, words("The demand shock is still there in year ", CLOCK, "."),
             if_positive(
-                both(calc("-", answers, 1e-9), neither(flat)),
+                calc("most", both(calc("-", answers, 1e-9), neither(flat)), calc("-", d.now("credibility"), 1e-9)) if "credibility" in d.now_numbers else both(calc("-", answers, 1e-9), neither(flat)),
                 if_positive(
                     differ(ended, d.now("π_bar"), 5e-4),
-                    words(if_positive(both(calm, calc("-", DUST, size(d.now("o", year=1)))), "Year after year", "Once the shock is over"), ", inflation comes closer and closer to the target of ", d.now("π_bar"), " percent, and short-run output to zero.",
+                    words(if_positive(both(calm, calc("-", DUST, size(d.now("o", year=1)))), "Year after year", "Once the shock is over"), if_positive(at_once, ", inflation is on its target of ", ", inflation comes closer and closer to the target of "), d.now("π_bar"), if_positive(at_once, " percent again, and short-run output is zero, because people trust the target.", " percent, and short-run output to zero."),
                           if_positive(under, words(" This needs a nominal interest rate below zero in ", many, ". At the zero lower bound, the economy would not come back in this way."), "")),
                     words("The shock leaves nothing behind. Inflation is on its target of ", d.now("π_bar"), " percent, and short-run output is zero."),
                 ),

@@ -505,6 +505,16 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.life_cycle()` {#graphs-life_cycle}
+
+`pm.life_cycle()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"life"` | Income and consumption over the life of a household | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.is_mp()` {#graphs-is_mp}
 
 `pm.is_mp()`
@@ -524,6 +534,26 @@ The models that you type with `pm.learn` have the same names. The library adds t
 
 : {tbl-colwidths="[20,60,20]"}
 
+### `pm.money_market()` {#graphs-money_market}
+
+`pm.money_market()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"diagram"` | The money market in Islandia | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
+### `pm.mistaken_recession()` {#graphs-mistaken_recession}
+
+`pm.mistaken_recession()`
+
+| Name | What it shows | |
+|:---|:---|:---|
+| `"potential"` | Output and its potential in Islandia: the belief and the truth | steps |
+
+: {tbl-colwidths="[20,60,20]"}
+
 ### `pm.as_ad()` {#graphs-as_ad}
 
 `pm.as_ad()`
@@ -534,6 +564,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"path"` | Inflation and short-run output in Islandia |  |
 | `"loop"` | The inflation-output loop of Islandia |  |
 | `"interest rate"` | The interest rate of the central bank of Islandia |  |
+| `"aggregate demand"` | The aggregate demand curve of Islandia | steps |
 
 : {tbl-colwidths="[20,60,20]"}
 
@@ -545,6 +576,7 @@ The models that you type with `pm.learn` have the same names. The library adds t
 | `"path"` | Inflation and short-run output in the United States |  |
 | `"loop"` | The inflation-output loop of the United States |  |
 | `"interest rate"` | The interest rate of the central bank of the United States |  |
+| `"aggregate demand"` | The aggregate demand curve of the United States | steps |
 | `"data"` | Inflation and short-run output of the United States, 1978 to 1986 |  |
 
 : {tbl-colwidths="[20,60,20]"}

@@ -1,5 +1,27 @@
 # Changes
 
+## Next version
+
+The short run: the graphs that Chapters 11 to 15 of the book still needed.
+
+```python
+pm.money_market().change(M_s=4).plot()                      # less money, and a higher interest rate
+pm.money_market(i=5).change(m_0=11).plot()                  # a target for the interest rate
+pm.life_cycle().plot()                                      # income and consumption over a life
+pm.mistaken_recession().plot()                              # a slowdown that looks like a recession
+pm.as_ad(pi_bar=4, credibility=1).change(pi_bar=2).plot()   # a disinflation without a recession
+pm.as_ad().change(o=2).plot("aggregate demand")             # the AD curve alone
+pm.dsge(Y_d=1).change(Y_d=1.15).plot()                      # more demand with sticky prices
+```
+
+- **`pm.money_market()`**, a new model of Chapter 12: the demand for money, and a central bank that chooses the supply of money or the interest rate.
+- **`pm.life_cycle()`**, a new model of Chapter 11: income changes over a life, and consumption does not.
+- **`pm.mistaken_recession()`**, a new model of Chapter 12: potential output grows more slowly, the central bank does not know it, and inflation rises every year.
+- **`pm.as_ad()`** has a new number, `credibility`: how much people trust the inflation target. It also has a new graph, `"aggregate demand"`, with the AD curve alone. Without `credibility`, nothing changed.
+- **`pm.dsge()`** has a new number, `Y_d`, the output demanded when prices are sticky. Without it, nothing changed.
+
+The three new models also have a typed form: `pm.learn.money_market()`, `pm.learn.life_cycle()`, and `pm.learn.mistaken_recession()`.
+
 ## 0.10.0
 
 Three additions for the chapters of the book about ideas and about regressions.
