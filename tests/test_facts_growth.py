@@ -258,8 +258,8 @@ def test_an_interval_without_an_upper_end():
     made = f.speed_of_convergence("euro area")
     assert np.isnan(made.data.upper_end.iloc[0])
     assert "or more, with no upper end" in made.text and "to )" not in made.text
-    assert "triangle-up" in made.plot().page() and "triangle-up" not in f.speed_of_convergence().plot().page()
-    assert "no upper end" in made.plot("first years").page()
+    assert "triangle-up" in made.plot()._description() and "triangle-up" not in f.speed_of_convergence().plot()._description()
+    assert "no upper end" in made.plot("first years")._description()
     for name in ("growth_and_income", "speed_of_convergence"):
         with pytest.raises(ValueError, match="Choose an earlier start") as told:
             getattr(f, name)(start=2005, end=2005)
@@ -274,7 +274,7 @@ def test_one_name_marks_a_country_in_the_graph_of_people():
 def test_one_name_marks_a_country_and_the_years_of_an_own_table_are_points():
     assert f.predicted_and_actual_income("Bolivia").text == f.predicted_and_actual_income(country="Bolivia").text
     mine = f.predicted_and_actual_income(country="Bolivia", data={"year": range(2000, 2010), "income": range(10, 20), "predicted": range(20, 40, 2)})
-    assert mine.over_time and "Income was 50 percent of the prediction in 2000" in mine.text and "years above the dashed line" in mine.plot().page()
+    assert mine.over_time and "Income was 50 percent of the prediction in 2000" in mine.text and "years above the dashed line" in mine.plot()._description()
 
 
 def test_the_number_of_people_has_a_source():

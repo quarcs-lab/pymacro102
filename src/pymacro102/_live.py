@@ -7,10 +7,13 @@ recipe into a number. web/live.js does the same in the browser after each move o
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 import math
+import re
 import textwrap
+import zlib
 from dataclasses import dataclass, field
 from importlib.resources import files
 
@@ -712,8 +715,8 @@ class Graph:
         )
         return fig
 
-    def page(self) -> str:
-        """The graph as one web page."""
+    def _description(self) -> str:
+        """All that the page knows about the graph, as text in the form of JSON."""
         p = self._picture
         page = {
             "library": LIBRARY,
@@ -739,8 +742,12 @@ class Graph:
             "moves": p.moves,
             "chain": p.chain,
         }
+        return json.dumps(_whole(page), ensure_ascii=False, allow_nan=False)
+
+    def page(self) -> str:
+        """The graph as one web page. The description of the graph is packed there, because it says many things again."""
         web = files("pymacro102") / "web"
-        text = json.dumps(_whole(page), ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
+        text = pack(self._description())
         parts = {
             "@TITLE@": html.escape(self.title),
             "@PAGE@": text,
@@ -816,6 +823,18 @@ def ratio_marks(low: float, high: float) -> list[float]:
     usual = marks((1, 2, 5))
     more = usual if len(usual) > 3 else marks((1, 2, 3, 4, 5, 6, 8))
     return more if len(more) > 2 else []
+
+
+def pack(text: str) -> str:
+    """A long text becomes short, as in a zip file. `unpack` of live.js opens it in the browser."""
+    whole = text.encode()
+    return json.dumps({"packed": base64.b64encode(zlib.compress(whole, 9)).decode(), "size": len(whole)})
+
+
+def unpack(page: str) -> dict:
+    """The description of the graph that stands in a web page, or in the page of a notebook."""
+    found = re.search(r'id="page">(.*?)</script>', page if 'id="page"' in page else html.unescape(page), re.S)
+    return json.loads(zlib.decompress(base64.b64decode(json.loads(found[1])["packed"])))
 
 
 def _shared(x: object) -> dict:

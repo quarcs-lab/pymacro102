@@ -155,7 +155,7 @@ def test_a_country_ahead_of_the_united_states_has_no_gap():
     assert f.all.loc["Norway", "capital"] * f.all.loc["Norway", "schooling"] * f.all.loc["Norway", "productivity"] == pytest.approx(f.all.loc["Norway", "output"])
     usual = pm.facts.sources_of_income_gaps()
     assert usual._medians().loc[2023, "countries"] == (usual.all.output < 1).sum()
-    page = usual.plot("shares").page()
+    page = usual.plot("shares")._description()
     assert "have a larger output than the United States" in page
     assert "Capital is above the United States" in usual._line_said("Nigeria")
     assert usual.plot("measures")._picture.legend[0]["text"] == "for each worker"  # short enough for a phone
@@ -175,7 +175,7 @@ def test_sources_of_growth_of_many_countries():
     assert f(["Bolivia", "China", "Japan"], start=2000).text.startswith("3 countries, 2000 to 2023.")
     assert f("Bolivia", start="1990").start == 1990
     many = f("Latin America and Caribbean")
-    assert "averages" in many.worlds and "number 8 of 32 countries" in many.plot().page()
+    assert "averages" in many.worlds and "number 8 of 32 countries" in many.plot()._description()
     assert "Peru, 1990 to 2023" in many.plot("averages", country="Peru").text
     assert f(["Bolivia", "Peru"]).worlds == ("years",)
     assert "careful with Ireland" in f("OECD").text and "careful with Ireland" not in f("OECD", end=2010).text

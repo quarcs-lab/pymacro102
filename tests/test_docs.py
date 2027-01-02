@@ -169,7 +169,7 @@ def test_a_result_says_what_its_graph_takes():
 
 def test_two_economies_have_no_button_for_steps():
     both = pm.solow(k0=2.7).compare(pm.solow(s=0.3, name="Mainland")).plot()
-    assert not both.has_steps and '"steps": false' in both.page()
+    assert not both.has_steps and '"steps": false' in both._description()
 
 
 def test_every_shows_every_row_that_it_says():

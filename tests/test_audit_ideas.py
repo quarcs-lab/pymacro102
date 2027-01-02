@@ -142,7 +142,7 @@ def test_the_variance_is_about_countries_and_not_about_people():
 
 def test_two_percent_is_conditional_convergence():
     for graph in (pm.convergence().plot("speed"), pm.augmented_solow().plot("speed")):
-        page = graph.page()
+        page = graph._description()
         assert "usual estimate of conditional convergence" in page and "usual estimate in the data" not in page
     text = sentences("NOTEBOOKS", "appE-growth-and-convergence-across-countries")
     assert "**conditional convergence**" in text and "**absolute convergence**" in text and "they did not" not in text

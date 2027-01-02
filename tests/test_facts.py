@@ -34,7 +34,7 @@ def test_every_command_works(name):
     f = call(name)
     assert f.text.strip().endswith((".", "?"))
     for g in f.graphs:
-        page = f.plot(g).page()
+        page = f.plot(g)._description()
         assert not re.search(r"[\[,]\s*(NaN|-?Infinity)", page)
     for t in f.tables:
         table = f.table(t)

@@ -1,15 +1,13 @@
 """Small tools that several tests share."""
 
-import json
 import math
 import random
-import re
 from pathlib import Path
 
 from economies import ECONOMIES, REAL, STUDIES, TWO
 
 import pymacro102 as pm
-from pymacro102._live import Graph, State
+from pymacro102._live import Graph, State, unpack
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
@@ -17,7 +15,7 @@ NO_END = 1e15  # where a formula divides by zero, one computer finds 0, and anot
 
 
 def page_of(graph: Graph) -> dict:
-    return json.loads(re.search(r'id="page">(.*?)</script>', graph.page(), re.S)[1])
+    return unpack(graph.page())
 
 
 def moved(graph: Graph, now: dict, year: int | None = None) -> Graph:

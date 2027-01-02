@@ -1,9 +1,11 @@
 """The graph in the browser and the graph in Python are the same picture, wherever the sliders stand."""
 
+import base64
 import json
 import re
 import shutil
 import subprocess
+import zlib
 
 import pytest
 from helpers import HERE, all_graphs, moved, page_of, positions_of, same
@@ -53,7 +55,7 @@ def test_every_slider_works_in_every_graph(name):
 def test_words_of_the_book(name):
     """The words of a first course have no place here."""
     graph = GRAPHS[name]
-    text = graph.text + graph.page().split('id="page">')[1].split("</script>")[0]
+    text = graph.text + graph._description()
     found = re.findall(r"\btools?\b|\bisland\b|resting point|\bat rest\b|saving rate|wears? out|worn", text)
     allowed = ("wears out", "wear out", *(["island"] if name.startswith("institutions") else []))  # Appendix G has islands
     assert not [i for i in found if i not in allowed]
@@ -90,6 +92,27 @@ def test_the_page_is_safe_and_stands_alone(tmp_path):
     file = pm.save(graph, tmp_path / "page.html")
     assert file.read_text(encoding="utf-8") == page
     assert "@PAGE@" not in page
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node.js")
+def test_the_browser_opens_what_python_packs():
+    """Every graph, and texts that need each kind of piece: not packed, packed with the usual code, and packed with a code of its own."""
+    packed = [json.loads(re.search(r'id="page">(.*?)</script>', g.page(), re.S)[1]) for g in GRAPHS.values()]
+    whole = [page_of(g) for g in GRAPHS.values()]
+    for text in ("k̄ → 1", "β" * 90_000, "".join(map(chr, range(192, 9000))) * 9, json.dumps([x**0.5 for x in range(9000)])):
+        for level in (0, 1, 9):
+            data = json.dumps(text, ensure_ascii=False).encode()
+            packed.append({"packed": base64.b64encode(zlib.compress(data, level)).decode(), "size": len(data)})
+            whole.append(text)
+    code = f"const live = require({json.dumps(str(HERE.parent / 'src/pymacro102/web/live.js'))}); process.stdout.write(JSON.stringify(JSON.parse(require('fs').readFileSync(0, 'utf8')).map(live.unpack)));"
+    done = subprocess.run(["node", "-e", code], input=json.dumps(packed), capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == whole
+
+
+@pytest.mark.parametrize("name", GRAPHS)
+def test_no_graph_makes_a_notebook_heavy(name):
+    assert len(json.dumps(GRAPHS[name]._repr_html_())) < 250_000
 
 
 def test_a_long_name_with_a_sign_is_only_text():

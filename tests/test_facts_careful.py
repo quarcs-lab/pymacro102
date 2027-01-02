@@ -116,7 +116,7 @@ def test_one_year_decides_the_average_of_twenty():
     assert "decided by one year: 1923" in f.text and "billion percent" in f.text
     p = f.plot().figure
     assert p.layout.yaxis.range[1] < 100 and max(p.data[0].customdata) > 1e9
-    assert "far beyond the picture" in f.plot().page() and "up to 5.29 billion" in f.plot().page()
+    assert "far beyond the picture" in f.plot()._description() and "up to 5.29 billion" in f.plot()._description()
     assert "decided" not in facts.inflation_over_centuries().text and facts.inflation_over_centuries().plot().figure.layout.yaxis.range[1] < 10
 
 
@@ -277,8 +277,8 @@ def test_the_slope_of_the_pandemic_has_one_unit():
 
 
 def test_a_list_with_one_country_is_no_choice():
-    assert "Find a country" not in facts.short_run_output_and_inflation().plot().page()
-    assert "Find a country" in facts.short_run_output_and_inflation(country="Japan").plot().page()
+    assert "Find a country" not in facts.short_run_output_and_inflation().plot()._description()
+    assert "Find a country" in facts.short_run_output_and_inflation(country="Japan").plot()._description()
 
 
 # The government ---------------------------------------------------------------------------------------------
@@ -334,7 +334,7 @@ def test_federal_spending_of_every_year_comes_from_one_table():
 def test_the_two_big_mac_indexes_have_two_meanings():
     for more, words in (({}, "costs more than in the United States"), ({"measure": "adjusted"}, "costs more than one expects from the GDP per person of the country")):
         assert words in facts.big_mac_index("Argentina", **more).text
-        assert words in facts.big_mac_index("all", **more).plot().page()
+        assert words in facts.big_mac_index("all", **more).plot()._description()
     assert "than in the United States" not in facts.big_mac_index("Argentina", measure="adjusted").text
     assert "percentage points" in facts.big_mac_index("OECD", form="change").plot().figure.layout.yaxis.title.text
 
@@ -424,7 +424,7 @@ def test_several_countries_have_several_currencies():
     ],
 )  # fmt: skip
 def test_the_question_below_a_graph_fits_what_it_shows(call_, word):
-    assert word in eval(f"facts.{call_}", {"facts": facts}).plot()._repr_html_()  # noqa: S307
+    assert word in eval(f"facts.{call_}", {"facts": facts}).plot()._description()  # noqa: S307
 
 
 def test_early_estimates_have_the_last_year_with_data():

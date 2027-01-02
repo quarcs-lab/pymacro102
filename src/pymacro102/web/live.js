@@ -1048,6 +1048,70 @@
     window.addEventListener("load", fit);
   }
 
+  // Python packs the description of the picture (deflate, as in a zip file), because it is long and says many things again.
+  // This opens it in every browser, and at once: the newer DecompressionStream is missing in some of them, and it would make the graph wait.
+  function unpack({ packed, size }) {
+    const text = atob(packed), out = new Uint8Array(size);
+    let at = 2, bits = 0, count = 0, end = 0;     // the first two letters only say how the text is packed
+    const read = (n) => {                         // the next n bits as a number
+      while (count < n) { bits |= text.charCodeAt(at++) << count; count += 8; }
+      const x = bits & ((1 << n) - 1);
+      bits >>>= n; count -= n;
+      return x;
+    };
+    const tree = (lengths) => {                   // the letters in order, and how many of them have a code of 1, 2, 3 bits
+      const many = Array(16).fill(0), first = Array(17).fill(0), letters = [];
+      for (const n of lengths) if (n) many[n] += 1;
+      for (let n = 1; n < 16; n++) first[n + 1] = first[n] + many[n];
+      lengths.forEach((n, letter) => { if (n) letters[first[n]++] = letter; });
+      return { many, letters };
+    };
+    const next = ({ many, letters }) => {         // the next letter: short codes stand for the letters that come often
+      for (let n = 1, code = 0, first = 0, before = 0; n < 16; n++) {
+        code |= read(1);
+        if (code - first < many[n]) return letters[before + code - first];
+        before += many[n]; first = (first + many[n]) << 1; code <<= 1;
+      }
+      throw new Error("The page is not complete.");
+    };
+    const LONG = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+    const FAR = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+    for (let last = 0; !last;) {
+      last = read(1);
+      const kind = read(2);
+      if (kind === 0) {                           // a piece that is not packed
+        bits = count = 0;
+        const n = text.charCodeAt(at) + 256 * text.charCodeAt(at + 1);
+        at += 4;
+        for (let i = 0; i < n; i++) out[end++] = text.charCodeAt(at++);
+        continue;
+      }
+      let words, places;
+      if (kind === 1) {
+        words = tree(Array.from({ length: 288 }, (_, i) => (i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)));
+        places = tree(Array(30).fill(5));
+      } else {
+        const n = read(5) + 257, m = read(5) + 1, k = read(4) + 4, small = Array(19).fill(0), lengths = [];
+        for (let i = 0; i < k; i++) small[[16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15][i]] = read(3);
+        const of = tree(small);
+        while (lengths.length < n + m) {
+          const x = next(of);
+          if (x < 16) { lengths.push(x); continue; }
+          const again = x === 16 ? lengths[lengths.length - 1] : 0;
+          for (let i = x === 16 ? 3 + read(2) : x === 17 ? 3 + read(3) : 11 + read(7); i; i--) lengths.push(again);
+        }
+        words = tree(lengths.slice(0, n)); places = tree(lengths.slice(n));
+      }
+      for (let x = next(words); x !== 256; x = next(words)) {
+        if (x < 256) { out[end++] = x; continue; }
+        x -= 257;                                 // text that stood there before: how long it is, and how far back
+        const long = LONG[x] + read(x < 8 || x === 28 ? 0 : (x >> 2) - 1), d = next(places), far = FAR[d] + read(d < 4 ? 0 : (d >> 1) - 1);
+        for (let i = 0; i < long; i++, end++) out[end] = out[end - far];
+      }
+    }
+    return JSON.parse(new TextDecoder().decode(out));
+  }
+
   function load(page) {                           // the drawing library, from one of two public addresses
     const [url, code, second] = page.library;
     const add = (src, integrity, next) => {
@@ -1063,7 +1127,7 @@
     }));
   }
 
-  const parts = { show, clean, value, numberProblem, waits, ratio, ratioMarks, finish, walk, stepped, Engine, Scene, start, load };
+  const parts = { show, clean, value, numberProblem, waits, ratio, ratioMarks, finish, walk, stepped, Engine, Scene, start, load, unpack };
   if (typeof module === "object" && module.exports) module.exports = parts;
-  else { window.pymacro102 = parts; load(JSON.parse(document.getElementById("page").textContent)); }
+  else { window.pymacro102 = parts; load(unpack(JSON.parse(document.getElementById("page").textContent))); }
 })();

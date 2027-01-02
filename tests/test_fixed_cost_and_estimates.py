@@ -123,7 +123,7 @@ def test_the_words_about_the_samples():
     assert len(many_archipelagos()) == 15 and all(len(v) == 1000 for v in many_archipelagos().values())
     change = pm.institutions().change(noise=0).plot("samples").text
     assert "the middle estimate of the simple regression rises from 0.67 to 1.2" in change
-    assert len(pm.institutions().plot("samples").page()) < 500_000
+    assert len(pm.institutions().plot("samples")._repr_html_()) < 250_000
     other = pm.institutions(phi=1, psi=1).plot("samples")  # the picture follows the true effect
     assert other.figure.layout.xaxis.range == pytest.approx((0, 4)) and "The true effect is 2." in other.text
 

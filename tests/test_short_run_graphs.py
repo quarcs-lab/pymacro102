@@ -269,6 +269,6 @@ def test_sticky_prices_and_the_other_numbers():
 @pytest.mark.parametrize("graph", [pm.money_market().change(M_s=4).plot(), pm.life_cycle().change(T=90).plot(), pm.mistaken_recession().plot(), pm.as_ad().change(o=2).plot("aggregate demand"), pm.dsge(Y_d=1).change(Y_d=1.15).plot()])
 def test_the_page_of_each_graph(graph):
     page = page_of(graph)
-    assert page["steps"] and page["sliders"] and len(graph.page()) < 700_000
+    assert page["steps"] and page["sliders"] and len(graph._repr_html_()) < 200_000
     for word in ("?", "nan", "None", "—"):
         assert word not in graph.text.replace("?", "", 3)

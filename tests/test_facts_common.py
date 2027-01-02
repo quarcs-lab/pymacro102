@@ -1,7 +1,6 @@
 """What all functions of pm.facts share: the words of an answer, the choice of a file, the messages, and the graphs of many countries."""
 
 import inspect
-import json
 import os
 import pickle
 import re
@@ -501,7 +500,7 @@ def test_own_numbers_have_no_unit_that_nobody_typed():
 
 def test_many_countries_with_two_measures_or_two_years_show_both():
     f = F.exports_and_imports("OECD", year=2010)
-    assert len(traces(f)) == 3 and {t["name"] for t in traces(f)[:2]} == {"Exports", "Imports"} and "imports" in json.dumps(f.plot().page())
+    assert len(traces(f)) == 3 and {t["name"] for t in traces(f)[:2]} == {"Exports", "Imports"} and "imports" in f.plot()._description()
     g = F.bank_lending("all", year=[2000, 2010])
     assert [t["name"] for t in traces(g)[:2]] == ["2000", "2010"] and g.plot(country="Bolivia").page()
 
